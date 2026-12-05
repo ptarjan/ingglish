@@ -110,6 +110,7 @@ describe('normalizeRePrefix', () => {
     ['remember', 'R AH0 M EH1 M B ER0', 'R IH0 M EH1 M B ER0'],
     ['return', 'R IY0 T ER1 N', 'R IH0 T ER1 N'],
     ['react', 'R IY0 AE1 K T', 'R IY0 AE1 K T'], // vowel follows: real /i/
+    ['reunion', 'R IY0 Y UW1 N Y AH0 N', 'R IY0 Y UW1 N Y AH0 N'], // so does Y
     ['really', 'R IH1 L IY0', 'R IH1 L IY0'],
     ['red', 'R EH1 D', 'R EH1 D'],
     ['rah', 'R AH0', 'R AH0'], // nothing follows

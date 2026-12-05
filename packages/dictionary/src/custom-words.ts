@@ -1,47 +1,28 @@
 import { HETERONYMS } from './heteronyms';
 
-/**
- * Pronunciations Ingglish uses instead of the dictionary's: heteronyms, its own
- * choices between readings and spellings, and words CMU lacks.
- *
- * Mistakes in CMU's entries are corrected in scripts/corrections.tsv instead,
- * which cmudict-corrected publishes too.
- */
-export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
-  // Heteronyms ("read", "close") on their own take their usual reading
-  ...Object.fromEntries([...HETERONYMS].map(([word, { usual }]) => [word, usual])),
-
-  // ---------------------------------------------------------------------------
-  // Ingglish's choices
-  // ---------------------------------------------------------------------------
-
-  // Words CMU lists under two readings: the one Ingglish uses
+/** Words CMU has right, where Ingglish prefers another reading or a steadier spelling. */
+const CHOICES: Record<string, string[]> = {
   buffet: ['B', 'AH0', 'F', 'EY1'], // /bʌˈfeɪ/ — CMU has verb "to strike", should be noun (food)
   celtic: ['K', 'EH1', 'L', 'T', 'IH0', 'K'], // /ˈkɛltɪk/ — CMU default is the sports team
   conflicts: ['K', 'AA1', 'N', 'F', 'L', 'IH0', 'K', 'T', 'S'], // /ˈkɑnflɪkts/ — CMU default is the verb
-  records: ['R', 'EH1', 'K', 'ER0', 'D', 'Z'], // /ˈrɛkɝdz/ — CMU default is the verb
-  subject: ['S', 'AH1', 'B', 'JH', 'IH0', 'K', 'T'], // /ˈsʌbdʒɪkt/ — CMU default is the verb
-  tears: ['T', 'IH1', 'R', 'Z'], // /tɪɹz/ — CMU default is the verb
-  // One weak vowel for another, to steady the spelling
   dedicate: ['D', 'EH1', 'D', 'IH0', 'K', 'EY2', 'T'], // /ˈdɛdɪˌkeɪt/ — CMU has /ə/ for /ɪ/
   dedicated: ['D', 'EH1', 'D', 'IH0', 'K', 'EY0', 'T', 'IH0', 'D'], // /ˈdɛdɪkeɪtɪd/ — CMU has /ə/ for /ɪ/
   dedication: ['D', 'EH2', 'D', 'IH0', 'K', 'EY1', 'SH', 'AH0', 'N'], // /ˌdɛdɪˈkeɪʃən/ — CMU has /ə/ for /ɪ/
+  github: ['G', 'IH1', 'T', 'HH', 'AH1', 'B'], // /ˈɡɪtˌhʌb/
+  records: ['R', 'EH1', 'K', 'ER0', 'D', 'Z'], // /ˈrɛkɝdz/ — CMU default is the verb
   rededicate: ['R', 'IY2', 'D', 'EH1', 'D', 'IH0', 'K', 'EY2', 'T'], // /ˌriˈdɛdɪˌkeɪt/ — CMU has /ə/ for /ɪ/
   rededication: ['R', 'IY0', 'D', 'EH2', 'D', 'IH0', 'K', 'EY1', 'SH', 'AH0', 'N'], // /riˌdɛdɪˈkeɪʃən/ — CMU has /ə/ for /ɪ/
-  // Doubled consonants, a lost /t/ and stress marks that only matter in spelling
-  github: ['G', 'IH1', 'T', 'HH', 'AH1', 'B'], // /ˈɡɪtˌhʌb/
-  potshots: ['P', 'AA1', 'SH', 'AA2', 'T', 'S'], // /ˈpɑtˌʃɑts/ — CMU has /tʃ/, should match potshot's /ʃ/
   roommate: ['R', 'UW1', 'M', 'M', 'EY2', 'T'], // /ˈrumˌmeɪt/ — CMU missing geminate /mm/
   roommates: ['R', 'UW1', 'M', 'M', 'EY2', 'T', 'S'], // /ˈrumˌmeɪts/ — CMU missing geminate /mm/
-  unknowns: ['AH2', 'N', 'N', 'OW1', 'N', 'Z'], // /ˌʌnˈnoʊnz/ — CMU missing second /n/
-  // Abbreviations and contractions
+  subject: ['S', 'AH1', 'B', 'JH', 'IH0', 'K', 'T'], // /ˈsʌbdʒɪkt/ — CMU default is the verb
+  tears: ['T', 'IH1', 'R', 'Z'], // /tɪɹz/ — CMU default is the verb
   "this'": ['DH', 'IH1', 'S', 'AH0', 'Z'], // /ðɪsəz/ — CMU has /ðɪs/ (same as "this", missing "is")
+  unknowns: ['AH2', 'N', 'N', 'OW1', 'N', 'Z'], // /ˌʌnˈnoʊnz/ — CMU missing second /n/
   vs: ['V', 'ER1', 'S', 'AH0', 'S'], // /ˈvɝsəs/
+};
 
-  // ---------------------------------------------------------------------------
-  // Additions: words not in CMU
-  // ---------------------------------------------------------------------------
-
+/** Words CMU lacks: tech terms, loanwords, names. */
+const ADDITIONS: Record<string, string[]> = {
   async: ['EY1', 'S', 'IH0', 'NG', 'K'], // /ˈeɪsɪŋk/
   brulee: ['B', 'R', 'UW0', 'L', 'EY1'], // /bruˈleɪ/
   camelcase: ['K', 'AE1', 'M', 'AH0', 'L', 'K', 'EY2', 'S'], // /ˈkæməlˌkeɪs/ — G2P gives /eɪ/ for first vowel
@@ -93,6 +74,19 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   victuals: ['V', 'IH1', 'T', 'AH0', 'L', 'Z'], // /ˈvɪtəlz/ — silent c
   vlog: ['V', 'L', 'AO1', 'G'], // /vlɔɡ/
   webpack: ['W', 'EH1', 'B', 'P', 'AE1', 'K'], // /ˈwɛbˌpæk/
+};
+
+/**
+ * Pronunciations Ingglish uses instead of the dictionary's.
+ *
+ * Mistakes in CMU's entries are corrected in scripts/corrections.tsv instead,
+ * which cmudict-corrected publishes too.
+ */
+export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
+  ...CHOICES,
+  ...ADDITIONS,
+  // Heteronyms ("read", "close") on their own take their usual reading
+  ...Object.fromEntries([...HETERONYMS].map(([word, { usual }]) => [word, usual])),
 };
 
 // Private Map for fast, prototype-safe lookup (avoids hasOwnProperty per call)

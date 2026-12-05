@@ -234,7 +234,8 @@ export function normalizeEnding(word: string, phonemes: string[]): string[] {
 
 /**
  * re- before a consonant is /rɪ/ (remember, return); CMU also writes it with
- * schwa. IY0 is left alone before a vowel (react, reality) where it is real.
+ * schwa. IY0 is left alone before a vowel or Y (react, reality, reunion) where
+ * it is real.
  */
 export function normalizeRePrefix(word: string, phonemes: string[]): string[] {
   if (!word.startsWith('re') || phonemes[0] !== 'R') {
@@ -243,6 +244,9 @@ export function normalizeRePrefix(word: string, phonemes: string[]): string[] {
   const vowel = phonemes[1];
   const next = phonemes[2];
   if ((vowel !== 'AH0' && vowel !== 'IY0') || next === undefined || isVowel(next)) {
+    return phonemes;
+  }
+  if (vowel === 'IY0' && next === 'Y') {
     return phonemes;
   }
   const result = [...phonemes];

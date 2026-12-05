@@ -108,7 +108,7 @@ A word that is in neither the custom pronunciations nor the CMU dictionary goes 
 4. Word endings: a known word plus a prefix or suffix.
 5. G2P rules, which guess the pronunciation from the letters. This step always answers.
 
-The custom pronunciations are a hand-kept list of corrections to the CMU dictionary and of words it lacks, such as technical terms.
+The custom pronunciations are a hand-kept list of Ingglish's own choices, such as which reading of "tears" to use, and of words the CMU dictionary lacks, such as technical terms. Mistakes in the CMU dictionary are corrected when the dictionary files are built, from the list in `packages/dictionary/scripts/corrections.tsv`. [cmudict-corrected](https://github.com/ptarjan/cmudict-corrected) publishes the corrected dictionary and explains each correction.
 
 ### Words With Two Pronunciations
 

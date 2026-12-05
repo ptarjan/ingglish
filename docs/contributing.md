@@ -35,7 +35,7 @@ npx vite build
 npx playwright test
 ```
 
-After changing `packages/dictionary/scripts/build-dictionary.ts`, regenerate the dictionary files, which are otherwise reused once they exist:
+After changing `corrections.tsv` or a build script in `packages/dictionary/scripts`, regenerate the dictionary files, which are otherwise reused once they exist:
 
 ```bash
 cd packages/dictionary
