@@ -1,0 +1,424 @@
+/**
+ * Build-time normalisation of CMU pronunciations.
+ *
+ * Ingglish promises one spelling per sound, but CMU transcribes the same
+ * sound different ways from word to word (AH0 vs IH0 in the same ending,
+ * AA vs AO in the same spelling).
+ * These passes repair that at the source, so no per-word entry is needed in
+ * custom-words.ts.
+ *
+ * Every pass is a pure function of one word's spelling and phonemes, except
+ * {@link inheritFromStems}, which also reads the stem's final pronunciation.
+ *
+ * The choices (which vowel an ending gets) follow the majority of standard
+ * American dictionaries; each is documented where it is made.
+ */
+
+/** Word → every pronunciation CMU lists for it, in file order. */
+export type PronunciationVariants = Map<string, string[][]>;
+
+const VOWEL = /^[A-Z]{2}[012]$/;
+const isVowel = (phoneme: string | undefined): boolean => phoneme !== undefined && VOWEL.test(phoneme);
+const base = (phoneme: string): string => phoneme.replace(/\d$/, '');
+const SIBILANTS = new Set(['S', 'Z', 'SH', 'ZH', 'CH', 'JH']);
+
+/** Index of the first vowel phoneme, or -1. */
+function firstVowelIndex(phonemes: readonly string[]): number {
+  return phonemes.findIndex((p) => isVowel(p));
+}
+
+// ---------------------------------------------------------------------------
+// Pass 1: LOT vs THOUGHT
+// ---------------------------------------------------------------------------
+
+/**
+ * Spellings that are THOUGHT (/ɔ/) in every American accent that keeps the
+ * cot-caught split: au, aw, augh, ough, alk and all (except "ally", "allow",
+ * "alla"; "au" before r is a different vowel). CMU often writes them with AA
+ * ("kot" for caught, "bot" for bought).
+ */
+const THOUGHT_SPELLING = /au(?!r)|aw|augh|ough|alk|all(?![aoy])/;
+
+const THOUGHT_START = new RegExp('^(?:' + THOUGHT_SPELLING.source + ')');
+
+/** Words whose "au" is not the vowel ("bureau" is /bjʊroʊ/). */
+const NOT_THOUGHT = /bureau/;
+
+/**
+ * Spellings (off, oss, ost, og, oft, ough) where dictionaries differ word by
+ * word (coffee, boss, cost, dog, soft). Only normalised to THOUGHT when CMU
+ * itself lists an AO variant, so genuine LOT words (possible, bother, hostage)
+ * are untouched.
+ */
+const CLOTH_SPELLING = /^o(?:ff|ss|st|g|ft|ugh)/;
+
+/**
+ * "au" and "aw" later in a word ("astronaut", "aeronautical") are THOUGHT even
+ * when CMU lists no AO variant. Only decided when that vowel is the word's one
+ * LOT/THOUGHT vowel, so the spelling can only be describing it ("autopsy" has
+ * two, and its "o" is not the "au"). "wa" read as "aw" ("megawatt") is a W
+ * followed by a LOT vowel, so the vowel after a W is left alone.
+ */
+function isMedialThought(word: string, phonemes: readonly string[], i: number): boolean {
+  const lotThoughtVowels = phonemes.filter(
+    (p, j) => (base(p) === 'AA' || base(p) === 'AO') && phonemes[j + 1] !== 'R'
+  );
+  return (
+    lotThoughtVowels.length === 1 &&
+    /au(?!r)|aw/.test(word) &&
+    !NOT_THOUGHT.test(word) &&
+    phonemes[i - 1] !== 'W'
+  );
+}
+
+/** The spelling from the first vowel letter onward ("coffee" → "offee"). */
+function fromFirstVowelLetter(word: string): string {
+  const match = /[aeiou].*$/.exec(word);
+  return match === null ? '' : match[0];
+}
+
+/** True when `variant` is `phonemes` with AA swapped for AO at index `i`. */
+function isAoVariantAt(phonemes: readonly string[], variant: readonly string[], i: number): boolean {
+  return (
+    variant.length === phonemes.length &&
+    variant.every((p, j) => (j === i ? base(p) === 'AO' : p === phonemes[j]))
+  );
+}
+
+function toThought(phonemes: string[], i: number): string[] {
+  const result = [...phonemes];
+  result[i] = 'AO' + phonemes[i]!.slice(-1);
+  return result;
+}
+
+/**
+ * AA becomes AO (THOUGHT) when:
+ * - it is the first vowel and the spelling starts with a THOUGHT spelling
+ *   ("caught", "awful", "chalk", "falling"), or
+ * - CMU itself lists an AO variant at that vowel and the word is spelled with
+ *   a THOUGHT spelling anywhere ("audience", "caution"), or a CLOTH spelling at
+ *   its first vowel ("coffee", "boss", "cost", "dog", "soft").
+ * Genuine LOT words (possible, bother, hostage, want, watch) are untouched.
+ */
+export function normalizeLotThought(
+  word: string,
+  phonemes: string[],
+  variants: readonly (readonly string[])[]
+): string[] {
+  const first = firstVowelIndex(phonemes);
+  const spelling = fromFirstVowelLetter(word);
+  const thoughtAnywhere = THOUGHT_SPELLING.test(word) && !NOT_THOUGHT.test(word);
+  for (let i = 0; i < phonemes.length; i++) {
+    // AA before R is "ar" (star), never LOT/THOUGHT.
+    if (base(phonemes[i]!) !== 'AA' || phonemes[i + 1] === 'R') {
+      continue;
+    }
+    const listedAsThought = variants.some((v) => isAoVariantAt(phonemes, v, i));
+    const thought =
+      i === first
+        ? (thoughtAnywhere && THOUGHT_START.test(spelling)) ||
+          (listedAsThought && (thoughtAnywhere || CLOTH_SPELLING.test(spelling)))
+        : (listedAsThought && thoughtAnywhere) || isMedialThought(word, phonemes, i);
+    if (thought) {
+      return toThought(phonemes, i);
+    }
+  }
+  return phonemes;
+}
+
+/** Word-initial "o" before a consonant that is not a THOUGHT or CLOTH spelling. */
+const PLAIN_INITIAL_O = /^o(?![aeiouyr]|ng|th|ugh|ff|ss|st|g|ft)/;
+
+/**
+ * Word-initial "o" before a consonant is LOT ("online", "oncoming",
+ * "onlooker", "ocular"); CMU writes some of these with AO.
+ */
+export function normalizeInitialO(word: string, phonemes: string[]): string[] {
+  const first = firstVowelIndex(phonemes);
+  if (first < 0 || base(phonemes[first]!) !== 'AO' || phonemes[first + 1] === 'R' || !PLAIN_INITIAL_O.test(word)) {
+    return phonemes;
+  }
+  const result = [...phonemes];
+  result[first] = 'AA' + phonemes[first]!.slice(-1);
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Pass 2: weak endings
+// ---------------------------------------------------------------------------
+
+interface EndingRule {
+  /** Spelling the word must end with. */
+  spelling: RegExp;
+  /** Phonemes the word must end with; `W` marks the weak vowel to replace. */
+  pattern: readonly string[];
+  /** Phoneme that must precede the weak vowel (undefined = any). */
+  after?: (phoneme: string) => boolean;
+  /** The one vowel this ending gets. */
+  vowel: 'AH0' | 'IH0';
+}
+
+const isConsonant = (phoneme: string): boolean => !isVowel(phoneme);
+
+/**
+ * One vowel per ending, chosen as standard American dictionaries transcribe it:
+ * /ɪ/ in -ed, -es, -est, -ist, -age, -ice, -it, -et, -ical; /ə/ in -ity,
+ * -ness, -less (where CMU is already near-unanimous).
+ */
+const ENDING_RULES: readonly EndingRule[] = [
+  { spelling: /ed$/, pattern: ['W', 'D'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /s$/, pattern: ['W', 'Z'], after: (p) => SIBILANTS.has(p), vowel: 'IH0' },
+  { spelling: /est$/, pattern: ['W', 'S', 'T'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ist$/, pattern: ['W', 'S', 'T'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ge$/, pattern: ['W', 'JH'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ice$/, pattern: ['W', 'S'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /it$/, pattern: ['W', 'T'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /et$/, pattern: ['W', 'T'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ical$/, pattern: ['W', 'K', 'AH0', 'L'], vowel: 'IH0' },
+  { spelling: /ity$/, pattern: ['W', 'T', 'IY0'], vowel: 'AH0' },
+  { spelling: /ness$/, pattern: ['W', 'S'], after: isConsonant, vowel: 'AH0' },
+  { spelling: /less$/, pattern: ['W', 'S'], after: isConsonant, vowel: 'AH0' },
+];
+
+export function normalizeEnding(word: string, phonemes: string[]): string[] {
+  for (const rule of ENDING_RULES) {
+    if (!rule.spelling.test(word)) {
+      continue;
+    }
+    const start = phonemes.length - rule.pattern.length;
+    if (start < 1) {
+      continue;
+    }
+    const weak = phonemes[start]!;
+    if (weak !== 'AH0' && weak !== 'IH0') {
+      continue;
+    }
+    const tailMatches = rule.pattern.every((p, j) => j === 0 || phonemes[start + j] === p);
+    const before = phonemes[start - 1]!;
+    if (!tailMatches || (rule.after !== undefined && !rule.after(before))) {
+      continue;
+    }
+    if (weak === rule.vowel) {
+      return phonemes;
+    }
+    const result = [...phonemes];
+    result[start] = rule.vowel;
+    return result;
+  }
+  return phonemes;
+}
+
+// ---------------------------------------------------------------------------
+// Pass 3: prefixes
+// ---------------------------------------------------------------------------
+
+/**
+ * re- before a consonant is /rɪ/ (remember, return); CMU also writes it with
+ * schwa. IY0 is left alone before a vowel (react, reality) where it is real.
+ */
+export function normalizeRePrefix(word: string, phonemes: string[]): string[] {
+  if (!word.startsWith('re') || phonemes[0] !== 'R') {
+    return phonemes;
+  }
+  const vowel = phonemes[1];
+  const next = phonemes[2];
+  if ((vowel !== 'AH0' && vowel !== 'IY0') || next === undefined || isVowel(next)) {
+    return phonemes;
+  }
+  const result = [...phonemes];
+  result[1] = 'IH0';
+  return result;
+}
+
+/** un-/up- words whose remainder is not a word of its own ("upon" is /əˈpɑn/). */
+const NOT_A_PREFIX = new Set(['upon', 'upholster', 'upholstered', 'upholstery', 'upholsterer']);
+
+/**
+ * un- and up- are /ʌn/ and /ʌp/ (STRUT) in dictionaries, secondary stressed,
+ * where CMU often writes schwa ("antil", "apset"). Only when what follows the
+ * prefix is itself a word, so "upon" and "upholstery" keep their schwa.
+ */
+export function normalizeUnUpPrefix(
+  word: string,
+  phonemes: string[],
+  isWord: (candidate: string) => boolean
+): string[] {
+  if (phonemes[0] !== 'AH0' || (phonemes[1] !== 'N' && phonemes[1] !== 'P')) {
+    return phonemes;
+  }
+  const prefix = phonemes[1] === 'N' ? 'un' : 'up';
+  if (!word.startsWith(prefix) || NOT_A_PREFIX.has(word) || !isWord(word.slice(2))) {
+    return phonemes;
+  }
+  return ['AH2', ...phonemes.slice(1)];
+}
+
+// ---------------------------------------------------------------------------
+// Pass 4: regular inflections inherit their stem
+// ---------------------------------------------------------------------------
+
+interface StemCandidate {
+  stem: string;
+  /** Phoneme tails the inflection may add after the stem. */
+  tails: readonly (readonly string[])[];
+}
+
+const S_TAILS = [['S'], ['Z'], ['IH0', 'Z'], ['AH0', 'Z']] as const;
+const D_TAILS = [['T'], ['D'], ['IH0', 'D'], ['AH0', 'D']] as const;
+const ING_TAILS = [
+  ['IH0', 'NG'],
+  ['IH2', 'NG'],
+  ['AH0', 'NG'],
+] as const;
+const LY_TAILS = [['L', 'IY0']] as const;
+const IZE_TAILS = [
+  ['AY2', 'Z'],
+  ['AY1', 'Z'],
+] as const;
+
+function stemCandidates(word: string): StemCandidate[] {
+  const out: StemCandidate[] = [];
+  const add = (stem: string, tails: StemCandidate['tails']): void => {
+    if (stem.length >= 2) {
+      out.push({ stem, tails });
+    }
+  };
+  const undoubled = (stem: string): string | undefined =>
+    stem.length > 2 && stem.at(-1) === stem.at(-2) ? stem.slice(0, -1) : undefined;
+  if (word.endsWith('ies')) {
+    add(word.slice(0, -3) + 'y', S_TAILS);
+  } else if (word.endsWith('es')) {
+    add(word.slice(0, -2), S_TAILS);
+    add(word.slice(0, -1), S_TAILS);
+  } else if (word.endsWith('s') && !word.endsWith('ss')) {
+    add(word.slice(0, -1), S_TAILS);
+  }
+  if (word.endsWith('ied')) {
+    add(word.slice(0, -3) + 'y', D_TAILS);
+  } else if (word.endsWith('ed')) {
+    const stem = word.slice(0, -2);
+    add(stem, D_TAILS);
+    add(stem + 'e', D_TAILS);
+    const single = undoubled(stem);
+    if (single !== undefined) {
+      add(single, D_TAILS);
+    }
+  }
+  if (word.endsWith('ing')) {
+    const stem = word.slice(0, -3);
+    add(stem, ING_TAILS);
+    add(stem + 'e', ING_TAILS);
+    const single = undoubled(stem);
+    if (single !== undefined) {
+      add(single, ING_TAILS);
+    }
+  }
+  if (word.endsWith('ize') || word.endsWith('ise')) {
+    add(word.slice(0, -3), IZE_TAILS);
+  }
+  if (word.endsWith('ly')) {
+    add(word.slice(0, -2), LY_TAILS);
+  }
+  return out;
+}
+
+/** Whether two phonemes differ only in ways CMU spells inconsistently. */
+function isNoise(a: string, b: string): boolean {
+  if (a === b) {
+    return true;
+  }
+  const baseA = base(a);
+  const baseB = base(b);
+  if (baseA === baseB) {
+    return isVowel(a); // stress digit only
+  }
+  return (baseA === 'AA' && baseB === 'AO') || (baseA === 'AO' && baseB === 'AA');
+}
+
+/**
+ * The inflected form `phonemes` rebuilt on `stemPhonemes`, or undefined when
+ * its head differs from the stem in more than CMU's inconsistencies. A real
+ * difference (says/say, dreamt/dream, uses/use) is left alone.
+ */
+function inheritHead(
+  phonemes: readonly string[],
+  stemPhonemes: readonly string[],
+  tails: StemCandidate['tails']
+): string[] | undefined {
+  for (const tail of tails) {
+    const headLength = phonemes.length - tail.length;
+    if (
+      headLength !== stemPhonemes.length ||
+      !tail.every((p, j) => phonemes[headLength + j] === p) ||
+      !stemPhonemes.every((p, j) => isNoise(phonemes[j]!, p))
+    ) {
+      continue;
+    }
+    return [...stemPhonemes.map((p, j) => keepStress(phonemes[j]!, p)), ...tail];
+  }
+  return undefined;
+}
+
+/**
+ * The stem's phoneme, except that a stress-only difference keeps the form's
+ * own digit ("absolute" and "absolutely" stress different syllables). AH is
+ * the exception: its stress digit is its quality (schwa or STRUT).
+ */
+function keepStress(own: string, stem: string): string {
+  return base(own) === base(stem) && base(own) !== 'AH' ? own : stem;
+}
+
+/**
+ * -s, -ed, -ing and -ly forms take their stem's pronunciation ("wanted" and
+ * "want", "sometimes" and "sometime", "falling" and "fall"), but only where
+ * the two differ by CMU's inconsistencies (AA/AO, schwa/STRUT, stress).
+ * Mutates `dict`; stems are settled before the forms built on them.
+ */
+export function inheritFromStems(dict: Record<string, string[]>): void {
+  const words = Object.keys(dict).sort((a, b) => a.length - b.length);
+  for (const word of words) {
+    for (const { stem, tails } of stemCandidates(word)) {
+      const stemPhonemes = Object.hasOwn(dict, stem) ? dict[stem] : undefined;
+      if (stemPhonemes === undefined) {
+        continue;
+      }
+      const inherited = inheritHead(dict[word]!, stemPhonemes, tails);
+      if (inherited !== undefined) {
+        dict[word] = inherited;
+        break;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Orchestration
+// ---------------------------------------------------------------------------
+
+/** N before K/G is the velar nasal NG ("think", "finger"). */
+export function normalizeVelarNasals(phonemes: string[]): string[] {
+  return phonemes.map((p, i) =>
+    p === 'N' && (phonemes[i + 1] === 'K' || phonemes[i + 1] === 'G') ? 'NG' : p
+  );
+}
+
+/**
+ * Picks each word's pronunciation from CMU's variants (the first by default)
+ * and applies every normalisation pass.
+ */
+export function normalizeDictionary(variants: PronunciationVariants): Record<string, string[]> {
+  const dict: Record<string, string[]> = {};
+  const isWord = (candidate: string): boolean => variants.has(candidate);
+  for (const [word, list] of variants) {
+    const all = list.map(normalizeVelarNasals);
+    let phonemes = all[0]!;
+    phonemes = normalizeLotThought(word, phonemes, all);
+    phonemes = normalizeInitialO(word, phonemes);
+    phonemes = normalizeEnding(word, phonemes);
+    phonemes = normalizeRePrefix(word, phonemes);
+    phonemes = normalizeUnUpPrefix(word, phonemes, isWord);
+    dict[word] = phonemes;
+  }
+  inheritFromStems(dict);
+  return dict;
+}

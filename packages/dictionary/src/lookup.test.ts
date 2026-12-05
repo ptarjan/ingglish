@@ -11,7 +11,7 @@ describe('lookupPronunciation', () => {
   });
 
   // Prototype safety is not observable through translate — keep direct test
-  it.each(['constructor', 'toString'])('is prototype-safe: "%s" returns null', (word) => {
+  it.each(['hasOwnProperty', 'toString'])('is prototype-safe: "%s" returns null', (word) => {
     expect(lookupPronunciation(word)).toBeNull();
   });
 });

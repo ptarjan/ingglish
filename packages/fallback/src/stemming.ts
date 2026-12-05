@@ -86,7 +86,7 @@ export const SUFFIX_PHONEMES: { phonemes: null | string[]; suffix: string }[] = 
   { phonemes: ['ZH', 'AH0', 'N'], suffix: 'sion' },
   { phonemes: ['N', 'AH0', 'S'], suffix: 'ness' },
   { phonemes: ['M', 'AH0', 'N', 'T'], suffix: 'ment' },
-  { phonemes: ['IH0', 'T', 'IY0'], suffix: 'ity' },
+  { phonemes: ['AH0', 'T', 'IY0'], suffix: 'ity' },
   { phonemes: ['ER0'], suffix: 'er' },
   { phonemes: ['ER0'], suffix: 'or' },
   { phonemes: ['IH0', 'S', 'T'], suffix: 'ist' },
@@ -104,7 +104,7 @@ export const SUFFIX_PHONEMES: { phonemes: null | string[]; suffix: string }[] = 
   { phonemes: ['IH0', 'K'], suffix: 'ic' },
 
   // Comparative/superlative
-  { phonemes: ['AH0', 'S', 'T'], suffix: 'est' },
+  { phonemes: ['IH0', 'S', 'T'], suffix: 'est' },
 
   // Additional suffixes
   { phonemes: ['AH0', 'L', 'IY0'], suffix: 'ally' },
@@ -117,8 +117,8 @@ export const SUFFIX_PHONEMES: { phonemes: null | string[]; suffix: string }[] = 
  * Common prefixes and their phonetic representations.
  */
 export const PREFIX_PHONEMES: { phonemes: string[]; prefix: string }[] = [
-  { phonemes: ['AH0', 'N'], prefix: 'un' },
-  { phonemes: ['R', 'IY0'], prefix: 're' },
+  { phonemes: ['AH2', 'N'], prefix: 'un' },
+  { phonemes: ['R', 'IH0'], prefix: 're' },
   { phonemes: ['P', 'R', 'IY0'], prefix: 'pre' },
   { phonemes: ['D', 'IH0', 'S'], prefix: 'dis' },
   { phonemes: ['M', 'IH0', 'S'], prefix: 'mis' },
@@ -166,8 +166,10 @@ export function matchStemming(word: string, lookup?: LookupFn): null | StemmingM
       const stem = lowerWord.slice(prefix.length);
       const baseArpabet = lookupFn(stem);
       if (baseArpabet) {
+        // re- is /rɪ/ before a consonant and /ri/ before a vowel (react, reenter).
+        const head = prefix === 're' && /\d$/.test(baseArpabet[0]!) ? ['R', 'IY0'] : prefixArpabet;
         return {
-          phonemes: [...prefixArpabet, ...baseArpabet],
+          phonemes: [...head, ...baseArpabet],
           prefix,
           stem,
         };

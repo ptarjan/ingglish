@@ -15,6 +15,7 @@ import { promisify } from 'util';
 import wordFrequencies from 'subtlex-word-frequencies';
 import { CUSTOM_PRONUNCIATIONS } from '../src/custom-words';
 import { scoreWordWithFrequency } from '../src/frequency';
+import { normalizeDictionary, type PronunciationVariants } from './normalize-pronunciations';
 
 const execFileAsync = promisify(execFile);
 
@@ -55,15 +56,16 @@ async function downloadDictionary(): Promise<string> {
   }
 }
 
-export function parseDictionary(text: string): CMUDictionary {
+/**
+ * Reads every pronunciation variant of every word, in file order.
+ */
+export function parseVariants(text: string): PronunciationVariants {
   console.log('Parsing dictionary...');
-  const dict: CMUDictionary = {};
-  const lines = text.split('\n');
-
+  const variants: PronunciationVariants = new Map();
   let parsed = 0;
   let skipped = 0;
 
-  for (const line of lines) {
+  for (const line of text.split('\n')) {
     // Skip empty lines and comments
     if (!line.trim() || line.startsWith(';;;')) {
       skipped++;
@@ -71,47 +73,38 @@ export function parseDictionary(text: string): CMUDictionary {
     }
 
     // Format: WORD  PHONEMES or WORD(n)  PHONEMES
-    // Single space separates word from phonemes in cmudict.dict
     const spaceIndex = line.indexOf(' ');
-    if (spaceIndex > 0) {
-      // Strip variant suffix e.g. AND(2) -> AND
-      const rawWord = line.slice(0, spaceIndex);
-      const word = rawWord.replace(/\(\d+\)$/, '');
-      // Strip inline "# ..." annotations (e.g. "AO1 L B ... # place, danish")
-      // so comment tokens don't end up as fake phonemes.
-      const rest = line.slice(spaceIndex + 1);
-      const hashIndex = rest.indexOf('#');
-      const phonemes = (hashIndex === -1 ? rest : rest.slice(0, hashIndex)).trim();
-      // Convert word to lowercase and pre-split phonemes into array
-      // For variant pronunciations, only keep the first (most common)
-      const key = word.toLowerCase();
-      if (key in dict) {
-        parsed++;
-        continue;
-      }
-      dict[key] = phonemes.split(' ');
-      parsed++;
-    } else {
+    if (spaceIndex <= 0) {
       skipped++;
+      continue;
     }
+    // Strip variant suffix e.g. AND(2) -> AND
+    const word = line.slice(0, spaceIndex).replace(/\(\d+\)$/, '').toLowerCase();
+    // Strip inline "# ..." annotations (e.g. "AO1 L B ... # place, danish")
+    // so comment tokens don't end up as fake phonemes.
+    const rest = line.slice(spaceIndex + 1);
+    const hashIndex = rest.indexOf('#');
+    const phonemes = (hashIndex === -1 ? rest : rest.slice(0, hashIndex)).trim().split(' ');
+    const list = variants.get(word);
+    if (list === undefined) {
+      variants.set(word, [phonemes]);
+    } else {
+      list.push(phonemes);
+    }
+    parsed++;
   }
 
   console.log(`Parsed: ${parsed}, Skipped: ${skipped}`);
+  return variants;
+}
 
-  // Pre-normalize velar nasals (N → NG before K/G) at build time
-  // so the runtime loader doesn't need to scan every phoneme array.
-  let normalized = 0;
-  for (const phonemes of Object.values(dict)) {
-    for (let i = 0; i < phonemes.length - 1; i++) {
-      if (phonemes[i] === 'N' && (phonemes[i + 1] === 'K' || phonemes[i + 1] === 'G')) {
-        phonemes[i] = 'NG';
-        normalized++;
-      }
-    }
-  }
-  console.log(`Normalized ${normalized} velar nasals`);
-
-  return dict;
+/**
+ * Parses CMU text into one pronunciation per word: the first variant, with
+ * velar nasals and the normalisation passes applied at build time so the
+ * runtime loader doesn't have to.
+ */
+export function parseDictionary(text: string): CMUDictionary {
+  return normalizeDictionary(parseVariants(text));
 }
 
 /**
