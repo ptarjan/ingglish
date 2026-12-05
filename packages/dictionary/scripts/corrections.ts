@@ -6,8 +6,8 @@
  * (normalize-pronunciations.ts) still run on top of them.
  *
  * The file is compiled from an AI read-through of the whole dictionary plus the
- * words corrected by hand. https://github.com/ptarjan/cmudict-corrected explains
- * how; don't edit it here.
+ * words corrected by hand; don't edit it here.
+ * https://github.com/ptarjan/cmudict-corrected/tree/main/method explains how.
  */
 
 import * as fs from 'fs/promises';
@@ -18,7 +18,7 @@ import type { PronunciationVariants } from './normalize-pronunciations';
 export interface Correction {
   /** Every pronunciation the word should have, the usual one first. */
   pronunciations: string[][];
-  /** How the mistake was found: "hand", "read-through", or both. */
+  /** How the mistake was found: "hand", "read-through", "second look", or several. */
   foundBy: string;
   /** What agreed with the fix: "hand", or the second reader and any dictionaries. */
   confirmedBy: string;

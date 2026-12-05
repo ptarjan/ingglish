@@ -1,44 +1,12 @@
 # cmudict-corrected
 
-A copy of the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (CMUdict) with some of its inconsistent pronunciations corrected.
+A copy of the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict) (CMUdict) with thousands of pronunciations corrected.
 
-CMUdict gives the pronunciation of about 126,000 English words. It was built up over many years, so the same sound is sometimes written differently from one word to the next: `sunday` ends in "day" but `monday` ends in "dee", and `mansion` has an "sh" where `mansions` has a "ch". This copy fixes cases like those and leaves everything else alone.
+CMUdict gives the pronunciation of about 126,000 English words and names. Some are wrong: `backstreet` has no R, and `endurance` is stressed on "en". Others are inconsistent: `mansion` has an "sh" where `mansions` has a "ch".
 
-It has the same {{words}} words as the original, in the same order and the same format. {{changedWords}} of them have different pronunciations.
+This copy has the same {{words}} words, in the same order and format. {{changedWords}} of them have different pronunciations. [`changes.tsv`](changes.tsv) lists each one with the reason.
 
 This is an independent project. It is not made, reviewed or endorsed by Carnegie Mellon University.
-
-## What was corrected
-
-| Correction | Words | Example | CMUdict | Here |
-| --- | ---: | --- | --- | --- |
-| Weak endings (-ed, -es, -est, -ist, -age, -ice, -it, -et, -ical, -ity, -ness, -less) get one vowel each | {{weak ending}} | `needed` | `N IY1 D AH0 D` | `N IY1 D IH0 D` |
-| The vowel of "caught" or the vowel of "cot", matching the spelling and related words | {{cot or caught}} | `falling` | `F AA1 L IH0 NG` | `F AO1 L IH0 NG` |
-| N before K or G inside a word is NG | {{n before k or g}} | `pancreas` | `P AE1 N K R IY0 AH0 S` | `P AE1 NG K R IY0 AH0 S` |
-| Words starting with re- that had the vowel of "about" | {{re- prefix}} | `recital` | `R AH0 S AY1 T AH0 L` | `R IH0 S AY1 T AH0 L` |
-| Days of the week end in "day" | {{weekday}} | `monday` | `M AH1 N D IY0` | `M AH1 N D EY2` |
-| Single words, found by AI models reading every word | {{read-through}} | `gibberish` | `G IH1 B ER0 IH0 SH` | `JH IH1 B ER0 IH0 SH` |
-| Single words, found in a second look at words other dictionaries disagree about | {{second look}} | | | |
-| Single words, corrected by hand | {{hand}} | `thyme` | `TH AY1 M` | `T AY1 M` |
-
-More single words:
-
-| Word | CMUdict | Here |
-| --- | --- | --- |
-| `forgings` | `F AO1 JH IH0 NG Z` | `F AO1 R JH IH0 NG Z` |
-| `valium` | `V EY1 L IY0 AH0 M` | `V AE1 L IY0 AH0 M` |
-| `touche` | `T UW1 SH` | `T UW0 SH EY1` |
-| `privatize` | `P R IH1 V AH0 T AY2 Z` | `P R AY1 V AH0 T AY2 Z` |
-
-[`changes.tsv`](changes.tsv) lists every word that differs, with the original pronunciations, the corrected ones and the reason.
-
-Some things to know:
-
-- Most of the changes are to weak endings. Both vowels are heard in American English, so the original was not wrong there, only inconsistent.
-- Many words have more than one pronunciation in CMUdict: `monday`, `monday(2)`. If the better one was already listed second, the two swap places and neither is lost.
-- The corrections follow General American, keeping "cot" and "caught" apart.
-- The rules mostly leave names as they were, because their spelling says little about how they are said. The single words include many names.
-- No words were added or removed, and mistakes remain.
 
 ## How to use it
 
@@ -48,7 +16,7 @@ Use [`cmudict.dict`](cmudict.dict) in place of the original file of the same nam
 curl -LO https://raw.githubusercontent.com/ptarjan/cmudict-corrected/main/cmudict.dict
 ```
 
-Each line is a word, a space, and its sounds in [ARPAbet](https://en.wikipedia.org/wiki/ARPABET). The digits mark stress: 1 is primary, 2 is secondary and 0 is none. A few lines end in a comment starting with `#`. To read it in Python:
+Each line is a word, a space, and its sounds in [ARPAbet](https://en.wikipedia.org/wiki/ARPABET). The digits mark stress: 1 is primary, 2 is secondary and 0 is none. A second pronunciation of `monday` is listed as `monday(2)`. A few lines end in a comment starting with `#`. To read it in Python:
 
 ```python
 import re
@@ -65,11 +33,45 @@ print(pronunciations["monday"][0])  # ['M', 'AH1', 'N', 'D', 'EY2']
 
 `cmudict.phones`, `cmudict.symbols` and `cmudict.vp` are unchanged from the original.
 
+## What was corrected
+
+| Reason in `changes.tsv` | What it means | Words | Example | CMUdict | Here |
+| --- | --- | ---: | --- | --- | --- |
+| `read-through` | AI models read every word | {{read-through}} | `endurance` | `EH1 N D ER0 AH0 N S` | `EH0 N D UH1 R AH0 N S` |
+| `second look` | AI models looked again at words other dictionaries disagree about | {{second look}} | `backstreet` | `B AE1 K S T IY2 T` | `B AE1 K S T R IY2 T` |
+| `hand` | Corrected by hand | {{hand}} | `thyme` | `TH AY1 M` | `T AY1 M` |
+| `weak ending` | Rule: endings such as -ed, -est and -ness get one vowel each | {{weak ending}} | `cheapest` | `CH IY1 P AH0 S T` | `CH IY1 P IH0 S T` |
+| `n before k or g` | Rule: N before K or G inside a word is NG | {{n before k or g}} | `pancreas` | `P AE1 N K R IY0 AH0 S` | `P AE1 NG K R IY0 AH0 S` |
+| `cot or caught` | Rule: the vowel of "cot" or of "caught", whichever fits the spelling | {{cot or caught}} | `falling` | `F AA1 L IH0 NG` | `F AO1 L IH0 NG` |
+| `re- prefix` | Rule: re- has the vowel of "it", not of "about" | {{re- prefix}} | `recital` | `R AH0 S AY1 T AH0 L` | `R IH0 S AY1 T AH0 L` |
+| `weekday` | Rule: days of the week end in "day" | {{weekday}} | `monday` | `M AH1 N D IY0` first | `M AH1 N D EY2` first |
+
+A few words have more than one reason and are counted under each.
+
+## How the fixes were made
+
+1. **Rules** made CMUdict consistent, and some words were fixed by hand.
+2. **A first AI reader** (Claude Opus) read every word and proposed fixes from what it knows, without looking anything up.
+3. **A second AI reader** (Claude Fable) compared the old and new pronunciations without being told which was which.
+4. **A fixed rule** accepted a fix or not. A wrong pronunciation is replaced only if the second reader said the new one alone is right and none of four other dictionaries has the old one. If both are said, the new one goes first only if more of those dictionaries have it than have the old one, and the old one is kept.
+5. **A second look** repeated steps 2 to 4 for words left alone although the other dictionaries disagree with them.
+
+[`method/`](method/README.md) explains every step exactly. It has the AI instructions, the scripts, how accuracy was measured, and the [proposed fixes that were not accepted](method/not-accepted.tsv).
+
+## Limits
+
+- **Some fixes are wrong.** Of 148 replacements from the read-through that could be checked, 130 were right and 10 were closer than before. For the other 8 the evidence was mixed or matched neither, and none was clearly worse. The fixes of the second look and the rules were not measured this way.
+- **Mistakes remain.** Of 60 clear mistakes picked out of a sample beforehand, 51 have been changed.
+- **Rare names are the least certain.** Few dictionaries have them, and families say the same name differently.
+- **Rule fixes are mostly a matter of consistency.** Both vowels of `cheapest` are heard, so CMUdict was not wrong there.
+- **The accent is General American**, with "cot" and "caught" kept apart.
+- **Line numbers differ.** No words were added or removed, but alternate pronunciations were: there are {{entries}} lines, where CMUdict has {{upstreamEntries}}.
+
 ## Found a wrong word?
 
 [Open an issue](https://github.com/ptarjan/cmudict-corrected/issues/new) with the word and how it should sound. A link to a dictionary entry helps.
 
-Please don't edit `cmudict.dict` by hand, because it is generated. The corrections are part of [Ingglish](https://github.com/ptarjan/ingglish), which spells English the way it sounds, and [this script](https://github.com/ptarjan/ingglish/blob/main/packages/dictionary/scripts/export-cmudict.ts) applies them to CMUdict. This copy was made from CMUdict commit [`{{commit}}`](https://github.com/cmusphinx/cmudict/commit/{{commit}}).
+Please don't edit `cmudict.dict`, `changes.tsv` or this page by hand, because they are generated. The corrections are part of [Ingglish](https://github.com/ptarjan/ingglish), which spells English the way it sounds, and [this script](https://github.com/ptarjan/ingglish/blob/main/packages/dictionary/scripts/export-cmudict.ts) applies them to CMUdict. This copy was made from CMUdict commit [`{{commit}}`](https://github.com/cmusphinx/cmudict/commit/{{commit}}).
 
 ## Credit and licence
 

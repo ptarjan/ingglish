@@ -5,7 +5,8 @@
  *   npx tsx --conditions=source packages/dictionary/scripts/export-cmudict.ts <checkout of that repo>
  *
  * Downloads upstream, applies the corrections that hold for any user of the
- * dictionary, and writes every published file. Commit and push the result there.
+ * dictionary, and writes every published file except method/, which explains how
+ * the corrections were made and is kept only there. Commit and push the result there.
  *
  * The corrections are the ones Ingglish uses: the rules in normalize-pronunciations.ts
  * and the words in corrections.tsv, whose pronunciations are final. What only serves
