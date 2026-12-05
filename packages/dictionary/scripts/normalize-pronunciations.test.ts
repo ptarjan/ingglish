@@ -9,6 +9,7 @@ import {
   normalizeRePrefix,
   normalizeUnUpPrefix,
   normalizeVelarNasals,
+  normalizeWeekday,
   type PronunciationVariants,
 } from './normalize-pronunciations';
 
@@ -36,6 +37,8 @@ describe('normalizeLotThought', () => {
     ['hostage', 'HH AA1 S T IH0 JH', [], 'HH AA1 S T IH0 JH'],
     ['bother', 'B AA1 DH ER0', [], 'B AA1 DH ER0'],
     ['bureaus', 'B Y AA1 R OW0 Z', ['B Y AO1 R OW0 Z'], 'B Y AA1 R OW0 Z'],
+    ['portmanteau', 'P AO1 R T M AA0 N T OW2', [], 'P AO1 R T M AA0 N T OW2'],
+    ['laughingstock', 'L AE1 F IH0 NG S T AA2 K', [], 'L AE1 F IH0 NG S T AA2 K'],
     // AA before R is "ar"
     ['starred', 'S T AA1 R D', ['S T AO1 R D'], 'S T AA1 R D'],
     ['all', 'AO1 L', [], 'AO1 L'],
@@ -72,7 +75,11 @@ describe('normalizeEnding', () => {
   it.each([
     ['needed', 'N IY1 D AH0 D', 'N IY1 D IH0 D'],
     ['wanted', 'W AA1 N T IH0 D', 'W AA1 N T IH0 D'],
+    ['subpoenaed', 'S AH0 P IY1 N AH0 D', 'S AH0 P IY1 N AH0 D'],
     ['boxes', 'B AA1 K S AH0 Z', 'B AA1 K S IH0 Z'],
+    ["fish's", 'F IH1 SH AH0 Z', 'F IH1 SH IH0 Z'],
+    ['pizzas', 'P IY1 T S AH0 Z', 'P IY1 T S AH0 Z'], // "pizza" + /z/
+    ["pizza's", 'P IY1 T S AH0 Z', 'P IY1 T S AH0 Z'],
     ['biggest', 'B IH1 G AH0 S T', 'B IH1 G IH0 S T'],
     ['artist', 'AA1 R T AH0 S T', 'AA1 R T IH0 S T'],
     ['village', 'V IH1 L AH0 JH', 'V IH1 L IH0 JH'],
@@ -148,11 +155,26 @@ describe('normalizeUnUpPrefix', () => {
   });
 });
 
+describe('normalizeWeekday', () => {
+  it.each([
+    ['monday', 'M AH1 N D IY0', 'M AH1 N D EY2'],
+    ["friday's", 'F R AY1 D IY0 Z', 'F R AY1 D EY2 Z'],
+    ['sundays', 'S AH1 N D EY2 Z', 'S AH1 N D EY2 Z'],
+    ['sandy', 'S AE1 N D IY0', 'S AE1 N D IY0'],
+  ])('%s', (word, phonemes, expected) => {
+    expect(normalizeWeekday(word, p(phonemes))).toEqual(p(expected));
+  });
+});
+
 describe('normalizeVelarNasals', () => {
   it.each([
     ['TH IH1 N K', 'TH IH1 NG K'],
     ['F IH1 N G ER0', 'F IH1 NG G ER0'],
     ['T EH1 N', 'T EH1 N'],
+    ['S AO1 N G B UH2 K', 'S AO1 NG B UH2 K'],
+    ['AE1 N G L OW0', 'AE1 NG G L OW0'],
+    ['S IH1 N G', 'S IH1 NG'],
+    ['B IH1 G B ER0 D', 'B IH1 G B ER0 D'],
   ])('%s', (phonemes, expected) => {
     expect(normalizeVelarNasals(p(phonemes))).toEqual(p(expected));
   });

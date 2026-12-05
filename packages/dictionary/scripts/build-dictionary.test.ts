@@ -42,7 +42,7 @@ describe('parseDictionary', () => {
     const text = 'think TH IH1 N K\nsing S IH1 N G\n';
     const dict = parseDictionary(text);
     expect(dict['think']).toEqual(['TH', 'IH1', 'NG', 'K']);
-    expect(dict['sing']).toEqual(['S', 'IH1', 'NG', 'G']);
+    expect(dict['sing']).toEqual(['S', 'IH1', 'NG']);
   });
 
   it('does not normalize N when not followed by K or G', () => {

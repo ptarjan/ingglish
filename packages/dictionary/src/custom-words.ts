@@ -55,9 +55,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   conscientiously: ['K', 'AA2', 'N', 'SH', 'IY0', 'EH1', 'N', 'SH', 'AH0', 'S', 'L', 'IY0'], // /ˌkɑnʃiˈɛnʃəsli/ — CMU has /tʃ/
   contravention: ['K', 'AA2', 'N', 'T', 'R', 'AH0', 'V', 'EH1', 'N', 'SH', 'AH0', 'N'], // /ˌkɑntrəˈvɛnʃən/ — CMU has /tʃ/
   convulsant: ['K', 'AH0', 'N', 'V', 'AH1', 'L', 'S', 'AH0', 'N', 'T'], // /kənˈvʌlsənt/ — CMU missing /n/
-  // Inconsistent vowel in derived form
-  coughed: ['K', 'AA1', 'F', 'T'], // /kɑft/ — CMU has /ɔ/ (AO), should match cough's /ɑ/ (AA)
-  coughs: ['K', 'AA1', 'F', 'S'], // /kɑfs/ — CMU has /ɔ/ (AO), should match cough's /ɑ/ (AA)
   cuckoo: ['K', 'UW1', 'K', 'UW0'], // /ˈkuku/ — CMU has /ʌ/ for first vowel
   // Wrong vowel
   dedicate: ['D', 'EH1', 'D', 'IH0', 'K', 'EY2', 'T'], // /ˈdɛdɪˌkeɪt/ — CMU has /ə/ for /ɪ/
@@ -65,6 +62,7 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   dedication: ['D', 'EH2', 'D', 'IH0', 'K', 'EY1', 'SH', 'AH0', 'N'], // /ˌdɛdɪˈkeɪʃən/ — CMU has /ə/ for /ɪ/
   // Wrong consonant in derived form
   deliciously: ['D', 'IH0', 'L', 'IH1', 'SH', 'AH0', 'S', 'L', 'IY0'], // /dɪˈlɪʃəsli/ — CMU has /ʃ/ for final /s/
+  dengue: ['D', 'EH1', 'NG', 'G', 'IY0'], // /ˈdɛŋɡi/ — CMU missing final vowel
   derivational: ['D', 'EH2', 'R', 'IH0', 'V', 'EY1', 'SH', 'AH0', 'N', 'AH0', 'L'], // /ˌdɛrɪˈveɪʃənəl/ — G2P gives /aɪ/ for first vowel
   // Website/tech terms missing from CMU
   digraph: ['D', 'AY1', 'G', 'R', 'AE2', 'F'], // /ˈdaɪˌɡræf/ — G2P gives short /ɪ/
@@ -113,8 +111,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   // Missing phoneme
   forgings: ['F', 'AO1', 'R', 'JH', 'IH0', 'NG', 'Z'], // /ˈfɔrdʒɪŋz/ — CMU missing /r/
   fraudulently: ['F', 'R', 'AO1', 'JH', 'AH0', 'L', 'AH0', 'N', 'T', 'L', 'IY0'], // /ˈfrɔdʒələntli/ — CMU has /d/
-  // Days of the week: CMU v1 has /i/ but standard AmE uses /eɪ/
-  friday: ['F', 'R', 'AY1', 'D', 'EY2'], // /ˈfraɪˌdeɪ/
   gestalt: ['G', 'AH0', 'SH', 'T', 'AA1', 'L', 'T'], // /ɡəˈʃtɑlt/
   github: ['G', 'IH1', 'T', 'HH', 'AH1', 'B'], // /ˈɡɪtˌhʌb/
 
@@ -148,7 +144,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   // ---------------------------------------------------------------------------
 
   matured: ['M', 'AH0', 'CH', 'UH1', 'R', 'D'], // /məˈtʃʊrd/ — CMU has /tj/ (British), should match mature's /tʃ/
-  monday: ['M', 'AH1', 'N', 'D', 'EY2'], // /ˈmʌnˌdeɪ/
   navbar: ['N', 'AE1', 'V', 'B', 'AA2', 'R'], // /ˈnævˌbɑr/ — "navigation bar"; G2P gives /ɚ/ for second vowel
   negligee: ['N', 'EH1', 'G', 'L', 'AH0', 'ZH', 'EY2'], // /ˈnɛɡləˌʒeɪ/
 
@@ -205,7 +200,7 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   revaluations: ['R', 'IY0', 'V', 'AE2', 'L', 'Y', 'UW0', 'EY1', 'SH', 'AH0', 'N', 'Z'], // /riˌvæljueɪʃənz/ — CMU has extra /ɪ/
   roommate: ['R', 'UW1', 'M', 'M', 'EY2', 'T'], // /ˈrumˌmeɪt/ — CMU missing geminate /mm/
   roommates: ['R', 'UW1', 'M', 'M', 'EY2', 'T', 'S'], // /ˈrumˌmeɪts/ — CMU missing geminate /mm/
-  saturday: ['S', 'AE1', 'T', 'ER0', 'D', 'EY2'], // /ˈsætɝˌdeɪ/
+  sometimes: ['S', 'AH1', 'M', 'T', 'AY2', 'M', 'Z'], // /ˈsʌmˌtaɪmz/ — CMU has /ə/ for /ʌ/
   soupcon: ['S', 'UW0', 'P', 'S', 'AA1', 'N'], // /supˈsɑn/
   streatham: ['S', 'T', 'R', 'EH1', 'T', 'AH0', 'M'], // /ˈstrɛtəm/
   syllabification: ['S', 'IH0', 'L', 'AE1', 'B', 'IH0', 'F', 'IH0', 'K', 'EY2', 'SH', 'AH0', 'N'], // /sɪˌlæbɪfɪˈkeɪʃən/ — G2P drops /b/
@@ -219,10 +214,9 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   thyme: ['T', 'AY1', 'M'], // /taɪm/ — CMU has /θ/, but h is silent
   touche: ['T', 'UW0', 'SH', 'EY1'], // /tuˈʃeɪ/ — CMU missing final syllable
   transliteration: ['T', 'R', 'AE2', 'N', 'Z', 'L', 'IH0', 'T', 'ER0', 'EY1', 'SH', 'AH0', 'N'], // /ˌtrænzlɪtəˈreɪʃən/
-  tuesday: ['T', 'UW1', 'Z', 'D', 'EY2'], // /ˈtuzˌdeɪ/
   tuition: ['T', 'UW0', 'IH1', 'SH', 'AH0', 'N'], // /tuˈɪʃən/ — CMU has /tju/
 
-  unknowns: ['AH0', 'N', 'N', 'OW1', 'N', 'Z'], // /ənˈnoʊnz/ — CMU missing second /n/
+  unknowns: ['AH2', 'N', 'N', 'OW1', 'N', 'Z'], // /ˌʌnˈnoʊnz/ — CMU missing second /n/
   use: ['Y', 'UW1', 'Z'], // /juːz/ — CMU default is noun /juːs/
   valium: ['V', 'AE1', 'L', 'IY0', 'AH0', 'M'], // /ˈvæliəm/ — CMU has /eɪ/ for /æ/
   velar: ['V', 'IY1', 'L', 'ER0'], // /ˈviːlɚ/ — G2P gives short /ɛ/ for first vowel
@@ -231,8 +225,8 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   vlog: ['V', 'L', 'AO1', 'G'], // /vlɔɡ/
   // Abbreviations
   vs: ['V', 'ER1', 'S', 'AH0', 'S'], // /ˈvɝsəs/
+  wanted: ['W', 'AA1', 'N', 'T', 'IH0', 'D'], // /ˈwɑntɪd/ — CMU has /ɔ/, should match want's /ɑ/
   webpack: ['W', 'EH1', 'B', 'P', 'AE1', 'K'], // /ˈwɛbˌpæk/
-  wednesday: ['W', 'EH1', 'N', 'Z', 'D', 'EY2'], // /ˈwɛnzˌdeɪ/
   'well-doer': ['W', 'EH1', 'L', 'D', 'UW1', 'ER0'], // /ˈwɛlˌduɝ/ — CMU has 1-syllable doer
   wind: ['W', 'IH1', 'N', 'D'], // /wɪnd/ — CMU default is verb /waɪnd/
   withdrawals: ['W', 'IH0', 'DH', 'D', 'R', 'AO1', 'AH0', 'L', 'Z'], // /wɪðˈdrɔəlz/ — CMU has /θ/

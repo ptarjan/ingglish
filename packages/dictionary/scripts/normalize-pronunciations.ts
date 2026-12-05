@@ -42,8 +42,8 @@ const THOUGHT_SPELLING = /au(?!r)|aw|augh|ough|alk|all(?![aoy])/;
 
 const THOUGHT_START = new RegExp('^(?:' + THOUGHT_SPELLING.source + ')');
 
-/** Words whose "au" is not the vowel ("bureau" is /bjʊroʊ/). */
-const NOT_THOUGHT = /bureau/;
+/** Words whose "au" is not the vowel ("bureau", "portmanteau", "laughingstock"). */
+const NOT_THOUGHT = /eau|laugh/;
 
 /**
  * Spellings (off, oss, ost, og, oft, ough) where dictionaries differ word by
@@ -179,8 +179,15 @@ const isConsonant = (phoneme: string): boolean => !isVowel(phoneme);
  * -ness, -less (where CMU is already near-unanimous).
  */
 const ENDING_RULES: readonly EndingRule[] = [
-  { spelling: /ed$/, pattern: ['W', 'D'], after: isConsonant, vowel: 'IH0' },
-  { spelling: /s$/, pattern: ['W', 'Z'], after: (p) => SIBILANTS.has(p), vowel: 'IH0' },
+  // Not after "a": "subpoenaed" is "subpoena" plus /d/.
+  { spelling: /(?<!a)ed$/, pattern: ['W', 'D'], after: isConsonant, vowel: 'IH0' },
+  // Not after "a" or "u": "pizzas" is "pizza" plus /z/.
+  {
+    spelling: /(?<!u|a['h]?)s$/,
+    pattern: ['W', 'Z'],
+    after: (p) => SIBILANTS.has(p),
+    vowel: 'IH0',
+  },
   { spelling: /est$/, pattern: ['W', 'S', 'T'], after: isConsonant, vowel: 'IH0' },
   { spelling: /ist$/, pattern: ['W', 'S', 'T'], after: isConsonant, vowel: 'IH0' },
   { spelling: /ge$/, pattern: ['W', 'JH'], after: isConsonant, vowel: 'IH0' },
@@ -285,6 +292,16 @@ export function normalizeInitialSchwaR(word: string, phonemes: string[]): string
     return phonemes;
   }
   return ['AH0', 'R', ...phonemes.slice(1)];
+}
+
+const WEEKDAY = /^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:'?s)?$/;
+
+/**
+ * Weekdays end in /deɪ/. CMU lists "-dee" first for some of them ("monday")
+ * and not for others ("sunday").
+ */
+export function normalizeWeekday(word: string, phonemes: string[]): string[] {
+  return WEEKDAY.test(word) ? phonemes.map((p) => (p.startsWith('IY') ? 'EY2' : p)) : phonemes;
 }
 
 // ---------------------------------------------------------------------------
@@ -429,11 +446,25 @@ export function inheritFromStems(dict: Record<string, string[]>): void {
 // Orchestration
 // ---------------------------------------------------------------------------
 
-/** N before K/G is the velar nasal NG ("think", "finger"). */
+/** Phonemes that can follow the G of "finger", "angry", "single", "language". */
+const followsSpokenG = (next: string | undefined): boolean =>
+  isVowel(next) || /^[LRWY]$/.test(next ?? '');
+
+/**
+ * N before K/G is the velar nasal NG ("think", "finger"). Before another
+ * consonant or at the end, the G is only the letter of "ng" ("songbook", "sing").
+ */
 export function normalizeVelarNasals(phonemes: string[]): string[] {
-  return phonemes.map((p, i) =>
-    p === 'N' && (phonemes[i + 1] === 'K' || phonemes[i + 1] === 'G') ? 'NG' : p
-  );
+  const result: string[] = [];
+  for (const [i, phoneme] of phonemes.entries()) {
+    const next = phonemes[i + 1];
+    if (phoneme === 'N' && (next === 'K' || next === 'G')) {
+      result.push('NG');
+    } else if (phoneme !== 'G' || phonemes[i - 1] !== 'N' || followsSpokenG(next)) {
+      result.push(phoneme);
+    }
+  }
+  return result;
 }
 
 /**
@@ -452,6 +483,7 @@ export function normalizeDictionary(variants: PronunciationVariants): Record<str
     phonemes = normalizeRePrefix(word, phonemes);
     phonemes = normalizeInitialSchwaR(word, phonemes);
     phonemes = normalizeUnUpPrefix(word, phonemes, isWord);
+    phonemes = normalizeWeekday(word, phonemes);
     dict[word] = phonemes;
   }
   inheritFromStems(dict);
