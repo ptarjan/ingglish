@@ -189,7 +189,7 @@ A diphthong is a vowel that glides from one sound to another, as in "my" (from "
 - **ii**, the first replacement for ai: "fiit" (fight) looked like "feet". It scores −25 /M: it makes no English word identical, and it breaks a few, such as Shanghai.
 - **ei**, as German writes it (Stein, Einstein). It makes 372 more dictionary words identical, more than any other spelling tested for this vowel. Weighted by frequency it scores −4 /M: the gains are almost all rare German surnames, it breaks words such as Shanghai and Saigon, and English usually reads ei as the vowel of "vein" or "receive".
 
-**History:** ai → ii → ie → ai. ii lasted a day, until "fiit" read as "feet"; ie went back to ai the same day, because other languages use ai and it shows the glide. The dates are in [Spelling History](spelling-iteration.md).
+**History:** ai → ii → ie → ai. ii lasted a day, until "fiit" read as "feet"; ie went back to ai the same day, because other languages use ai and it shows the glide.
 
 **Examples:**
 - my → mai
@@ -263,13 +263,7 @@ Spelling STRUT as uh was one move in a three-step chain. Each vowel took the spe
 - FOOT (book): oo → u, which freed oo
 - GOOSE (too): uu → oo, and uu was dropped
 
-**Before:** but → "but", book → "book", too → "tuu".
-
-**After:**
-- but → buht
-- book → buk
-- too → too
-- food → food
+So "but", "book" and "too", once spelled but, book and tuu, are spelled buht, buk and too.
 
 The chain removed uu, which English never uses; gave FOOT the letter most languages use; and gave GOOSE its usual English spelling. It was also the most expensive change in identical words. The old three spellings would make 22.3K /M more text identical than the chosen ones do, because just, but, up, good and look would match English, while too, room, soon and food, which match with the chosen spellings, count for less. The dictionary would have 10,228 identical words in place of 9,427. The change was made for readability and precedent, not for identical words.
 
@@ -279,31 +273,21 @@ When a vowel comes before R, the two often blend into one sound, an [r-colored v
 
 The table names each vowel by its sound name; NURSE is the vowel of "her". More examples: car → kar, there → dhair, carrot → karrat, fear → feer, turn → tern, cure → kyur.
 
-| Vowel + R | Spelling | English | Ingglish | What the plain vowel + r would give |
-|-----------|----------|---------|----------|-------------------------------------|
-| LOT + R | ar | star | star | "or", the same as store |
-| THOUGHT + R | or | store | stor | "awr" (stawr), awkward |
-| DRESS + R | air | care | kair | "er", the same as her |
-| TRAP + R | arr | arrow | arroh | "ar", the same as star |
-| KIT + R | eer | beard | beerd | "ir": beard → "bird" |
-| NURSE | er | bird | berd | no clash; it is one sound |
-| FOOT + R | ur | tour | tur | "ur", the same spelling |
-| STRUT + R | uhr | curry | kuhree | "ur", the same as tour |
-| schwa + R | ar | around | around | none: the same spelling as star, resolved when reading back |
+| Vowel + R | Spelling | English | Ingglish | Without the rule |
+|-----------|----------|---------|----------|------------------|
+| LOT + R | ar | star | star | "or", the same as store: 388 more collisions ("far" and "for", "farmer" and "former") |
+| THOUGHT + R | or | store | stor | "awr" (stawr): no new collisions, but −11.2K /M, because for, or and morning would stop matching English |
+| DRESS + R | air | care | kair | "er", the same as her: 158 more collisions ("hair" and "her", "where" and "were") |
+| TRAP + R | arr | arrow | arroh | "ar", the same as star: 41 more collisions ("barrow" and "borrow") |
+| KIT + R | eer | beard | beerd | "ir": 29 fewer collisions, but "beard" would be spelled bird and "beer" bir |
+| NURSE | er | bird | berd | not a rule: one sound with its own spelling |
+| FOOT + R | ur | tour | tur | no change: u + r is already ur |
+| STRUT + R | uhr | curry | kuhree | no change: uh + r is already uhr |
+| schwa + R | ar | around | around | no change: a + r is already ar, the spelling of star |
 
-The NURSE vowel of "her" and "bird" is its own sound, not a vowel followed by R, so it takes the plain er. The FOOT and STRUT rows are just the vowel's usual spelling followed by r. Unstressed schwa before R is spelled ar: the a that schwa always gets, then r ("around", "arrive" → araiv, "mozzarella" → motsarela). It shares the spelling with star; the reverse translator offers both readings, star first. CMU transcribes the schwa + R of "around" as a rhotic vowel, so the dictionary build rewrites a word-initial ER0 before a stressed vowel, in a word spelled with a leading a, to schwa + R. Words like "correct", "operation" and "forever" keep their er.
+The last column is each rule removed on its own. Removing them all at once raises the collision count from 18,965 to 19,091 and costs 14.8K /M. The eer rule is the one kept for reading and not for the count: it adds collisions, because ee followed by r also gives eer, but without it "beard" would be spelled like a real English word with a different sound. The FOOT and STRUT rows are listed so that the R spellings stay in place if either vowel's spelling changes.
 
-**Why each exists.** Measured one rule at a time, removing the rule for:
-
-- **ar** would add 388 collisions: "star" and "store", "farmer" and "former", "far" and "for".
-- **air** would add 158: "hair" and "her", "where" and "were", "fair" and "fur".
-- **arr** would add 41, such as "barrow" and "borrow".
-- **or** would add none, but it would cost 11.2K /M: for, or and morning would stop matching English, and "store" would be "stawr".
-- **eer** would remove 29, because eer is also what ee followed by r gives. It exists for reading: without it "beard" would be spelled "bird", a real English word with a different sound, and "beer" would be "bir".
-- **uhr** changes nothing if removed, because uh + r is already uhr. Spelling it ur, like FOOT + R, would merge one pair of rare names.
-- **ur** changes nothing either, because u + r is already ur. It is listed so that the rule stays in place if the FOOT spelling ever changes.
-
-Removing every rule at once raises the collision count from 18,965 to 19,091 and costs 14.8K /M.
+The NURSE vowel of "her" and "bird" is its own sound, not a vowel followed by R, so it takes the plain er. Unstressed schwa before R is the a that schwa always gets, then r ("arrive" → araiv, "mozzarella" → motsarela). It shares its spelling with star; the reverse translator offers both readings, star first. CMU transcribes the schwa + R of "around" as a rhotic vowel, so the dictionary build rewrites a word-initial ER0 before a stressed vowel, in a word spelled with a leading a, to schwa + R. Words like "correct", "operation" and "forever" keep their er.
 
 **History:** ar, or, air and aar (for TRAP + R) came first, and aar became arr the same day: "aaroh" (arrow) looked strange, and English already doubles the consonant after a short vowel (carrot, barrel). eer followed, because "beard" was being spelled "bird". The STRUT + R rule came with the schwa change, spelled ur at first. After the [chain shift](#the-three-vowel-chain-shift) it became uhr, and FOOT + R took ur.
 
@@ -315,20 +299,12 @@ Suppose each vowel were spelled everywhere the way it is spelled before R: a for
 
 ## Still Open: Unstressed Vowels
 
-The schwa split worked because English speakers hear unstressed schwa and stressed STRUT as different sounds. Other vowels also sound different when unstressed. The vowel at the end of "happy" is shorter than the vowel of "see", and the first vowel of "hotel" is lighter than the vowel of "go". The search tested a separate unstressed spelling for all 15 vowels. The strongest candidates:
-
-| Unstressed vowel | Spelling | Candidate | Effect on identical text | Top gains |
-|------------------|----------|-----------|--------------------------|-----------|
-| FLEECE (happy) | ee | `y` | +2.5K /M | every, party, story, body |
-| FLEECE (happy) | ee | `e` | +1.0K /M | maybe, pretend, pretending |
-| GOAT (hotel) | oh | `o` | +239 /M | hotel, motel, November |
+The schwa split worked because English speakers hear unstressed schwa and stressed STRUT as different sounds. Other vowels also sound different when unstressed. The vowel at the end of "happy" is shorter than the vowel of "see", and the first vowel of "hotel" is lighter than the vowel of "go". The search tested a separate unstressed spelling for all 15 vowels. Two candidates stand out: y for the unstressed FLEECE of "happy" (+2.5K /M, from every, party, story and body) and o for the unstressed GOAT of "hotel" (+239 /M). The full table is in [Unstressed Vowels](metrics.md#unstressed-vowels).
 
 Unstressed FLEECE as y follows how English already spells the end of "happy", "body" and "city", but it brings back the problem that ruled out y for PRICE: a y before a vowel reads as the consonant of "yes". "Area" would become "airya". The change lowers the collision count by 198 overall, but it also creates 25 new collisions of this kind: the name "Gillian" would be spelled jilyan, the same as "jillion".
 
-Three questions remain before any of these changes:
+Three questions remain before either change:
 
 1. Do English speakers hear the unstressed vowel as a different sound, as clearly as schwa differs from STRUT? Or is it just a quieter version of the same vowel?
 2. Does each extra stress rule make Ingglish harder to learn? Every one is a rule a reader can't see, because Ingglish marks no stress.
 3. Will readers say the new spellings correctly? y at the end of a word and o in an unstressed syllable are how English already spells these sounds, which is promising.
-
-The full candidate table is in [Unstressed Vowels](metrics.md#unstressed-vowels).
