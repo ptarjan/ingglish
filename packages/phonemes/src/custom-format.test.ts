@@ -48,6 +48,14 @@ describe('createCustomConverter', () => {
       [[['AH1', 'R'], 'ar']],
     ],
     [
+      'schwa + R is ar, stressed AH + R is uhr',
+      { phonemeMap: {}, rColoredPrefixes: {} },
+      [
+        [['AH0', 'R', 'AW1', 'N', 'D'], 'around'],
+        [['K', 'AH1', 'R', 'IY0'], 'kuhree'],
+      ],
+    ],
+    [
       'explicit rColoredPrefixes wins over auto-derived',
       { phonemeMap: { AA: 'ah' }, rColoredPrefixes: { AA: 'x' } },
       [[['S', 'T', 'AA1', 'R'], 'stxr']],

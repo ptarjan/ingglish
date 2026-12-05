@@ -81,7 +81,7 @@ These are rare, and mostly in compounds and names.
 
 "aw" is the vowel in "law", but it also appears where schwa meets a W sound: "usual" → **yoozhawal**, "actual" → **akchawal**.
 
-The other spellings for vowels before R, "ur" (tour → **tur**) and "uhr" (curry → **kuhree**), add no ambiguity: "u" and "uh" each spell only one sound.
+The other spellings for vowels before R, "ur" (tour → **tur**) and "uhr" (curry → **kuhree**), add no ambiguity: "u" and "uh" each spell only one sound. Unstressed schwa before R is spelled "ar", the same as star, so "ar" can be read two ways.
 
 ## How English Compares
 

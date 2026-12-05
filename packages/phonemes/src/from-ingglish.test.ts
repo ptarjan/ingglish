@@ -125,6 +125,18 @@ describe('expandArpabetAlternatives', () => {
   });
 });
 
+describe('"ar" is AA+R or schwa+R', () => {
+  it('parses ar as AA+R first', () => {
+    expect(ingglishToArpabet('star')).toEqual(['S', 'T', 'AA', 'R']);
+  });
+
+  it('offers AH+R as an alternative, after AA+R', () => {
+    const results = expandArpabetAlternatives(['AA', 'R', 'AW', 'N', 'D']);
+    expect(results[0]).toEqual(['AA', 'R', 'AW', 'N', 'D']);
+    expect(results).toContainEqual(['AH', 'R', 'AW', 'N', 'D']);
+  });
+});
+
 describe('ingglishToArpabet', () => {
   it('skips unknown characters like digits and symbols', () => {
     // Digits and symbols should be skipped (line 143)

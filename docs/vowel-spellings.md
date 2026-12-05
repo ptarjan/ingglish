@@ -298,9 +298,10 @@ There are eight vowel+R spellings in all. The table names each vowel by its soun
 | KIT + R | eer | beard | beerd | "ir": beard → "bird" |
 | NURSE | er | bird | berd | no clash; it is one sound |
 | FOOT + R | ur | tour | tur | "ur", the same spelling |
-| STRUT + R | uhr | curry | kuhree | without the rule, an unstressed AH before R would be "ar" |
+| STRUT + R | uhr | curry | kuhree | "ur", the same as tour |
+| schwa + R | ar | around | around | none: the same spelling as star, resolved when reading back |
 
-The NURSE vowel of "her" and "bird" is its own sound, not a vowel followed by R, so it takes the plain er. The last two rows are just the vowel's usual spelling followed by r. The STRUT rule still matters for an unstressed AH before R, which would otherwise be spelled ar like schwa: "mozzarella" is motsuhrela.
+The NURSE vowel of "her" and "bird" is its own sound, not a vowel followed by R, so it takes the plain er. The last two rows are just the vowel's usual spelling followed by r. Unstressed schwa before R is spelled ar: the a that schwa always gets, then r ("around", "arrive" → araiv, "mozzarella" → motsarela). It shares the spelling with star; the reverse translator offers both readings, star first. CMU transcribes the schwa + R of "around" as a rhotic vowel, so the dictionary build rewrites a word-initial ER0 before a stressed vowel, in a word spelled with a leading a, to schwa + R. Words like "correct", "operation" and "forever" keep their er.
 
 **Why each exists.** Without these spellings, the plain vowel mappings would give confusing or colliding results. With them:
 
@@ -315,7 +316,7 @@ Measured one rule at a time against the current system, removing the rule for:
 - **ar** would add 390 collisions: "star" and "store", "farmer" and "former", "far" and "for".
 - **air** would add 160: "hair" and "her", "where" and "were", "fair" and "fur".
 - **arr** would add 40, such as "barrow" and "borrow".
-- **uhr** would add 4, all rare words and names.
+- **uhr** only spells the stressed vowel of "cup" before r, so it affects a few rare words and names.
 - **or** and **eer** would add none. They exist for reading, not collisions: without eer, "beard" would be spelled "bird", a real English word with a different sound, and "beer" would be "bir". Without or, "store" would be "stawr".
 - **ur** changes nothing today, because u + r is already ur. It is listed so that the rule stays in place if the FOOT spelling ever changes.
 

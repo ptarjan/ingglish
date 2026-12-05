@@ -140,6 +140,13 @@ export const vowelGroups: SoundGroup[] = [
         phoneme: 'AH+R',
       },
       {
+        examples: '**ar**ound (around), **ar**rive (araiv), h**urr**ay (haray)',
+        ingglishOverride: 'ar',
+        ipaOverride: 'əɹ',
+        note: 'same as a + r, and the same spelling as star',
+        phoneme: 'AH0+R',
+      },
+      {
         examples:
           'h**er** (her), s**ir** (ser), h**ear**d (herd), t**ur**n (tern), doct**or** (dokter), b**ir**d (berd), popul**ar** (popyaler)',
         phoneme: 'ER',

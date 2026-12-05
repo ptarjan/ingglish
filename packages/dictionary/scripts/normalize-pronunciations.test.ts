@@ -5,6 +5,7 @@ import {
   normalizeEnding,
   normalizeInitialO,
   normalizeLotThought,
+  normalizeInitialSchwaR,
   normalizeRePrefix,
   normalizeUnUpPrefix,
   normalizeVelarNasals,
@@ -111,6 +112,25 @@ describe('normalizeRePrefix', () => {
   });
 });
 
+describe('normalizeInitialSchwaR', () => {
+  it.each([
+    ['around', 'ER0 AW1 N D', 'AH0 R AW1 N D'],
+    ['arrive', 'ER0 AY1 V', 'AH0 R AY1 V'],
+    ['arrest', 'ER0 EH1 S T', 'AH0 R EH1 S T'],
+    ['aroused', 'ER0 AW1 Z D', 'AH0 R AW1 Z D'],
+    ['arrange', 'ER0 EY1 N JH', 'AH0 R EY1 N JH'],
+    ['correct', 'K ER0 EH1 K T', 'K ER0 EH1 K T'], // not word-initial
+    ['operation', 'AA2 P ER0 EY1 SH AH0 N', 'AA2 P ER0 EY1 SH AH0 N'],
+    ['forever', 'F ER0 EH1 V ER0', 'F ER0 EH1 V ER0'],
+    ['erupt', 'ER0 AH1 P T', 'ER0 AH1 P T'], // not spelled with a leading a
+    ['aright', 'ER0 IH0 T', 'ER0 IH0 T'], // next vowel unstressed
+    ['aerate', 'ER0 R', 'ER0 R'], // no vowel follows
+    ['arc', 'AA1 R K', 'AA1 R K'],
+  ])('%s', (word, phonemes, expected) => {
+    expect(normalizeInitialSchwaR(word, p(phonemes))).toEqual(p(expected));
+  });
+});
+
 describe('normalizeUnUpPrefix', () => {
   const words = new Set(['happy', 'set', 'holstery']);
   const isWord = (w: string): boolean => words.has(w);
@@ -203,11 +223,13 @@ describe('normalizeDictionary', () => {
       ['wanted', [p('W AA1 N T AH0 D')]],
       ['happy', [p('HH AE1 P IY0')]],
       ['unhappy', [p('AH0 N HH AE1 P IY0')]],
+      ['around', [p('ER0 AW1 N D')]],
     ]);
     const dict = normalizeDictionary(variants);
     expect(dict['read']).toEqual(p('R IY1 D'));
     expect(dict['think']).toEqual(p('TH IH1 NG K'));
     expect(dict['wanted']).toEqual(p('W AO1 N T IH0 D'));
+    expect(dict['around']).toEqual(p('AH0 R AW1 N D'));
     expect(dict['unhappy']).toEqual(p('AH2 N HH AE1 P IY0'));
   });
 });

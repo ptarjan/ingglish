@@ -7,6 +7,8 @@
  * 3. Is intuitive for English readers
  */
 
+import { stripStress } from './arpabet';
+
 /**
  * ARPAbet vowels to Ingglish spellings.
  *
@@ -112,8 +114,21 @@ export const R_COLORED_VOWELS: { arpabet: string; prefix: string }[] = [
   { arpabet: 'AE', prefix: 'ar' }, // arrow, barrow, carrot → 'arr'
   { arpabet: 'IH', prefix: 'ee' }, // beer, beard, fear → 'eer'
   { arpabet: 'UH', prefix: 'u' }, // tour, cure, pure → 'ur' (CURE vowel, experimentable)
-  { arpabet: 'AH', prefix: 'uh' }, // curry, burroughs → 'uhr' (AH=uh, prevents AH0+R collision with 'ar')
+  { arpabet: 'AH', prefix: 'uh' }, // curry, burroughs → 'uhr' (stressed /ʌ/ + R)
+  { arpabet: 'AH0', prefix: 'a' }, // around, arrive (schwa + R) → 'ar', same as AA+R
 ];
+
+/**
+ * The R-colored prefix for a phoneme, or undefined. An entry keyed by the
+ * exact phoneme with its stress digit (AH0) wins over one keyed by the base
+ * (AH), so unstressed schwa + R is 'ar' while AH1/AH2 + R stay 'uhr'.
+ */
+export function rColoredPrefix(
+  map: ReadonlyMap<string, string>,
+  phoneme: string
+): string | undefined {
+  return map.get(phoneme) ?? map.get(stripStress(phoneme));
+}
 
 /**
  * Forward lookup: ARPAbet vowel → Ingglish prefix (before 'r').
@@ -124,19 +139,21 @@ export const R_COLORED_FORWARD = new Map<string, string>(
 );
 
 /**
- * Reverse lookup: full Ingglish spelling → [ARPAbet vowel, 'R'].
+ * Reverse lookup: full Ingglish spelling → [ARPAbet vowel, 'R'] (the first entry
+ * listed for a spelling; AH0 shares 'ar' with AA, which comes first).
  * Split by length for efficient prefix matching in ingglishToArpabet().
  */
-export const R_COLORED_REVERSE_3CHAR: Record<string, [string, string]> = Object.fromEntries(
-  R_COLORED_VOWELS.filter(({ prefix }) => prefix.length === 2).map(({ arpabet, prefix }) => [
-    prefix + 'r',
-    [arpabet, 'R'],
-  ])
-);
+function reverseByPrefixLength(length: number): Record<string, [string, string]> {
+  const result: Record<string, [string, string]> = {};
+  for (const { arpabet, prefix } of R_COLORED_VOWELS) {
+    // The first vowel listed for a spelling wins; stress digits are dropped.
+    result[prefix + 'r'] ??= [arpabet.replace(/\d$/, ''), 'R'];
+  }
+  return Object.fromEntries(
+    Object.entries(result).filter(([spelling]) => spelling.length === length + 1)
+  );
+}
 
-export const R_COLORED_REVERSE_2CHAR: Record<string, [string, string]> = Object.fromEntries(
-  R_COLORED_VOWELS.filter(({ prefix }) => prefix.length === 1).map(({ arpabet, prefix }) => [
-    prefix + 'r',
-    [arpabet, 'R'],
-  ])
-);
+export const R_COLORED_REVERSE_3CHAR = reverseByPrefixLength(2);
+
+export const R_COLORED_REVERSE_2CHAR = reverseByPrefixLength(1);

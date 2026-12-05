@@ -3,7 +3,7 @@
  *
  * Ingglish promises one spelling per sound, but CMU transcribes the same
  * sound different ways from word to word (AH0 vs IH0 in the same ending,
- * AA vs AO in the same spelling).
+ * AA vs AO in the same spelling, ER0 where the dictionary means schwa + R).
  * These passes repair that at the source, so no per-word entry is needed in
  * custom-words.ts.
  *
@@ -266,6 +266,27 @@ export function normalizeUnUpPrefix(
   return ['AH2', ...phonemes.slice(1)];
 }
 
+/**
+ * Word-initial ER0 directly before a stressed vowel, in a word spelled with a
+ * leading "a", is schwa + R ("around", "arrive", "arrest", "arrange"): the R
+ * starts the next syllable. CMU writes it as the rhotic vowel, which Ingglish
+ * spells "er" ("eround"), while "about" (AH0 B) is "abowt". Only word-initial:
+ * "correct", "operation" and "forever" keep their ER0.
+ */
+export function normalizeInitialSchwaR(word: string, phonemes: string[]): string[] {
+  const next = phonemes[1];
+  if (
+    phonemes[0] !== 'ER0' ||
+    !word.startsWith('a') ||
+    next === undefined ||
+    !isVowel(next) ||
+    next.endsWith('0')
+  ) {
+    return phonemes;
+  }
+  return ['AH0', 'R', ...phonemes.slice(1)];
+}
+
 // ---------------------------------------------------------------------------
 // Pass 4: regular inflections inherit their stem
 // ---------------------------------------------------------------------------
@@ -429,6 +450,7 @@ export function normalizeDictionary(variants: PronunciationVariants): Record<str
     phonemes = normalizeInitialO(word, phonemes);
     phonemes = normalizeEnding(word, phonemes);
     phonemes = normalizeRePrefix(word, phonemes);
+    phonemes = normalizeInitialSchwaR(word, phonemes);
     phonemes = normalizeUnUpPrefix(word, phonemes, isWord);
     dict[word] = phonemes;
   }

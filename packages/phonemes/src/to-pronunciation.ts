@@ -8,7 +8,7 @@
 
 import { getStress, isVowel, stripStress } from './arpabet';
 import { registerFormat } from './format-registry';
-import { R_COLORED_FORWARD } from './ingglish-maps';
+import { R_COLORED_FORWARD, rColoredPrefix } from './ingglish-maps';
 import { findOnsetStart } from './phonotactics';
 import { INGGLISH_FULL_MAP } from './to-ingglish';
 
@@ -108,8 +108,7 @@ function syllableToSpelling(phonemes: string[]): string {
     const phoneme = phonemes[i]!;
     // R-colored vowel check: only if next phoneme is R
     if (i + 1 < phonemes.length && phonemes[i + 1] === 'R') {
-      const base = stripStress(phoneme);
-      const rPrefix = R_COLORED_FORWARD.get(base);
+      const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
       if (rPrefix !== undefined) {
         result += rPrefix;
         continue;

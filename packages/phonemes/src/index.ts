@@ -37,7 +37,7 @@ export {
 export { expandArpabetAlternatives, ingglishToArpabet } from './from-ingglish';
 
 // Conversion maps
-export { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from './ingglish-maps';
+export { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from './ingglish-maps';
 
 // Custom format builder
 export { createCustomConverter } from './custom-format';

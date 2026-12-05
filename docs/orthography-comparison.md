@@ -399,12 +399,12 @@ In each table below, the "naive" row shows what you would get by writing the ord
 
 | Language | Spelling | Example |
 |----------|----------|---------|
-| **Ingglish** | **uhr** | kuhree, huhray, bainuhreez |
+| **Ingglish** | **uhr** | kuhree |
 | English | urr, ur, ar | curry, hurray, binaries |
 
 **Notes:**
 - Stressed, this is the vowel of "cup" (written 'uh') before an r, so the ordinary rule gives 'uhr'
-- The same sound unstressed is schwa, which Ingglish usually writes 'a'. By that rule schwa + /r/ would be 'ar', which already spells /ɑɹ/ (star). Ingglish uses 'uhr' for both, so "binaries" is bainuhreez.
+- The same sound unstressed is schwa, which Ingglish writes 'a', so schwa + /r/ is 'ar' ("binaries" is bainareez, "around" is around). That is also the spelling of /ɑɹ/ (star); the reverse translator offers both readings.
 
 ## Consonants
 

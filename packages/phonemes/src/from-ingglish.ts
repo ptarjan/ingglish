@@ -43,6 +43,8 @@ const ARPABET_ALTERNATIVES: Record<string, string[][]> = {
  * - AO+AE → AH+W+AH: a schwa+glide junction like "-awal" in "usual"
  *   (Y UW ZH AH0 W AH0 L) renders "...zhawal", which greedily parses as
  *   AO ("aw") + AE ("a").
+ * - AA+R → AH+R: the spelling "ar" covers both AA+R (star) and schwa + R
+ *   (around, arrive); the parser defaults to AA+R.
  * - EH+R → AY+R: the spelling "air" covers both EH+R (chair) and AY+R
  *   (admire, expire, esquire); the parser defaults to EH+R.
  * - IH+R → IY+R: the spelling "eer" covers both IH+R (beer) and IY+R
@@ -51,6 +53,7 @@ const ARPABET_ALTERNATIVES: Record<string, string[][]> = {
  */
 const ARPABET_SEQUENCE_ALTERNATIVES: { from: string[]; to: string[] }[] = [
   { from: ['AO', 'AE'], to: ['AH', 'W', 'AH'] },
+  { from: ['AA', 'R'], to: ['AH', 'R'] }, // "ar" is also schwa + R (around, arrive)
   { from: ['EH', 'R'], to: ['AY', 'R'] },
   { from: ['IH', 'R'], to: ['IY', 'R'] },
 ];

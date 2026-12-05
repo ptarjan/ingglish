@@ -98,7 +98,8 @@ A vowel followed by R takes a special spelling. ER, the vowel in "bird", is a si
 | AE + R | arr | æɹ | **arr**ow, b**arr**ow, c**arr**ot | Cat vowel + R |
 | IH + R | eer | ɪɹ | b**eer**, b**ear**d, f**ear** | [NEAR vowel](https://en.wikipedia.org/wiki/English_phonology#NEAR) (bit vowel + R) |
 | UH + R | ur | ʊɹ | t**our**, c**ure**, p**ure** | Book vowel + R (tour → tur) |
-| AH + R | uhr | ʌɹ | c**urr**y, h**urr**ay, **Ar**abia | But vowel + R, stressed or not (curry → kuhree) |
+| AH + R | uhr | ʌɹ | c**urr**y | Stressed cup vowel + R (curry → kuhree) |
+| AH0 + R | ar | əɹ | **ar**ound, **ar**rive, h**urr**ay | Schwa + R, unstressed (around → around, arrive → araiv) |
 | ER | er | ɝ | b**ir**d, h**er**, t**ur**n | Standalone r-colored vowel |
 
 The rule applies only when R comes right after the vowel in the pronunciation. Anywhere else, AA, AO, EH, AE, IH, UH and AH keep their regular spellings (o, aw, e, a, i, u, and uh or a). Why each R spelling exists, and the collisions it prevents, is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
@@ -131,7 +132,7 @@ ARPAbet marks stress on each vowel:
 - **2** = secondary stress
 
 ### Ingglish Output
-Ingglish spellings carry no stress marks, and stress changes the spelling of only one vowel: unstressed AH0 becomes 'a', while stressed AH1/AH2 become 'uh'. Before R, AH is 'uh' at any stress ("curry" → "kuhree"), so it never collides with the 'ar' of AA+R. Every other phoneme is spelled the same at any stress level.
+Ingglish spellings carry no stress marks, and stress changes the spelling of only one vowel: unstressed AH0 becomes 'a', while stressed AH1/AH2 become 'uh'. Before R, stressed AH is 'uhr' ("curry" → "kuhree") and unstressed AH0 is 'ar' ("around" → "around"), the same spelling as AA+R (star), which the reverse translator reads both ways. Every other phoneme is spelled the same at any stress level.
 
 ### IPA Output
 IPA output keeps stress, using the standard IPA stress marks:

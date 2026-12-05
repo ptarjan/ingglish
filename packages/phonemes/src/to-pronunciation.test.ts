@@ -10,6 +10,7 @@ describe('pronunciation format', () => {
     ['chaos', 'KAY-os'],
     ['string', 'STRING'],
     ['star', 'STAR'],
+    ['around', 'a-ROUND'],
   ])('translates %s → %s', (word, expected) => {
     expect(translateSync(word, { format: 'pronunciation' })).toBe(expected);
   });

@@ -8,7 +8,7 @@
 
 import { stripStress } from './arpabet';
 import { registerFormat, getFormatHandler } from './format-registry';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from './ingglish-maps';
+import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from './ingglish-maps';
 import type { OutputFormat } from './types';
 
 /**
@@ -56,7 +56,7 @@ export function convertArpabet(
 
     // R-colored vowel check: only if next phoneme is R
     if (i + 1 < len && arpabet[i + 1] === 'R') {
-      const rPrefix = rColoredMap.get(base);
+      const rPrefix = rColoredPrefix(rColoredMap, phoneme);
       if (rPrefix !== undefined) {
         result += rPrefix; // R will add 'r' next iteration
         continue;
@@ -126,8 +126,7 @@ export function arpabetToIngglish(arpabet: string[]): string {
     const phoneme = arpabet[i]!;
     // R-colored vowel check: only if next phoneme is R
     if (i + 1 < len && arpabet[i + 1] === 'R') {
-      const base = stripStress(phoneme);
-      const rPrefix = R_COLORED_FORWARD.get(base);
+      const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
       if (rPrefix !== undefined) {
         result += rPrefix;
         continue;

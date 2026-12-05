@@ -75,13 +75,25 @@ describe('phoneme-map', () => {
     });
   });
 
+  describe('schwa + R', () => {
+    it.each([
+      [['AH0', 'R', 'AW1', 'N', 'D'], 'around'],
+      [['AH0', 'R', 'AY1', 'V'], 'araiv'],
+      [['K', 'AH1', 'R', 'IY0'], 'kuhree'], // stressed AH + R stays uhr
+      [['B', 'AH2', 'R', 'OW0'], 'buhroh'],
+      [['S', 'T', 'AA1', 'R'], 'star'],
+    ])('%j → %s', (arpabet, expected) => {
+      expect(arpabetToIngglish(arpabet)).toBe(expected);
+    });
+  });
+
   describe('arpabetToIngglish', () => {
     it('should insert hyphen to break 3+ identical consecutive letters', () => {
       // IY+EH = "ee"+"e" → "ee-e" (not "eee")
       expect(arpabetToIngglish(['K', 'IY1', 'EH'])).toBe('kee-e');
       // Full word: Romanian "copilărie" /ko.pi.ləˈri.e/
       expect(arpabetToIngglish(['K', 'OW', 'P', 'IY', 'L', 'AH0', 'R', 'IY1', 'EH'])).toBe(
-        'kohpeeluhree-e'
+        'kohpeelaree-e'
       );
       // UW+UH = "oo"+"u" is fine (no triple), should not get a hyphen
       expect(arpabetToIngglish(['K', 'UW1', 'UH'])).toBe('koou');
