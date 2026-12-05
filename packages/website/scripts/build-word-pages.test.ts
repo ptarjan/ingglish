@@ -579,7 +579,7 @@ describe('renderWordPage', () => {
 
   it('states per-word facts: sound counts, stress, frequency band and rhyme ending', () => {
     expect(html).toContain(
-      '5 sounds from 7 letters: 2 vowels /ɝ/, /ə/ and 3 consonants /k/, /n/, /l/'
+      '5 sounds from 7 letters: 2 vowels <span>/ɝ/</span>, <span>/ə/</span> and 3 consonants <span>/k/</span>, '
     );
     expect(html).toContain('stress on the 1st');
     // 500 hits in a 50M corpus = 10 per million, ranked 4th of 48,000

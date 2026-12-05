@@ -35,7 +35,7 @@ describe('siteUrl', () => {
 // indexing it. Ban the literal form at the source rather than re-discovering it
 // in Search Console three months later.
 const SOURCE_DIRS = ['src', 'scripts'];
-const SKIP_FILES = new Set(['crawlable-urls.test.ts']);
+const SKIP_FILES = new Set(['check-links.test.ts', 'crawlable-urls.test.ts']);
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];

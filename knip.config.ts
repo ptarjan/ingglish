@@ -31,7 +31,7 @@ const config: KnipConfig = {
       entry: ['src/**/*.bench.ts'],
     },
     'packages/website': {
-      entry: ['e2e/**/*.ts', 'scripts/**/*.{js,ts}'],
+      entry: ['e2e/**/*.ts', 'public/*.js', 'scripts/**/*.{js,ts}'],
     },
   },
   ignore: [
