@@ -1,10 +1,10 @@
 # How to Read English: Spelling-to-Sound Rules
 
-You see a word on the page. How do you know what it sounds like? This guide goes from letters to sounds: it covers every major letter pattern in English, what sound each one makes, and how many words it affects.
+You see a word on the page. How do you know what it sounds like? This guide goes from letters to sounds: it covers every major letter pattern in English, what sound each one makes, and how many words contain it.
 
 For the other direction (you know the word and want to spell it), see [How to Spell English Sounds](english-spelling-choices.md).
 
-The rules here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts come from an analysis of 126,000 words in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict).
+The rules here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
 
 Sounds are written between slashes in the International Phonetic Alphabet, so /ʃ/ is the "sh" sound. Each section gives example words, so you can hear the sound without knowing the symbol.
 
@@ -55,7 +55,7 @@ A digraph is two letters that spell one sound. The consonant digraphs are among 
 
 ### NG as in "sing"
 
-**ng** says /ŋ/, the sound at the end of "sing". It is the second most common digraph pattern.
+**ng** says /ŋ/, the sound at the end of "sing". About one dictionary word in fifteen contains it.
 
 **Examples:** *sing, long, thing, ring, young, strong, among, running, morning, nothing, something, everything*
 
@@ -121,7 +121,7 @@ A vowel team is two vowel letters that spell one vowel sound. The classroom rhym
 
 ### EA as in "eat"
 
-**ea** most often says /iː/: *eat, read, speak, clean, team, sea, lead, meat, dream, heat, leave, please, reason, teach, reach, stream*
+**ea** most often says /iː/: *eat, speak, clean, team, sea, meat, dream, heat, leave, please, reason, teach, reach, stream*
 
 **It also often says /ɛ/** (short e): *head, bread, dead, health, weather, heavy, ready, spread, thread, breath, sweat, death, measure, treasure, pleasant*
 
@@ -252,7 +252,7 @@ An r-colored vowel (also called "r-controlled" or "bossy r") is a vowel whose so
 
 ### ER as in "her"
 
-**er** is the most common spelling pattern in the dictionary. It says /ɜːr/.
+**er** is the most common letter pattern in this guide: one dictionary word in six contains it. It says /ɜːr/.
 
 **Examples:** *her, water, teacher, under, never, after, over, other, number, better, mother, father, together, remember, different*
 
@@ -278,7 +278,7 @@ In unstressed syllables it weakens to /ər/: *doctor, color, favor, factor, auth
 
 **ur** also sounds the same as **er** and **ir**: *burn, turn, nurse, church, hurt, occur, return, purpose, further, surface, during, Saturday*
 
-**er**, **ir**, and **ur** all spell the same sound, /ɜːr/. Together they appear in over 27,000 words (21.5% of the dictionary). When reading, you pronounce all three the same way; the hard part is knowing which one to write.
+**er**, **ir**, and **ur** all spell the same sound, /ɜːr/. At least one of them appears in 26,686 words (21.2% of the dictionary). When reading, you pronounce all three the same way; the hard part is knowing which one to write.
 
 ## Soft C and Soft G
 
@@ -308,19 +308,19 @@ Before **e**, **i**, or **y**, **g** *often* says /dʒ/ instead of its usual /g/
 
 A doubled consonant is pronounced as one consonant. The doubling tells you the vowel before it is *short*.
 
-| Doubled | Count | Examples |
+| Doubled | Words | Examples |
 |---------|------:|----------|
 | **ll** | 6,886 | *all, well, ball, small, still, bell, fill, pull, full, call, tell, kill* |
 | **ss** | 3,526 | *class, less, miss, cross, dress, loss, press, mass, stress, pass, assess* |
 | **tt** | 3,117 | *better, little, matter, letter, button, attention, pattern, bottom, kitten* |
 | **rr** | 2,043 | *current, correct, error, mirror, sorry, arrive, arrange, borrow, carry, worry* |
 | **nn** | 2,024 | *dinner, connect, announce, innocent, beginning, running, funny, channel, manner* |
-| **pp** | 1,570 | *happen, support, opportunity, appear, apple, happy, supply, suppose, upper* |
-| **ff** | 1,225 | *offer, effect, different, office, effort, coffee, difficult, staff, afford* |
-| **mm** | 1,226 | *common, community, comment, commercial, committee, command, recommend, summer* |
-| **cc** | 1,082 | *accept, according, account, accident, success, access, occasion, occur* |
+| **ff** | 1,487 | *offer, effect, different, office, effort, coffee, difficult, staff, afford* |
+| **pp** | 1,275 | *happen, support, opportunity, appear, apple, happy, supply, suppose, upper* |
+| **mm** | 1,058 | *common, community, comment, commercial, committee, command, recommend, summer* |
+| **cc** | 960 | *accept, according, account, accident, success, access, occasion, occur* |
+| **gg** | 673 | *suggest, biggest, egg, struggle, aggressive, trigger, exaggerate, stagger* |
 | **dd** | 634 | *add, address, middle, sudden, hidden, addition, odd, wedding, ladder, buddy* |
-| **gg** | 723 | *suggest, biggest, egg, struggle, aggressive, trigger, exaggerate, stagger* |
 | **bb** | 517 | *rabbit, rubber, cabbage, ribbon, hobby, abbey, bubble, robber, stubborn* |
 | **zz** | 330 | *jazz, buzz, puzzle, pizza, fizz, fuzzy, drizzle, blizzard, muzzle, nozzle* |
 
@@ -403,7 +403,7 @@ Always /ləs/: *homeless, careless, endless, useless, breathless, countless, fea
 
 Always /əs/: *famous, dangerous, various, serious, previous, obvious, enormous, curious, nervous, precious, religious, generous, mysterious, conscious*
 
-### -ENCE / -ANCE (combined ~1,200 words)
+### -ENCE / -ANCE
 
 Both say /əns/: *experience, difference, confidence, audience, evidence, importance, distance, performance, appearance, insurance, balance, substance*
 
@@ -441,7 +441,7 @@ After a vowel, **gh** is almost always silent. The vowel letters before it decid
 | /aʊ/ | *bough, plough, drought* |
 | /ɒf/ or /ɔːf/ | *cough, trough* |
 
-Few words use **ough**: 220 in the dictionary, and fewer than 30 in common use. But some of them are very common words, so this small set accounts for much of English spelling's bad reputation.
+Few words contain **ough**: 220 in the dictionary, many of them surnames and place names. But some of the rest are very common words, so this small set accounts for much of English spelling's bad reputation.
 
 ## Other Consonant Rules
 
@@ -471,7 +471,7 @@ Besides the digraphs covered above, English has several other silent-letter patt
 | **ps** (start of a word) | p | *psychology, psalm, pseudo, psyche, psychiatry* |
 | **pn** (start of a word) | p | *pneumonia, pneumatic* |
 
-### S between Vowels = /z/ (thousands of words)
+### S between Vowels = /z/
 
 Between two vowels, **s** often says /z/: *music, reason, present, visit, prison, poison, season, pleasant, cousin, thousand, result, design, resign, resist*
 
@@ -525,15 +525,15 @@ In an unstressed syllable, any vowel letter can weaken to /ə/, called schwa: a 
 
 ## Summary Table: English Spelling Rules Ranked by Impact
 
-A word can match several rules, so the percentages overlap and add up to more than 100%.
+Each row counts the dictionary words whose spelling contains the pattern. A word can contain several, so the percentages overlap.
 
-| Rank | Rule | Words affected | % of dictionary |
+| Rank | Rule | Words with the pattern | % of dictionary |
 |------|------|---------------:|----------------:|
-| 1 | [ER/IR/UR as in "her"](#er-as-in-her) | 27,108 | 21.5% |
-| 2 | [Doubled consonants](#the-short-vowel-signal) | ~20,000 | ~16% |
+| 1 | [ER/IR/UR as in "her"](#er-as-in-her) | 26,686 | 21.2% |
+| 2 | [Doubled consonants](#the-short-vowel-signal) | 23,380 | 18.5% |
 | 3 | [AR as in "car"](#ar-as-in-car) | 10,342 | 8.2% |
 | 4 | [NG as in "sing"](#ng-as-in-sing) | 8,268 | 6.6% |
-| 5 | [OR as in "for"](#or-as-in-for) | 7,587 | 6.0% |
+| 5 | [OR as in "for"](#or-as-in-for) | 7,588 | 6.0% |
 | 6 | [Silent E makes vowel long](#magic-e-vowel-consonant-e) | 7,411 | 5.9% |
 | 7 | [CH as in "church"](#ch-as-in-church) | 6,578 | 5.2% |
 | 8 | [Soft G before E/I/Y](#soft-g-g-before-e-i-or-y) | 6,195 | 4.9% |
@@ -546,24 +546,24 @@ A word can match several rules, so the percentages overlap and add up to more th
 | 15 | [SH as in "ship"](#sh-as-in-ship) | 3,531 | 2.8% |
 | 16 | [OU as in "out"](#ou-as-in-out) | 3,511 | 2.8% |
 | 17 | [TH as in "think"](#th-as-in-think-and-the) | 3,457 | 2.7% |
-| 18 | [AU/AW as in "cause"](#au-and-aw-as-in-cause-and-law) | 3,060 | 2.4% |
+| 18 | [AU/AW as in "cause"](#au-and-aw-as-in-cause-and-law) | 3,182 | 2.5% |
 | 19 | [EE as in "see"](#ee-as-in-see) | 2,523 | 2.0% |
-| 20 | [AI as in "rain"](#ai-as-in-rain) | 2,324+ | 1.8%+ |
+| 20 | [AI as in "rain"](#ai-as-in-rain) | 2,324 | 1.8% |
 
-These 20 rules cover the pronunciation of the great majority of English words. The remaining patterns (OO, OW, OI/OY, PH, QU, EI/EY, and others) cover fewer words, but are just as reliable within their range.
+Seven dictionary words in ten (71.7%) contain at least one of these 20 patterns. The remaining patterns (OO, OW, OI/OY, PH, QU, EI/EY, and others) cover fewer words, but are just as reliable within their range.
 
 ## Why English Spelling Seems Harder Than It Is
 
 English spelling's reputation for chaos has four main causes:
 
-1. **The exceptions are common words.** The most frequent words in English (*the, have, said, come, some, done, one, two, once, been, does*) are unusually irregular. They appear in almost every sentence, so irregularity *feels* everywhere even though it is statistically rare.
+1. **The exceptions are common words.** The most frequent words in English (*the, have, said, come, some, done, one, two, once, been, does*) are unusually irregular. They appear in almost every sentence, so irregularity *feels* everywhere even though most of the vocabulary follows the rules.
 
 2. **Several systems coexist.** English borrows from Germanic, French, Latin, and Greek, and each brings its own spelling conventions. *school* follows Greek rules (ch = /k/), *machine* follows French rules (ch = /ʃ/), and *church* follows native English rules (ch = /tʃ/). Each system is reliable on its own terms; the hard part is knowing which one a word belongs to.
 
-3. **A few famous troublemakers.** A handful of truly unpredictable patterns (*ough*, *ow*, some *ea* words) are cited again and again as proof that the whole system is broken. In fact they cover a few hundred words out of 126,000.
+3. **A few famous troublemakers.** A handful of truly unpredictable patterns (*ough*, *ow*, some *ea* words) are cited again and again as proof that the whole system is broken. The worst of them, *ough*, appears in 220 of the dictionary's 126,000 words.
 
 4. **Spellings frozen in time.** Words like *knight*, *write*, *know*, and *lamb* keep letters that were once pronounced. The pronunciation changed; the spelling didn't. At least these silent letters are consistent: *kn* is always /n/, *wr* is always /r/, and *mb* at the end of a word always drops the b.
 
-The data tells a different story from the folklore: English spelling is roughly 85% predictable from rules. The other 15% includes true irregularities, but also patterns you can predict from a word's origin. A French word with **ch** almost always says /ʃ/; a Greek word with **ch** almost always says /k/.
+Measurement tells a different story from the folklore. A 1966 study by Hanna and colleagues, as summarized by [Louisa Moats](https://www.readingrockets.org/topics/early-literacy-development/articles/how-spelling-supports-reading), found that half of English words can be spelled correctly from sound-to-letter rules alone and another 34% with a single error, so 84% are mostly predictable. Only 4% were truly irregular. Much of the rest can be predicted from a word's origin. A French word with **ch** almost always says /ʃ/; a Greek word with **ch** almost always says /k/.
 
 For a system with none of these complications, see [Ingglish](/), a respelling of English where every letter always makes the same sound.

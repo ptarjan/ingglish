@@ -6,7 +6,7 @@ English often has several ways to spell the same sound. The choice isn't random.
 
 For the other direction (you see a word and want to pronounce it), see [How to Read English](english-spelling-rules.md).
 
-The patterns here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts come from 126,000 words in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict).
+The patterns here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
 
 Sounds are written between slashes in the International Phonetic Alphabet, so /ʃ/ is the "sh" sound. Every sound comes with example words, so you don't need to know the symbols.
 
@@ -29,7 +29,7 @@ This is the easiest vowel to spell. The only real difficulty is telling it apart
 | **e** | Almost always | *bed, red, get, set, left, best, help, next, step, well, check* |
 | **ea** | Some common words | *head, bread, dead, health, weather, heavy, ready, spread, thread, breath* |
 
-**When to use ea:** No reliable rule; the words that spell short e with **ea** have to be memorized one by one. They tend to cluster before **d** (*head, bread, dead, read* as past tense, *thread, spread*) and before **th** (*health, wealth, breath, death, weather, leather, feather*).
+**When to use ea:** No reliable rule; the words that spell short e with **ea** have to be memorized one by one. They tend to cluster before **d** (*head, bread, dead, thread, spread*) and before **th** (*health, wealth, breath, death, weather, leather, feather*).
 
 ### Short I (as in *sit*)
 
@@ -87,7 +87,7 @@ A few terms used below: an **open syllable** ends in its vowel (the *ba* in *bab
 | Spelling | Where it's used | Examples |
 |----------|----------------|----------|
 | **ee** | Reliable default | *see, free, tree, green, sleep, deep, keep, feet, meet, need, speed, week, feel* |
-| **ea** | Very common | *eat, read, speak, clean, team, sea, meat, dream, heat, leave, please, reach* |
+| **ea** | Very common | *eat, speak, clean, team, sea, meat, dream, heat, leave, please, reach* |
 | **e** | Open syllable | *be, me, he, she, we, equal, legal, recent, evil, even, meter, secret* |
 | **ie** | After consonants (mid-word) | *field, piece, believe, achieve, grief, chief, relief, shield, brief, thief* |
 | **ei** | After c | *receive, ceiling, deceive, conceive, perceive, receipt* |
@@ -228,7 +228,7 @@ An r-colored vowel is a vowel whose sound changes because an **r** follows it, a
 
 Three main spellings share one sound, which makes this one of the trickiest choices in English.
 
-| Spelling | Frequency | Examples |
+| Spelling | How common | Examples |
 |----------|----------|----------|
 | **er** | Most common (21,052 words) | *her, water, teacher, under, never, after, over, number, better, mother* |
 | **ur** | Second (3,815 words) | *burn, turn, nurse, church, hurt, return, purpose, further, surface, Saturday* |
@@ -422,7 +422,7 @@ Both sound the same (/əbəl/, "uh-bul"):
 
 | Spelling | When to use it | Examples |
 |----------|---------------|----------|
-| **-able** | Added to whole English words | *comfortable, reasonable, enjoyable, readable, breakable, washable* |
+| **-able** | Added to whole English words | *comfortable, reasonable, enjoyable, breakable, washable* |
 | **-ible** | Added to Latin stems (not words on their own) | *possible, terrible, visible, horrible, incredible, responsible, flexible* |
 
 **Quick test:** Remove the suffix. If what's left is an English word, use **-able** (*enjoy → enjoyable*). If not, use **-ible** (*poss-* is not a word, so *possible*).

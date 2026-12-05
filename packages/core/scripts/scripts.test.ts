@@ -31,6 +31,7 @@ describe('core scripts', () => {
     ['g2p-rule-words', './g2p-rule-words.js', ['[A]=/AE/', '10']],
     ['g2p-test-rules', './g2p-test-rules.js', []],
     ['phoneme-count-errors', './phoneme-count-errors.js', []],
+    ['spelling-pattern-counts', './spelling-pattern-counts.js', []],
     ['strategy-breakdown', './strategy-breakdown.js', []],
     ['vowel-minimal-pairs', './vowel-minimal-pairs.js', []],
   ] as const)('%s', async (_name, script, args) => {
