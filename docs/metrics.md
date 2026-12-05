@@ -26,21 +26,17 @@ These three appear as the large numbers at the top of the experiment page's resu
 
 **What it measures:** the share of everyday text that translation leaves unchanged, weighted by word frequency. A word is preserved if its Ingglish spelling matches its English spelling exactly, ignoring case.
 
-**Why it matters:** the more text is preserved, the more Ingglish looks like the English a reader already knows. If 50% of text is preserved, half the words a reader sees look exactly as they do in English.
+**Why it matters:** the more text is preserved, the more Ingglish looks like the English a reader already knows.
 
 **Range:** 0–100%. Higher is better.
-
-**Implementation:** [`mapping-metrics.ts: computeWeightedMetrics`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
 
 ### Unambiguous Text
 
 **What it measures:** the share of everyday text, weighted by frequency, whose spelling belongs to only one word. A word fails if any other word gets the same Ingglish spelling.
 
-**Why it matters:** when two words share a spelling, only context tells the reader which one is meant. Homophones cannot be helped: "write" and "right" are both rait. A mapping that merges words that *sound different* is simply worse. This is the check behind the search's rule that a new spelling must not add collisions.
+**Why it matters:** when two words share a spelling, only context tells the reader which one is meant. Homophones cannot be helped, but a mapping that merges words that *sound different* is simply worse. This is the check behind the search's rule that a new spelling must not add collisions.
 
 **Range:** 0–100%. Higher is better.
-
-**Implementation:** computed in [`MappingStats.tsx`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/components/MappingStats.tsx)
 
 ### Pronounceability
 
@@ -60,8 +56,6 @@ These three appear as the large numbers at the top of the experiment page's resu
 
 **Range:** 0–100%. Higher is better.
 
-**Implementation:** [`mapping-metrics.ts: g2pRoundtripScore`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
-
 ## Additional Metrics
 
 These three were tried during development and appear under "More metrics" on the experiment page. Each captures something real, but a search that tries to maximize any of them ends up with unreadable spellings. [Why surface-level metrics can't optimize mappings](#why-surface-level-metrics-cant-optimize-mappings) explains the shared flaw.
@@ -76,8 +70,6 @@ These three were tried during development and appear under "More metrics" on the
 
 **Range:** 0–100%. Higher means spellings are closer to English.
 
-**Implementation:** [`mapping-metrics.ts: editSimilarity`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
-
 ### Spelling Familiarity
 
 **What it measures:** whether a sound's Ingglish grapheme already appears in the English spellings of words with that sound. For each sound in a word, it checks whether the grapheme appears anywhere in the English spelling.
@@ -88,27 +80,19 @@ These three were tried during development and appear under "More metrics" on the
 
 **Range:** 0–100%. Higher means the graphemes appear more often in English words with those sounds.
 
-**Implementation:** [`mapping-metrics.ts: computeWeightedMetrics`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
-
 ### Naturalness
 
 **What it measures:** how English-looking the respelled words are, known as orthotactic probability. It is judged by how often each pair of adjacent letters (a bigram) occurs in English.
 
 **Formula:** per word, the average log bigram probability, with markers for the start and end of the word (^word$), so the model also learns which letters tend to begin and end words. The bigram model is trained on all CMU dictionary words, each weighted by `log(frequency + 1)`. A small count (k=0.01) is added to every letter pair so that pairs never seen in English score low rather than impossible (add-k smoothing). The total is the frequency-weighted average across all words.
 
-**Limitation:** it rewards common letter sequences whether or not they spell the right sounds. Its top suggestions include /j/→"c", giving "coo" for "you", which scores well because "co" and "oo" are common bigrams. Others are /z/→"ck" and /ð/→"ph", giving "pha" for "the". These really are common English sequences. The model just can't tell which *sound* they should stand for.
-
-On paper this was the most promising surface-level metric, because reading research shows that orthotactic probability predicts how hard unfamiliar words are to read. That research assumes words spelled the usual English way. When sounds can be mapped to any letters, the metric rewards letter sequences that are common in English for reasons that have nothing to do with the sounds they now stand for.
+**Limitation:** it rewards common letter sequences whether or not they spell the right sounds. Its top suggestions include /j/→"c", giving "coo" for "you", which scores well because "co" and "oo" are common bigrams. Others are /z/→"ck" and /ð/→"ph", giving "pha" for "the". These really are common English sequences. The model just can't tell which *sound* they should stand for. Reading research does find that orthotactic probability predicts how hard an unfamiliar word is to read, but only for words spelled the usual English way.
 
 **Range:** negative numbers (log probabilities). Closer to zero is more English-looking.
 
-**Implementation:** [`mapping-metrics.ts: scoreWordOrthotactic`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
-
 ## Why Surface-Level Metrics Can't Optimize Mappings
 
-All three additional metrics fail for the same reason. They measure the surface of the text: shared letters, letters found somewhere in a word, pairs of letters. None of them models grapheme-phoneme alignment, which letters in a word spell which sounds.
-
-Without alignment, a metric is fooled by letters that merely tend to turn up near a sound. "Wh" appears in many words containing /ʌ/ (what, where), but only because those words also contain /w/.
+All three additional metrics fail for the same reason. They measure the surface of the text: shared letters, letters found somewhere in a word, pairs of letters. None of them models grapheme-phoneme alignment, which letters in a word spell which sounds, so each is fooled by letters that merely turn up near a sound.
 
 Pronounceability models alignment directly. It asks, "If an English reader sees this spelling, what will they say?" That makes it the best of the four at catching a spelling that looks right and reads wrong. It is still not a target to maximize, for the reason given under [its limitation](#pronounceability): pushed to the top, it also trades Ingglish's new spellings for English-looking ones that stand for the wrong sound.
 
@@ -173,15 +157,12 @@ The search tries every sound with every spelling in a fixed list of 70 options: 
 | /oʊ/ (OW) | oh | ow | 255 | 102 | **−1.3K** | show (501), own (471), throw (132) | oh (3.4K) | Rejected: net loss, and "know" would be spelled "now" ([GOAT](vowel-spellings.md#goat-go-show-oh)) |
 | /oʊ/ (OW) | oh | oe | 139 | 102 | **−3.2K** | (rare words) | oh (3.4K) | Rejected: net loss |
 
-Four of the six gain words by raw count and still lose in everyday text. "ei" gains the most words of all, 372 net, nearly all of them German surnames like Einstein and Stein. The two that gain text are the ones worth a sentence each:
-
-- **/aɪ/ → "y"** is the biggest gain the search finds: "my", "by", "try", "fly" and "sky" would stay as they are. But "y" already spells the consonant in "yes", so one letter would spell two sounds. "Iota" (aiohta) would become "yohta" and "ion" (aian) would become "yan", both read as starting with the "y" of "yes".
-- **/ɔɪ/ → "oy"** trades "point", "join" and "oil" for "boy", "enjoy" and "joy". English uses "oi" and "oy" about equally, so the change comes out close to even: 234 /M is about one word in 4,000.
+Four of the six gain words by raw count and still lose in everyday text. "ei" gains the most words of all, 372 net, nearly all of them German surnames like Einstein and Stein.
 
 ### The Search's Two Blind Spots
 
-- **The first test counts dictionary words, not text.** A change that helps everyday text but breaks more (mostly rare) dictionary words than it fixes is dropped before frequency is considered. /k/ → "c" (+5.7K /M) and /aɪ/ → "ie" (+890 /M) are two examples. Two other scripts measure such changes directly, whether or not they pass the filters; they give the table of colliding changes above.
-- **The second test compares totals.** A change passes if the collisions it adds are offset by collisions it removes. /aɪ/ → "y" is one: it removes 71 collisions and adds 15 new ones, so it passes, yet "iron" and "yearn" would both become "yern".
+- **The first test counts dictionary words, not text.** A change that helps everyday text but breaks more (mostly rare) dictionary words than it fixes is dropped before frequency is considered, as /k/ → "c" (+5.7K /M) and /aɪ/ → "ie" (+890 /M) are. The table of colliding changes above comes from two other scripts, which measure a change whether or not it passes the filters.
+- **The second test compares totals.** A change passes if it removes at least as many collisions as it adds. /aɪ/ → "y" removes 71 and adds 15, so it passes, yet "iron" and "yearn" would both become "yern".
 
 Neither test says anything about reading. A change can keep words identical and add no collisions and still lead readers to the wrong sound, which is why /aɪ/ → "y", /oʊ/ → "ow" and /k/ → "c" fail.
 
@@ -203,11 +184,7 @@ The other 15 are worth +113 /M or less each.
 
 Two candidates stand out, and both match how English already spells the sound. English writes the unstressed "ee" as "y" in "every", "party" and "body", and the unstressed /oʊ/ as "o" in "hotel". Many phoneticians treat the "happy" vowel as a sound of its own ([happy tensing](https://en.wikipedia.org/wiki/Happy-tensing)).
 
-Neither has been adopted. Three questions stand in the way:
-
-1. **Does another split by stress make Ingglish harder to learn?** The schwa split rests on a clear difference in sound. Is unstressed "ee" as distinct from stressed "ee", or just a quieter version of it?
-2. **Do readers hear the unstressed forms as different sounds?** The "y" in "happy" does sound different from the "ee" in "bee", but is the difference as clear as schwa against "uh"?
-3. **What happens to "y"?** Unstressed "ee" → "y" would give "y" a second sound beside the consonant in "yes". That is the objection that rules out /aɪ/ → "y", though weaker here, because English readers already read a final "y" this way.
+Neither has been adopted. A second split by stress is one more rule to learn, the difference in sound is less clear than schwa against "uh", and "y" for the unstressed "ee" would give "y" a second sound beside the consonant in "yes". [Still open: unstressed vowels](vowel-spellings.md#still-open-unstressed-vowels) weighs these.
 
 ### The Combined Upper Bound
 
@@ -251,4 +228,4 @@ npx vite-node --script scripts/analysis/g2p-roundtrip-search.ts     # pronouncea
 npx vite-node --script scripts/analysis/orthotactic-search.ts       # the search that maximizes naturalness
 ```
 
-The experiment page's own scoring is in [`packages/website/src/lib/mapping-metrics.ts`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts).
+The experiment page computes its own scores in [`packages/website/src/lib/mapping-metrics.ts`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts): `computeWeightedMetrics` (text preserved, spelling familiarity), `g2pRoundtripScore`, `editSimilarity` and `scoreWordOrthotactic`. Unambiguous text is counted in [`MappingStats.tsx`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/components/MappingStats.tsx).

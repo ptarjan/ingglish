@@ -126,7 +126,7 @@ Measured over every dictionary word, Ingglish's reading consistency is **0.973**
 
 A second measure reads every word by rule, with no dictionary. Counting either sound of a as right, the rules give the word's own sounds for 98.7% of dictionary words and 99.2% of running text. What is left is kinds 2, 3 and 4.
 
-These figures come from `npx vite-node --script scripts/analysis/round-trip-rate.ts`, run from `packages/core`. Word frequencies are from SUBTLEX-US (see [How a Spelling Is Scored](metrics.md)).
+These figures come from `npx vite-node --script scripts/analysis/round-trip-rate.ts`, run from `packages/core`. Word frequencies are from SUBTLEX-US (see [How Spellings Were Scored and Tested](metrics.md#terms)).
 
 ## Compared with Other Reforms
 
