@@ -124,8 +124,7 @@ Many words do not change at all: North, Wind, and, in, a, agreed, hard, him, at,
 ### Why it is spelled this way
 
 - [How It Was Designed](design-decisions.md) - The goals, the constraints, how spellings were judged, and the result
-- [How a Spelling Is Scored](metrics.md) - The yardsticks used to judge a sound-to-spelling mapping
-- [Testing Every Alternative](identical-words-analysis.md) - The search that tried every sound with every plausible spelling
+- [How Spellings Were Scored and Tested](metrics.md) - The measures used to compare spellings, and what a search of every alternative found
 - [Homophones & False Friends](false-friends.md) - Homophones, the collisions the design refused, and spellings that look like other English words
 - [Word Families](morphological-analysis.md) - Which related words (sign, signal) still look related
 - [How Transparent Is It?](orthographic-transparency.md) - How predictably spelling gives sound, and sound gives spelling

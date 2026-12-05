@@ -136,17 +136,9 @@ export const DOC_ENTRIES = [
     id: 'metrics',
     section: 'Why it is spelled this way',
     seoDescription:
-      'The yardsticks used to judge a phonetic spelling of English (text preserved, unambiguous text, pronounceability), how each is calculated, and where each misleads.',
-    seoTitle: 'How to Score a Phonetic Spelling: Mapping Quality Metrics',
-    title: 'How a Spelling Is Scored',
-  },
-  {
-    id: 'identical-words-analysis',
-    section: 'Why it is spelled this way',
-    seoDescription:
-      '9,385 English words (7.45%) are already spelled the Ingglish way. A search of every sound against 70 spellings shows which changes would add more, and why each lost.',
-    seoTitle: 'Testing Every Alternative Spelling for Each English Sound',
-    title: 'Testing Every Alternative',
+      'The measures used to judge a phonetic spelling of English, where each misleads, and what a search of every sound against 70 candidate spellings found.',
+    seoTitle: 'How to Score a Phonetic Spelling: Metrics and Search Results',
+    title: 'How Spellings Were Scored and Tested',
   },
   {
     id: 'false-friends',
@@ -274,6 +266,7 @@ export const DOC_INDEX_ID = 'index';
  */
 export const DOC_REDIRECTS: Record<string, string> = {
   deployment: 'contributing#deploying',
+  'identical-words-analysis': 'metrics#what-the-search-found',
   performance: 'contributing#profiling',
   troubleshooting: 'contributing#common-problems',
 };

@@ -1,20 +1,30 @@
-# How a Spelling Is Scored
+# How Spellings Were Scored and Tested
 
-Ingglish's spellings were chosen by testing alternatives against a set of yardsticks (see [How It Was Designed](design-decisions.md)). This page defines each one: what it measures, how it is calculated, and where it goes wrong. [Testing Every Alternative](identical-words-analysis.md) shows them at work.
+How do you tell a good spelling of a sound from a bad one, and what happens when every alternative is tried? This page defines the measures used to compare spellings, shows where each one misleads, and reports what a search over every sound and every candidate spelling found. The [experiment page](https://ingglish.com/experiment) lets you change any spelling and scores the result with the same measures.
 
-A **mapping** is the set of rules that says how each sound (phoneme) is spelled. The letters that spell a sound are its **grapheme**: "sh" is the grapheme for the first sound in "ship". The [experiment page](https://ingglish.com/experiment) lets you build your own mapping and scores it with every metric below. The three primary metrics appear as the large numbers at the top of its results. Three more appear under "More metrics".
+For the goals the measures serve, see [How It Was Designed](design-decisions.md). For the argument behind each sound's final spelling, see [Vowels, Sound by Sound](vowel-spellings.md) and [Consonants, Sound by Sound](consonant-spellings.md).
 
-Every metric counts each word by how often it occurs in real text, using the [SUBTLEX-US corpus](https://doi.org/10.3758/BRM.41.4.977) of film and TV subtitles. So common words like "the" and "is" count for far more than rare ones like "synecdoche". Frequencies are given per million words of text, written /M.
+## Terms
 
-Sounds are written in IPA between slashes, with an example word where it helps: /ʌ/ is the vowel in "cup".
+- **Mapping:** the set of rules that says how each sound is spelled.
+- **Grapheme:** the letters that spell one sound. "sh" is the grapheme for the first sound in "ship".
+- **CMU dictionary:** the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary) from Carnegie Mellon University, a free list of American English pronunciations. Ingglish is built on it, and every count on this page is over its 126,052 entries.
+- **SUBTLEX:** the [SUBTLEX-US corpus](https://doi.org/10.3758/BRM.41.4.977), a count of the words in 49.7 million words of American film and TV subtitles. It says how often each word is met in everyday English.
+- **/M (per million):** how often a word occurs per million words of SUBTLEX. "My" occurs about 6,900 times per million, written 6.9K /M.
+- **Identical word:** a word Ingglish spells exactly as English does, like "bit". "Boat" is spelled boht, so it is not identical.
+- **Net /M:** what a change of spelling is worth. It is the frequency of the words the change makes identical minus the frequency of the identical words it breaks.
+- **Collision:** two English words that end up with the same Ingglish spelling. Some are unavoidable: "right" and "write" sound the same, so a spelling built from sound must merge them. The ones to avoid are between words that sound different. Three words sharing one spelling count as two collisions. The current spellings have 18,965; [Homophones & False Friends](false-friends.md) goes through them.
+- **Sound notation:** sounds are written in IPA between slashes with an example word: /aɪ/ is the vowel in "my". Tables add the dictionary's own code for the sound, in a plain-letter alphabet called ARPAbet (AY for /aɪ/). A 0 after a vowel code means the vowel is unstressed, so IY0 is the weak "ee" at the end of "happy". The [Phoneme Chart](phoneme-mapping.md) lists every code.
+
+Every measure counts each word by its frequency. Most dictionary entries are rare: surnames, place names, borrowed words. A raw count treats "einstein" the same as "my", so a change that gained 200 surnames and lost "say", "day" and "way" would look like a win. Weighting by frequency measures what a reader actually sees.
 
 ## Primary Metrics
 
-These three decide whether a mapping is any good.
+These three appear as the large numbers at the top of the experiment page's results.
 
 ### Text Preserved
 
-**What it measures:** the share of real-world text that translation leaves unchanged, weighted by word frequency. A word is preserved if its Ingglish spelling matches its English spelling exactly, ignoring case.
+**What it measures:** the share of everyday text that translation leaves unchanged, weighted by word frequency. A word is preserved if its Ingglish spelling matches its English spelling exactly, ignoring case.
 
 **Why it matters:** the more text is preserved, the more Ingglish looks like the English a reader already knows. If 50% of text is preserved, half the words a reader sees look exactly as they do in English.
 
@@ -24,9 +34,9 @@ These three decide whether a mapping is any good.
 
 ### Unambiguous Text
 
-**What it measures:** the share of real-world text, weighted by frequency, whose spelling belongs to only one word. A word fails if any other word gets the same Ingglish spelling.
+**What it measures:** the share of everyday text, weighted by frequency, whose spelling belongs to only one word. A word fails if any other word gets the same Ingglish spelling.
 
-**Why it matters:** when two words share a spelling, only context tells the reader which one is meant. Homophones like "write" and "right" sound the same, so a spelling built from sound has to merge them (both become "rait"). A mapping that merges words that *sound different* is simply worse. This is the check behind the [search's rule](identical-words-analysis.md#the-exhaustive-search) that a new spelling must not add collisions.
+**Why it matters:** when two words share a spelling, only context tells the reader which one is meant. Homophones cannot be helped: "write" and "right" are both rait. A mapping that merges words that *sound different* is simply worse. This is the check behind the search's rule that a new spelling must not add collisions.
 
 **Range:** 0–100%. Higher is better.
 
@@ -34,11 +44,11 @@ These three decide whether a mapping is any good.
 
 ### Pronounceability
 
-**What it measures:** whether an English reader would say the spelling correctly. Each Ingglish spelling goes through a [G2P (grapheme-to-phoneme) model](https://github.com/ptarjan/ingglish/tree/main/packages/g2p). The model guesses a pronunciation from the spelling the way an English reader would. It uses about 960 letter-to-sound rules that look at the surrounding letters, based on rules published by the US Naval Research Laboratory (Elovitz et al., 1976, NRL Report 7948). The guess is compared with the word's real pronunciation from the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary), a free list of American English pronunciations. The score is the frequency-weighted share of sounds the model gets right.
+**What it measures:** whether an English reader would say the spelling correctly. Each Ingglish spelling goes through a [G2P (grapheme-to-phoneme) model](https://github.com/ptarjan/ingglish/tree/main/packages/g2p), a program that guesses a pronunciation from a spelling the way an English reader would. It uses about 970 letter-to-sound rules that look at the surrounding letters, based on rules published by the US Naval Research Laboratory (Elovitz et al., 1976, NRL Report 7948). The guess is compared with the word's real pronunciation in the CMU dictionary. The score is the frequency-weighted share of sounds the model gets right.
 
 **Formula:** Levenshtein distance counts how many sounds must be added, removed or swapped to turn one sequence into the other. Per word, the score is `1 - levenshtein(predicted_phonemes, original_phonemes) / max(len(predicted), len(original))`. Stress (which syllable is emphasized) is ignored, because guessing stress is a separate problem. The total is the frequency-weighted average over all dictionary words.
 
-**Why it works:** it checks which letters a reader will match to which sounds. This is called **grapheme-phoneme alignment**. The metric tests whether a spelling will be *read correctly*, not just whether it looks like English. The surface-level metrics below cannot do this, so they reward spellings that look common but read wrong. For example:
+**Why it helps:** it checks which letters a reader will match to which sounds, called **grapheme-phoneme alignment**. So it tests whether a spelling will be *read correctly*, not just whether it looks like English. For example:
 
 | Mapping | Ingglish | G2P predicts | Original | Score |
 |---------|----------|-------------|----------|-------|
@@ -46,13 +56,15 @@ These three decide whether a mapping is any good.
 | /j/→"c" | "coo" (for "you") | /ku/ | /ju/ | low (bad) |
 | /z/→"ck" | "ick" (for "is") | /ɪk/ | /ɪz/ | low (bad) |
 
+**Limitation:** the model knows only the habits of English spelling, so it marks down any spelling English does not already read that way, including ones Ingglish chose on purpose. The current spellings score 83.08%. The words "oh" and "eye" (spelled oh and ai) score 0%. A search that maximized this score put "uy", "ei" and "ie" ahead of "ai" for the vowel of "my" (88.1% to 88.9% overall), and it also ranked "ck" for the first sound of "the" as an improvement over "dh". The score measures how a reader who knows only English will fare on first sight. It says nothing about how quickly a new spelling is learned.
+
 **Range:** 0–100%. Higher is better.
 
 **Implementation:** [`mapping-metrics.ts: g2pRoundtripScore`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts)
 
 ## Additional Metrics
 
-These three were tried during development. Each captures something real, but each has a basic flaw: a search that tries to maximize it ends up with unreadable spellings. The experiment page still shows them for comparison. [Why surface-level metrics can't optimize mappings](#why-surface-level-metrics-cant-optimize-mappings) explains the shared flaw.
+These three were tried during development and appear under "More metrics" on the experiment page. Each captures something real, but a search that tries to maximize any of them ends up with unreadable spellings. [Why surface-level metrics can't optimize mappings](#why-surface-level-metrics-cant-optimize-mappings) explains the shared flaw.
 
 ### Edit Similarity
 
@@ -60,7 +72,7 @@ These three were tried during development. Each captures something real, but eac
 
 **Formula:** per word, `1 - charEditDistance(english, ingglish) / max(len(english), len(ingglish))`, where `charEditDistance` is the Levenshtein distance counted in letters. The total is the frequency-weighted average.
 
-**Limitation:** it rewards shared letters, not readability. A hill-climbing search (a separate script from the exhaustive search) repeatedly tries small changes and keeps whichever scores better. When edit similarity drove one, its top suggestion was /ʌ/→"uo", giving "buot" for "but" and "uop" for "up". Those share many letters with English and are unreadable. It also suggested /k/→"ck", giving "ckat" for "cat".
+**Limitation:** it rewards shared letters, not readability. A hill-climbing search repeatedly tries small changes and keeps whichever scores better. When edit similarity drove one, its top suggestion was /ʌ/→"uo", giving "buot" for "but" and "uop" for "up". Those share many letters with English and are unreadable. It also suggested /k/→"ck", giving "ckat" for "cat".
 
 **Range:** 0–100%. Higher means spellings are closer to English.
 
@@ -70,7 +82,7 @@ These three were tried during development. Each captures something real, but eac
 
 **What it measures:** whether a sound's Ingglish grapheme already appears in the English spellings of words with that sound. For each sound in a word, it checks whether the grapheme appears anywhere in the English spelling.
 
-**Formula:** per word, `(number of graphemes found in english word) / (total graphemes)`. The total is the frequency-weighted average. The analysis script `familiarity-search.ts` measures 64.17% for current Ingglish.
+**Formula:** per word, `(number of graphemes found in english word) / (total graphemes)`. The total is the frequency-weighted average. The current spellings score 64.18%.
 
 **Limitation:** finding the letters somewhere in the word says nothing about *why* they are there. A search that maximized familiarity made /ʌ/→"wh" its top suggestion. "Wh" appears in words with that vowel, such as "what", but there it spells /w/, not /ʌ/. Its next suggestion was /aɪ/→"gh", because of the "igh" in "right" and "high". That spelling would give "mgh" for "my".
 
@@ -84,7 +96,7 @@ These three were tried during development. Each captures something real, but eac
 
 **Formula:** per word, the average log bigram probability, with markers for the start and end of the word (^word$), so the model also learns which letters tend to begin and end words. The bigram model is trained on all CMU dictionary words, each weighted by `log(frequency + 1)`. A small count (k=0.01) is added to every letter pair so that pairs never seen in English score low rather than impossible (add-k smoothing). The total is the frequency-weighted average across all words.
 
-**Limitation:** it rewards common letter sequences whether or not they spell the right sounds. Its top suggestions were /j/→"c", giving "coo" for "you", which scores well because "co" and "oo" are common bigrams. Others were /z/→"ck", giving "ick" for "is", and /ð/→"ph", giving "pha" for "the". These really are common English sequences. The model just can't tell which *sound* they should stand for.
+**Limitation:** it rewards common letter sequences whether or not they spell the right sounds. Its top suggestions include /j/→"c", giving "coo" for "you", which scores well because "co" and "oo" are common bigrams. Others are /z/→"ck" and /ð/→"ph", giving "pha" for "the". These really are common English sequences. The model just can't tell which *sound* they should stand for.
 
 On paper this was the most promising surface-level metric, because reading research shows that orthotactic probability predicts how hard unfamiliar words are to read. That research assumes words spelled the usual English way. When sounds can be mapped to any letters, the metric rewards letter sequences that are common in English for reasons that have nothing to do with the sounds they now stand for.
 
@@ -94,35 +106,116 @@ On paper this was the most promising surface-level metric, because reading resea
 
 ## Why Surface-Level Metrics Can't Optimize Mappings
 
-All three additional metrics fail for the same reason. They measure the surface of the text: shared letters, letters found somewhere in a word, pairs of letters. None of them models **grapheme-phoneme alignment**, which letters in a word spell which sounds.
+All three additional metrics fail for the same reason. They measure the surface of the text: shared letters, letters found somewhere in a word, pairs of letters. None of them models grapheme-phoneme alignment, which letters in a word spell which sounds.
 
 Without alignment, a metric is fooled by letters that merely tend to turn up near a sound. "Wh" appears in many words containing /ʌ/ (what, where), but only because those words also contain /w/.
 
-Pronounceability works because it models alignment directly. It asks, "If an English reader sees this spelling, what will they say?" The surface-level metrics only approximate that question. The G2P model answers it with its context-sensitive letter-to-sound rules.
+Pronounceability models alignment directly. It asks, "If an English reader sees this spelling, what will they say?" That makes it the best of the four at catching a spelling that looks right and reads wrong. It is still not a target to maximize, for the reason given under [its limitation](#pronounceability): pushed to the top, it also trades Ingglish's new spellings for English-looking ones that stand for the wrong sound.
 
 ### Summary table
 
-| Metric | What it measures | Why it fails at optimization |
+| Metric | What it measures | What goes wrong when it is maximized |
 |--------|-----------------|------------------------------|
 | Edit similarity | Letters shared with the English word | "buot" for "but" scores well |
 | Spelling familiarity | Grapheme found anywhere in the word | "wh" for /ʌ/ because of "what" |
 | Naturalness | English-looking letter pairs | "coo" for "you" scores well |
-| **Pronounceability** | **Sounds the G2P model recovers** | **Works: it models alignment** |
+| Pronounceability | Sounds the G2P model recovers | Models alignment, but "ck" for the first sound of "the" beats "dh" |
 
 ## How the Metrics Were Used
 
-Each metric did a different job in choosing the spellings:
+No single number chose the spellings. Each measure did a different job:
 
-- **Text preserved** ranks the candidates. The [exhaustive search](identical-words-analysis.md#the-exhaustive-search) and its companion scripts score every alternative spelling by its net effect on frequency-weighted identical words.
-- **Unambiguous text** is a filter, not a score. A candidate that makes different-sounding words share a spelling is rejected, however much text it preserves. That is what rules out /oʊ/ → "o", which would make "own" and "on" the same word.
-- **Pronounceability** is the reading test. A candidate can pass both checks above and still fail here: /k/ → "c" would make "kid" read as "sid". [Testing Every Alternative](identical-words-analysis.md#why-raw-identical-word-count-misleads) lists the changes that fail it.
-- **Edit similarity, spelling familiarity and naturalness** were each tried as search targets and dropped for the reasons above. Familiarity is still useful as a description: the table below shows which Ingglish spellings will look new to an English reader.
+- **Text preserved** ranks the candidates. The search below scores every alternative spelling by its net /M.
+- **Unambiguous text** is a filter, not a score. A candidate that makes different-sounding words share a spelling is rejected, however much text it preserves.
+- **Pronounceability** is a warning, read alongside a plain reading of the words. /k/ → "c" keeps more text and adds one collision, but it would make "kid" read as "sid". Where the score and the chosen spelling disagree, as with "ai" and "oh", the sound's own section argues the choice: [PRICE](vowel-spellings.md#price-my-time-ai), [GOAT](vowel-spellings.md#goat-go-show-oh).
+- **Edit similarity, spelling familiarity and naturalness** were each tried as search targets and dropped. Familiarity is still useful as a description: the [table below](#per-sound-familiarity) shows which Ingglish spellings will look new to an English reader.
 
-Ingglish's reading ambiguities, such as the "a" that can be the vowel of "cat" or a schwa (the weak vowel at the start of "about"), are measured on a different scale: [How Transparent Is It?](orthographic-transparency.md)
+Spellings that can be read two ways, such as the "a" of "cat" and of "about", are measured on a different scale: see [How Transparent Is It?](orthographic-transparency.md)
 
-## Per-Phoneme Familiarity Breakdown
+## What the Search Found
 
-`familiarity-search.ts` scores each current spelling on its own. The score is the share of words containing the sound, weighted by frequency, whose English spelling contains the Ingglish grapheme. Here are the lowest and highest scores, with a few in between:
+The current spellings leave **9,427 words identical** to English, 7.48% of the dictionary. Two scripts asked whether a different spelling for any one sound would do better. In short: the changes that would keep the most text identical all merge words that sound different; six changes pass the search's filters, and only two of them gain text; and the one direction still open is a separate spelling for some unstressed vowels.
+
+### Changes That Win Only by Colliding
+
+Several changes would keep many more common words identical. Every one gives the same spelling to some pair of words that Ingglish keeps apart. Each row is the change measured on its own, with the most frequent pair it would merge:
+
+| Change | Net /M | Words that would share a spelling |
+|--------|--------|-----------------------------------|
+| /ð/: dh → th | +32.3K | "thy" and "thigh" would both become "thai" |
+| /iː/: ee → e | +28.2K | "here" and "her" would both become "her" |
+| /oʊ/: oh → o | +21.0K | "own" and "on" would both become "on" |
+| /ʌ/: uh → u | +20.7K | "luck" and "look" would both become "luk" |
+| /z/: z → s | +19.2K | "as" and "ass" would both become "as" |
+| /ʊ/: u → oo | +5.3K | "full" and "fool" would both become "fool" |
+| /ʌ/: uh → o | +3.8K | "done" and "don" would both become "don" |
+| /ɔ/: aw → o | +860 | "law" would become "lo", which is already Ingglish for "la" |
+
+Two more changes add almost no collisions but fail on reading. English "c" reads as /s/ before e, i and y, so /k/ → "c" (+5.7K /M) would turn "kid" and "keep" into "cid" and "ceep". /k/ → "ck" (+990 /M) would put "ck" at the start of words, where English never uses it.
+
+Five changes applied at once (/oʊ/ → o, /z/ → s and /ɔ/ → o from the table, plus /ʌ/ → a and /ɑ/ → a, which lose text on their own at −1.2K and −23.7K /M) would raise identical words to 12,227 (9.70%). The price is merging many pairs of common words, so all five were rejected.
+
+### The Six Survivors
+
+The search tries every sound with every spelling in a fixed list of 70 options: 26 single letters and 44 two-letter combinations. That makes 39 × 70 = 2,730 pairs. Skipping each sound's current spelling leaves 2,693 to test. (Two current spellings, "uh" and "oh", are not in the list of 70, so there is nothing to skip for them.) A candidate survives only if:
+
+1. it makes more dictionary words identical than it breaks (a raw count), and
+2. it does not raise the total number of collisions.
+
+2,672 candidates failed the first test, 15 failed the second, and six passed both. Here they are, ranked by net /M, with frequencies in parentheses:
+
+| Sound | Current | Candidate | Words gained | Words lost | Net /M | Top gains | Top losses | Verdict |
+|-------|---------|-----------|--------------|------------|--------|-----------|------------|---------|
+| /aɪ/ (AY) | ai | y | 233 | 58 | **+10.1K** | my (6.9K), by (1.4K), try (489) | shanghai (5), saigon (4), ai (4) | Rejected: "y" already spells the "y" in "yes" ([PRICE](vowel-spellings.md#price-my-time-ai)) |
+| /ɔɪ/ (OY) | oi | oy | 155 | 130 | **+234** | boy (543), enjoy (85), joy (29) | point (243), join (86), oil (42) | Rejected: too small to matter ([CHOICE](vowel-spellings.md#choice-boy-coin-oi)) |
+| /aɪ/ (AY) | ai | ei | 430 | 58 | **−4** | einstein (5), heist (3), heil (3) | shanghai (5), saigon (4), ai (4) | Rejected: surnames only |
+| /ɔ/ (AO) | aw | au | 213 | 157 | **−570** | fault (107), paul (97), launch (20) | saw (413), law (119), lawyer (82) | Rejected: net loss ([THOUGHT](vowel-spellings.md#thought-law-taught-aw)) |
+| /oʊ/ (OW) | oh | ow | 255 | 102 | **−1.3K** | show (501), own (471), throw (132) | oh (3.4K) | Rejected: net loss, and "know" would be spelled "now" ([GOAT](vowel-spellings.md#goat-go-show-oh)) |
+| /oʊ/ (OW) | oh | oe | 139 | 102 | **−3.2K** | (rare words) | oh (3.4K) | Rejected: net loss |
+
+Four of the six gain words by raw count and still lose in everyday text. "ei" gains the most words of all, 372 net, nearly all of them German surnames like Einstein and Stein. The two that gain text are the ones worth a sentence each:
+
+- **/aɪ/ → "y"** is the biggest gain the search finds: "my", "by", "try", "fly" and "sky" would stay as they are. But "y" already spells the consonant in "yes", so one letter would spell two sounds. "Iota" (aiohta) would become "yohta" and "ion" (aian) would become "yan", both read as starting with the "y" of "yes".
+- **/ɔɪ/ → "oy"** trades "point", "join" and "oil" for "boy", "enjoy" and "joy". English uses "oi" and "oy" about equally, so the change comes out close to even: 234 /M is about one word in 4,000.
+
+### The Search's Two Blind Spots
+
+- **The first test counts dictionary words, not text.** A change that helps everyday text but breaks more (mostly rare) dictionary words than it fixes is dropped before frequency is considered. /k/ → "c" (+5.7K /M) and /aɪ/ → "ie" (+890 /M) are two examples. Two other scripts measure such changes directly, whether or not they pass the filters; they give the table of colliding changes above.
+- **The second test compares totals.** A change passes if the collisions it adds are offset by collisions it removes. /aɪ/ → "y" is one: it removes 71 collisions and adds 15 new ones, so it passes, yet "iron" and "yearn" would both become "yern".
+
+Neither test says anything about reading. A change can keep words identical and add no collisions and still lead readers to the wrong sound, which is why /aɪ/ → "y", /oʊ/ → "ow" and /k/ → "c" fail.
+
+### Unstressed Vowels
+
+The dictionary uses one code, AH, for two sounds: the unstressed schwa at the end of "sofa" and the stressed vowel in "cup". Ingglish spells them differently, "a" and "uh" (see [Schwa and STRUT](vowel-spellings.md#schwa-and-strut)). Other vowels also weaken when unstressed: the "ee" at the end of "happy" is shorter and lighter than the "ee" in "bee". So the search's second phase tries a new spelling for the unstressed form of each vowel alone, leaving the stressed form as it is.
+
+It tested the 15 unstressed vowels against the same 70 options: 1,036 combinations after skipping each vowel's current spelling. 1,014 failed the first test, 2 failed the second, and 20 passed both. These are the top five:
+
+| Unstressed sound | Current | Candidate | Net /M | Top gains | Top losses |
+|------------------|---------|-----------|--------|-----------|------------|
+| IY0 (the "ee" in "happy") | ee | y | **+2.5K** | every (563), party (239), story (226), body (201) | frisbee (2), godspeed (1), chimpanzee (1) |
+| IY0 | ee | e | **+1.0K** | maybe (950), pretend (41), pretending (16) | frisbee (2), godspeed (1) |
+| OW0 (the "o" in "hotel") | oh | o | **+239** | hotel (106), noel (19), motel (19), november (9) | none |
+| IY0 | ee | ie | **+199** | charlie (114), sweetie (55) | frisbee (2), godspeed (1) |
+| IY0 | ee | ey | **+130** | barney (20), stanley (19), harvey (17) | frisbee (2), godspeed (1) |
+
+The other 15 are worth +113 /M or less each.
+
+Two candidates stand out, and both match how English already spells the sound. English writes the unstressed "ee" as "y" in "every", "party" and "body", and the unstressed /oʊ/ as "o" in "hotel". Many phoneticians treat the "happy" vowel as a sound of its own ([happy tensing](https://en.wikipedia.org/wiki/Happy-tensing)).
+
+Neither has been adopted. Three questions stand in the way:
+
+1. **Does another split by stress make Ingglish harder to learn?** The schwa split rests on a clear difference in sound. Is unstressed "ee" as distinct from stressed "ee", or just a quieter version of it?
+2. **Do readers hear the unstressed forms as different sounds?** The "y" in "happy" does sound different from the "ee" in "bee", but is the difference as clear as schwa against "uh"?
+3. **What happens to "y"?** Unstressed "ee" → "y" would give "y" a second sound beside the consonant in "yes". That is the objection that rules out /aɪ/ → "y", though weaker here, because English readers already read a final "y" this way.
+
+### The Combined Upper Bound
+
+When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 9,427 (7.48%) to 11,082 (8.79%), and collisions fall from 18,965 to 18,622. That set includes the rejected /aɪ/ → "y", so it is an upper bound on what the search could offer, not a proposal.
+
+## Per-Sound Familiarity
+
+This table scores each current spelling on [Spelling Familiarity](#spelling-familiarity) alone: the share of words containing the sound, weighted by frequency, whose English spelling contains the Ingglish grapheme. It shows the lowest and highest scores, with a few in between:
 
 | Sound | Ingglish | Familiarity | Notes |
 |-------|----------|-------------|-------|
@@ -130,35 +223,32 @@ Ingglish's reading ambiguities, such as the "a" that can be the vowel of "cat" o
 | /ʒ/ (measure) | zh | 0.0% | Nor does "zh" |
 | /aɪ/ (my, time) | ai | 0.1% | English spells it "i", "y", "igh"; "ai" almost never |
 | /ʌ/ (but, cup) | uh | 0.5% | English almost never spells /ʌ/ as "uh" |
-| /ɔ/ (law, thought) | aw | 2.3% | Most words use "o", "au" or "ough" |
+| /ɔ/ (law, thought) | aw | 2.6% | Most words use "o", "au" or "ough" |
 | /z/ (zoo, is) | z | 3.0% | Most /z/ words use "s": is, was, his |
 | /uː/ (too, food) | oo | 5.3% | "u", "o", "ew" and "ue" are more common |
 | /oʊ/ (go, show) | oh | 6.4% | English uses "o", "ow" and "oa" |
-| /iː/ (see) | ee | 9.6% | Most /iː/ words use "e", "ea" or "y" |
+| /iː/ (see) | ee | 9.7% | Most /iː/ words use "e", "ea" or "y" |
 | /k/ (cat, back) | k | 47.3% | Many /k/ words use "c": cat, come |
 | /ʃ/ (she) | sh | 63.5% | Others use "ti" or "ci": nation, special |
-| /ɪ/ (bit) | i | 88.3% | Most /ɪ/ words have "i" |
+| /ɪ/ (bit) | i | 86.7% | Most /ɪ/ words have "i" |
 | /s/ (sit) | s | 91.2% | Most /s/ words have "s" |
 | /t/ (top) | t | 98.3% | Nearly every /t/ word has "t" |
 | /æ/ (cat) | a | 100.0% | Every /æ/ word has "a" |
 | /θ/ (think) | th | 100.0% | Every /θ/ word has "th" |
 
-The low scores are the price of the goal of one sound, one spelling. English spreads most vowel sounds over several spellings, so whichever single spelling Ingglish picks, most words with that sound were spelled some other way. [Vowels, Sound by Sound](vowel-spellings.md) and [Consonants, Sound by Sound](consonant-spellings.md) explain each choice.
+The low scores are the price of one sound, one spelling. English spreads most vowel sounds over several spellings, so whichever single spelling Ingglish picks, most words with that sound were spelled some other way.
 
-## Methodology
+## Rerunning the Figures
 
-All metrics are computed over the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary), about 126,000 words, weighted by frequency from the [SUBTLEX-US corpus](https://doi.org/10.3758/BRM.41.4.977). The experiment page's metrics are implemented in [`packages/website/src/lib/mapping-metrics.ts`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts).
-
-The search scripts are in `packages/core/scripts/analysis/`:
-
-- `exhaustive-search.ts`: tries every spelling option for every sound, ranked by frequency-weighted identical words.
-- `analyze-identical-words.ts`: measures a hand-picked list of alternatives and reports the words each would merge.
-- `g2p-roundtrip-search.ts`: a hill-climbing search on pronounceability.
-- `orthotactic-search.ts`: a hill-climbing search on naturalness (orthotactic probability), replaced by the pronounceability search.
-- `familiarity-search.ts`: the per-sound familiarity scores above, plus a search that maximizes familiarity.
-
-The familiarity figures on this page come from `familiarity-search.ts`, run at commit 0601e97b of the Ingglish source code. From `packages/core`:
+Every figure on this page is printed by a script in `packages/core/scripts/analysis/`. Each one rebuilds every spelling from the dictionary with the translator's own rules. Run them from `packages/core`:
 
 ```bash
-npx vite-node --script scripts/analysis/familiarity-search.ts
+npx vite-node --script scripts/analysis/exhaustive-search.ts        # counts, the six survivors, unstressed vowels, upper bound
+npx vite-node --script scripts/analysis/analyze-identical-words.ts  # net /M of named alternatives, the five-change total
+npx vite-node --script scripts/analysis/collision-deltas.ts         # collisions each change adds and removes; dh → th
+npx vite-node --script scripts/analysis/familiarity-search.ts       # familiarity scores, and the search that maximizes them
+npx vite-node --script scripts/analysis/g2p-roundtrip-search.ts     # pronounceability, and the search that maximizes it
+npx vite-node --script scripts/analysis/orthotactic-search.ts       # the search that maximizes naturalness
 ```
+
+The experiment page's own scoring is in [`packages/website/src/lib/mapping-metrics.ts`](https://github.com/ptarjan/ingglish/blob/main/packages/website/src/lib/mapping-metrics.ts).

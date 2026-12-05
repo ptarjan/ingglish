@@ -203,4 +203,4 @@ Some individual words are well known for sounding different in America and Brita
 
 The CMU dictionary also lists American *spellings*. When a British spelling such as "colour", "realise" or "centre" is not in it, Ingglish's translator looks up the American spelling ("color", "realize", "center") instead. This only changes which dictionary entry is found; the pronunciation, and so the Ingglish spelling, is still the American one.
 
-The next constraint is how to tell a good spelling from a bad one: see [How a Spelling Is Scored](metrics.md).
+The next constraint is how to tell a good spelling from a bad one: see [How Spellings Were Scored and Tested](metrics.md).

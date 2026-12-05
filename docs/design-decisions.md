@@ -18,7 +18,7 @@ Earlier reforms asked readers to learn a new alphabet ([Shavian](https://en.wiki
 
 Four limits shaped every choice:
 
-- **One accent has to be chosen.** A spelling based on sound must follow a particular accent. Ingglish follows [General American](https://en.wikipedia.org/wiki/General_American_English) as recorded in the [CMU Pronouncing Dictionary](metrics.md), the free pronunciation dictionary it is built on. [Which Accent](dialect-assumptions.md) explains what this means for speakers of other accents.
+- **One accent has to be chosen.** A spelling based on sound must follow a particular accent. Ingglish follows [General American](https://en.wikipedia.org/wiki/General_American_English) as recorded in the [CMU Pronouncing Dictionary](metrics.md#terms), the free pronunciation dictionary it is built on. [Which Accent](dialect-assumptions.md) explains what this means for speakers of other accents.
 - **Words that sound alike must be spelled alike, and other words must not be.** "Write" and "right" sound the same, so both are spelled rait. But a spelling rule must not merge words that sound *different*: "star" and "store" must stay apart. [Homophones & False Friends](false-friends.md) covers both cases.
 - **Readers must say it right.** A spelling that looks like English but leads an English reader to the wrong sound fails, even if it matches more English words.
 - **Word families lose some of their visual link.** English often spells related words alike even when they sound different: "sign" and "signal". Spelling by sound gives that up (sain, signal). [Word Families](morphological-analysis.md) shows where family links survive and where they break.
@@ -35,11 +35,11 @@ Every candidate spelling for a sound was put through five tests. [How Spellings 
 
 ## What the Search Found
 
-A script then tried every alternative: each of the 39 sounds with each of 70 candidate spellings, and each unstressed (weakly said) vowel with the same 70. Against the spellings below, which keep 9,427 of the dictionary's 126,052 words (7.48%) exactly as English spells them, it found three things. [What the Search Found](identical-words-analysis.md) has every candidate and its numbers.
+A script then tried every alternative: each of the 39 sounds with each of 70 candidate spellings, and each unstressed (weakly said) vowel with the same 70. Against the spellings below, which keep 9,427 of the dictionary's 126,052 words (7.48%) exactly as English spells them, it found three things. [What the Search Found](metrics.md#what-the-search-found) has every candidate and its numbers.
 
 - **The changes that would keep the most text unchanged all merge words.** Frequencies are per million words of everyday text, written /M. Keeping "th" for the sound in "this" would gain 32.3K /M, but "either" and "ether" would be spelled the same. "o" for the vowel of "go" would gain 21.0K /M and merge "own" with "on". "s" for the "z" sound would gain 19.2K /M and merge "eyes" with "ice".
 - **Only two changes gain text without adding collisions, and both were rejected.** "y" for the vowel in "my" would gain 10.1K /M (my, by, try), but "y" already spells another sound. "oy" for the vowel in "boy" would gain 234 /M: it gains "boy" and "enjoy" but gives up "point", "join" and "oil", too small a difference to justify a change.
-- **One kind of change is still open: a separate spelling for some unstressed vowels.** "y" for the last sound of "every" and "party" would gain 2.5K /M and add no collisions. It has not been adopted, because it would give "y" a second sound; see [Unstressed Vowels](identical-words-analysis.md#stress-conditioned-alternatives).
+- **One kind of change is still open: a separate spelling for some unstressed vowels.** "y" for the last sound of "every" and "party" would gain 2.5K /M and add no collisions. It has not been adopted, because it would give "y" a second sound; see [Unstressed Vowels](metrics.md#unstressed-vowels).
 
 The spellings did not arrive in one step: some were changed and later changed back. [Spelling History](spelling-iteration.md) records every change.
 

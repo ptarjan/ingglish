@@ -2,7 +2,7 @@
 
 This page covers the hardest part of the first goal in [How It Was Designed](design-decisions.md): one sound, one spelling, applied to vowels. General American English (the broadly standard American accent Ingglish follows; see [Which Accent](dialect-assumptions.md)) has 14 or 15 vowel sounds (the count depends on the analysis), plus the vowels blended with R in "star" and "air" (r-colored vowels), but only five vowel letters. So most vowels need a letter pair, and every pair Ingglish picked had rivals. Each vowel's section has up to four parts: **Chosen** (the spelling and why), **Considered** (the alternatives measured and why they lost), **History** (earlier spellings) and **Precedent** (which other languages use the spelling).
 
-For the order in which these changes happened, see [Spelling History](spelling-iteration.md). [Testing Every Alternative](identical-words-analysis.md) describes the search behind most of the numbers here.
+For the order in which these changes happened, see [Spelling History](spelling-iteration.md). [What the Search Found](metrics.md#what-the-search-found) describes the search behind most of the numbers here.
 
 ## Terms Used on This Page
 
@@ -348,7 +348,7 @@ Three questions remain before any of these changes:
 2. Does each extra stress rule make Ingglish harder to learn? Every one is a rule a reader can't see, because Ingglish marks no stress.
 3. Will readers say the new spellings correctly? y at the end of a word and o in an unstressed syllable are how English already spells these sounds, which is promising.
 
-The full candidate table is in [Stress-Conditioned Alternatives](identical-words-analysis.md#stress-conditioned-alternatives).
+The full candidate table is in [Unstressed Vowels](metrics.md#unstressed-vowels).
 
 ## Methodology
 
