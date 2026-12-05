@@ -1,10 +1,10 @@
 # Word Families
 
-Ingglish's first goal is one sound, one spelling (see [How Ingglish Was Designed](design-decisions.md)). This page covers what that goal costs: some related words stop looking related.
+Do related words still look related in Ingglish? Often, but not always: "sign" and "signal" become sain and signal. This page shows where family links survive, where they break, and where they get clearer.
 
 English spelling tries to show two things at once: how a word sounds, and which words it belongs with. Silent letters and loose vowel spellings often keep a family looking alike. "sign" and "signal" share the visible root "sign-", even though the "g" is silent in "sign". Ingglish spells by sound alone, so it gives up some of these visual links. In return, the spelling tells you how to say the word.
 
-The page shows where family links survive in Ingglish, where they break, and where they get clearer. Sounds are written in IPA between slashes (/eɪ/ is the vowel in "say"); the [Phoneme Chart](phoneme-mapping.md) gives an example word for each. Two vowel spellings appear in almost every table. Ingglish usually writes schwa, the weak vowel at the start of "about", as a, so "sanity" is sanatee (its second a is the schwa) and the ending "-tion" is -shan. It writes the stressed vowel of "cup" as uh, so "production" is praduhkshan.
+Sounds are written in IPA between slashes (/eɪ/ is the vowel in "say"); the [Phoneme Chart](phoneme-mapping.md) gives an example word for each. Two vowel spellings appear in almost every table. Ingglish usually writes schwa, the weak vowel at the start of "about", as a, so "sanity" is sanatee (its second a is the schwa) and the ending "-tion" is -shan. It writes the stressed vowel of "cup" as uh, so "reduction" is riduhkshan.
 
 ## The Fundamental Tradeoff
 
@@ -24,7 +24,6 @@ In these word families, the shared root sounds alike enough in every form that t
 | electric | electric / electricity / electrical | ilektrik / ilektrisatee / ilektrikal | ilektri- |
 | magic | magic / magician / magical | majik / majishan / majikal | maji- |
 | medicine | medicine / medical / medication | medasan / medikal / medakayshan | med- |
-| produce | produce / production / productive | pradoos / praduhkshan / praduhktiv | prad- |
 | reduce | reduce / reduction | ridoos / riduhkshan | rid- |
 | deep | deep / depth | deep / depth | same as English, where the vowel already changes |
 | bomb\* | bombard / bombardment | bombard / bombardmant | bombard- |
@@ -99,16 +98,6 @@ In a few cases, Ingglish's consistent consonant spelling makes the family link *
 These gains are small. Ingglish fixes a few consonant confusions, but it breaks more vowel links than it fixes.
 
 ## Summary
-
-| What happens to the family | Families on this page | Why |
-|----------|-------|---------|
-| Still looks related | 7 | The root sounds about the same in every form |
-| Split by a long/short vowel switch | 9 | sane/sanity: the root vowel changes sound |
-| Split by a silent letter | 8 | sign/signal: a consonant is pronounced in only some forms |
-| Split by a stress shift | 3 | Vowels that lose stress weaken to schwa |
-| Clearer than in English | 2 | Each consonant sound has one spelling |
-
-The rows overlap: condemn is split both by a silent letter and by a stress shift, and electric and magic both still look related and are clearer than in English.
 
 The long/short vowel switch is the main loss. English marks sane and sanity as relatives by spelling the root vowel the same way (a_e and a, ee and e, i_e and i). Ingglish spells each vowel sound one way, so when the sound changes, the spelling changes with it.
 
