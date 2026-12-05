@@ -30,7 +30,7 @@ A digraph is two letters that spell one sound. The consonant digraphs are among 
 
 **Examples:** *child, much, teacher, church, chance, change, chapter, chicken*
 
-**Greek-origin exception:** In words from Greek, **ch** = /k/: *school, chrome, character, stomach, ache, chaos, anchor, orchestra, mechanic*. These words often show other signs of Greek origin, such as *ph*, *ps*, or *-ic*.
+**Greek-origin exception:** In words from Greek, **ch** = /k/: *school, chrome, character, stomach, chaos, anchor, orchestra, mechanic*. These words often show other signs of Greek origin, such as *ph*, *ps*, or *-ic*.
 
 **French-origin exception:** In words from French, **ch** = /ʃ/: *machine, chef, champagne, charade, brochure, chauffeur, parachute*. These are relatively uncommon.
 
@@ -485,7 +485,7 @@ In suffixes from Latin, these letter pairs say /ʃ/ ("sh") or /ʒ/ (the "zh" in 
 
 - **ti** + vowel = /ʃ/: *nation, patient, partial, ambitious, initial, essential, martial, spatial*
 - **ci** + vowel = /ʃ/: *special, social, official, ancient, sufficient, delicious, musician, artificial*
-- **si** + vowel = /ʒ/ after a vowel (*vision, occasion, television, conclusion, decision, confusion*) or /ʃ/ after a consonant (*tension, mansion, dimension, pension, expansion*)
+- **si** + vowel = /ʒ/ or /ʃ/, by the rule given for -SION above: *vision*, *tension*
 
 ## Single Vowel Rules
 

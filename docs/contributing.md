@@ -111,16 +111,7 @@ Every path is linear in the size of its input or better.
 | A whole text                    | The sum of its words                      |
 | A web page                      | One walk over its nodes                   |
 
-The work that would be slow at run time is done when the dictionary is built: each pronunciation is already split into sounds, and the words that share a pronunciation are already sorted by how common they are.
-
-A word the dictionary lacks goes down this chain, and the first step that produces an answer wins:
-
-1. Custom pronunciations: a hand-kept list of corrections and of words the dictionary lacks, such as technical terms.
-2. Initialisms: `URL` is spelled out letter by letter.
-3. British spellings: `colour` is looked up as `color`.
-4. Compound words: `github` is split into `git` and `hub`.
-5. Word endings: a known word plus a prefix or suffix.
-6. Spelling rules that guess the pronunciation from the letters. This step always answers.
+The work that would be slow at run time is done when the dictionary is built; [Build Time and Run Time](architecture.md#build-time-and-run-time) shows what is prepared. The steps tried for a word the dictionary lacks are listed under [Words the Dictionary Lacks](architecture.md#words-the-dictionary-lacks).
 
 ### Keeping It Fast
 
@@ -171,7 +162,7 @@ To publish to the Chrome Web Store:
 
 ### CORS Proxy
 
-The site's URL translator fetches other sites' pages through a Cloudflare Worker in `packages/cors-proxy`, because browsers will not let one site read another's pages directly. A push to `main` that changes that folder deploys it ([deploy-cors-proxy.yml](https://github.com/ptarjan/ingglish/blob/main/.github/workflows/deploy-cors-proxy.yml)), using the repository secret `CLOUDFLARE_API_TOKEN`.
+A push to `main` that changes `packages/cors-proxy` deploys the proxy ([deploy-cors-proxy.yml](https://github.com/ptarjan/ingglish/blob/main/.github/workflows/deploy-cors-proxy.yml)), using the repository secret `CLOUDFLARE_API_TOKEN`. [Architecture](architecture.md) says what the proxy is for and what it refuses.
 
 To deploy one of your own:
 
@@ -207,7 +198,7 @@ It prints the dictionary's pronunciation, the Ingglish spelling, the sounds that
 
 The second reading is listed in `ARPABET_ALTERNATIVES` in `packages/phonemes/src/from-ingglish.ts`; a pair of letters that is missing there needs an entry. [Reading ambiguities](orthographic-transparency.md#reading-ambiguities) covers how often this happens.
 
-**The word is not in the dictionary.** The tool says so in its first step. The spelling then comes from the chain under [How the Cost Grows](#how-the-cost-grows), and nothing guarantees a way back.
+**The word is not in the dictionary.** The tool says so in its first step. The spelling then comes from the steps under [Words the Dictionary Lacks](architecture.md#words-the-dictionary-lacks), and nothing guarantees a way back.
 
 **Another word sounds the same.** The reverse translator returns the most common word for a pronunciation, so the rarer of two homophones never comes back. That is how it is meant to work; [Homophones & False Friends](false-friends.md) explains why.
 

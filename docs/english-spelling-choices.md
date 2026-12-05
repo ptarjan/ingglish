@@ -279,7 +279,7 @@ A "soft" c or g says /s/ or /dʒ/ (as in *city* and *gem*); a "hard" c or g says
 | **k** | Before e, i, y; after long vowels | *keep, kind, key, make, like, take, bake, broke, smoke, sky* |
 | **c** | Before a, o, u, or a consonant | *cat, come, cup, class, cold, car, call, close, claim, cloud, create* |
 | **ck** | After short vowels | *back, black, kick, clock, neck, rock, duck, truck, stick, pocket, check* |
-| **ch** | Words from Greek | *school, chrome, character, stomach, ache, chaos, anchor, echo, orchestra* |
+| **ch** | Words from Greek | *school, chrome, character, stomach, chaos, anchor, echo, orchestra* |
 | **que** | End of a word (from French) | *unique, technique, antique, boutique, critique, physique, mystique* |
 
 **How to choose:**

@@ -98,6 +98,20 @@ Every path ends in an array of ARPAbet phonemes before anything is spelled. That
 
 Contractions ("don't", "I'm") and camelCase words are split and handled inside the same pipeline; there is no separate module for them.
 
+### Words the Dictionary Lacks
+
+A word that is in neither the custom pronunciations nor the CMU dictionary goes to `translateUnknown` in `@ingglish/fallback`. It tries these in order, and the first that produces an answer wins:
+
+1. Initialisms: `URL` is spelled out letter by letter.
+2. British spellings: `colour` is looked up as `color`.
+3. Compound words: `github` is split into `git` and `hub`.
+4. Word endings: a known word plus a prefix or suffix.
+5. G2P rules, which guess the pronunciation from the letters. This step always answers.
+
+The custom pronunciations are a hand-kept list of corrections to the CMU dictionary and of words it lacks, such as technical terms.
+
+### Words With Two Pronunciations
+
 Sixty-three English words, such as "read" and "close", have two pronunciations. For these the dictionary lookup also looks at the neighbouring words. Each neighbour adds or subtracts a small weight, learned ahead of time from labelled sentences, and the sign of the total picks the reading. The words are listed in `packages/dictionary/src/heteronyms.ts` and the weights in `heteronym-cues.ts` beside it; `packages/core/scripts/heteronyms/train.ts` produces the weights. [Common Questions](faq.md) gives the accuracy.
 
 ## Reverse Translation Flow
@@ -280,4 +294,4 @@ A Cloudflare Worker that fetches pages on the website's behalf. Browsers block a
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-The dictionary data is generated when the dictionary package is built and is not committed to the repository. Each part is loaded with a dynamic `import()`, only when first needed. [Profiling](contributing.md#profiling) has the scripts that measure all of this and the sizes of each part.
+The dictionary data is generated when the dictionary package is built and is not committed to the repository. [Bundle Splitting](contributing.md#bundle-splitting) gives the size of each part and how a bundler keeps it out of the first download, and [Profiling](contributing.md#profiling) has the scripts that measure the run-time costs.
