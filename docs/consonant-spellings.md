@@ -38,7 +38,7 @@ Two of these letters were real decisions, because English has a second letter th
 
 **Chosen:** k for /k/: cat → kat, come → kuhm, back → bak.
 
-**Considered:** c. It would have kept far more text identical: **+5.7K /M** for c and **+990 /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead.
+**Considered:** c. It would have kept far more text identical: **+5.8K /M** for c and **+1.0K /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead.
 
 **Precedent:** [How Other Languages Spell It](orthography-comparison.md#commonality-ratings-summary) rates each spelling by how many of 37 languages use it for the same sound: Universal (most of them), Common (five or more, from several language families), Regional (two to four) or Rare (one language, or only Ingglish). k for /k/ is Universal.
 
@@ -113,7 +113,7 @@ The two sounds differ the way s and z do: the tongue is in the same place, but f
 
 **Chosen:** sh for /ʃ/ and zh for /ʒ/. The pair works like s and z: sh is to zh as s is to z, so a reader who knows sh can guess zh.
 
-"sh" is already the usual English spelling of /ʃ/ (63.5% familiarity), but English also writes the sound as ti, ci, s or ch (nation, social, sure, chef → shef). Ingglish makes "sh" the only spelling.
+"sh" is already the usual English spelling of /ʃ/ (63.3% familiarity), but English also writes the sound as ti, ci, s or ch (nation, social, sure, chef → shef). Ingglish makes "sh" the only spelling.
 
 The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s (measure), si (vision), g (beige, genre) and z (azure → azher). So "zh" is new to every English reader (0% familiarity). A new spelling was unavoidable, and zh is the one that follows from sh.
 
@@ -130,7 +130,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 
 **Chosen:** ch for /tʃ/ and j for /dʒ/, the spellings English readers already know best. In Ingglish, ch never means /k/ or /ʃ/ as it can in English (character → kairikter, chef → shef), and g is never soft: gem and giant take j, while give → giv and gift → gift keep a hard g.
 
-**Considered:** English's other spellings of /dʒ/. Both measure as losses: **−489 /M** for g and **−737 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
+**Considered:** English's other spellings of /dʒ/. Both measure as losses: **−491 /M** for g and **−737 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
 
 **History:** both unchanged since the first version.
 
@@ -168,7 +168,7 @@ The dictionary never has an /n/ followed directly by /g/. Words such as "engage"
 | which, where | wich, wair |
 | what, who, whole | wuht, hoo, hohl |
 
-**Chosen:** y for /j/, the sound at the start of "yes", and w for /w/. English readers already read both letters this way (familiarity 90.7% and 91.1%).
+**Chosen:** y for /j/, the sound at the start of "yes", and w for /w/. English readers already read both letters this way (familiarity 90.8% and 91.1%).
 
 Outside the vowel spelling "ay" (say, day), y is always this consonant, never a vowel. That is also why Ingglish does not spell the vowel of "my" as y, even though that change would keep more text identical (+10.1K /M); the reasoning is on [Vowels, Sound by Sound](vowel-spellings.md#price-my-time-ai).
 
@@ -208,11 +208,11 @@ One side effect of single consonants: "hopping" in Ingglish is spelled like the 
 | /f/ | f | 95.8% |
 | /s/ | s | 91.2% |
 | /w/ | w | 91.1% |
-| /j/ ("yes") | y | 90.7% |
+| /j/ ("yes") | y | 90.8% |
 | /ŋ/ ("sing") | ng | 82.8% |
-| /tʃ/ ("chat") | ch | 80.8% |
+| /tʃ/ ("chat") | ch | 80.9% |
 | /v/ | v | 72.5% |
-| /ʃ/ ("she") | sh | 63.5% |
+| /ʃ/ ("she") | sh | 63.3% |
 | /dʒ/ ("just") | j | 61.5% |
 | /k/ | k | 47.3% |
 | /z/ | z | 3.0% |
