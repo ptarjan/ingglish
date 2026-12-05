@@ -1,12 +1,6 @@
 # How Ingglish Was Designed
 
-This page gives an overview of the whole design. It covers what Ingglish is for, the goals it set, the limits it had to work within, how each candidate spelling was tested, and the spelling that resulted. Each part links to the page that makes the full argument, and the list at the end of this page ([Read On](#read-on)) gives those pages in reading order.
-
-## Why Ingglish Exists
-
-My 5-year-old is learning to read. I keep having to say "sorry, that letter is silent" or "no, those letters make a different sound in this word." The letters "ough" alone have at least six pronunciations: though, through, rough, cough, thought, bough. Every learner of English, child or adult, pays this cost.
-
-I wanted a spelling that lets you look at any word and know how to say it. I didn't want a new alphabet or a political campaign. I wanted consistent spelling that you can type on any keyboard and convert back to standard English whenever you need to. In Ingglish those six "ough" words are spelled dhoh, throo, ruhf, kawf, thawt and bou. Each of those spellings stands for one sound wherever it appears ("dh" is always the "th" of "this", "oh" always the vowel of "go"), and the table [below](#the-result-at-a-glance) lists them all.
+What was Ingglish trying to achieve, what limits did it work within, and what spelling came out? This page answers in that order. Ingglish is a spelling of English in which each spelling always stands for the same sound; [Ingglish in Five Minutes](README.md) shows what it looks like. The pages linked from here make the full argument for each choice.
 
 ## The Goals
 
@@ -14,42 +8,40 @@ I wanted a spelling that lets you look at any word and know how to say it. I did
 2. **Plain keyboard letters.** No accents and no new symbols. Only 24 of the 26 letters appear: q and x are never used, and c appears only in "ch".
 3. **Familiar to English readers.** Where English already has a regular spelling for a sound, Ingglish uses it.
 4. **Reversible.** English converts to Ingglish the same way every time, and Ingglish converts back to English.
-5. **Voluntary.** Ingglish sits alongside English. It is not trying to replace it.
+5. **Fit to replace English spelling.** The long-term goal is for Ingglish to become the way English is spelled, for people who read today and for children who will learn. So it has to work as a complete everyday spelling, not as a pronunciation key printed beside the real one.
 
-These goals conflict. Goal 3 says to reuse English spellings, but most English spellings stand for more than one sound, which breaks goal 1. Most of the design work went into settling that conflict one sound at a time.
+These goals conflict. Goal 3 says to reuse English spellings, but most English spellings stand for more than one sound, which breaks goal 1. Goal 5 raises the stakes of both: a replacement has to be learnable by people who already read English, and it has to stay regular for people who never will. Most of the design work went into settling that conflict one sound at a time.
+
+Earlier reforms asked readers to learn a new alphabet ([Shavian](https://en.wikipedia.org/wiki/Shavian_alphabet), [Deseret](https://en.wikipedia.org/wiki/Deseret_alphabet)) or taught children a spelling they later had to unlearn (the [Initial Teaching Alphabet](https://en.wikipedia.org/wiki/Initial_Teaching_Alphabet)); goals 2 to 4 are the answer to those, and [Spelling Reform History](spelling-reform-comparison.md) covers what went wrong and what worked.
 
 ## The Constraints
 
 Four limits shaped every choice:
 
-- **One accent has to be chosen.** A spelling based on sound must follow a particular accent. Ingglish uses [General American](https://en.wikipedia.org/wiki/General_American_English) as recorded in the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary) from Carnegie Mellon University, the free dictionary of 126,051 words that Ingglish is built on. Where the dictionary lists two pronunciations, the Ingglish translator (the converter on this site) uses the first. Where it lists the vowel of "hot" for a word spelled like "caught", the build uses the vowel of "law" instead, so the translator writes kawt and tawt. [Which Accent](dialect-assumptions.md) explains what this means for speakers of other accents.
-- **Words that sound alike must be spelled alike, and other words must not be.** "Write" and "right" sound the same, so both are spelled rait. Converting back picks the more common word, "right". But a spelling rule must not merge words that sound *different*: "star" and "store" must stay apart. [Homophones & False Friends](false-friends.md) covers both cases.
-- **Readers must say it right.** A spelling that looks like English but leads an English reader to the wrong sound fails, even if it matches more English words. [Pronounceability](metrics.md#pronounceability) measures this.
+- **One accent has to be chosen.** A spelling based on sound must follow a particular accent. Ingglish follows [General American](https://en.wikipedia.org/wiki/General_American_English) as recorded in the [CMU Pronouncing Dictionary](metrics.md), the free pronunciation dictionary it is built on. [Which Accent](dialect-assumptions.md) explains what this means for speakers of other accents.
+- **Words that sound alike must be spelled alike, and other words must not be.** "Write" and "right" sound the same, so both are spelled rait. But a spelling rule must not merge words that sound *different*: "star" and "store" must stay apart. [Homophones & False Friends](false-friends.md) covers both cases.
+- **Readers must say it right.** A spelling that looks like English but leads an English reader to the wrong sound fails, even if it matches more English words.
 - **Word families lose some of their visual link.** English often spells related words alike even when they sound different: "sign" and "signal". Spelling by sound gives that up (sain, signal). [Word Families](morphological-analysis.md) shows where family links survive and where they break.
 
-## How Candidate Spellings Were Judged
+## How a Candidate Spelling Was Judged
 
-Three terms come up throughout these pages:
+Every candidate spelling for a sound was put through five tests. [How Spellings Were Scored and Tested](metrics.md) defines each measure and gives the full results.
 
-- An **identical word** is one that Ingglish spells exactly as English does ("out" stays out).
-- **/M** means occurrences per million words of real English text, from SUBTLEX-US, a count of the words in about 50 million words of American film and TV subtitles. It measures how often a reader actually meets a word, so gaining "my" counts far more than gaining a rare surname.
-- A **collision** is two English words with different sounds ending up with the same Ingglish spelling.
+1. **Text kept as it is.** How much everyday text would be spelled exactly as English spells it, counting each word by how often it is used. Gaining "my" counts for far more than gaining a rare surname. See [Text Preserved](metrics.md#text-preserved).
+2. **No new collisions.** A collision is two words that sound different ending up with the same spelling. A candidate that adds collisions is rejected, however much text it keeps. See [Unambiguous Text](metrics.md#unambiguous-text).
+3. **Pronounceability.** A program that sounds out spellings by the rules of English reading guesses how each Ingglish word would be said, and the guess is compared with the real pronunciation. The score is a warning about spellings English readers will get wrong, not a ranking to follow blindly. See [Pronounceability](metrics.md#pronounceability).
+4. **The mispronunciation check.** Some failures are clearer by reading than by scoring. "ow" for the vowel of "go" would keep "snow" and "show" unchanged, but an English reader would say "howm" (home) to rhyme with "cow". Other candidates fail because the letter already has a job: "y" for the vowel in "my" is rejected because "y" already spells the first sound of "yes".
+5. **Precedent.** Whether other languages already use the spelling for that sound. Each spelling is rated by how many of 37 compared languages use it; see the [commonality ratings](orthography-comparison.md#commonality-ratings-summary).
 
-Each candidate spelling was tested five ways:
+## What the Search Found
 
-1. **Text kept as it is.** How much everyday text would look identical to English, counting each word by how often it is used. See [Text Preserved](metrics.md#text-preserved).
-2. **No new collisions.** A spelling that merges words is rejected, however many words it gains. See [Unambiguous Text](metrics.md#unambiguous-text).
-3. **Pronounceability.** A computer program applies the rules English readers use to sound out spelling. It guesses how each Ingglish word would be said, and the guess is compared with the real pronunciation. See [Pronounceability](metrics.md#pronounceability).
-4. **The mispronunciation check.** Some failures are clearer by reading than by scoring. "ow" keeps "snow" and "show" identical, but an English reader would say "howm" (home) to rhyme with "cow". Other failures come from a letter that already has a job: "y" for the vowel in "my" is rejected because "y" already spells the first sound of "yes".
-5. **Precedent.** Whether other languages already use the spelling for that sound. Each spelling is rated by how many of 37 compared languages use it for that sound; see the [commonality ratings](orthography-comparison.md#commonality-ratings-summary).
+A script then tried every alternative: each of the 39 sounds with each of 70 candidate spellings, and each unstressed (weakly said) vowel with the same 70. Against the spellings below, which keep 9,427 of the dictionary's 126,052 words (7.48%) exactly as English spells them, it found three things. [What the Search Found](identical-words-analysis.md) has every candidate and its numbers.
 
-A computer search then tried every alternative spelling. It tried each of the 39 sounds (phonemes) the dictionary distinguishes with each of 70 candidate spellings, 2,730 combinations in all. It then tried 1,036 more that change a vowel only where it is unstressed (said weakly). With the current spellings, 9,385 of the 126,051 dictionary words (7.45%) come out identical. The search found:
+- **The changes that would keep the most text unchanged all merge words.** Frequencies are per million words of everyday text, written /M. Keeping "th" for the sound in "this" would gain 32.3K /M, but "either" and "ether" would be spelled the same. "o" for the vowel of "go" would gain 21.0K /M and merge "own" with "on". "s" for the "z" sound would gain 19.2K /M and merge "eyes" with "ice".
+- **Only two changes gain text without adding collisions, and both were rejected.** "y" for the vowel in "my" would gain 10.1K /M (my, by, try), but "y" already spells another sound. "oy" for the vowel in "boy" would gain 234 /M: it gains "boy" and "enjoy" but gives up "point", "join" and "oil", too small a difference to justify a change.
+- **One kind of change is still open: a separate spelling for some unstressed vowels.** "y" for the last sound of "every" and "party" would gain 2.5K /M and add no collisions. It has not been adopted, because it would give "y" a second sound; see [Unstressed Vowels](identical-words-analysis.md#stress-conditioned-alternatives).
 
-- **The spellings that would keep the most words identical all cause collisions.** Spelling the vowel of "go" as "o" would gain 21.0K /M, but "note" and "not" would become the same word. Using "s" for the "z" sound would gain 19.3K /M, but "zip" and "sip" would become the same word.
-- **Only two collision-free changes gain text, and both were rejected.** "y" for the vowel in "my" would gain 10.1K /M (my, by, try), but "y" already spells another sound. "oy" for the vowel in "boy" would gain 234 /M, but it would lose "point", "join" and "oil", a gain too small to be worth the change.
-- **Spelling some unstressed vowels differently looks promising.** This is still being studied.
-
-[Testing Every Alternative](identical-words-analysis.md) gives every candidate and its numbers. For anyone rerunning them, these figures come from the scripts `exhaustive-search.ts` and `analyze-identical-words.ts` in packages/core, run at ingglish commit 0601e97b. The spellings did not arrive in one step: some were changed and later changed back (the vowel of "law" was spelled aw, then o, then aw again). [Spelling History](spelling-iteration.md) records every change.
+The spellings did not arrive in one step: some were changed and later changed back. [Spelling History](spelling-iteration.md) records every change.
 
 ## The Result at a Glance
 
@@ -84,37 +76,3 @@ Each row links to the section that argues for that spelling. The "English" colum
 The other consonants (b, ch, d, f, g, h, j, l, m, n, p, r, s, t, v, w, z) keep their usual English sound.
 
 In a few places a spelling can be read two ways. The main one is "a", which spells both the vowel in "cat" and the weak vowel in "about". The eight vowel-plus-R spellings are also exceptions: each spells a vowel and an R said together as one sound. For example, star, store, air, arrow, beer, bird, tour and curry become star, stor, air, arroh, beer, berd, tur and kuhree. [R-Colored Vowels](vowel-spellings.md#r-colored-vowels) covers all eight, and the [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) section of How Transparent Is It? lists every spelling that can be read two ways.
-
-## Sample Text: The North Wind and the Sun
-
-This is the standard passage for comparing writing systems, shown in English and in Ingglish.
-
-**English:**
-
-> The North Wind and the Sun were disputing which was the stronger, when a traveler came along wrapped in a warm cloak. They agreed that the one who first succeeded in making the traveler take off his cloak should be considered stronger than the other. Then the North Wind blew as hard as he could, but the more he blew the more closely did the traveler wrap his cloak around him; and at last the North Wind gave up the attempt. Then the Sun shone out warmly, and immediately the traveler took off his cloak. And so the North Wind was obliged to confess that the Sun was the stronger of the two.
-
-**Ingglish:**
-
-> Dha North Wind and dha Suhn wer dispyooting wich woz dha strawnger, wen a travaler kaym alawng rapt in a worm klohk. Dhay agreed dhat dha wuhn hoo ferst sakseedid in mayking dha travaler tayk awf hiz klohk shud bee kansiderd strawnger dhan dha uhdher. Dhen dha North Wind bloo az hard az hee kud, buht dha mor hee bloo dha mor klohslee did dha travaler rap hiz klohk around him; and at last dha North Wind gayv uhp dha atempt. Dhen dha Suhn shohn out wormlee, and imeedeeatlee dha travaler tuk awf hiz klohk. And soh dha North Wind woz ablaijd too kanfes dhat dha Suhn woz dha strawnger uhv dha too.
-
-Many words stay identical: "North", "Wind", "and", "in", "a", "agreed", "hard", "him", "at", "last", "out". The biggest visual changes are "the" → "dha" (the "th" of "this" is spelled "dh") and vowels spelled by sound, as in "klohk" (cloak) and "strawnger" (stronger).
-
-## How This Differs from Past Reforms
-
-Earlier reforms asked readers to learn a new alphabet ([Shavian](https://en.wikipedia.org/wiki/Shavian_alphabet), [Deseret](https://en.wikipedia.org/wiki/Deseret_alphabet)), taught children a spelling they later had to unlearn (the [Initial Teaching Alphabet](https://en.wikipedia.org/wiki/Initial_Teaching_Alphabet)), or tried to impose change from above ([the Simplified Spelling Board](https://en.wikipedia.org/wiki/Simplified_Spelling_Board)). Ingglish uses ordinary letters, and the translator on this site converts text to and from standard spelling at any time. It asks nobody to switch. [Spelling Reform History](spelling-reform-comparison.md) covers what went wrong for past reforms and what worked.
-
-## Read On
-
-The design pages, in reading order:
-
-1. [Which Accent](dialect-assumptions.md): the accent Ingglish follows, and what that means for other accents.
-2. [How a Spelling Is Scored](metrics.md): the measures used to compare spellings.
-3. [Testing Every Alternative](identical-words-analysis.md): the search over every candidate spelling, and what it found.
-4. [Vowels, Sound by Sound](vowel-spellings.md): each vowel's spelling, the alternatives tried, and why this one won.
-5. [Consonants, Sound by Sound](consonant-spellings.md): the same for consonants.
-6. [Homophones & False Friends](false-friends.md): words Ingglish spells alike, and Ingglish spellings that look like other English words.
-7. [Word Families](morphological-analysis.md): what spelling by sound does to related words.
-8. [How Transparent Is It?](orthographic-transparency.md): how Ingglish compares to other languages on reading and spelling consistency.
-9. [Spelling History](spelling-iteration.md): every change to Ingglish's own spellings, in order.
-
-For look-up, [Phoneme Chart](phoneme-mapping.md) lists every sound and its spelling, and [How Other Languages Spell It](orthography-comparison.md) compares each spelling with 37 other languages. For other reforms, see [Spelling Reform History](spelling-reform-comparison.md) and [Reforms Proposed Today](community-landscape.md).
