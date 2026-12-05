@@ -44,7 +44,7 @@ This is the easiest vowel to spell. The only real difficulty is telling it apart
 
 | Spelling | Where it's used | Examples |
 |----------|----------------|----------|
-| **o** | Almost always | *hot, dog, not, stop, top, lot, drop, box, rock, clock, job* |
+| **o** | Almost always | *hot, not, stop, top, lot, drop, box, rock, clock, job* |
 | **a** | After w, qu | *want, was, wash, watch, what, quality, quantity, squad, swat, swan* |
 
 **When to use a:** After **w** and **qu**, the letter **a** often sounds like short o. Rounding the lips for /w/ shifts the vowel that follows.
@@ -73,7 +73,7 @@ A few terms used below: an **open syllable** ends in its vowel (the *ba* in *bab
 | **ai** | Middle of a word | *rain, wait, paint, main, train, brain, chain, plain, claim, explain* |
 | **ay** | End of a word or syllable | *day, play, say, away, way, stay, may, pay, today, always, birthday, essay* |
 | **a** | Open syllable (longer words) | *baby, table, able, paper, later, nation, major, label, basic, station* |
-| **eigh** | Before t or silent gh | *eight, weight, neighbor, freight, sleigh, weigh* |
+| **eigh** | A few words, mostly before t | *eight, weight, neighbor, freight, sleigh, weigh* |
 | **ey** | End of a word (uncommon) | *they, grey, hey, prey, survey, obey, convey, whey* |
 | **ea** | Rare | *steak, break, great* |
 
@@ -134,7 +134,7 @@ A few terms used below: an **open syllable** ends in its vowel (the *ba* in *bab
 
 **How to choose:**
 1. End of a word? Use **ow** (*show, know, grow*) or **o** (*go, no, so*)
-2. One-syllable word, sound in the middle? Use **o_e** (*home, note, hope*) or **oa** (*boat, coat, road*). Use **o_e** before a single final consonant; **oa** also works when another consonant or a vowel follows.
+2. One-syllable word, sound in the middle? Use **o_e** (*home, note, hope*) or **oa** (*boat, coat, road*). No rule decides between them: *lone* and *loan*, *rode* and *road* sound the same. Only **oa** comes before two consonants (*toast, coast, roast*).
 3. Longer word, open syllable? Just **o**: *open, over, moment*
 
 ### Long U (as in *use*)
@@ -144,15 +144,15 @@ Long u comes in two versions: /juː/, with a "y" sound in front ("yoo", as in *u
 | Spelling | Where it's used | Examples |
 |----------|----------------|----------|
 | **u_e** | Middle of a word | *use, cute, huge, pure, tube, abuse, excuse, refuse, fume, mute, fuse* |
-| **u** | Open syllable | *unit, union, universe, unique, usual, music, human, student, future, humor* |
+| **u** | Open syllable | *unit, union, universe, unique, usual, music, human, pupil, future, humor* |
 | **ew** | End of a word | *new, few, dew, hew, stew, brew, drew, chew, flew, grew, crew, blew* |
 | **ue** | End of a word | *blue, true, due, clue, glue, argue, continue, issue, value, statue, rescue* |
 | **oo** | Common (no "y" sound) | *moon, food, school, room, cool, pool, tool, choose, proof, tooth, roof, goose* |
 
-After **r**, **l**, **ch**, **j**, and **s**, the "y" sound drops out: *rule, June, chew, juice, super* say /uː/, not /juː/.
+After **r**, **l**, **ch**, **j**, and **s**, the "y" sound drops out: *rule, June, chew, juice, super* say /uː/, not /juː/. In American speech it also drops after **t**, **d**, and **n**: *tube, due, new, student*.
 
 **How to choose:**
-1. After r, l, j, ch, or s, where you only need /uː/? **oo** (*moon, room, school*), **ue** (*blue, true, rule*), or **ew** (*drew, brew, chew*)
+1. After r, l, j, ch, or s, where you only need /uː/? **oo** (*moon, room, school*), **ue** (*blue, true, clue*), **u_e** (*rule, June*), or **ew** (*drew, brew, chew*)
 2. Need /juː/? **u_e** (*use, cute, fume*), **ew** (*new, few*), or **u** in an open syllable (*music, human, unit*)
 
 ## The "OO" Sounds
@@ -188,7 +188,7 @@ A diphthong is a vowel that glides from one sound to another within a single syl
 | Spelling | Where it's used | Examples |
 |----------|----------------|----------|
 | **ou** | Middle of a word | *out, house, about, around, found, sound, ground, count, mouth, cloud, mountain* |
-| **ow** | End of a word, or before n, l, er | *now, how, cow, town, down, brown, crowd, power, flower, tower, allow, eyebrow* |
+| **ow** | End of a word, or before n, l, er | *now, how, cow, town, down, brown, owl, power, flower, tower, allow, eyebrow* |
 
 **How to choose:**
 1. End of a word or syllable? Use **ow**: *now, how, cow, allow, eyebrow, powder, tower*
@@ -212,7 +212,7 @@ A simple rule: **oi** before a consonant, **oy** at the end of a word or before 
 | **aw** | End of a word or syllable | *draw, law, saw, awful, raw, crawl, dawn, lawn, jaw, yawn, straw, shawl, hawk* |
 | **ough** | Before t | *bought, thought, ought, brought, fought, sought* |
 | **augh** | Before t | *caught, taught, daughter, naughty, slaughter* |
-| **al** | Before k, l | *walk, talk, all, ball, call, fall, small, tall, wall, always, also, salt, halt* |
+| **al** | Before k or l, sometimes t | *walk, talk, all, ball, call, fall, small, tall, wall, always, also, salt, halt* |
 
 **How to choose:**
 1. End of a word? Use **aw**: *law, draw, saw, raw, jaw, claw, straw*
@@ -260,7 +260,7 @@ Almost always **ar**. The only **ear** words with this sound are *heart* and *he
 | **ore** | End of a word | *more, store, before, explore, ignore, restore, shore, core, score, bore* |
 | **oar** | Less common | *board, roar, soar, hoard, coarse* |
 | **our** | In some words | *four, pour, course, court, source, mourn, your* |
-| **oor** | Rare | *door, floor, poor* |
+| **oor** | Rare | *door, floor* |
 | **ar** | After w | *war, warm, ward, warn, award, reward, toward, swarm, quarter, warp* |
 
 **How to choose:**
@@ -295,7 +295,7 @@ A "soft" c or g says /s/ or /dʒ/ (as in *city* and *gem*); a "hard" c or g says
 | **s** | Default | *sit, stop, sun, best, last, most, yes, this, gas, bus* |
 | **ss** | After short vowels (doubling) | *class, less, miss, cross, dress, loss, press, mass, pass, boss, mess* |
 | **c** | Before e, i, y (soft c) | *city, center, cycle, face, ice, place, peace, science, circle, ceiling* |
-| **sc** | Before e, i (from Latin) | *science, scene, scent, scissors, muscle, fascinate, descend, discipline* |
+| **sc** | Before e, i (from Latin) | *science, scene, scent, scissors, fascinate, descend, discipline* |
 | **ce** | End of a word | *place, face, race, space, voice, choice, dance, chance, prince, since, once* |
 | **se** | End of a word (less common) | *house, mouse, goose, moose, pulse, rinse, tense, dense, immense, sense* |
 
@@ -317,7 +317,7 @@ A "soft" c or g says /s/ or /dʒ/ (as in *city* and *gem*); a "hard" c or g says
 |----------|----------------|----------|
 | **j** | Start of a word | *just, jump, join, job, judge, joy, journey, jam, jet, jeans* |
 | **g** | Before e, i, y (soft g) | *gem, giant, gym, page, large, age, change, general, magic, engine, huge* |
-| **ge** | End of a word | *page, large, age, change, stage, village, bridge, edge, judge, knowledge* |
+| **ge** | End of a word | *page, large, age, change, stage, village, range, huge, orange, college* |
 | **dge** | After short vowels | *bridge, edge, judge, badge, ledger, ridge, fridge, wedge, hedge, lodge* |
 
 **How to choose:**
@@ -394,12 +394,12 @@ This is one of the most common spelling questions, and the rules are quite consi
 
 ### When to Use -TION vs -SION
 
-Both endings say "shun", but:
+Both endings usually say "shun"; **-sion** after a vowel says "zhun", as in *decision*.
 
 | Spelling | When to use it | Examples |
 |----------|---------------|----------|
 | **-tion** | Default (most words) | *nation, action, education, information, question, attention, collection* |
-| **-sion** | After **l**, **n**, **r** | *expansion, tension, dimension, pension, version, conversion, excursion* |
+| **-sion** | After **l**, **n**, **r** | *expulsion, expansion, tension, dimension, pension, version, conversion, excursion* |
 | **-sion** | When the root ends in **-de**, **-d**, or **-se** | *decide → decision, explode → explosion, conclude → conclusion, revise → revision* |
 | **-ssion** | When the root ends in **-ss** or **-mit** | *discuss → discussion, express → expression, permit → permission, admit → admission* |
 
@@ -423,7 +423,7 @@ Both sound the same (/əbəl/, "uh-bul"):
 | Spelling | When to use it | Examples |
 |----------|---------------|----------|
 | **-able** | Added to whole English words | *comfortable, reasonable, enjoyable, breakable, washable* |
-| **-ible** | Added to Latin stems (not words on their own) | *possible, terrible, visible, horrible, incredible, responsible, flexible* |
+| **-ible** | Added to Latin stems (not words on their own) | *possible, terrible, visible, horrible, incredible, responsible* |
 
 **Quick test:** Remove the suffix. If what's left is an English word, use **-able** (*enjoy → enjoyable*). If not, use **-ible** (*poss-* is not a word, so *possible*).
 
@@ -462,7 +462,7 @@ In several letter combinations, one letter is silent. These follow patterns too:
 |---------|-------------------|-----------------|
 | [**ee** vs **ea** for /iː/](#long-e-as-in-see) | Both very common | No great rule; **ee** is safer when unsure |
 | [**er** vs **ir** vs **ur**](#er-sound-as-in-her) | All sound the same | **er** is most common; **ir** in short common words; **ur** after b, ch, n, p, t |
-| [**-tion** vs **-sion**](#when-to-use-tion-vs-sion) | Both say "shun" | **-tion** is the default; **-sion** when the root ends in -de/-d |
+| [**-tion** vs **-sion**](#when-to-use-tion-vs-sion) | They sound alike | **-tion** is the default; **-sion** when the root ends in -de/-d |
 | [**-ance** vs **-ence**](#ance-vs-ence) | Both sound the same | Match the adjective: -ant→-ance, -ent→-ence |
 | [**-able** vs **-ible**](#able-vs-ible) | Both sound the same | Whole English word + -able; Latin stem + -ible |
 | [**o** vs **u** for /ʌ/](#short-u-as-in-cup) | *come, love, some* use o | Memorize the common **o** words; they cluster near m, n, v |

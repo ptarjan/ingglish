@@ -28,6 +28,12 @@ General American, as recorded in the CMU Pronouncing Dictionary, a free pronunci
 
 Words that sound the same are spelled the same, so "write" and "right" are both rait. Speech has always worked this way, and listeners use the rest of the sentence to tell them apart. What the design refuses is a spelling that would merge words that sound different. [Homophones & False Friends](false-friends.md) covers both.
 
+## What about words said two ways, like "read"?
+
+English spells some different-sounding words alike: "read" rhymes with "need" in "I will read it" and with "bed" in "I have read it". Ingglish spells what is said, so the two are spelled differently, reed and red, and the translator has to work out which one a sentence means. It decides from the neighbouring words: "Close the door" becomes Klohz dha dor, and "a close friend" becomes a klohs frend.
+
+The translator does this for 63 such words, among them "live", "lead", "wind", "use" and "record". On test sentences it had not seen, it chose the right reading in about 96% of those from Wikipedia and 98% of those from blogs, reviews and forums, so check these words in anything that matters. A word given to the translator alone, with no sentence around it, gets its usual reading. The browser extension works that way for now: it always uses the usual reading.
+
 ## Why is "the" spelled "dha"?
 
 It has two sounds, and each takes its usual Ingglish spelling. English writes "th" for two different sounds, the one in "think" and the one in "this". Ingglish keeps "th" for the first and uses "dh" for the second, so "this" is dhis. The vowel is the weak vowel that ends "sofa", spelled "a". Because "the" is in almost every sentence, dha is the first thing most readers notice. [TH and DH](consonant-spellings.md#th-and-dh) gives the reasoning.

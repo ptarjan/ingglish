@@ -24,7 +24,9 @@ Both functions return a promise, because the first call loads the pronunciation 
 
 Capitals, punctuation and spacing are kept. A word the dictionary lacks is still translated: the library tries British spellings, compound words and word endings, then falls back to rules that guess the pronunciation from the spelling.
 
-Going back to English, several words can share one Ingglish spelling, because they sound the same. `reverseTranslate` returns the most common one: `dhair` comes back as `there`, never `their`.
+Translate text whole, not word by word. Some English words are said two ways, and the words around them choose the spelling: `translate('I have read it')` gives `'Ai hav red it'`, but `translate('read')` gives `'reed'`. [Common Questions](faq.md) says which words this covers and how often it is right.
+
+Going back to English, several words can share one Ingglish spelling, because they sound the same. `reverseTranslate` returns the most common one: `dhair` comes back as `there`, never `their`. One spelling is decided by the sentence instead: `red` comes back as `read` where a verb fits.
 
 ## Output Formats
 

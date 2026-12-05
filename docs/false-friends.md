@@ -31,7 +31,7 @@ Of the 117,493 dictionary words checked (every entry made only of letters, with 
 | piece, peace | pees |
 | whether, weather | wedher |
 
-Readers already handle these words in speech, where they sound identical and context tells them apart. Converting Ingglish back to English is the one place the merge costs something: each spelling gives back one word, the most common one, so dhair comes back as "there" even where the original said "their".
+Readers already handle these words in speech, where they sound identical and context tells them apart. Converting Ingglish back to English is the one place the merge costs something: each spelling gives back one word, the most common one, so dhair comes back as "there" even where the original said "their". The one exception is red, which comes back as "read" where the sentence calls for a verb, as in "Ai hav red it".
 
 ## Collisions the Design Refused
 

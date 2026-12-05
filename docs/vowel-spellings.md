@@ -166,7 +166,7 @@ The unstressed version of this vowel, at the end of "happy", is still an open qu
 
 **History:** aw → o → aw. The merge with o lasted less than a day before the next change reversed it.
 
-**The caught–cot rule:** the CMU Pronouncing Dictionary, the source of Ingglish's pronunciations, lists two pronunciations for some words, and the translator takes the first one listed. The dictionary build moves words spelled with au, aw, augh, ough, alk or all to the THOUGHT vowel, so "caught" is kawt, "bought" is bawt and "falling" is fawling, while "cot" stays kot. See [Which Accent](dialect-assumptions.md).
+**The caught–cot rule:** the CMU Pronouncing Dictionary, the source of Ingglish's pronunciations, lists two pronunciations for some words, and for nearly all of them the translator takes the first one listed. The dictionary build moves words spelled with au, aw, augh, ough, alk or all to the THOUGHT vowel, so "caught" is kawt, "bought" is bawt and "falling" is fawling, while "cot" stays kot. See [Which Accent](dialect-assumptions.md).
 
 **Examples:**
 - law → law

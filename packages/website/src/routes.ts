@@ -78,7 +78,7 @@ export const DOC_ENTRIES = [
     id: 'index',
     section: 'Start here',
     seoDescription:
-      'What Ingglish is: a spelling reform that writes each English sound one way. Example words, the whole system in one table, a sample text and where to go next.',
+      'What Ingglish is: a spelling reform that writes each English sound one way. Example words, the whole system in three short tables, a sample text and where to go next.',
     seoTitle: 'Ingglish in Five Minutes: Phonetic Spelling for English',
     title: 'Ingglish in Five Minutes',
   },

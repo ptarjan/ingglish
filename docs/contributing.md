@@ -63,6 +63,8 @@ npm run translate -- -l fr "bonjour monde"  # another language; no arguments lis
 npm run debug:roundtrip -- "exhumed"        # every step of one word's round trip
 ```
 
+`translate` prints one line per word, translated on its own, and then the whole text. Only the last line shows the reading that the neighbouring words choose for a word such as "read" or "close".
+
 ## Commits and Pull Requests
 
 Write the commit subject as one plain sentence saying what changed, such as "Download the CMU dictionary with fetch, not curl". Put the reason in the body when the subject cannot carry it.

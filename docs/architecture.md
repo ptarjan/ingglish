@@ -98,6 +98,8 @@ Every path ends in an array of ARPAbet phonemes before anything is spelled. That
 
 Contractions ("don't", "I'm") and camelCase words are split and handled inside the same pipeline; there is no separate module for them.
 
+Sixty-three English words, such as "read" and "close", have two pronunciations. For these the dictionary lookup also looks at the neighbouring words. Each neighbour adds or subtracts a small weight, learned ahead of time from labelled sentences, and the sign of the total picks the reading. The words are listed in `packages/dictionary/src/heteronyms.ts` and the weights in `heteronym-cues.ts` beside it; `packages/core/scripts/heteronyms/train.ts` produces the weights. [Common Questions](faq.md) gives the accuracy.
+
 ## Reverse Translation Flow
 
 Ingglish, or text in another format, back to English:
@@ -237,6 +239,8 @@ The extension keeps the script injected into each page small by passing messages
 │  • Remembers which tabs are translated           │
 └──────────────────────────────────────────────────┘
 ```
+
+The content script sends the background single words, without their sentences, so in the extension a word with two pronunciations always gets its usual reading.
 
 Four choices keep it responsive:
 

@@ -15,11 +15,11 @@ My 5-year-old is learning to read, and I keep saying "sorry, that letter is sile
 | English | Ingglish | IPA |
 |---------|---------|-----|
 | hello | haloh | /həˈloʊ/ |
-| world | werld | /wɝld/ |
+| world | werld | /ˈwɝld/ |
 | beautiful | byootafal | /ˈbjutəfəl/ |
-| through | throo | /θɹu/ |
-| though | dhoh | /ðoʊ/ |
-| thought | thawt | /θɔt/ |
+| through | throo | /ˈθɹu/ |
+| though | dhoh | /ˈðoʊ/ |
+| thought | thawt | /ˈθɔt/ |
 | the | dha | /ðə/ |
 | English | Ingglish | /ˈɪŋɡlɪʃ/ |
 

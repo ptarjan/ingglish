@@ -59,7 +59,7 @@ A digraph is two letters that spell one sound. The consonant digraphs are among 
 
 **Examples:** *sing, long, thing, ring, young, strong, among, running, morning, nothing, something, everything*
 
-**When you also hear a /g/:** When a vowel follows **ng** inside the same root, a /g/ is pronounced after the /ŋ/: *finger* /fɪŋgər/, *anger* /æŋgər/, *hungry* /hʌŋgri/, *linger* /lɪŋgər/, *single* /sɪŋgəl/. When **-ing** is added as a suffix, there is no /g/: *singing* = /sɪŋɪŋ/, not /sɪŋgɪŋ/.
+**When you also hear a /g/:** When **ng** falls in the middle of a root, a /g/ is pronounced after the /ŋ/: *finger* /fɪŋgər/, *anger* /æŋgər/, *hungry* /hʌŋgri/, *linger* /lɪŋgər/, *single* /sɪŋgəl/. When **-ing** is added as a suffix, there is no /g/: *singing* = /sɪŋɪŋ/, not /sɪŋgɪŋ/.
 
 ### CK as in "back"
 
@@ -115,7 +115,7 @@ A vowel team is two vowel letters that spell one vowel sound. The classroom rhym
 
 ### EE as in "see"
 
-**ee** always says /iː/, the "long e" sound. It is arguably the most reliable vowel spelling in English, with essentially no exceptions.
+**ee** says /iː/, the "long e" sound. It is arguably the most reliable vowel spelling in English. The one common exception is *been*, which Americans say with the vowel of *bin*.
 
 **Examples:** *see, free, tree, green, sleep, deep, keep, feet, meet, need, speed, street, week, feel, seed*
 
@@ -182,7 +182,7 @@ Between them, **ai** (mid-word) and **ay** (word-final) reliably cover the /eɪ/
 - **/oʊ/** (the "long o"): *low, show, know, grow, own, snow, slow, blow, follow, window, borrow, tomorrow, shadow, narrow, yellow*
 - **/aʊ/** (as in "out"): *now, how, cow, town, down, brown, crowd, power, flower, tower, allow, however, eyebrow*
 
-**Pattern:** Before **n**, **ow** is usually /aʊ/ (*town, down, brown, gown, crown, drown, frown*). At the end of a word, /oʊ/ is more common (*show, know, grow, flow*). The /aʊ/ words tend to have earthier, more concrete meanings, perhaps because they come from Germanic roots.
+**Pattern:** Before a final **n**, **ow** is /aʊ/ (*town, down, brown, gown, crown, drown, frown*), except in *own* and where the **n** is an ending added to a verb (*known, grown, shown*). At the end of a word, /oʊ/ is more common (*show, know, grow, flow*).
 
 ### OI and OY as in "oil" and "boy"
 
@@ -207,14 +207,14 @@ Between them, **ai** (mid-word) and **ay** (word-final) reliably cover the /eɪ/
 
 **ey** at the end of a word says /iː/: *money, honey, key, journey, valley, turkey, monkey, hockey, kidney, attorney, donkey*
 
-**Exception:** In *they, hey, grey/gray, prey, survey, obey*, **ey** = /eɪ/. These tend to be one-syllable words.
+**Exception:** In *they, hey, grey, prey, survey, obey*, **ey** = /eɪ/.
 
 ### EW as in "new"
 
 **ew** says /uː/ or /juː/ ("yoo"), depending on the consonant before it:
 
-- **/uː/** after r, l, ch, j, s: *blew, drew, chew, brew, flew, grew, crew, jewel, stew*
-- **/juː/** after n, d, f, h, m: *new, few, dew, hew, mew, nephew, curfew*
+- **/uː/** after r, l, ch, j and, in American speech, t, d, n: *blew, drew, chew, brew, flew, grew, crew, jewel, stew, dew, new*
+- **/juː/** after other consonants: *few, hew, mew, pew, skew, nephew, curfew*
 
 ### IE as in "field"
 
@@ -224,7 +224,7 @@ At the end of one-syllable words, **ie** = /aɪ/: *die, tie, pie, lie, vie*
 
 ### EU as in "feud"
 
-**eu** says /juː/: *Europe, neutral, feud, therapeutic, deuce, pneumonia*
+**eu** says /juː/ (*Europe, feud, therapeutic, euphoria*) or, in American speech after n and d, /uː/ (*neutral, deuce, pneumonia*).
 
 Consistent, but uncommon in English.
 
@@ -324,6 +324,8 @@ A doubled consonant is pronounced as one consonant. The doubling tells you the v
 | **bb** | 517 | *rabbit, rubber, cabbage, ribbon, hobby, abbey, bubble, robber, stubborn* |
 | **zz** | 330 | *jazz, buzz, puzzle, pizza, fizz, fuzzy, drizzle, blizzard, muzzle, nozzle* |
 
+**Exceptions:** **cc** before e or i spells two sounds, /ks/ (*accept, success, access*), and **a** before **ll** usually has the vowel of *law* (*all, ball, call, small*).
+
 **The key contrast:** Doubling separates short vowels from long ones:
 - *hopping* (short o) vs *hoping* (long o)
 - *dinner* (short i) vs *diner* (long i)
@@ -413,7 +415,7 @@ Says /ən/: *open, often, children, listen, written, broken, golden, garden, kit
 
 ### -EST (superlative)
 
-Says /əst/ or /ɪst/: *best, largest, biggest, highest, greatest, latest, oldest, fastest, strongest, closest, deepest, longest, widest*
+Says /əst/ or /ɪst/: *largest, biggest, highest, greatest, latest, oldest, fastest, strongest, closest, deepest, longest, widest*
 
 ## Silent GH
 
@@ -426,7 +428,7 @@ After a vowel, **gh** is almost always silent. The vowel letters before it decid
 | **igh** | /aɪ/ | *light, night, right, high, sight, fight, might, bright, flight, tight, knight, delight, height* |
 | **eigh** | /eɪ/ | *eight, weight, neighbor, freight, sleigh, weigh* |
 | **ough** | varies | see below |
-| **augh** | /ɔː/ | *daughter, caught, taught, naughty, slaughter* |
+| **augh** | /ɔː/ | *daughter, caught, taught, naughty, slaughter* (but /æf/ in *laugh*) |
 
 ### The OUGH Problem
 
@@ -447,7 +449,7 @@ Few words contain **ough**: 220 in the dictionary, many of them surnames and pla
 
 ### QU as in "queen"
 
-In English, **q** is always followed by **u**, and **qu** always says /kw/: *queen, question, quick, quiet, quite, quality, quarter, require, equal, frequent, unique, adequate*
+In English, **q** is always followed by **u**, and **qu** always says /kw/: *queen, question, quick, quiet, quite, quality, quarter, require, equal, frequent, adequate*
 
 At the end of a word (from French), **-que** = /k/: *unique, technique, antique, boutique, critique, physique*
 
@@ -498,7 +500,7 @@ A closed syllable ends in a consonant. A single vowel in a closed syllable is sh
 | **a** | /æ/ | *cat, hand, map, black, fast, class, happy, plan, back, matter* |
 | **e** | /ɛ/ | *bed, red, get, set, left, best, rest, help, next, step, well, check* |
 | **i** | /ɪ/ | *sit, big, hit, fish, did, win, gift, miss, still, fill, list, trip* |
-| **o** | /ɒ/ | *hot, dog, not, stop, top, lot, drop, box, rock, clock, job, common* |
+| **o** | /ɒ/ | *hot, not, stop, top, lot, drop, box, rock, clock, job, common* |
 | **u** | /ʌ/ | *but, cut, run, bus, cup, sun, fun, jump, just, luck, much, must, such* |
 
 ### Long Vowels (in open syllables)
@@ -511,7 +513,7 @@ An open syllable ends in the vowel itself. A single vowel in an open syllable te
 | **e** | /iː/ | *be, me, he, she, we, equal, legal, recent, evil, even, meter, secret* |
 | **i** | /aɪ/ | *idea, item, iron, island, ivory, ideal, identity, final, pilot, tiny* |
 | **o** | /oʊ/ | *go, no, so, open, over, only, total, local, moment, notice, focus, ocean* |
-| **u** | /juː/ | *unit, union, universe, unique, usual, music, human, student, future, humor* |
+| **u** | /juː/ | *unit, union, universe, unique, usual, music, human, pupil, future, humor* |
 
 ### Schwa: The Unstressed Vowel (most common sound in English)
 
