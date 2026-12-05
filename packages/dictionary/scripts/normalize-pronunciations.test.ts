@@ -42,6 +42,7 @@ describe('normalizeLotThought', () => {
     ['astronaut', 'AE1 S T R AH0 N AA2 T', [], 'AE1 S T R AH0 N AO2 T'],
     ['autopsy', 'AO1 T AA2 P S IY0', [], 'AO1 T AA2 P S IY0'],
     ['megawatt', 'M EH1 G AH0 W AA2 T', [], 'M EH1 G AH0 W AA2 T'],
+    ['okinawa', 'OW2 K IH2 N AA1 W AH0', [], 'OW2 K IH2 N AA1 W AH0'],
     ['stardom', 'S T AA1 R D AH0 M', [], 'S T AA1 R D AH0 M'],
   ] as const)('%s', (word, phonemes, variants, expected) => {
     const all = [p(phonemes), ...variants.map(p)];

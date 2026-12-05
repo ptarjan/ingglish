@@ -154,7 +154,7 @@ export const consonantGroups: SoundGroup[] = [
     name: 'Stops',
     sounds: [
       { examples: 'ha**pp**y (hapee), **p**at (pat)', phoneme: 'P' },
-      { examples: 'ra**bb**it (rabat), **b**at (bat)', phoneme: 'B' },
+      { examples: 'ra**bb**it (rabit), **b**at (bat)', phoneme: 'B' },
       {
         examples: 'be**tt**er (beter), **t**op (top), dou**bt** (dout), walk**ed** (wawkt)',
         phoneme: 'T',

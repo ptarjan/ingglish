@@ -6,7 +6,7 @@ This page gives an overview of the whole design. It covers what Ingglish is for,
 
 My 5-year-old is learning to read. I keep having to say "sorry, that letter is silent" or "no, those letters make a different sound in this word." The letters "ough" alone have at least six pronunciations: though, through, rough, cough, thought, bough. Every learner of English, child or adult, pays this cost.
 
-I wanted a spelling that lets you look at any word and know how to say it. I didn't want a new alphabet or a political campaign. I wanted consistent spelling that you can type on any keyboard and convert back to standard English whenever you need to. In Ingglish those six "ough" words are spelled dhoh, throo, ruhf, kof, thawt and bou. Each of those spellings stands for one sound wherever it appears ("dh" is always the "th" of "this", "oh" always the vowel of "go"), and the table [below](#the-result-at-a-glance) lists them all.
+I wanted a spelling that lets you look at any word and know how to say it. I didn't want a new alphabet or a political campaign. I wanted consistent spelling that you can type on any keyboard and convert back to standard English whenever you need to. In Ingglish those six "ough" words are spelled dhoh, throo, ruhf, kawf, thawt and bou. Each of those spellings stands for one sound wherever it appears ("dh" is always the "th" of "this", "oh" always the vowel of "go"), and the table [below](#the-result-at-a-glance) lists them all.
 
 ## The Goals
 

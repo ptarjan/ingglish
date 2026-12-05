@@ -58,15 +58,18 @@ const CLOTH_SPELLING = /^o(?:ff|ss|st|g|ft|ugh)/;
  * when CMU lists no AO variant. Only decided when that vowel is the word's one
  * LOT/THOUGHT vowel, so the spelling can only be describing it ("autopsy" has
  * two, and its "o" is not the "au"). "wa" read as "aw" ("megawatt") is a W
- * followed by a LOT vowel, so the vowel after a W is left alone.
+ * followed by a LOT vowel, so the vowel after a W is left alone. "aw" before
+ * another vowel letter is a W then a vowel ("okinawa", "hawaii"), not THOUGHT.
  */
+const MEDIAL_THOUGHT_SPELLING = /au(?!r)|aw(?![aiou])/;
+
 function isMedialThought(word: string, phonemes: readonly string[], i: number): boolean {
   const lotThoughtVowels = phonemes.filter(
     (p, j) => (base(p) === 'AA' || base(p) === 'AO') && phonemes[j + 1] !== 'R'
   );
   return (
     lotThoughtVowels.length === 1 &&
-    /au(?!r)|aw/.test(word) &&
+    MEDIAL_THOUGHT_SPELLING.test(word) &&
     !NOT_THOUGHT.test(word) &&
     phonemes[i - 1] !== 'W'
   );

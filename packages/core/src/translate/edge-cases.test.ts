@@ -71,9 +71,9 @@ describe('English stemming (word resolver path)', () => {
     ['formatted', 'formatid', '-ed after T/D → /ɪd/'],
     ['blogged', 'blawgd', '-ed after voiced → /d/'],
     ['skyped', 'skaipt', '-ed after voiceless → /t/'],
-    ['relaunches', 'reelawnchiz', '-es after sibilant → /ɪz/'],
+    ['relaunches', 'rilawnchiz', '-es after sibilant → /ɪz/'],
     ['podcasts', 'podkasts', '-s after voiceless → /s/'],
-    ['unbreak', 'anbrayk', 'un- prefix'],
+    ['unbreak', 'uhnbrayk', 'un- prefix'],
   ])('translates "%s" → "%s" (%s)', (word, expected) => {
     expect(translateSync(word)).toBe(expected);
   });

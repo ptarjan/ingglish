@@ -23,9 +23,9 @@ In these word families, the shared root sounds alike enough in every form that t
 |--------|---------|----------|-------------|
 | electric | electric / electricity / electrical | ilektrik / ilektrisatee / ilektrikal | ilektri- |
 | magic | magic / magician / magical | majik / majishan / majikal | maji- |
-| medicine | medicine / medical / medication | medasan / medakal / medakayshan | med- |
+| medicine | medicine / medical / medication | medasan / medikal / medakayshan | med- |
 | produce | produce / production / productive | pradoos / praduhkshan / praduhktiv | prad- |
-| reduce | reduce / reduction | radoos / raduhkshan | rad- |
+| reduce | reduce / reduction | ridoos / riduhkshan | rid- |
 | deep | deep / depth | deep / depth | same as English, where the vowel already changes |
 | bomb\* | bombard / bombardment | bombard / bombardmant | bombard- |
 
@@ -44,7 +44,7 @@ Because of the [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shi
 | sane / sanity | sane / sanity | sayn / sanatee | /eɪ/ -> /æ/ |
 | serene / serenity | serene / serenity | sereen / serenatee | /iː/ -> /ɛ/ |
 | divine / divinity | divine / divinity | divain / divinatee | /aɪ/ -> /ɪ/ |
-| type / typical | type / typical / typify | taip / tipakal / tipafai | /aɪ/ -> /ɪ/ |
+| type / typical | type / typical / typify | taip / tipikal / tipafai | /aɪ/ -> /ɪ/ |
 | cone / conic | cone / conic | kohn / konik | /oʊ/ -> /ɑ/ |
 | please / pleasant | please / pleasant / pleasure | pleez / plezant / plezher | /iː/ -> /ɛ/ |
 | heal / health | heal / health / healthy | heel / helth / helthee | /iː/ -> /ɛ/ |
@@ -76,7 +76,6 @@ When the stress moves to a different syllable, the vowels that lose it weaken to
 |--------|---------|----------|-------------|
 | photograph / photography | photograph / photography | fohtagraf / fatografee | stress shift changes /oʊ/ -> /ə/ |
 | condemn / condemnation | condemn / condemnation | kandem / kondamnayshan | multiple vowels shift |
-| receipt / receive | receipt / receive | riseet / raseev | /ɪ/ -> /ə/ |
 
 ### Multiple Effects Combined
 
@@ -84,9 +83,9 @@ Some word families show several of these changes at once:
 
 | Family | English | Ingglish | Effects |
 |--------|---------|----------|---------|
-| receipt / receive / reception | receipt / receive / reception | riseet / raseev / risepshan | vowel shift + stress + silent "p" returns |
+| receipt / receive / reception | receipt / receive / reception | riseet / riseev / risepshan | vowel shift + stress + silent "p" returns |
 | muscle / muscular | muscle / muscular | muhsal / muhskyaler | vowel change + a "y" sound added |
-| know / knowledge | know / knowledge | noh / nolaj | silent "k" + vowel shift (/oʊ/ -> /ɑ/) |
+| know / knowledge | know / knowledge | noh / nolij | silent "k" + vowel shift (/oʊ/ -> /ɑ/) |
 
 ## Improved Relationships
 

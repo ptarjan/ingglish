@@ -32,6 +32,11 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   async: ['EY1', 'S', 'IH0', 'NG', 'K'], // /ˈeɪsɪŋk/
   blog: ['B', 'L', 'AO1', 'G'], // /blɔɡ/
   bocce: ['B', 'AA1', 'CH', 'IY0'], // /ˈbɑtʃi/ — CMU has /oʊ/ for /ɑ/
+  // CMU has /ɔ/ (as in "bought") for these; "bot" and "bonk" are /ɑ/
+  bonker: ['B', 'AA1', 'NG', 'K', 'ER0'], // /ˈbɑŋkɝ/
+  bonkers: ['B', 'AA1', 'NG', 'K', 'ER0', 'Z'], // /ˈbɑŋkɝz/
+  bot: ['B', 'AA1', 'T'], // /bɑt/
+  bots: ['B', 'AA1', 'T', 'S'], // /bɑts/
   // Foreign loanwords
   brulee: ['B', 'R', 'UW0', 'L', 'EY1'], // /bruˈleɪ/
 

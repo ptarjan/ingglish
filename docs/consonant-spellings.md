@@ -207,7 +207,7 @@ The same rule explains Ingglish's double consonants. English doubles a consonant
 | English | Ingglish |
 |---------|----------|
 | bookkeeper | bukkeeper |
-| unknown | annohn |
+| unknown | uhnnohn |
 | nighttime | naittaim |
 | hopping | hoping |
 | hoping | hohping |

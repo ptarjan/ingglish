@@ -6,7 +6,7 @@ export const oughExamples = [
   { prefix: 'th', sound: 'oh', suffix: '' },
   { prefix: 'th', sound: 'aw', suffix: 't' },
   { prefix: 't', sound: 'uhf', suffix: '' },
-  { prefix: 'c', sound: 'of', suffix: '' },
+  { prefix: 'c', sound: 'awf', suffix: '' },
   { prefix: 'b', sound: 'ou', suffix: '' },
 ];
 
@@ -131,7 +131,7 @@ export const poemWords: PoemWord[] = [
   { e: 'and', i: 'and', s: 2 },
   { e: 'bough', i: 'bou', s: 2 },
   { e: 'and', i: 'and', s: 2 },
-  { e: 'cough', i: 'kof', s: 2 },
+  { e: 'cough', i: 'kawf', s: 2 },
   { e: 'and', i: 'and', s: 2 },
   { e: 'dough?', i: 'doh?', s: 2 },
   { e: '\n', i: '\n', s: 0 },
@@ -329,7 +329,7 @@ export const poemWords: PoemWord[] = [
   // Line 23: "A dreadful language? Man alive,"
   { e: 'A', i: 'A', s: 23 },
   { e: 'dreadful', i: 'dredfal', s: 23 },
-  { e: 'language?', i: 'langgwaj?', s: 23 },
+  { e: 'language?', i: 'langgwij?', s: 23 },
   { e: 'Man', i: 'Man', s: 23 },
   { e: 'alive,', i: 'alaiv,', s: 23 },
   { e: '\n', i: '\n', s: 0 },
