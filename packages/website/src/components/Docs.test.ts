@@ -133,7 +133,7 @@ describe('Docs SSG .md link transformation', () => {
 
   it('/docs/ renders docs/README.md, not a copy of another doc', async () => {
     const html = await render('/docs');
-    expect(html).toContain('<h1>Ingglish Documentation</h1>');
+    expect(html).toContain('<h1>Ingglish in Five Minutes</h1>');
     expect(html).toContain('href="/docs/design-decisions/"');
     expect(html).toContain('href="/docs/api-reference/"');
     expect(html).not.toContain('href="/docs/index/"');
@@ -183,6 +183,6 @@ describe('Docs redirect stubs', () => {
 
   it('an unknown doc id falls back to the start page', async () => {
     const html = await render('/docs/never-existed');
-    expect(html).toContain('<h1>Ingglish Documentation</h1>');
+    expect(html).toContain('<h1>Ingglish in Five Minutes</h1>');
   });
 });
