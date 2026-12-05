@@ -8,6 +8,7 @@
     "build": "tsup",
     "build:fast": "tsup",
     "postbuild": "node scripts/copy-assets.js && node scripts/generate-icons.js",
+    "postbuild:fast": "npm run postbuild",
     "build:icons": "node scripts/generate-icons.js",
     "test": "vitest run --no-color",
     "lint": "eslint --cache src",

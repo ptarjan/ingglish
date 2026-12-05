@@ -46,8 +46,6 @@ export const GAME_ENTRIES = [
   { id: 'origin-detective', title: 'Origin Detective' },
 ] as const;
 
-export type GameId = (typeof GAME_ENTRIES)[number]['id'];
-
 // `title` is the sidebar label — short, and read in a context that already says
 // "Ingglish docs". `seoTitle`/`seoDescription` are what a stranger sees in a
 // search result, where none of that context exists. They were split because the
@@ -70,6 +68,8 @@ export interface DocEntryShape {
   seoTitle: string;
   title: string;
 }
+
+export type GameId = (typeof GAME_ENTRIES)[number]['id'];
 
 export const DOC_ENTRIES = [
   // Start here
@@ -278,9 +278,10 @@ export const DOC_REDIRECTS: Record<string, string> = {
   troubleshooting: 'contributing#common-problems',
 };
 
-/** Route (no slashes at the ends) of a doc: `docs` for the start page, else `docs/<id>`. */
-export function docRoute(id: string): string {
-  return id === DOC_INDEX_ID ? 'docs' : `docs/${id}`;
+/** Markdown file of a doc, relative to docs/. */
+export function docFile(id: string): string {
+  const entry: DocEntryShape | undefined = DOC_ENTRIES.find((e) => e.id === id);
+  return entry?.file ?? `${id}.md`;
 }
 
 /** The doc id a route like `docs/metrics` or `docs` belongs to. */
@@ -289,17 +290,16 @@ export function docIdFromRoute(route: string): string {
   return id === '' ? DOC_INDEX_ID : id;
 }
 
-/** Markdown file of a doc, relative to docs/. */
-export function docFile(id: string): string {
-  const entry: DocEntryShape | undefined = DOC_ENTRIES.find((e) => e.id === id);
-  return entry?.file ?? `${id}.md`;
+/** Routes that are pre-rendered as redirect stubs: not pages, so not in ALL_ROUTES or the sitemap. */
+export function docRedirectRoutes(redirects: Readonly<Record<string, string>> = DOC_REDIRECTS) {
+  return Object.keys(redirects).map((id) => docRoute(id));
 }
 
 /** Where a removed doc id now lives: a route, plus the heading when the redirect names one. */
 export function docRedirectTarget(
   id: string,
   redirects: Readonly<Record<string, string>> = DOC_REDIRECTS
-): { hash: string; id: string; route: string } | undefined {
+): undefined | { hash: string; id: string; route: string } {
   const target = redirects[id];
   if (target === undefined) {
     return undefined;
@@ -312,7 +312,7 @@ export function docRedirectTarget(
   };
 }
 
-/** Routes that are pre-rendered as redirect stubs: not pages, so not in ALL_ROUTES or the sitemap. */
-export function docRedirectRoutes(redirects: Readonly<Record<string, string>> = DOC_REDIRECTS) {
-  return Object.keys(redirects).map((id) => docRoute(id));
+/** Route (no slashes at the ends) of a doc: `docs` for the start page, else `docs/<id>`. */
+export function docRoute(id: string): string {
+  return id === DOC_INDEX_ID ? 'docs' : `docs/${id}`;
 }

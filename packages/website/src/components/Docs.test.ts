@@ -160,16 +160,16 @@ describe('Docs SSG .md link transformation', () => {
   });
 });
 
-describe('Docs redirect stubs', () => {
-  const withRedirect = async (target: string): Promise<string> => {
-    DOC_REDIRECTS['old-page'] = target;
-    try {
-      return await render('/docs/old-page');
-    } finally {
-      delete DOC_REDIRECTS['old-page'];
-    }
-  };
+const withRedirect = async (target: string): Promise<string> => {
+  DOC_REDIRECTS['old-page'] = target;
+  try {
+    return await render('/docs/old-page');
+  } finally {
+    delete DOC_REDIRECTS['old-page'];
+  }
+};
 
+describe('Docs redirect stubs', () => {
   it.each([
     ['metrics', '/docs/metrics/'],
     ['metrics#terms', '/docs/metrics/#terms'],

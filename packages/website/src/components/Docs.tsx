@@ -26,7 +26,7 @@ const docHtml = (id: string): string => DOC_HTML[`../../../../docs/${docFile(id)
 // Order, section, short label, search-facing title and description of every doc
 // live in routes.ts, shared with the build-time HTML so the pre-rendered <head>
 // and the SPA's cannot disagree.
-const DOC_SEO = new Map(
+const DOC_SEO = new Map<string, { description: string; title: string }>(
   DOC_ENTRIES.map((e) => [e.id, { description: e.seoDescription, title: e.seoTitle }])
 );
 

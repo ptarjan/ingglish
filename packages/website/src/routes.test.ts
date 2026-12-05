@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ALL_ROUTES } from './route-meta';
 import {
@@ -13,7 +13,7 @@ import {
   docRoute,
 } from './routes';
 
-const DOCS_DIR = join(import.meta.dirname, '..', '..', '..', 'docs');
+const DOCS_DIR = path.join(import.meta.dirname, '..', '..', '..', 'docs');
 
 describe('DOC_ENTRIES', () => {
   it('lists each doc once', () => {
@@ -34,7 +34,7 @@ describe('DOC_ENTRIES', () => {
     // docs/generated/ is built by typedoc and is not committed.
     const missing = DOC_ENTRIES.map((e) => docFile(e.id))
       .filter((f) => !f.startsWith('generated/'))
-      .filter((f) => !existsSync(join(DOCS_DIR, f)));
+      .filter((f) => !existsSync(path.join(DOCS_DIR, f)));
     expect(missing).toEqual([]);
   });
 
@@ -95,7 +95,7 @@ describe('doc redirects', () => {
   });
 
   it('points every real redirect at a live doc and never at a live doc id', () => {
-    const live = new Set(DOC_ENTRIES.map((e) => e.id));
+    const live = new Set<string>(DOC_ENTRIES.map((e) => e.id));
     for (const [id, target] of Object.entries(DOC_REDIRECTS)) {
       expect(live.has(id), `${id} is both retired and listed`).toBe(false);
       expect(live.has(target.split('#')[0]!), `${id} -> ${target}`).toBe(true);

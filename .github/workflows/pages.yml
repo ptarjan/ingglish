@@ -51,7 +51,7 @@ jobs:
         run: npx turbo build:fast --filter='!@ingglish/website'
 
       - name: Package extension zip
-        run: cd packages/extension/dist && zip -r ../../website/public/ingglish-extension.zip .
+        run: cd packages/extension/dist && test -f manifest.json && zip -r ../../website/public/ingglish-extension.zip .
 
       - name: Build website
         run: npm run build:fast -w @ingglish/website
