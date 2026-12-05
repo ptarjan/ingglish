@@ -68,8 +68,8 @@ describe('createCustomConverter', () => {
     ],
   ] as const)('%s', (_desc, config, cases) => {
     const convert = createCustomConverter({
-      phonemeMap: config.phonemeMap as Record<string, string>,
-      rColoredPrefixes: config.rColoredPrefixes as Record<string, string>,
+      phonemeMap: config.phonemeMap,
+      rColoredPrefixes: config.rColoredPrefixes,
     });
     for (const [phonemes, expected] of cases) {
       expect(convert([...phonemes])).toBe(expected);

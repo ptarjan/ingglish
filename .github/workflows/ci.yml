@@ -22,7 +22,7 @@ jobs:
   test-unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           dict-cache: true
@@ -38,7 +38,7 @@ jobs:
 
       - name: Upload coverage
         if: always()
-        uses: codecov/codecov-action@671740ac38dd9b0130fbe1cec585b89eea48d3de # v5
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         with:
           files: packages/*/coverage/coverage-final.json
           fail_ci_if_error: false
@@ -63,7 +63,7 @@ jobs:
             shard: ""
     name: test-cli (${{ matrix.name }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           dict-cache: true
@@ -78,7 +78,7 @@ jobs:
   knip:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Check for dead code
         run: npm run knip
@@ -89,7 +89,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           dict-cache: true
@@ -101,7 +101,7 @@ jobs:
         run: npm run format:check
 
       - name: Cache ESLint
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: packages/*/.eslintcache
           key: eslint-${{ runner.os }}-${{ hashFiles('eslint.config.js', 'package-lock.json') }}
@@ -130,7 +130,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           dict-cache: true
@@ -186,7 +186,7 @@ jobs:
     runs-on: ubuntu-latest
     # Playwright container includes browsers + system deps, skipping install-deps
     container:
-      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
     strategy:
       matrix:
         include:
@@ -204,7 +204,7 @@ jobs:
             shard: 2/2
     name: test-e2e (${{ matrix.browser }} ${{ matrix.shard }})
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           dict-cache: true

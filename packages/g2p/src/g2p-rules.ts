@@ -1241,7 +1241,7 @@ export function wordToArpabetTraced(word: string): G2PTrace {
     const ch = text[pos]!;
 
     // Look up rules for this letter
-    const rules = COMPILED_RULES[ch] as CompiledRule[] | undefined;
+    const rules = COMPILED_RULES[ch];
     if (rules === undefined) {
       /* v8 ignore start */
       pos++; // skip non-letter characters

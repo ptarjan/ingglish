@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import { renderHook, type RenderHookResult } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSpeech } from './useSpeech';
@@ -10,9 +10,6 @@ import { useSpeech } from './useSpeech';
 beforeAll(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 });
-
-type Speech = ReturnType<typeof useSpeech>;
-type SpeechHook = RenderHookResult<Speech, unknown>;
 
 // Mock SpeechSynthesisUtterance
 class MockUtterance {
@@ -82,20 +79,20 @@ describe('useSpeech', () => {
   });
 
   it('returns supported=true when speechSynthesis is available', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     const supported = result.current[3];
     expect(supported).toBe(true);
   });
 
   it('returns supported=false when speechSynthesis is unavailable', () => {
     vi.stubGlobal('speechSynthesis', undefined);
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     const supported = result.current[3];
     expect(supported).toBe(false);
   });
 
   it('speak() cancels current speech and starts new utterance', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     act(() => {
       result.current[1]('hello world');
     });
@@ -107,7 +104,7 @@ describe('useSpeech', () => {
   });
 
   it('sets speaking=true when speak is called', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     expect(result.current[0]).toBe(false);
 
     act(() => {
@@ -117,7 +114,7 @@ describe('useSpeech', () => {
   });
 
   it('resets speaking=false on utterance end', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -134,7 +131,7 @@ describe('useSpeech', () => {
   });
 
   it('resets speaking=false on utterance error', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -148,7 +145,7 @@ describe('useSpeech', () => {
   });
 
   it('stop() cancels speech and resets speaking', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -163,7 +160,7 @@ describe('useSpeech', () => {
   });
 
   it('cancels speech on unmount', () => {
-    const { result, unmount } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result, unmount } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -176,7 +173,7 @@ describe('useSpeech', () => {
 
   it('speak is a no-op when unsupported', () => {
     vi.stubGlobal('speechSynthesis', undefined);
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -186,7 +183,7 @@ describe('useSpeech', () => {
 
   it('stop is a no-op when unsupported', () => {
     vi.stubGlobal('speechSynthesis', undefined);
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     // Should not throw
     act(() => {
@@ -196,7 +193,7 @@ describe('useSpeech', () => {
   });
 
   it('sets up Chrome workaround interval while speaking', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -211,7 +208,7 @@ describe('useSpeech', () => {
   });
 
   it('clears Chrome workaround interval on stop', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('test');
@@ -233,7 +230,7 @@ describe('useSpeech', () => {
   });
 
   it('returns stable function references across renders', () => {
-    const { rerender, result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { rerender, result } = renderHook(() => useSpeech());
     const [, speak1, stop1] = result.current;
     rerender();
     const [, speak2, stop2] = result.current;
@@ -242,12 +239,12 @@ describe('useSpeech', () => {
   });
 
   it('returns spokenRange=null initially', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     expect(result.current[4]).toBeNull();
   });
 
   it('advances spokenRange cumulatively on boundary events', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('hello world');
@@ -269,7 +266,7 @@ describe('useSpeech', () => {
   it('skips punctuation-only segments when computing word index', () => {
     // "well — actually" has an em dash that is a separate non-whitespace segment
     // but should NOT count as a word (no letters), matching OverlayTextarea behavior
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('well \u2014 actually');
@@ -290,7 +287,7 @@ describe('useSpeech', () => {
   });
 
   it('resets spokenRange on stop', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('hello world');
@@ -314,7 +311,7 @@ describe('useSpeech', () => {
   it('maps charIndex to correct word when synthesizer splits contractions', () => {
     // "don't stop" — synthesizer may fire boundaries for "don", "'t", "stop"
     // but visually there are only 2 words: "don't" (index 0) and "stop" (index 1)
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]("don't stop");
@@ -341,7 +338,7 @@ describe('useSpeech', () => {
   });
 
   it('falls back to counter when charIndex is always 0 (Windows TTS)', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('one two three four five');
@@ -370,7 +367,7 @@ describe('useSpeech', () => {
   });
 
   it('does not fall back when charIndex advances after initial zeros', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('compound word test');
@@ -398,7 +395,7 @@ describe('useSpeech', () => {
 
   it('counts numbers as words for highlighting', () => {
     // "I have 42 cats" — "42" should be word index 2, "cats" should be 3
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('I have 42 cats');
@@ -431,7 +428,7 @@ describe('useSpeech', () => {
   });
 
   it('highlights all words on end then clears after delay', () => {
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('hello world');
@@ -462,7 +459,7 @@ describe('useSpeech', () => {
   it('maps CJK charIndex correctly with spaced text', () => {
     // "满 纸 荒 唐 言" — TTS receives original text (with spaces)
     // wordStarts: [0, 2, 4, 6, 8] (position of each character in spaced text)
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('满 纸 荒 唐 言');
@@ -500,7 +497,7 @@ describe('useSpeech', () => {
     // When charLength is available, the range covers the full compound.
     // charLength counts non-whitespace chars — for spaced CJK like "荒 唐",
     // cl=2 means 2 characters spanning positions 4-6 (skipping the space).
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('满 纸 荒 唐 言');
@@ -535,7 +532,7 @@ describe('useSpeech', () => {
     // spacedWordStarts: [0, 3, 5, 8, 13, 15]
     // spacelessWordStarts: [0, 2, 3, 5, 9, 10]
     // charIndex=2 is in spaceless set but NOT spaced set → locks spaceless
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('国境 の 長い トンネル を 抜ける');
@@ -584,7 +581,7 @@ describe('useSpeech', () => {
     // spacedWordStarts: [0, 3, 5], spacelessWordStarts: [0, 2, 3]
     // charIndex=1 (sub-word split) is in neither set → no detection
     // charIndex=2 is unique to spaceless → detection triggers
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('国境 の 長い');
@@ -622,7 +619,7 @@ describe('useSpeech', () => {
     // charIndex=2: in spaced (yes, word 纸) and spaceless (yes, word 荒) → no detection
     // charIndex=4: in spaced (yes) and spaceless (yes) → no detection
     // Without detection, spaced default gives correct results
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     act(() => {
       result.current[1]('满 纸 荒 唐 言');
@@ -664,7 +661,7 @@ describe('useSpeech', () => {
     vi.stubGlobal('SpeechSynthesisUtterance', RejectingUtterance);
     mockSynthesis.speak.mockImplementation(() => {});
 
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
     act(() => {
       result.current[1]('hello world', 'en');
     });
@@ -696,7 +693,7 @@ describe('useSpeech', () => {
       originalSpeak(utterance);
     });
 
-    const { result } = renderHook(() => useSpeech()) as SpeechHook;
+    const { result } = renderHook(() => useSpeech());
 
     // Trigger voiceschanged to re-probe
     const voicesChangedHandler = mockSynthesis.addEventListener.mock.calls.find(

@@ -47,9 +47,10 @@ const config: KnipConfig = {
     '@ingglish/*', // workspace packages resolved via npm workspaces
     'ingglish', // root workspace package used in tests
     'playwright', // used in standalone diagnostic script (not @playwright/test)
-    'tsx', // invoked via npx tsx in build scripts (.cjs wrappers)
+    '@cloudflare/workers-types', // ambient types for the ignored cors-proxy workspace (tsconfig types)
   ],
-  ignoreBinaries: ['playwright'],
+  // knip parses the `npx tsup src/index.ts` string in an execSync call as an import
+  ignoreUnresolved: ['src/index.ts'],
   ignoreExportsUsedInFile: true,
   // Don't report unused exports — public API surface is intentionally broad
   exclude: ['exports', 'types'],
