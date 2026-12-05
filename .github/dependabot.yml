@@ -6,6 +6,9 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Must match the image tag in ci.yml, and Web Vitals timings are unreliable in CI on 1.65
+      - dependency-name: '@playwright/test'
     groups:
       minor-and-patch:
         update-types:
