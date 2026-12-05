@@ -28,6 +28,7 @@ describe('analysis scripts', () => {
     ['analyze-identical-words', './analyze-identical-words.js', []],
     ['british-vs-american', './british-vs-american.js', []],
     ['cmu-error-scan', './cmu-error-scan.js', []],
+    ['collision-deltas', './collision-deltas.js', ['AH=u', 'R:AH=u']],
     ['compare-schwa', './compare-schwa.js', []],
     ['compound-words-scan', './compound-words-scan.js', []],
     ['cross-reference-top-words', './cross-reference-top-words.js', []],
@@ -51,6 +52,7 @@ describe('analysis scripts', () => {
     ['familiarity-search', './familiarity-search.js', ['--limit=2']],
     ['g2p-roundtrip-search', './g2p-roundtrip-search.js', ['--limit=2']],
     ['orthotactic-search', './orthotactic-search.js', ['--limit=2']],
+    ['round-trip-rate', './round-trip-rate.js', ['--limit=2000']],
   ] as const)(
     '%s',
     async (_name, script, args) => {

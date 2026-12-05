@@ -9,6 +9,7 @@
 import { loadDictionary, loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
 import { wordToArpabetTraced } from '@ingglish/g2p';
 import { stripStress } from '@ingglish/phonemes';
+import { NRL_RULES } from '../../g2p/src/g2p-rules.js';
 import { parseWordLimit } from './g2p/eval-g2p.js';
 
 export async function main() {
@@ -47,6 +48,9 @@ export async function main() {
       }
     }
   }
+
+  const ruleCount = Object.values(NRL_RULES).reduce((sum, rules) => sum + rules.length, 0);
+  console.log(`${ruleCount} rules, ${Object.keys(ruleStats).length} of them used\n`);
 
   console.log(`=== Top ${n} Rules with Most Wrong Words (by count) ===\n`);
   const sorted = Object.entries(ruleStats).sort((a, b) => b[1].wrong - a[1].wrong);

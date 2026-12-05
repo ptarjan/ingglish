@@ -12,7 +12,7 @@ import {
   getWordFrequency,
   getCorpusTotal,
 } from '@ingglish/dictionary';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from '@ingglish/phonemes';
+import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from '@ingglish/phonemes';
 
 export async function main() {
   await Promise.all([loadDictionary(), loadFrequencies()]);
@@ -51,30 +51,16 @@ export async function main() {
     const len = rawPhonemes.length;
     for (let i = 0; i < len; i++) {
       const p = rawPhonemes[i];
-      // Stress overrides first (e.g. AH0 → 'a')
-      if (stressOverrides && p in stressOverrides) {
-        // But R-colored override takes precedence: AH0+R → 'ur' not 'ar'
-        if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-          const base = stripStress(p);
-          const rPrefix = R_COLORED_FORWARD.get(base);
-          if (rPrefix !== undefined) {
-            result += rPrefix;
-            continue;
-          }
-        }
-        result += stressOverrides[p];
-        continue;
-      }
-      const base = stripStress(p);
-      // R-colored vowel check
+      // A vowel before R takes its R spelling, whatever its stress override says
       if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-        const rPrefix = R_COLORED_FORWARD.get(base);
+        const rPrefix = rColoredPrefix(R_COLORED_FORWARD, p);
         if (rPrefix !== undefined) {
           result += rPrefix;
           continue;
         }
       }
-      result += map[base] || base.toLowerCase();
+      const base = stripStress(p);
+      result += stressOverrides?.[p] ?? map[base] ?? base.toLowerCase();
     }
     return result;
   }

@@ -13,7 +13,7 @@ import {
   getWordFrequency,
   getCorpusTotal,
 } from '@ingglish/dictionary';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from '@ingglish/phonemes';
+import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from '@ingglish/phonemes';
 
 export async function main() {
   // Load dictionary and frequencies
@@ -43,7 +43,7 @@ export async function main() {
 
       // R-colored vowel check: if next phoneme is R
       if (i + 1 < len && phonemes[i + 1] === 'R') {
-        const rPrefix = R_COLORED_FORWARD.get(base);
+        const rPrefix = rColoredPrefix(R_COLORED_FORWARD, p);
         if (rPrefix !== undefined) {
           result += rPrefix;
           continue;

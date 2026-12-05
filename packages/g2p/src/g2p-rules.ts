@@ -35,7 +35,7 @@ import { applyStressPrediction } from './stress';
 // NRL rules — grouped by first letter of the target
 // ---------------------------------------------------------------------------
 
-const NRL_RULES: Record<string, string[]> = {
+export const NRL_RULES: Record<string, string[]> = {
   A: [
     '[ALLO] =/AA L OW/',
     '[ACCI] =/AA CH IY/',

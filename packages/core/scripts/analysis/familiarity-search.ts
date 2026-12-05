@@ -17,7 +17,12 @@ import {
   getWordFrequency,
   getCorpusTotal,
 } from '@ingglish/dictionary';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, stripStress } from '@ingglish/phonemes';
+import {
+  ARPABET_TO_INGGLISH_MAP,
+  R_COLORED_FORWARD,
+  rColoredPrefix,
+  stripStress,
+} from '@ingglish/phonemes';
 
 export async function main() {
   await Promise.all([loadDictionary(), loadFrequencies()]);
@@ -71,7 +76,7 @@ export async function main() {
 
       // R-colored vowel: combine vowel+R into single grapheme unit
       if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-        const rPrefix = rColoredForward.get(base);
+        const rPrefix = rColoredPrefix(rColoredForward, p);
         if (rPrefix !== undefined) {
           units.push(rPrefix + (phonemeMap.R ?? 'r'));
           skipNext = true;
@@ -81,15 +86,6 @@ export async function main() {
 
       // Stress override (e.g., AH0 → 'a')
       if (p in stressOverrides) {
-        // But R-colored override takes precedence: AH0+R → 'uhr' not 'ar'
-        if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-          const rPrefix = rColoredForward.get(base);
-          if (rPrefix !== undefined) {
-            units.push(rPrefix + (phonemeMap.R ?? 'r'));
-            skipNext = true;
-            continue;
-          }
-        }
         units.push(stressOverrides[p]!);
         continue;
       }
@@ -374,27 +370,16 @@ export async function main() {
     const len = rawPhonemes.length;
     for (let i = 0; i < len; i++) {
       const p = rawPhonemes[i]!;
-      if (stressOverrides && p in stressOverrides) {
-        if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-          const base = stripStress(p);
-          const rPrefix = R_COLORED_FORWARD.get(base);
-          if (rPrefix !== undefined) {
-            result += rPrefix;
-            continue;
-          }
-        }
-        result += stressOverrides[p];
-        continue;
-      }
-      const base = stripStress(p);
+      // A vowel before R takes its R spelling, whatever its stress override says
       if (i + 1 < len && rawPhonemes[i + 1] === 'R') {
-        const rPrefix = R_COLORED_FORWARD.get(base);
+        const rPrefix = rColoredPrefix(R_COLORED_FORWARD, p);
         if (rPrefix !== undefined) {
           result += rPrefix;
           continue;
         }
       }
-      result += map[base] ?? base.toLowerCase();
+      const base = stripStress(p);
+      result += stressOverrides?.[p] ?? map[base] ?? base.toLowerCase();
     }
     return result;
   }

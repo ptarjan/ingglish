@@ -18,7 +18,7 @@ import {
   getWordFrequency,
 } from '@ingglish/dictionary';
 import { stripStress } from '@ingglish/phonemes';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from '@ingglish/phonemes';
+import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from '@ingglish/phonemes';
 
 export async function main() {
   /** Pad/truncate string to fixed width (left-aligned). */
@@ -42,7 +42,7 @@ export async function main() {
       if (i + 1 < len) {
         const next = arpabet[i + 1];
         if (next === 'R') {
-          const rPrefix = R_COLORED_FORWARD.get(base);
+          const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
           if (rPrefix !== undefined) {
             result += rPrefix;
             continue;
