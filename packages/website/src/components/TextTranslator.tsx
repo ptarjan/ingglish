@@ -268,6 +268,10 @@ function TextTranslator({ initialLang, initialText = '', onShare }: TextTranslat
       setComputedEnglish(null);
       return;
     }
+    // Focusing this pane replaces its text; the deferred value still holds the previous text
+    if (deferredIngglish !== ingglishText) {
+      return;
+    }
     let cancelled = false;
     reverseTranslate(deferredIngglish, { format, lang: selectedLanguage })
       .then((result) => {
@@ -284,7 +288,7 @@ function TextTranslator({ initialLang, initialText = '', onShare }: TextTranslat
     return () => {
       cancelled = true;
     };
-  }, [deferredIngglish, lastEdited, format, selectedLanguage]);
+  }, [deferredIngglish, ingglishText, lastEdited, format, selectedLanguage]);
 
   // Display values: show computed translation in the non-edited pane
   // Fall back to the stored text (not empty) during deferred value transitions
@@ -292,8 +296,10 @@ function TextTranslator({ initialLang, initialText = '', onShare }: TextTranslat
   const rawEnglish = lastEdited === 'ingglish' ? (computedEnglish ?? englishText) : englishText;
   const langPreprocess = getLanguage(selectedLanguage)?.preprocess;
   const displayEnglish = langPreprocess ? langPreprocess(rawEnglish) : rawEnglish;
-  const displayIngglish =
+  const englishCleared = lastEdited === 'english' && !englishText.trim();
+  const translatedIngglish =
     lastEdited === 'english' ? (computedIngglish ?? ingglishText) : ingglishText;
+  const displayIngglish = englishCleared ? '' : translatedIngglish;
 
   const handleEnglishChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {

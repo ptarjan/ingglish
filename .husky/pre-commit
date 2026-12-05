@@ -1,2 +1,4 @@
+# Tools older than the lockfile format code differently from CI
+npm ls prettier eslint stylelint --depth=0 > /dev/null 2>&1 || npm ci
 node scripts/pre-commit-checks.js
 npx lint-staged --quiet

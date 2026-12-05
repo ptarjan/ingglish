@@ -535,6 +535,7 @@ test.describe('Text Translator', () => {
     // Clear inputs between tests
     const englishInput = page.locator('textarea.text-input').first();
     await englishInput.fill('');
+    await expect(page.locator('textarea.text-input').last()).toHaveValue('');
   });
 
   test('displays header with logo and title', async () => {
