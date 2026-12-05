@@ -1,12 +1,12 @@
 # Reforms Proposed Today
 
-Ingglish is not the only English spelling reform being designed right now. This page compares it with the others, as a check on the choices explained in [How Ingglish Was Designed](design-decisions.md): where other designers reached the same answer, where Ingglish went its own way, and which criticisms every reform should expect.
+Where do today's English spelling reform proposals agree, where do they split, and where does Ingglish sit among them?
 
-The source is a survey of [r/conorthography](https://www.reddit.com/r/conorthography/) (short for "constructed orthography"), a subreddit where dozens of independent designers publish their own spelling systems. **It is a snapshot taken in February 2026.** Vote counts, version numbers and claims such as "no other system does this" describe the subreddit at that time, and the systems have kept changing since.
+Ingglish is one of many. On [r/conorthography](https://www.reddit.com/r/conorthography/) (short for "constructed orthography"), a subreddit for invented writing systems, dozens of independent designers publish their own respellings of English and criticize each other's. This page is a survey of those proposals. It is a snapshot, and the systems keep changing; [Method](#method) says when it was taken and what it covers.
 
-At the time, the subreddit had 133+ English spelling reform posts, alongside hundreds of posts on other writing-system projects (Ukrainian in Latin letters, Korean in Cyrillic, and so on). This analysis draws on about 54 of the English reform posts that use the Latin alphabet, plus their comment threads. "The corpus" below means those 54 posts.
+The survey matters to Ingglish for two reasons. Where designers who never spoke to each other reach the same spelling, that spelling is probably where any reform would land. And the objections these proposals draw from people who like the idea of reform are the mildest version of what a reform meant to replace English spelling will hear from everyone else.
 
-A few conventions used below: symbols between slashes, like /iː/, are IPA (International Phonetic Alphabet) notation for sounds. A **phonemic** system gives each distinct sound of the language one spelling; a **phonetic** system goes further and records fine details of how each sound is said. Names starting with u/ are Reddit usernames.
+Three conventions: symbols between slashes, like /iː/, are IPA (International Phonetic Alphabet) notation for sounds. A **phonemic** system gives each distinct sound of the language one spelling; a **phonetic** system goes further and records fine details of how each sound is said. Names starting with u/ are Reddit usernames.
 
 ## Design Choices Across Reforms
 
@@ -44,7 +44,7 @@ GOAT is the hardest vowel. Every system needs a way to tell "go" from "got": som
 | /ʒ/ | zh | zh | Moderate |
 | /θ/ vs /ð/ | th for both (conservative) or th/dh (phonemic) | th/dh | Split |
 
-The most debated consonant choice is whether to split "th" into two spellings: /θ/ as in "thin" and /ð/ as in "this". Conservative reforms keep "th" for both, arguing that readers can tell which is meant from context. niels_singh's Ðietsċ Eanglisċ, a system refined over many versions, uses one symbol on purpose, arguing "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Phonemic reforms, which give every distinct sound its own spelling, split them. Both sides have vocal advocates. Ingglish splits them; [TH and DH](consonant-spellings.md#th-and-dh) explains why.
+The most debated consonant choice is whether to split "th" into two spellings: /θ/ as in "thin" and /ð/ as in "this". Conservative reforms keep "th" for both, arguing that readers can tell which is meant from context. Ðietsċ Eanglisċ, [profiled below](#example-systems), uses one symbol on purpose: "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Phonemic reforms split them. Ingglish splits them; [TH and DH](consonant-spellings.md#th-and-dh) explains why.
 
 A few systems write /dʒ/ (the "j" in "jam") as two letters (dj, dž, or even jz) to show that it is a "d" sound followed by a "zh" sound, but most keep English `j`.
 
@@ -52,65 +52,53 @@ A few systems write /dʒ/ (the "j" in "jam") as two letters (dj, dž, or even jz
 
 The reforms fall into three camps:
 
-**Diacritics** (majority): letters with accent marks, such as ā, ē, ō, š, ž. This is the most common approach, but it draws the most complaints about typing on a keyboard.
+**Diacritics** (majority): letters with accent marks, such as ā, ē, ō, š, ž. This is the most common approach, and it draws the most complaints about typing.
 
 **New characters** (minority): thorn (þ) and eth (ð), old English letters for "th"; eng (ŋ); schwa (ə). These draw the criticism "this isn't a reform, it's a new alphabet."
 
-**Pure ASCII** (minority): only the 26 plain letters on a standard keyboard, combined into pairs where needed. Fewer systems take this approach, but it gets the least pushback. One designer put the case well: "New alphabets are hard to write in cursive... hard to be digitalized... many programs still only allow basic English alphabets, and many keyboards should be reprogrammed."
+**Pure ASCII** (minority): only the 26 plain letters on a standard keyboard, combined into pairs where needed. Fewer systems take this approach, but it gets the least pushback. One designer put the case: "New alphabets are hard to write in cursive... hard to be digitalized... many programs still only allow basic English alphabets, and many keyboards should be reprogrammed."
 
-Ingglish is in the pure ASCII camp: a minority choice in the corpus, but the one that draws the fewest complaints.
+Ingglish is in the pure ASCII camp.
 
 ### Target Dialect
 
-General American (the standard US accent) is the most common target, followed by Australian English (3-4 well-developed systems from u/Plupsnup and u/yeahthatguyashton). A few target RP (standard British English) or specific American dialects. Whichever dialect a system targets, speakers of other dialects will object; there is no avoiding it.
+General American (the standard US accent) is the most common target, followed by Australian English. A few target RP (standard British English) or specific American dialects. Whichever dialect a system targets, speakers of the others object.
 
-One unusual approach: u/markjsno1 posted a [consonant-only reform](https://www.reddit.com/r/conorthography/comments/1jdzlkw/another_rework_of_the_english_alphabet_consonants/) that leaves vowels alone because "accents are mainly vowel shifts." By reforming only the half of English spelling that all dialects share, it avoids the dialect problem entirely.
+One proposal sidesteps the question: u/markjsno1's [consonant-only reform](https://www.reddit.com/r/conorthography/comments/1jdzlkw/another_rework_of_the_english_alphabet_consonants/) leaves vowels alone because "accents are mainly vowel shifts." It reforms only the half of English spelling that all dialects share.
 
 ## Where Ingglish Sits
 
 ### Mainstream choices
 
-Most of Ingglish's design decisions are firmly mainstream:
+Most of Ingglish's choices are ones other designers made too:
 
 - **[ai](vowel-spellings.md#price-my-time-ai)** for PRICE (my), **[ay](vowel-spellings.md#face-say-ay)** for FACE (say), **[ou](vowel-spellings.md#mouth-cow-out-ou)** for MOUTH (cow), **[oi](vowel-spellings.md#choice-boy-coin-oi)** for CHOICE (boy): each is a common choice or the most popular one
 - **[sh, zh](consonant-spellings.md#sh-and-zh)**, **[ch](consonant-spellings.md#ch-and-j)**, **[ng](consonant-spellings.md#ng)**: the standard letter pairs for these consonants
-- **[ee](vowel-spellings.md#fleece-see-ee)** and **[oo](vowel-spellings.md#goose-too-food-oo)**: doubling a vowel to show it is long, a pattern many systems cite and use
-- A phonemic approach (one spelling per distinct sound, not per fine variation in how it's said): the clear majority position
+- **[ee](vowel-spellings.md#fleece-see-ee)** and **[oo](vowel-spellings.md#goose-too-food-oo)**: doubling a vowel to show it is long
+- A phonemic approach: the clear majority position
 - [General American](dialect-assumptions.md) as the target: the most common choice of dialect
 
 ### Unusual choices
 
-Three Ingglish choices stand out as unusual or unique:
+Three choices are unusual or unique:
 
-**["oh" for GOAT](vowel-spellings.md#goat-go-show-oh).** No other system in the corpus uses it, and Ingglish's own [orthography comparison](orthography-comparison.md) rates it "Rare". The most common alternatives are ō (o with a macron), ou, ow and oe; GOAT is the one vowel with no consensus at all. Ingglish needs a letter pair because plain 'o' already spells the vowel of "hot", and it avoids "ow" because English also uses "ow" for the MOUTH vowel (cow). The cost is that "goh" (go) and "shoh" (show) look unfamiliar.
+**["oh" for GOAT](vowel-spellings.md#goat-go-show-oh).** No other system in the survey uses it, and Ingglish's own [comparison with other languages](orthography-comparison.md) rates it "Rare". The usual alternatives are ō (o with a macron), ou, ow and oe. Ingglish needs a letter pair because plain 'o' already spells the vowel of "hot", and it avoids "ow" because English also uses "ow" for the MOUTH vowel (cow). The cost is that "goh" (go) and "shoh" (show) look unfamiliar.
 
-**[Schwa spelled "a"](vowel-spellings.md#schwa-and-strut).** Most systems either skip the schwa question or spell it according to each word's history. Ingglish spells it "a" in most words. That is the most common single-letter choice for schwa across languages; it's the default unstressed vowel in many of them. This keeps many familiar spellings unchanged ("about", "banana"). Words where English spells schwa with another letter do change: "problem" becomes "problam" and "computer" becomes "kampyooter". Giving schwa one fixed spelling at all is unusual, whatever letter a system picks.
+**[Schwa spelled "a"](vowel-spellings.md#schwa-and-strut).** Most systems either skip the schwa question or spell it according to each word's history. Ingglish spells it "a" in most words, which keeps many familiar spellings unchanged ("about", "banana"). Words where English spells schwa with another letter do change: "problem" becomes "problam" and "computer" becomes "kampyooter". Giving schwa one fixed spelling at all is unusual, whatever the letter.
 
-**["u" for FOOT](vowel-spellings.md#foot-book-put-u).** Ingglish uses 'u' for the vowel of "book" and 'oo' for the vowel of "too". Plain 'u' for the "book" vowel matches most languages that use the Latin alphabet, and it is one of the community's two most common choices (it ties with 'oo'). Several systems in the corpus independently arrived at plain `u` for FOOT and a letter pair for GOOSE. The trade-off: English "book", "good", "look" no longer look the same (they become "buk", "gud", "luk"), but "too", "food", "moon" now do.
-
-### Strongest differentiators
-
-Two things set Ingglish apart from every other system in the corpus:
-
-1. **Working software.** No other reform in the corpus had translation tools that work in both directions, a browser extension, or a website that converts text as you type. Every other system was a static proposal: a table mapping sounds to spellings, sometimes with sample text.
-
-2. **Thorough documentation, with comparisons to other languages.** The community explicitly praises well-organized tables and systematic presentation. Low-effort posts with just a sound chart and no sample text get dismissed.
+**["u" for FOOT](vowel-spellings.md#foot-book-put-u).** Ingglish uses 'u' for the vowel of "book" and 'oo' for the vowel of "too". Plain 'u' is one of the two most common choices in the survey (it ties with 'oo'), and several systems independently arrived at plain `u` for FOOT with a letter pair for GOOSE. The trade-off: "book", "good" and "look" change (to "buk", "gud" and "luk"), while "too", "food" and "moon" stay as they are.
 
 ## Criticism Patterns
 
-Eight criticisms come up again and again, roughly in order of frequency:
+Eight criticisms come up again and again, roughly in order of frequency.
 
 ### 1. "Whose English?"
 
-By far the most common objection. Typical comments:
-
-> "English has so many varieties, so a phonetically-ish spelling is a nightmare. A Canadian, New Zealander, Indian, and Scottish would probably not understand each other in writing." (u/Ngdawa, 5 upvotes)
-
-> "English who's English? Different people speak English differently... you can't make a phonetic alphabet for a language spoken by billions who each speak it differently." (u/Common-Swimmer-5105)
+By far the most common objection:
 
 > "Accent/dialect-specific spelling reforms eradicate the strongest selling point of English: Americans, Britons, Australians, Irish, New Zealanders, Hong Kongers can easily understand each others' writing." (u/Delusionn)
 
-One reform based on General American (GenAm) drew a 16-upvote meme: "English spelling reform > Look inside > GenAm phonemes" (u/trmetroidmaniac). Any system that spells by sound will face this criticism. Ingglish's answer is in [Spelling Reform History: The Dialect Problem](spelling-reform-comparison.md#1-the-dialect-problem) and, in full, [Which Accent Ingglish Spells](dialect-assumptions.md).
+Every system that spells by sound faces this, and Ingglish has no answer that makes it go away. It spells General American and accepts that other speakers will find mismatches; [Which Accent Ingglish Spells](dialect-assumptions.md) lists them.
 
 ### 2. Keyboard and typing concerns
 
@@ -118,46 +106,37 @@ Any system with accent marks or special characters hears this immediately:
 
 > "I think one issue is that it's kind of impossible to type on a computer. Most keyboards don't have þ or ð." (u/endymon20)
 
-Ingglish avoids this criticism entirely by using only plain ASCII letters.
+Ingglish avoids it by using only plain ASCII letters.
 
 ### 3. "This isn't a reform, this is a new alphabet"
 
 Systems that give letters new sounds or use unfamiliar characters get dismissed:
 
-> "This isn't a spelling reform, this is recreating the alphabet. And also this doesn't feel like the Latin Alphabet anymore." (u/RaccoonByz, 4 upvotes, on the Ashtonian Alphabet, profiled below)
-
-> "Kinda bugs me how people create an alphabet and call it an orthography." (u/curious-scribe-2828)
+> "This isn't a spelling reform, this is recreating the alphabet. And also this doesn't feel like the Latin Alphabet anymore." (u/RaccoonByz, on the Ashtonian Alphabet, profiled below)
 
 ### 4. "Looks weird" (the uncanny valley)
 
-The uncanny valley is the unease people feel at something that is almost, but not quite, normal. Every system that spells by sound gets this. The ["(Not so) Basic English Spelling Reform"](https://www.reddit.com/r/conorthography/comments/1qsb2tk/not_so_basic_english_spelling_reform/) (77 upvotes, the highest-scoring post) drew reactions like "Oh my pord what the hepp." The more consistently a system spells by sound, the stranger it looks to English readers.
+The uncanny valley is the unease people feel at something that is almost, but not quite, normal. Reforms that look "almost English" get a stronger negative reaction than ones that look completely foreign. One commenter said of a Dutch-style reform that it sits in
 
-Reforms that look "almost English" get a stronger negative reaction than ones that look completely foreign. As one commenter said of a Dutch-style reform, it sits in "the linguistic equivalent of the uncanny valley, as is Scots" (u/Rutiniya). Adaptations into Shavian (an alphabet invented for English) or Cyrillic don't have this problem, because they are obviously a different script. Latin-alphabet reforms like Ingglish sit right in the uncanny valley: "problam" (problem) and "goh" (go) look wrong precisely *because* the text around them looks almost normal.
+> "the linguistic equivalent of the uncanny valley, as is Scots" (u/Rutiniya)
 
-The choices in other systems that drew the harshest reactions:
-- Using Q as a vowel: "Q should NOT be a vowel" (19 upvotes)
-- Swapping the usual vowel values, so that plain a spells the vowel of "cat" and ä the vowel of "father": "a for æ and ä for a is evil" (17 upvotes)
-- Esperanto-style accent marks on consonants: "ĉ... ĝ... ẑ??? the hell?? never cook again" (9 upvotes)
+The more consistently a system spells by sound, the stronger the reaction; the ["(Not so) Basic English Spelling Reform"](https://www.reddit.com/r/conorthography/comments/1qsb2tk/not_so_basic_english_spelling_reform/) drew plain bafflement. Adaptations into Shavian (an alphabet invented for English) or Cyrillic escape it, because they are obviously a different script. Ingglish does not escape it: "problam" and "goh" look wrong precisely because the text around them looks almost normal.
 
 ### 5. Overcomplexity
 
-Phonetic systems, which record fine details of pronunciation, get criticized for making distinctions no reader needs:
+Phonetic systems get criticized for making distinctions no reader needs:
 
 > "An orthography doesn't need to be a fine-grained phonetic transcription (and for a pluricentric language like English, it really shouldn't be)." (u/Norwester77)
 
-A pluricentric language is one with several standard forms, as English has British, American and Australian standards.
-
-Ingglish's phonemic approach avoids this: it spells only the differences in sound that distinguish words, not the finer detail.
+A pluricentric language is one with several standard forms, as English has British, American and Australian standards. Ingglish is phonemic: it spells only the differences in sound that distinguish words.
 
 ### 6. Internal inconsistency
 
-Commenters with a technical eye call out systems whose accent marks or letter choices follow no clear principle:
+Commenters call out systems whose accent marks or letter choices follow no clear principle:
 
-> "Silly. The acute accent marks ⟨u⟩ sound /U/ in 'gúd' (so it marks a short vowel), but it also marks diphthongs? This makes no sense." (u/martinribot on Lindgren's reform)
+> "Silly. The acute accent marks ⟨u⟩ sound /U/ in 'gúd' (so it marks a short vowel), but it also marks diphthongs? This makes no sense." (u/martinribot, on [Harry Lindgren's reform](https://www.reddit.com/r/conorthography/comments/1ayt4oj/harry_lindgrens_spellimg_reform/))
 
-> "The use of diacritics doesn't seem to follow any logic when compared with unmarked vowels." (u/martinribot on Anooj4021's system)
-
-Ingglish holds up well here, because each sound has exactly one spelling and no letter carries a mark.
+Ingglish gives each sound exactly one spelling and uses no marks, which leaves little room for this.
 
 ### 7. Pressure to match European vowels
 
@@ -165,76 +144,40 @@ A vocal group argues that reforms should give English vowel letters the values t
 
 > "Whenever I see the proposals for spelling reforms of English, it always surprises me why nobody thinks it would be best to align vowels with other European languages?" (u/hendrixbridge)
 
-> "Using ⟨é⟩ for a long i is criminal. It bothers me enough that it is called an 'e' in English. But shouldn't a reform make it better?" (u/thriceness, 7 upvotes)
-
 Ingglish mostly takes the other side. Single vowel letters keep the sounds English readers already give them (a as in "cat", i as in "sit"), and most long vowels use English letter pairs (ee, oo, ay). The exception is "ai" for the vowel of "my", which follows the European reading rather than the English one in "rain".
 
 ### 8. Accessibility and dyslexia
 
-A smaller but real concern for systems that use letters easily confused with each other:
+A smaller concern, raised against systems that use letters easily confused with each other:
 
-> "bþpdαqƿyð Kind of difficult for dyslexics. I'm *not* dyslexic, and seeing that line of letters strung together still makes my eyes go funny." (u/Kendota_Tanassian, 10 upvotes)
+> "bþpdαqƿyð Kind of difficult for dyslexics. I'm *not* dyslexic, and seeing that line of letters strung together still makes my eyes go funny." (u/Kendota_Tanassian)
 
-> "Using Ǝ/ǝ seems sensible on the surface, but the small case letter is not very dyslexia-friendly." (u/Anooj4021)
+Ingglish adds no new letter shapes.
 
-Because Ingglish uses only plain ASCII letters, it adds no new letter shapes to confuse.
+## Example Systems
 
-### What commenters want
+Five proposals, one for each main approach.
 
-Across all posts, the community responds well to:
-- **Sample text.** Many commenters ask for it, and systems without it get less useful feedback. The standard passage on the subreddit is "The North Wind and the Sun", a short fable that linguists use as a sample text.
-- **Visual presentation.** The highest-scoring posts all have images: sound charts as graphics, posters, custom keyboard layouts. Text-only posts with raw sound tables rarely pass 20 upvotes.
-- **Organized tables.** One well-documented conservative reform got 8 upvotes for its presentation alone: "I'm tired of lazy posts here in the sub, so, thanks for that."
-- **Internal consistency.** One designer's promise that "one letter or set of letters only corresponds to only one consonant or vowel, no exception" was received well.
-- **Iteration.** Systems that visibly improve across several posts earn respect: Plupsnup (3 posts), niels_singh (3 posts) and CreepingTuna.
-- **Matching other European languages.** Several commenters suggest looking at Dutch, Finnish or Albanian conventions.
+**Plain letters, one spelling per sound: [CreepingTuna's reform](https://www.reddit.com/r/conorthography/comments/1aopvn3/highly_controversial_english_orthography_reform/).** The system closest to Ingglish: pure ASCII, no accent marks, and a plan to split th/dh. It keeps more of English's silent-e patterns (like the final e in "make").
 
-## Notable Systems
+**Change as little as possible: [asasnow's "conservative" reform](https://www.reddit.com/r/conorthography/comments/1l9an1t/my_very_amateur_attempt_at_a_more_conservative/).** Keeps as much existing spelling as it can while fixing the worst inconsistencies, and uses "th" for both sounds on purpose. It is documented with rules and tables, and commenters praised its thoroughness.
 
-### [Ashtonian Alphabet](https://www.reddit.com/r/conorthography/comments/1hu0qx9/after_months_of_tweaking_i_recreated_my/) (69 upvotes, 38 comments)
+**Keep word history visible: niels_singh's Ðietsċ Eanglisċ** (posts [one](https://www.reddit.com/r/conorthography/comments/17h40ag/ðietsçeanglisç_spelling_reform_v17_faikipédia/), [two](https://www.reddit.com/r/conorthography/comments/1py8y89/ðeetsċ_eanglisċ_spelling_reform_v28_demo_excerpt/), [three](https://www.reddit.com/r/conorthography/comments/1qabu6e/ðietsċ_eanglisċ_spelling_reform_v29_sample_ðe/)). The most revised system in the survey, with heavy Dutch and Frisian influence, ð but not þ, and accent marks only in places. The author's aim: "I want to keep words recognisable to speakers that are not familiar with the reform while still regularising how phonology is represented."
 
-A phonetic (not phonemic) transcription of Standard Australian English. It records fine details such as the two ways of saying L (as in "leaf" and "feel"), nasal sounds (m, n, ng) at the start versus the end of a syllable, and glottal stops (the catch in "uh-oh"). It uses many characters borrowed from IPA and comes with a custom keyboard layout. It is the most maximalist system in the corpus, and was heavily criticized as overcomplicated: "Your reform complicates a lot of things" (11 upvotes). It shows why Ingglish spells distinct sounds rather than fine detail.
+**Record every detail: the [Ashtonian Alphabet](https://www.reddit.com/r/conorthography/comments/1hu0qx9/after_months_of_tweaking_i_recreated_my/).** A phonetic transcription of Standard Australian English that marks the two ways of saying L (as in "leaf" and "feel") and glottal stops (the catch in "uh-oh"), with many characters borrowed from IPA and its own keyboard layout. Commenters found it overcomplicated: "Your reform complicates a lot of things."
 
-### [CreepingTuna's reform](https://www.reddit.com/r/conorthography/comments/1aopvn3/highly_controversial_english_orthography_reform/) (24 upvotes, 5 comments)
+**Borrow another language's rules: [InEcclesiaSatan's Dutch-style reform](https://www.reddit.com/r/conorthography/comments/1ktfjia/as_revenge_for_anglophones_calling_dutch_goofy_i/).** "As revenge for anglophones calling Dutch 'goofy', I have revised English orthography." Based on General American, with Dutch and Frisian conventions: `sj` for /ʃ/, `tj` for /tʃ/, `dj` for /dʒ/, `dh` for /ð/. One commenter: "It's more legible than most English spelling reforms and I don't totally hate it."
 
-The system in the corpus closest to Ingglish: pure ASCII, no accent marks, and one spelling per sound. The author plans to split th/dh, and independently reached the same conclusion about accent marks: "many programs still only allow basic English alphabets." The key difference from Ingglish: it keeps more of English's silent-e patterns (like the final e in "make").
+Other systems the survey drew on: Plupsnup's Australian reforms, which let each region spell words its own way ([one](https://www.reddit.com/r/conorthography/comments/1p3n7ne/my_easy_spelling_reform_of_australian_english/), [two](https://www.reddit.com/r/conorthography/comments/1p4fym8/i_designed_a_poster_for_my_easy_spelling_reform/), [three](https://www.reddit.com/r/conorthography/comments/1qbc8q1/update_to_my_spelling_reform_of_australian/)); [Inglisce](https://www.reddit.com/r/conorthography/comments/1ohpaw7/inglisce_spelling_reforme/), which brings back thorn; [Iǹglic](https://www.reddit.com/r/conorthography/comments/1qrsy1d/idea_for_an_english_spelling_reform_iǹglic/), which adds a single accented letter; and Anooj4021's system ([one](https://www.reddit.com/r/conorthography/comments/1mrsi30/my_revised_orthography_for_english/), [two](https://www.reddit.com/r/conorthography/comments/1oz2dy3/my_revised_english_orthography_version_20/)), which brings back vowel differences English has lost.
 
-### Plupsnup's Australian reforms ([v1](https://www.reddit.com/r/conorthography/comments/1p3n7ne/my_easy_spelling_reform_of_australian_english/), [v2](https://www.reddit.com/r/conorthography/comments/1p4fym8/i_designed_a_poster_for_my_easy_spelling_reform/), [v3](https://www.reddit.com/r/conorthography/comments/1qbc8q1/update_to_my_spelling_reform_of_australian/)) (59, 24, 13 upvotes)
+## What This Means for Ingglish's Goal
 
-Three versions targeting Standard Australian English, using characters borrowed from IPA (ŋ, ə). It deliberately lets different regions spell words differently: "Yes, I've intended that different regional dialects have different spellings of the same words." That is the opposite of Ingglish, which picks one dialect for everyone. Later versions were criticized for odd letter swaps (v for /j/, p for /l/): "What's the point of the random letter switching?"
+Ingglish is meant to replace English spelling in the long run, not to stay a proposal. The survey is some evidence about its spellings and none about that goal.
 
-### [Inglisce](https://www.reddit.com/r/conorthography/comments/1ohpaw7/inglisce_spelling_reforme/) (6 upvotes, 8 comments)
+On the spellings: in the tables above, Ingglish uses the most common spelling, or one of two tied for it, for all six consonants and for nine of the twelve vowels. Two of the other three (GOAT and schwa) have no consensus to follow. The third is [STRUT](vowel-spellings.md#schwa-and-strut), where Ingglish writes "uh" against a strong preference for plain u. Plain letters draw the fewest complaints. None of that shows Ingglish's choices are right, only that most of them are not eccentric.
 
-Uses many accent marks (grave, acute, circumflex), drops W and K, and brings back the old letter thorn (þ). It is based on the Great Lakes accent of the northern US and puts word history and European convention ahead of spelling by sound, the opposite of Ingglish, which puts spelling by sound first. Praised for its "ye olde Englisce" look but criticized for inconsistency: learners "would just have to learn when 's' is voiced vs unvoiced."
-
-### [The asasnow "Conservative" reform](https://www.reddit.com/r/conorthography/comments/1l9an1t/my_very_amateur_attempt_at_a_more_conservative/) (30 upvotes, 12 comments)
-
-Keeps as much existing English spelling as possible while fixing the worst inconsistencies. It uses "th" for both /θ/ and /ð/ on purpose. Well documented with rules and tables, and praised for its thoroughness. It sits at the "change as little as possible" end of the spectrum; Ingglish sits at the "spell every sound consistently" end.
-
-### [Iǹglic](https://www.reddit.com/r/conorthography/comments/1qrsy1d/idea_for_an_english_spelling_reform_iǹglic/) (14 upvotes, 17 comments)
-
-Adds a single diacritic (a grave accent: ǹ for /ŋ/) but otherwise stays close to English spelling. The author describes it as "close to phonetic as possible without being too complicated." The ["(Not so) Basic English Spelling Reform"](https://www.reddit.com/r/conorthography/comments/1qsb2tk/not_so_basic_english_spelling_reform/) (77 upvotes) names Iǹglic as its inspiration.
-
-### [Harry Lindgren's reform](https://www.reddit.com/r/conorthography/comments/1ayt4oj/harry_lindgrens_spellimg_reform/) (21 upvotes, 21 comments)
-
-A published reform by an Australian author that uses accent marks to show vowel quality. It was harshly criticized for contradicting itself: the acute accent marks both short vowels and diphthongs (vowels that glide from one sound to another, as in "my"), so the accent doesn't tell a reader which kind of vowel is meant. Several commenters called it "not functional at all" (5 upvotes). It shows that a published, well-known system can still be badly designed.
-
-### [InEcclesiaSatan's Dutch-style reform](https://www.reddit.com/r/conorthography/comments/1ktfjia/as_revenge_for_anglophones_calling_dutch_goofy_i/) (41 upvotes, 14 comments)
-
-"As revenge for anglophones calling Dutch 'goofy', I have revised English orthography." Based on General American, using Dutch and Frisian conventions: `sj` for /ʃ/, `tj` for /tʃ/, `dj` for /dʒ/, `dh` for /ð/. It spells /ʌ/ and /ə/ the same. One commenter said: "It's more legible than most English spelling reforms and I don't totally hate it." It shows that borrowing the conventions of a closely related language can be surprisingly readable.
-
-### niels_singh's Ðietsċ Eanglisċ ([v17](https://www.reddit.com/r/conorthography/comments/17h40ag/ðietsçeanglisç_spelling_reform_v17_faikipédia/), [v28](https://www.reddit.com/r/conorthography/comments/1py8y89/ðeetsċ_eanglisċ_spelling_reform_v28_demo_excerpt/), [v29](https://www.reddit.com/r/conorthography/comments/1qabu6e/ðietsċ_eanglisċ_spelling_reform_v29_sample_ðe/)) (18, 17, 12 upvotes)
-
-The most revised system in the corpus, at version 29 after several years. A natural-looking reform that preserves word history, with heavy Dutch and Frisian influence. It uses ð but not þ, and accent marks only in places. It deliberately does NOT split th/dh. The author's philosophy: "I want to keep words recognisable to speakers that are not familiar with the reform while still regularising how phonology is represented." It sits at the "keep words recognizable" end of the spectrum; Ingglish sits at the "spell consistently" end.
-
-### Anooj4021's maximalist system ([v1](https://www.reddit.com/r/conorthography/comments/1mrsi30/my_revised_orthography_for_english/), [v2](https://www.reddit.com/r/conorthography/comments/1oz2dy3/my_revised_english_orthography_version_20/)) (5 upvotes, 15 comments across versions)
-
-The most linguistically sophisticated system in the corpus. It aims to "cancel historical vowel mergers", bringing back vowel differences English has lost so that some words that sound alike are spelled differently. So it splits FACE into PANE (historically /eː/) and PAIN (historically /ej/), and GOAT into TOE and TOW. It uses th/dh, sh/zh, and ø for schwa. Its 13-comment debate with martinribot is the most technical exchange in the corpus. It sits at the opposite extreme from Ingglish: as many historical distinctions as possible, where Ingglish aims for as much consistency as possible.
-
-### u/martinribot (power commenter)
-
-Not a system author, but the most technically influential voice in the corpus. They appear in 10+ threads, always write in their own reform, and consistently give the most substantive critiques: pushing back on accent marks used without logic, pointing out where a system breaks its own patterns, and arguing that accent marks should encode "some systematic relationship." Their unstated standards (internal consistency, principled accent marks, awareness of dialects) act as the community's norms.
+On the goal: the survey is of designers reading each other's work. It says nothing about whether people with no interest in spelling reform would read or write any of these systems, Ingglish included. The two objections that no design choice removes, "whose English?" and "it looks weird", are the ones a wider public would raise first. [Spelling Reform History](spelling-reform-comparison.md#could-ingglish-succeed) covers what past reforms suggest about the odds.
 
 ## Method
 
-A manual read of r/conorthography in February 2026: about 54 of the 133+ English spelling reform posts that use the Latin alphabet, plus their comment threads. Upvote counts are as recorded then. No script produces these figures, so they are never regenerated. The Ingglish spellings quoted on this page were checked against the translator in September 2026.
+A manual read of r/conorthography in February 2026. The subreddit then had more than 133 English spelling reform posts; the survey covers about 54 of them that use the Latin alphabet, plus their comment threads. Judgments such as "most common" and "no other system" describe those posts as they stood. No script produces them.
