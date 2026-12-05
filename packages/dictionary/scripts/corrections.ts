@@ -5,8 +5,9 @@
  * The pronunciations are final for the export; Ingglish's spelling rules
  * (normalize-pronunciations.ts) still run on top of them.
  *
- * The file is compiled from an AI read-through of the whole dictionary plus the
- * words corrected by hand; don't edit it here.
+ * The file is compiled from an AI read-through of the whole dictionary, an AI
+ * review of the fixes it left out, and the words corrected by hand; don't
+ * edit it here.
  * https://github.com/ptarjan/cmudict-corrected/tree/main/method explains how.
  */
 
@@ -18,9 +19,9 @@ import type { PronunciationVariants } from './normalize-pronunciations';
 export interface Correction {
   /** Every pronunciation the word should have, the usual one first. */
   pronunciations: string[][];
-  /** How the mistake was found: "hand", "read-through", "second look", or several. */
+  /** How the mistake was found: "hand", "read-through", "second look", "review", or several. */
   foundBy: string;
-  /** What agreed with the fix: "hand", or the second reader and any dictionaries. */
+  /** What agreed with the fix: "hand", "review", or the second reader and any dictionaries. */
   confirmedBy: string;
   why: string;
 }

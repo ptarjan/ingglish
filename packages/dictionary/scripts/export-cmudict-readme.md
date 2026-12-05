@@ -39,6 +39,7 @@ print(pronunciations["monday"][0])  # ['M', 'AH1', 'N', 'D', 'EY2']
 | --- | --- | ---: | --- | --- | --- |
 | `read-through` | AI models read every word | {{read-through}} | `endurance` | `EH1 N D ER0 AH0 N S` | `EH0 N D UH1 R AH0 N S` |
 | `second look` | AI models looked again at words other dictionaries disagree about | {{second look}} | `backstreet` | `B AE1 K S T IY2 T` | `B AE1 K S T R IY2 T` |
+| `review` | An AI model went through fixes first turned down for ordinary words | {{review}} | `wearily` | `W EH1 R AH0 L IY0` | `W IH1 R AH0 L IY0` |
 | `hand` | Corrected by hand | {{hand}} | `thyme` | `TH AY1 M` | `T AY1 M` |
 | `weak ending` | Rule: endings such as -ed, -est and -ness get one vowel each | {{weak ending}} | `cheapest` | `CH IY1 P AH0 S T` | `CH IY1 P IH0 S T` |
 | `n before k or g` | Rule: N before K or G inside a word is NG | {{n before k or g}} | `pancreas` | `P AE1 N K R IY0 AH0 S` | `P AE1 NG K R IY0 AH0 S` |
@@ -55,12 +56,13 @@ A few words have more than one reason and are counted under each.
 3. **A second AI reader** (Claude Fable) compared the old and new pronunciations without being told which was which.
 4. **A fixed rule** accepted a fix or not. A wrong pronunciation is replaced only if the second reader said the new one alone is right and none of four other dictionaries has the old one. If both are said, the new one goes first only if more of those dictionaries have it than have the old one, and the old one is kept.
 5. **A second look** repeated steps 2 to 4 for words left alone although the other dictionaries disagree with them.
+6. **A review**, by Claude Opus alone, went through the fixes the rule had turned down for ordinary words, and used most of them.
 
 [`method/`](method/README.md) explains every step exactly. It has the AI instructions, the scripts, how accuracy was measured, and the [proposed fixes that were not accepted](method/not-accepted.tsv).
 
 ## Limits
 
-- **Some fixes are wrong.** Of 148 replacements from the read-through that could be checked, 130 were right and 10 were closer than before. For the other 8 the evidence was mixed or matched neither, and none was clearly worse. The fixes of the second look and the rules were not measured this way.
+- **Some fixes are wrong.** Of 148 replacements from the read-through that could be checked, 130 were right and 10 were closer than before. For the other 8 the evidence was mixed or matched neither, and none was clearly worse. The fixes of the second look, the review and the rules were not measured this way.
 - **Mistakes remain.** Of 60 clear mistakes picked out of a sample beforehand, 51 have been changed.
 - **Rare names are the least certain.** Few dictionaries have them, and families say the same name differently.
 - **Rule fixes are mostly a matter of consistency.** Both vowels of `cheapest` are heard, so CMUdict was not wrong there.

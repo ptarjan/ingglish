@@ -60,6 +60,7 @@ describe('corrections.tsv', () => {
   it('corrects known mistakes', () => {
     expect(corrections.get('thyme')?.pronunciations).toEqual([['T', 'AY1', 'M']]);
     expect(corrections.get('gibberish')?.pronunciations[0]?.[0]).toBe('JH');
+    expect(corrections.get('triage')?.pronunciations[0]).toEqual(['T', 'R', 'IY1', 'AA2', 'ZH']);
   });
 
   it('has legal pronunciations and a reason for every word', () => {
