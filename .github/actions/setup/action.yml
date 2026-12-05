@@ -51,7 +51,7 @@ runs:
           packages/dictionary/src/cmudict.js
           packages/dictionary/src/reverse-cmudict.js
           packages/dictionary/src/data/word-frequencies.js
-        key: dictionaries-v5-${{ hashFiles('packages/dictionary/scripts/build-dictionary.ts') }}-${{ steps.upstream.outputs.cmudict }}
+        key: dictionaries-v5-${{ hashFiles('packages/dictionary/scripts/*.ts', 'packages/dictionary/src/custom-words.ts', 'packages/dictionary/src/frequency.ts', '!packages/dictionary/scripts/*.test.ts') }}-${{ steps.upstream.outputs.cmudict }}
 
     - name: Cache Turbo
       uses: actions/cache@v6
