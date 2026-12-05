@@ -1,161 +1,126 @@
 # English Phoneme Chart
 
-## Overview
+What are the sounds of English, and how is each one written in ARPAbet, in IPA and in Ingglish?
 
-This chart lists every sound in the CMU Pronouncing Dictionary with its ARPAbet code, its IPA symbol, its Ingglish spelling and example words. It is a reference page. The reasons behind each spelling are in [Vowels, Sound by Sound](vowel-spellings.md) and [Consonants, Sound by Sound](consonant-spellings.md), and the design as a whole is in [How Ingglish Was Designed](design-decisions.md).
+American English has 39 phonemes, 15 vowels and 24 consonants, in the count used by the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict). A phoneme is a sound that can tell two words apart: "bat" and "pat" differ by one. The two charts below list all 39, each with its ARPAbet code, its IPA symbol, its Ingglish spelling and example words. The pronunciations are General American; [Which Accent](dialect-assumptions.md) covers other accents.
 
-The dictionary writes pronunciations in **ARPAbet**, a notation that spells each English phoneme (a sound that can tell two words apart) with plain ASCII letters. **IPA** is the International Phonetic Alphabet, the standard symbols linguists use for speech sounds; an IPA symbol between slashes, like /ʌ/, names a phoneme.
+## Vowels
 
-## Pronunciation Dictionary
+| ARPAbet | IPA | Ingglish | Example Words | Notes |
+|---------|-----|----------|---------------|-------|
+| AA | ɑ | o | f**a**ther, h**o**t, r**o**ck | |
+| AE | æ | a | c**a**t, b**a**t | |
+| AH | ʌ, ə | uh, a | b**u**t, c**u**p; **a**bout, sof**a** | Stressed /ʌ/ is "uh"; unstressed /ə/ (schwa) is "a". See [Stress](#stress) |
+| AO | ɔ | aw | th**ou**ght, l**aw** | |
+| AW | aʊ | ou | c**ow**, h**ow** | Diphthong |
+| AY | aɪ | ai | m**y**, t**i**me | Diphthong |
+| EH | ɛ | e | b**e**d, r**e**d | |
+| ER | ɝ | er | b**ir**d, h**er**, t**ur**n | Vowel and R as one sound |
+| EY | eɪ | ay | s**ay**, d**ay** | Diphthong |
+| IH | ɪ | i | b**i**t, s**i**t | |
+| IY | i | ee | b**ee**, s**ee** | Also written /iː/ |
+| OW | oʊ | oh | g**o**, sh**ow** | Diphthong |
+| OY | ɔɪ | oi | b**oy**, t**oy** | Diphthong |
+| UH | ʊ | u | b**oo**k, p**u**t | |
+| UW | u | oo | t**oo**, bl**ue** | Also written /uː/ |
 
-Ingglish uses the **CMU Pronouncing Dictionary** (cmudict), maintained by Carnegie Mellon University:
+Five of these vowels change spelling when an R follows them; see [Vowels Before R](#vowels-before-r). Why each vowel got its spelling is in [Vowels, Sound by Sound](vowel-spellings.md).
 
-- 126,051 entries, downloaded from [cmusphinx/cmudict](https://github.com/cmusphinx/cmudict) when the dictionary is built
-- Where a word has several pronunciations, the build keeps the first one listed, which is not always the one the design intends (see [Limitations](#limitations), item 3)
-- Written in ARPAbet, with 39 phonemes: 15 vowels and 24 consonants
-- Marks stress with a digit after each vowel: AH0 is unstressed, AH1 has primary stress, AH2 secondary
-- Follows General American pronunciation (see [Which Accent](dialect-assumptions.md))
+## Consonants
 
-## Vowel Mappings
+| ARPAbet | IPA | Ingglish | Example Words | Type |
+|---------|-----|----------|---------------|------|
+| B | b | b | **b**at, ca**b** | Stop |
+| D | d | d | **d**og, be**d** | Stop |
+| G | ɡ | g | **g**o, bi**g** | Stop |
+| K | k | k | **c**at, ba**ck** | Stop |
+| P | p | p | **p**at, cu**p** | Stop |
+| T | t | t | **t**op, ca**t** | Stop |
+| CH | tʃ | ch | **ch**at, ba**tch** | Affricate |
+| JH | dʒ | j | **j**ust, e**dge** | Affricate |
+| DH | ð | dh | **th**e, fa**th**er | Fricative |
+| F | f | f | **f**at, lau**gh** | Fricative |
+| HH | h | h | **h**at, a**h**ead | Fricative |
+| S | s | s | **s**at, mi**ss** | Fricative |
+| SH | ʃ | sh | **sh**e, pu**sh** | Fricative |
+| TH | θ | th | **th**ink, ba**th** | Fricative |
+| V | v | v | **v**an, lo**ve** | Fricative |
+| Z | z | z | **z**oo, i**s** | Fricative |
+| ZH | ʒ | zh | mea**s**ure, bei**ge** | Fricative |
+| M | m | m | **m**an, co**m**e | Nasal |
+| N | n | n | **n**o, pe**n** | Nasal |
+| NG | ŋ | ng | si**ng**, thi**ng** | Nasal |
+| L | l | l | **l**et, we**ll** | Liquid |
+| R | ɹ | r | **r**un, ca**r** | Liquid |
+| W | w | w | **w**et, a**w**ay | Glide |
+| Y | j | y | **y**es, **y**ou | Glide |
 
-| ARPAbet | Ingglish | IPA | Example Words | Notes |
-|---------|----------|-----|---------------|-------|
-| AA | o | ɑ | f**a**ther, h**o**t, r**o**ck | Open back vowel |
-| AE | a | æ | c**a**t, b**a**t | Near-open front vowel |
-| AH | uh/a | ʌ/ə | b**u**t, c**u**p / **a**bout, sof**a** | Stressed /ʌ/ → 'uh'; unstressed /ə/ (AH0) → 'a'; see [Schwa and STRUT](#schwa-and-strut) |
-| AO | aw | ɔ | th**ou**ght, l**aw** | Open-mid back rounded |
-| AW | ou | aʊ | c**ow**, h**ow** | Diphthong |
-| AY | ai | aɪ | m**y**, t**i**me | Diphthong |
-| EH | e | ɛ | b**e**d, r**e**d | Open-mid front vowel |
-| ER | er | ɝ | b**ir**d, h**er**, t**ur**n | R-colored vowel; see [R-Colored Vowels](#r-colored-vowels) |
-| EY | ay | eɪ | s**ay**, d**ay** | Diphthong |
-| IH | i | ɪ | b**i**t, s**i**t | Near-close front vowel |
-| IY | ee | i | b**ee**, s**ee** | Close front vowel (also written /iː/) |
-| OW | oh | oʊ | g**o**, sh**ow** | Diphthong |
-| OY | oi | ɔɪ | b**oy**, t**oy** | Diphthong |
-| UH | u | ʊ | b**oo**k, p**u**t | Near-close back vowel |
-| UW | oo | u | t**oo**, bl**ue** | Close back vowel (also written /uː/) |
+A stop blocks the air and releases it, a fricative forces it through a narrow gap, an affricate does one and then the other, and a nasal sends it through the nose. Liquids and glides barely narrow the air at all. Why each consonant got its spelling is in [Consonants, Sound by Sound](consonant-spellings.md).
 
-## Consonant Mappings
+## ARPAbet vs IPA
 
-### Stops (Plosives)
-| ARPAbet | Ingglish | IPA | Example Words |
-|---------|----------|-----|---------------|
-| B | b | b | **b**at, ca**b** |
-| D | d | d | **d**og, be**d** |
-| G | g | ɡ | **g**o, bi**g** |
-| K | k | k | **c**at, ba**ck** |
-| P | p | p | **p**at, cu**p** |
-| T | t | t | **t**op, ca**t** |
+**IPA**, the [International Phonetic Alphabet](https://en.wikipedia.org/wiki/International_Phonetic_Alphabet), was devised by the International Phonetic Association, starting in the late 19th century, to write the sounds of any language. Linguists, dictionary makers, and language teachers and students use it. Many of its symbols, such as ʃ, ŋ and ə, are not on a keyboard. A symbol between slashes, like /ʌ/, names a phoneme.
 
-### Fricatives
-| ARPAbet | Ingglish | IPA | Example Words | Notes |
-|---------|----------|-----|---------------|-------|
-| DH | dh | ð | **th**e, fa**th**er | Voiced dental fricative |
-| F | f | f | **f**at, lau**gh** | |
-| S | s | s | **s**at, mi**ss** | |
-| SH | sh | ʃ | **sh**e, pu**sh** | |
-| TH | th | θ | **th**ink, ba**th** | Voiceless dental fricative |
-| V | v | v | **v**an, lo**ve** | |
-| Z | z | z | **z**oo, i**s** | |
-| ZH | zh | ʒ | mea**s**ure, bei**ge** | |
+**ARPAbet** (also written ARPABET) covers only American English. It was developed in the 1970s for the [Speech Understanding Research project](https://en.wikipedia.org/wiki/ARPABET) of the United States' Advanced Research Projects Agency. It writes each sound with one or two ASCII letters, so a pronunciation is plain text, and sounds are separated by spaces: "think" is `TH IH NG K`. The CMU Pronouncing Dictionary uses it, as do the TIMIT speech corpus (in a revised version) and several speech synthesizers.
 
-### Affricates
-| ARPAbet | Ingglish | IPA | Example Words |
-|---------|----------|-----|---------------|
-| CH | ch | tʃ | **ch**at, ba**tch** |
-| JH | j | dʒ | **j**ust, e**dge** |
+The two line up almost one to one. The differences:
 
-### Nasals
-| ARPAbet | Ingglish | IPA | Example Words |
-|---------|----------|-----|---------------|
-| M | m | m | **m**an, co**m**e |
-| N | n | n | **n**o, pe**n** |
-| NG | ng | ŋ | si**ng**, thi**ng** |
+- **Stress.** ARPAbet puts a digit after each vowel: 0 for no stress, 1 for primary stress, 2 for secondary. IPA puts a mark before the stressed syllable: ˈ for primary, ˌ for secondary. So "hello" is `HH AH0 L OW1` and /həˈloʊ/.
+- **AH is two IPA symbols.** The CMU dictionary writes both the vowel of "cup" (/ʌ/) and schwa, the weak vowel of "about" (/ə/), as AH, and only the stress digit tells them apart: AH1 or AH2 is /ʌ/, AH0 is /ə/. Full ARPAbet has a separate code for schwa, AX, which the dictionary does not use.
+- **ER is one or two IPA symbols.** Many transcriptions write the stressed vowel of "bird" as /ɝ/ and the unstressed one at the end of "father" as /ɚ/. The dictionary writes ER1 and ER0. This chart, and the translator's IPA output, use /ɝ/ for both.
+- **Diphthongs.** A diphthong is a vowel that glides from one position to another. English has five, AW, AY, EY, OW and OY, and IPA writes each with two symbols (/aʊ/, /aɪ/, /eɪ/, /oʊ/, /ɔɪ/). Each is still one phoneme and one ARPAbet code. The same goes for the affricates CH (/tʃ/) and JH (/dʒ/).
 
-### Glottal
-| ARPAbet | Ingglish | IPA | Example Words |
-|---------|----------|-----|---------------|
-| HH | h | h | **h**at, a**h**ead |
+## Vowels Before R
 
-### Liquids & Glides
-| ARPAbet | Ingglish | IPA | Example Words |
-|---------|----------|-----|---------------|
-| L | l | l | **l**et, we**ll** |
-| R | r | ɹ | **r**un, ca**r** |
-| W | w | w | **w**et, a**w**ay |
-| Y | y | j | **y**es, **y**ou |
+Five vowels change spelling when an R comes right after them in the pronunciation: AA, AO, EH, AE and IH. The table lists every vowel + R pair, including UH and AH, whose spellings do not change. ER, the vowel of "bird", is a single phoneme; every other row is a vowel followed by a separate R.
 
-## R-Colored Vowels
+| ARPAbet | IPA | Ingglish | Example Words | English → Ingglish |
+|---------|-----|----------|---------------|--------------------|
+| AA + R | ɑɹ | ar | st**ar**, c**ar**, f**ar** | car → kar |
+| AO + R | ɔɹ | or | st**ore**, m**ore**, f**or** | more → mor |
+| EH + R | ɛɹ | air | **air**, c**are**, th**ere** | care → kair |
+| AE + R | æɹ | arr | **arr**ow, b**arr**ow, c**arr**ot | carrot → karrat |
+| IH + R | ɪɹ | eer | b**eer**, b**ear**d, f**ear** | fear → feer |
+| UH + R | ʊɹ | ur | t**our**, c**ure**, p**ure** | tour → tur |
+| AH1 or AH2 + R | ʌɹ | uhr | c**urr**y | curry → kuhree |
+| AH0 + R | əɹ | ar | **ar**ound, **arr**ive, h**urr**ay | arrive → araiv |
+| ER | ɝ | er | b**ir**d, h**er**, t**ur**n | bird → berd |
 
-A vowel followed by R takes a special spelling. ER, the vowel in "bird", is a single ARPAbet phoneme; each of the other seven rows is a vowel followed by a separate R.
+Unstressed AH0 + R shares the spelling "ar" with AA + R, as in "around" and "star"; the reverse translator reads "ar" either way. Why each R spelling exists is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
 
-| Phoneme Sequence | Ingglish | IPA | Example Words | Notes |
-|------------------|----------|-----|---------------|-------|
-| AA + R | ar | ɑɹ | st**ar**, c**ar**, f**ar** | Father vowel + R |
-| AO + R | or | ɔɹ | st**ore**, m**ore**, f**or** | Thought vowel + R |
-| EH + R | air | ɛɹ | **air**, c**are**, th**ere** | Bed vowel + R |
-| AE + R | arr | æɹ | **arr**ow, b**arr**ow, c**arr**ot | Cat vowel + R |
-| IH + R | eer | ɪɹ | b**eer**, b**ear**d, f**ear** | [NEAR vowel](https://en.wikipedia.org/wiki/English_phonology#NEAR) (bit vowel + R) |
-| UH + R | ur | ʊɹ | t**our**, c**ure**, p**ure** | Book vowel + R (tour → tur) |
-| AH + R | uhr | ʌɹ | c**urr**y | Stressed cup vowel + R (curry → kuhree) |
-| AH0 + R | ar | əɹ | **ar**ound, **ar**rive, h**urr**ay | Schwa + R, unstressed (around → around, arrive → araiv) |
-| ER | er | ɝ | b**ir**d, h**er**, t**ur**n | Standalone r-colored vowel |
+## Stress
 
-The rule applies only when R comes right after the vowel in the pronunciation. Anywhere else, AA, AO, EH, AE, IH, UH and AH keep their regular spellings (o, aw, e, a, i, u, and uh or a). Why each R spelling exists, and the collisions it prevents, is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+### In Ingglish
 
-## Example Translations
+Ingglish spellings carry no stress marks, and stress changes the spelling of only one vowel, AH:
 
-| English | Phonemes | Ingglish |
-|---------|----------|---------|
-| hello | HH AH0 L OW1 | haloh |
-| world | W ER1 L D | werld |
-| beautiful | B Y UW1 T AH0 F AH0 L | byootafal |
-| think | TH IH1 NG K | thingk |
-| the | DH AH0 | dha |
-| English | IH1 NG G L IH0 SH | Ingglish |
+- **AH1, AH2** (stressed /ʌ/) → **uh**: but, cup, run, son
+- **AH0** (unstressed /ə/, schwa) → **a**: about, sofa, the, and
 
-## Schwa and STRUT
+The split holds before R too ("uhr" and "ar"). Every other phoneme is spelled the same at any stress. Why the split is safe is in [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
 
-The CMU dictionary uses one phoneme, AH, for both stressed /ʌ/ (the STRUT vowel, as in "but" and "cup") and unstressed /ə/ (schwa, as in "about" and "sofa"). Ingglish splits them by stress:
+### In IPA output
 
-- **AH1/AH2** (stressed /ʌ/) → **'uh'**: but, cup, run, son
-- **AH0** (unstressed /ə/) → **'a'**: about, sofa, the, and
+The translator can also write IPA, and there it keeps the stress, with ˈ (U+02C8) for primary and ˌ (U+02CC) for secondary.
 
-Before R, AH is 'uh' at any stress (see the table above). Why the split is safe and why schwa gets 'a' is in [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
+A mark goes at the start of its syllable, not directly before the vowel. The translator finds syllable starts with the Maximal Onset Principle: consonants between two vowels go to the later syllable wherever English allows that group to start a syllable (such as /bl/, /str/ or /skw/).
 
-## Stress Handling
+- "hello" /həˈloʊ/: the mark goes before "l", which opens the stressed syllable, not before "oʊ"
+- "examination" /ɪɡˌzæməˈneɪʃən/: secondary stress before "z", which opens the second syllable, and primary before "n", which opens the fourth
 
-ARPAbet marks stress on each vowel:
-- **0** = no stress (unstressed)
-- **1** = primary stress
-- **2** = secondary stress
+## Worked Examples
 
-### Ingglish Output
-Ingglish spellings carry no stress marks, and stress changes the spelling of only one vowel: unstressed AH0 becomes 'a', while stressed AH1/AH2 become 'uh'. Before R, stressed AH is 'uhr' ("curry" → "kuhree") and unstressed AH0 is 'ar' ("around" → "around"), the same spelling as AA+R (star), which the reverse translator reads both ways. Every other phoneme is spelled the same at any stress level.
+| English | ARPAbet | IPA | Ingglish |
+|---------|---------|-----|----------|
+| hello | HH AH0 L OW1 | /həˈloʊ/ | haloh |
+| world | W ER1 L D | /ˈwɝld/ | werld |
+| beautiful | B Y UW1 T AH0 F AH0 L | /ˈbjutəfəl/ | byootafal |
+| think | TH IH1 NG K | /ˈθɪŋk/ | thingk |
+| the | DH AH0 | /ðə/ | dha |
+| around | AH0 R AW1 N D | /əˈɹaʊnd/ | around |
+| curry | K AH1 R IY0 | /ˈkʌɹi/ | kuhree |
+| English | IH1 NG G L IH0 SH | /ˈɪŋɡlɪʃ/ | Ingglish |
 
-### IPA Output
-IPA output keeps stress, using the standard IPA stress marks:
-- **ˈ** (U+02C8) = primary stress
-- **ˌ** (U+02CC) = secondary stress
+Each Ingglish word is its ARPAbet codes spelled one after another from the charts: "think" is th + i + ng + k.
 
-Stress marks go at **syllable boundaries**, following the Maximal Onset Principle, which assigns consonants between two vowels to the later syllable wherever English allows it. So the mark comes before the consonants that start the stressed syllable (its onset), not directly before the vowel.
-
-**Example:** "hello" /həˈloʊ/
-- The stress marker goes before "l" (the syllable onset), not before "oʊ"
-
-**Example:** "examination" /ɪɡˌzæməˈneɪʃən/
-- Secondary stress before "z" (onset of second syllable)
-- Primary stress before "n" (onset of fourth syllable)
-
-To find those boundaries, the system uses the consonant clusters English allows at the start of a syllable (such as /bl/, /str/, /skw/).
-
-## Limitations
-
-1. **Homophones**: Words that sound the same are spelled the same in Ingglish
-   - "their", "there", "they're" all become "dhair"
-   - See [Homophones & False Friends](false-friends.md) for how this affects real words
-2. **Letter pairs across word parts**: A letter pair such as 'th' normally spells one sound. Where its two letters meet across the boundary between two parts of a word, it can be misread: "courthouse" → "korthous", where 'th' is /t/+/h/ (not /θ/), and "mishap" → "mishap", where the spelling doesn't change but 'sh' is /s/+/h/ (not the /ʃ/ of "ship"). Standard English has the same problem (compare "hothouse" and "nothing"). It rarely matters in practice; [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) lists every case. The pair 'ng' never has this problem. No word in the dictionary has the /n/ of "no" right before a /g/: where an n comes before a g, as in "finger", it is the /ŋ/ of "sing". See [NG](consonant-spellings.md#ng).
-3. **One accent**: The CMU dictionary follows General American English. It mostly keeps the vowels of "cot" and "caught" distinct (/ɑ/ vs /ɔ/), even though many Americans pronounce them the same. Where it lists /ɑ/ first for a word spelled with au, aw, augh, ough, alk or all ("caught", "bought"), the dictionary build uses /ɔ/ instead, so those come out as "kawt" and "bawt". See [Which Accent](dialect-assumptions.md) for this and the other accent choices.
-4. **Fine sound detail not captured**: Ingglish spells phonemes, not every shade of how they are pronounced. It ignores variations such as the puff of air after /p/ in "pin" (/pʰ/) but not in "spin" (/p/), the quick tap that /t/ turns into in "butter" ([ɾ]), or vowels picking up a nasal sound. These are predictable from context and never change a word's meaning.
-5. **Missing words**: Names, new words, and slang may not be in the dictionary. The translator then guesses the pronunciation from the English spelling, and the guess can be wrong.
+Words that sound the same are spelled the same; see [Homophones & False Friends](false-friends.md). The few places where a letter pair such as "th" can be misread are listed in [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
