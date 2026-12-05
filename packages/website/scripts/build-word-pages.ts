@@ -509,7 +509,8 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;lin
 background:#fafafa;color:#1a1a1a}
 a{color:#4f46e5;text-decoration:none}a:hover{text-decoration:underline}
 header,main,footer{max-width:44rem;margin:0 auto;padding:0 1.25rem}
-header{display:flex;align-items:center;justify-content:space-between;height:3.5rem;font-weight:700}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:3.5rem;font-weight:700}
+.find{flex:0 1 16rem;min-width:0}
 main{padding-bottom:3rem}
 .hero{text-align:center;margin:2rem 0 1rem}
 .hero h1{font-size:2.6rem;margin:.2rem 0}
@@ -531,12 +532,14 @@ td.snd{font-size:1.4rem;font-weight:700;color:#4f46e5}
 display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem}
 .facts dt{color:#666;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;font-weight:600;
 padding-top:.2rem}
-.facts dd{margin:0}
+.facts dd{margin:0}.facts span{white-space:nowrap}
 td.eng{font-size:1.1rem}
 .cta{display:inline-block;margin:.5rem .5rem 0 0;padding:.6rem 1.1rem;border-radius:.5rem;
 background:#4f46e5;color:#fff;font-weight:600}
 .cta:hover{background:#4338ca;text-decoration:none}
-.try{margin:1.5rem 0}.try input{padding:.55rem .7rem;border:1px solid #ccc;border-radius:.5rem;font:inherit;width:min(100%,24rem);box-sizing:border-box;margin-right:.5rem}
+.try{margin:1.5rem 0}
+.try input,.find input{padding:.55rem .7rem;border:1px solid #ccc;border-radius:.5rem;font:inherit;background:#fff;color:inherit}
+.try input{width:min(100%,24rem);margin:.4rem .5rem .6rem 0}.find input{width:100%;padding:.3rem .7rem;font-weight:400}
 .try button{padding:.6rem 1.1rem;border:0;border-radius:.5rem;background:#4f46e5;color:#fff;font:inherit;font-weight:600;cursor:pointer}
 .rhymes a{display:inline-block;margin:.25rem .5rem .25rem 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -545,28 +548,34 @@ footer{color:#666;font-size:.9rem;padding-top:1.5rem;border-top:1px solid #e0e0e
 body{background:#0f0f0f;color:#f5f5f5}a{color:#818cf8}.ing{color:#818cf8}
 button.hear{background:#1a1a1a;color:#f5f5f5;border-color:#333}button.hear:hover{background:#252525}
 .facts{background:#1a1a1a;border-color:#333}th,td{border-color:#333}td.snd{color:#818cf8}
-.try input{background:#1a1a1a;color:#f5f5f5;border-color:#333}.try button{background:#6366f1}.cta{background:#6366f1}.cta:hover{background:#818cf8}footer{border-color:#333}
+.try input,.find input{background:#1a1a1a;border-color:#333}.try button{background:#6366f1}.cta{background:#6366f1}.cta:hover{background:#818cf8}footer{border-color:#333}
 }`;
 
 /** Same Google Analytics tag as index.html, so static pages fire a page_view too. */
 export const GA_SNIPPET = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-2RPKS54P74"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2RPKS54P74')</script>`;
 
+/** The stylesheet and script every generated page shares. */
+export const PAGE_ASSETS = `<link rel="stylesheet" href="/word.css">
+<script defer src="/word.js"></script>`;
+
 /**
- * "Try your own sentence" box. Submitting fires a GA event and goes to the translator with the
- * text in the URL fragment (never ?text=, which robots.txt blocks). The plain link inside is the
+ * "Try your own sentence" box; public/word.js handles the submit. The plain link inside is the
  * no-JS fallback.
  */
 export function tryBox(word: string): string {
   const w = escapeHtml(word);
   const sentence = `I said “${w}” out loud.`;
-  return `<form class="try" data-w="${w}" onsubmit="var f=this,t=f.t.value;window.gtag&&gtag('event','word_page_try',{word:f.dataset.w});location.href='/text/#text='+encodeURIComponent(t);return false">
+  return `<form class="try" action="/text/" data-event="word_page_try" data-word="${w}">
 <label>Try your own sentence<br><input name="t" value="${sentence}" maxlength="200"></label><button>Translate</button>
 <p><a href="/text/#text=${encodeURIComponent(word)}">Or open the full translator</a></p>
 </form>`;
 }
 
-const SITE_HEADER = `<header><a href="/">Ingglish</a><a href="/text/">Translator</a></header>`;
+/** Top bar of every generated page, with a box to look up another word (see public/word.js). */
+export const SITE_HEADER = `<header><a href="/">Ingglish</a>
+<form class="find" action="/words/" data-event="word_search"><input name="t" type="search" placeholder="Find a word" aria-label="Look up a word" autocapitalize="none" maxlength="200"></form>
+<a href="/text/">Translator</a></header>`;
 
 /** A link list of word pages ("cat" → <a href="/word/cat/">cat</a>). */
 function wordLinks(words: string[]): string {
@@ -613,7 +622,7 @@ export function renderWordPage(
   // "2 vowels /ɑ/, /i/" — the count and the symbols, no sentence around them.
   const soundGroup = (list: WordSound[], kind: string): string =>
     `${list.length} ${kind}${list.length === 1 ? '' : 's'} ` +
-    list.map((s) => `/${escapeHtml(s.ipa)}/`).join(', ');
+    list.map((s) => `<span>/${escapeHtml(s.ipa)}/</span>`).join(', ');
   const syllableParts = guide.split('-');
   const stressFact =
     data.stressIndex >= 0 && data.syllables > 1
@@ -720,7 +729,7 @@ export function renderWordPage(
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${jsonLd}</script>
 ${GA_SNIPPET}
-<link rel="stylesheet" href="/word.css">
+${PAGE_ASSETS}
 </head>
 <body>
 ${SITE_HEADER}
@@ -730,9 +739,7 @@ ${SITE_HEADER}
 <div class="guide">${escapeHtml(guide)}</div>
 <div><span class="ing">${escapeHtml(ingglish)}</span> <span class="ipa">in Ingglish</span></div>
 <div class="ipa">IPA /${escapeHtml(ipa)}/ · ${data.syllables} ${syllableWord}</div>
-<button class="hear" type="button" onclick="(function(){try{var u=new SpeechSynthesisUtterance('${escapeHtml(
-    word
-  )}');speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}})()">🔊 Hear it</button>
+<button class="hear" type="button" data-say="${escapeHtml(word)}">🔊 Hear it</button>
 </div>
 
 <h2>How “${escapeHtml(word)}” is spelled in Ingglish</h2>
@@ -746,6 +753,8 @@ ${SITE_HEADER}
 </tbody>
 </table>
 </div>
+
+${tryBox(word)}
 
 <h2>“${escapeHtml(word)}” sound by sound</h2>
 <div class="tablewrap">
@@ -768,8 +777,6 @@ ${rhymeBlock}
 <h2>“${escapeHtml(word)}” — questions &amp; answers</h2>
 ${faqHtml}
 </section>
-
-${tryBox(word)}
 
 <p>
 <a class="cta" href="/words/">Browse all words</a>
@@ -819,7 +826,7 @@ export function hubShell(
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${canonical}">
 ${GA_SNIPPET}
-<link rel="stylesheet" href="/word.css">
+${PAGE_ASSETS}
 </head>
 <body>
 ${SITE_HEADER}

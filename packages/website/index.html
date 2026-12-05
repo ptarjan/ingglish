@@ -10,6 +10,8 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- Every route waits for this dictionary; start it with the HTML, not after the JS has run -->
+    <link rel="preload" href="/ipa-dicts/en.json" as="fetch" crossorigin="anonymous" />
     <meta name="theme-color" content="#6366f1" />
 
     <!-- Open Graph -->

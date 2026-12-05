@@ -1,11 +1,13 @@
 import type { ComponentType, LazyExoticComponent } from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import type { RouteObject } from 'react-router';
-import { Navigate } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import AppLayout from './AppLayout';
 import { DictGate } from './components/DictGate';
 import ErrorBoundary from './components/ErrorBoundary';
+import RouteError from './components/RouteError';
 import Tutorial from './components/Tutorial';
+import { initialParam } from './initial-param';
 
 // Retry dynamic imports with a page reload on failure (handles stale chunks after deploys)
 function lazyWithReload<T extends { default: ComponentType<object> }>(
@@ -19,39 +21,44 @@ function lazyWithReload<T extends { default: ComponentType<object> }>(
   );
 }
 
-// Lazy so the multi-language sample corpus it imports stays out of the main bundle
-const TextTranslator = lazyWithReload(() => import('./components/TextTranslator'));
-const UrlTranslator = lazyWithReload(() => import('./components/UrlTranslator'));
-const SpellingGuide = lazyWithReload(() => import('./components/SpellingGuide'));
-const Extension = lazyWithReload(() => import('./components/Extension'));
-const Docs = lazyWithReload(() => import('./components/Docs'));
-const Experiment = lazyWithReload(() => import('./components/Experiment'));
-const WordExplorer = lazyWithReload(() => import('./components/WordExplorer'));
-const Games = lazyWithReload(() => import('./components/Games'));
+// Lazy so each page, and the sample corpus the translator imports, stays out of the main bundle
+const PAGES = {
+  docs: () => import('./components/Docs'),
+  experiment: () => import('./components/Experiment'),
+  explore: () => import('./components/WordExplorer'),
+  extension: () => import('./components/Extension'),
+  games: () => import('./components/Games'),
+  guide: () => import('./components/SpellingGuide'),
+  text: () => import('./components/TextTranslator'),
+  url: () => import('./components/UrlTranslator'),
+};
+
+/**
+ * Start downloading the page at `pathname`. DictGate only renders a page once the
+ * dictionary has arrived, so without this its code would not be requested until then.
+ */
+export function preloadPage(pathname: string): void {
+  const name = pathname.split('/')[1] ?? '';
+  if (Object.hasOwn(PAGES, name)) {
+    // A failure here is retried, and reported, by the lazy component's own import.
+    PAGES[name as keyof typeof PAGES]().catch(() => void 0);
+  }
+}
+
+const TextTranslator = lazyWithReload(PAGES.text);
+const UrlTranslator = lazyWithReload(PAGES.url);
+const SpellingGuide = lazyWithReload(PAGES.guide);
+const Extension = lazyWithReload(PAGES.extension);
+const Docs = lazyWithReload(PAGES.docs);
+const Experiment = lazyWithReload(PAGES.experiment);
+const WordExplorer = lazyWithReload(PAGES.explore);
+const Games = lazyWithReload(PAGES.games);
 
 const loading = (
   <div className="loading-screen">
     <div className="loading-spinner"></div>
   </div>
 );
-
-/**
- * Read a route parameter from the query string, then from the fragment.
- *
- * robots.txt blocks the `?text=`, `?url=`, `?word=` and `?lang=` forms, because
- * they render whatever is passed in and so expose an unbounded set of
- * contentless URLs. A blocked URL that is still linked gets indexed anyway
- * ("Indexed, though blocked by robots.txt"), so internal links use the `#text=`
- * form instead: a fragment is not a URL to a crawler. Query forms keep working
- * for the share links already in the wild.
- */
-export function initialParam(name: string): string | undefined {
-  const fromSearch = new URLSearchParams(globalThis.location.search).get(name);
-  if (fromSearch !== null) {
-    return fromSearch;
-  }
-  return new URLSearchParams(globalThis.location.hash.slice(1)).get(name) ?? undefined;
-}
 
 /** Build a shareable URL for the URL translator. */
 function buildShareUrl(targetUrl: string): string {
@@ -138,6 +145,15 @@ function UrlTranslatorRoute() {
       onShare={handleShareUrl}
     />
   );
+}
+
+/**
+ * Common words have a static page at /word/<word>/, which the server sends instead of the app.
+ * Any other word reaches this route through 404.html and is looked up in the Word Explorer.
+ */
+function WordRoute() {
+  const { word = '' } = useParams();
+  return <Navigate replace to={`/explore/#word=${encodeURIComponent(word)}`} />;
 }
 
 export const routes: RouteObject[] = [
@@ -241,7 +257,12 @@ export const routes: RouteObject[] = [
         element: <Navigate replace to="/games/reading/" />,
         path: 'challenge',
       },
+      {
+        element: <WordRoute />,
+        path: 'word/:word',
+      },
     ],
     element: <AppLayout />,
+    errorElement: <RouteError />,
   },
 ];

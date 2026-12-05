@@ -8,7 +8,8 @@ export { LANGUAGES, lookupDict } from '@ingglish/ipa';
 export type { Language } from '@ingglish/ipa';
 
 const cache = new Map<string, PhoneDict>();
-const entriesCache = new Map<string, Record<string, string[]>>();
+// Holds the in-flight promise, so callers that ask at the same time share one download and parse.
+const entriesCache = new Map<string, Promise<Record<string, string[]>>>();
 
 export async function loadDict(code: string): Promise<PhoneDict> {
   const cached = cache.get(code);
@@ -99,13 +100,7 @@ export async function retryAsync<T>(fn: () => Promise<T>, attempts = FETCH_ATTEM
   throw lastError instanceof Error ? lastError : new Error('Operation failed after retries');
 }
 
-/** Fetch a JSON dict file from the public directory. Cached to avoid double-fetching. */
-async function fetchDictEntries(code: string): Promise<Record<string, string[]>> {
-  const cachedEntries = entriesCache.get(code);
-  if (cachedEntries) {
-    return cachedEntries;
-  }
-
+async function downloadDictEntries(code: string): Promise<Record<string, string[]>> {
   const lang = LANGUAGES.find((l) => l.code === code);
   if (!lang) {
     throw new Error(`Unknown language code: ${code}`);
@@ -114,8 +109,19 @@ async function fetchDictEntries(code: string): Promise<Record<string, string[]>>
   const url = `${import.meta.env.BASE_URL}ipa-dicts/${lang.code}.json`;
   const response = await fetchWithRetry(url);
   const raw = (await response.json()) as Record<string, string | string[]>;
-  const entries = convertIpaEntries(raw, lang.code);
-  entriesCache.set(code, entries);
+  return convertIpaEntries(raw, lang.code);
+}
+
+/** Dictionary entries for a language, downloaded once. A failed download may be retried. */
+function fetchDictEntries(code: string): Promise<Record<string, string[]>> {
+  let entries = entriesCache.get(code);
+  if (!entries) {
+    entries = downloadDictEntries(code).catch((error: unknown) => {
+      entriesCache.delete(code);
+      throw error;
+    });
+    entriesCache.set(code, entries);
+  }
   return entries;
 }
 

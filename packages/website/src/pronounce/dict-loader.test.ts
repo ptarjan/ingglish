@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchWithRetry, retryAsync } from './dict-loader';
+import { fetchWithRetry, loadDict, retryAsync } from './dict-loader';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -64,5 +64,18 @@ describe('retryAsync', () => {
     await vi.runAllTimersAsync();
     expect(String(await caught)).toMatch(/boom/);
     expect(fn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('loadDict', () => {
+  it('downloads a dictionary once for simultaneous callers, and again after a failure', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+      .mockImplementation(() => Promise.resolve(Response.json({})));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(loadDict('fr')).rejects.toThrow(/404/);
+    await Promise.all([loadDict('fr'), loadDict('fr')]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

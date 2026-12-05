@@ -12,7 +12,7 @@ import { registerExperiment } from './hooks/useCustomMapping';
 // ride along inside a lazy route chunk.
 import './pronounce/dict-loader';
 import { registerServiceWorker } from './register-sw';
-import { routes } from './routes-config';
+import { preloadPage, routes } from './routes-config';
 import './styles/index.css';
 
 // Explicit calls ensure bundlers cannot tree-shake these registrations
@@ -33,6 +33,8 @@ const rootElement = document.querySelector('#root');
 if (rootElement === null) {
   throw new Error('Root element not found');
 }
+
+preloadPage(globalThis.location.pathname);
 
 const router = createBrowserRouter(routes);
 

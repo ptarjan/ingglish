@@ -39,6 +39,18 @@ test.describe('Smoke Tests', () => {
     expect(errors).toEqual([]);
   });
 
+  test('an unknown address says the page is missing', async ({ page }) => {
+    await blockExternalNetwork(page);
+    await page.goto('/no-such-page/');
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  });
+
+  test('a word without its own page opens in the Word Explorer', async ({ page }) => {
+    await blockExternalNetwork(page);
+    await page.goto('/word/clasps/');
+    await expect(page.locator('.word-card')).toContainText('klasps', { timeout: 15_000 });
+  });
+
   test('/explore loads and shows results', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

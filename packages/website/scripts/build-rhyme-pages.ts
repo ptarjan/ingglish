@@ -34,8 +34,10 @@ import {
   escapeHtml,
   fitText,
   GA_SNIPPET,
-  tryBox,
   hubShell,
+  PAGE_ASSETS,
+  SITE_HEADER,
+  tryBox,
   TITLE_LIMIT,
 } from './build-word-pages';
 import {
@@ -107,8 +109,6 @@ export function rhymeDescription(word: string, ipa: string, n: number): string {
     DESCRIPTION_LIMIT
   );
 }
-
-const SITE_HEADER = `<header><a href="/">Ingglish</a><a href="/text/">Translator</a></header>`;
 
 /** Rows split into syllable-count sections, in the order the rows arrive. */
 function bySyllables(rows: RhymeRow[]): { syllables: number; rows: RhymeRow[] }[] {
@@ -195,7 +195,7 @@ ${sectionRows
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${jsonLd}</script>
 ${GA_SNIPPET}
-<link rel="stylesheet" href="/word.css">
+${PAGE_ASSETS}
 </head>
 <body>
 ${SITE_HEADER}

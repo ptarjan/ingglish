@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import { loadReverseDictionary } from '@ingglish/dictionary';
 import { getFormatLabel } from '@ingglish/phonemes';
 import { useFormat } from '../contexts/FormatContext';
+import { initialParam } from '../initial-param';
 import { analyzeWord, fallbackLabel, formatFrequency } from './word-explorer/analyze';
 import {
   BritishBreakdown,
@@ -30,6 +31,7 @@ export default function WordExplorer() {
   useEffect(() => {
     const trimmed = input.trim();
     const url = new URL(globalThis.location.href);
+    url.hash = '';
     if (trimmed) {
       url.searchParams.set('word', trimmed);
     } else {
@@ -61,8 +63,7 @@ export default function WordExplorer() {
   // Handle browser back/forward
   useEffect(() => {
     const handlePopState = () => {
-      const params = new URLSearchParams(globalThis.location.search);
-      setInput(params.get('word') ?? '');
+      setInput(getInitialWord());
     };
     globalThis.addEventListener('popstate', handlePopState);
     return () => {
@@ -240,6 +241,5 @@ export default function WordExplorer() {
 }
 
 function getInitialWord(): string {
-  const params = new URLSearchParams(globalThis.location.search);
-  return params.get('word') ?? '';
+  return initialParam('word') ?? '';
 }

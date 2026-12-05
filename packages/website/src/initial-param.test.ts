@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { initialParam } from './routes-config';
+import { initialParam } from './initial-param';
 
 function at(href: string) {
   globalThis.history.replaceState(null, '', href);

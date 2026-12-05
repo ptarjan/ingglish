@@ -59,6 +59,10 @@ jobs:
           BASE_URL: /
           VITE_CORS_PROXY_URL: https://ingglish-cors-proxy.curly-unit-b9e0.workers.dev/?url=
 
+      - name: Check internal links
+        run: npx tsx scripts/check-links.ts
+        working-directory: packages/website
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
