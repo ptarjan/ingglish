@@ -1,33 +1,21 @@
 # How Transparent Is Ingglish?
 
-Orthographic transparency is how predictably a writing system's spelling matches its pronunciation. It is the linguists' yardstick for the first goal in [How Ingglish Was Designed](design-decisions.md), "one sound, one spelling", and this page measures the finished design against it.
+A spelling system is transparent when you can tell how a word sounds from how it is written, and how it is written from how it sounds. Linguists call this orthographic transparency: a transparent system is *shallow*, an unpredictable one is *deep*. Finnish and Italian are shallow. English is the deepest spelling system in Europe.
 
-Linguists look at transparency in two directions:
+This page explains how transparency is measured, where languages fall, and where Ingglish sits: exact in one direction, and 97% consistent in the other.
 
-- **Feedforward consistency** (reading): can you tell how a word sounds from its spelling?
-- **Feedback consistency** (spelling): can you tell how a word is spelled from its sound?
+## Two Directions
 
-English does poorly in both directions. Ingglish is fully predictable in the spelling direction, because Ingglish's translator (the tool on this site that converts English text) is built to give each sequence of sounds exactly one spelling, and nearly so in the reading direction.
+Transparency is measured separately for reading and for spelling, following [Ziegler, Stone & Jacobs (1997)](https://doi.org/10.3758/BF03214423) and [Siegelman & Kearns (2019)](https://doi.org/10.3758/s13428-019-01317-y). Two terms are needed: a *grapheme* is a letter or letter group that spells one sound (like "sh"), and a *phoneme* is one distinct speech sound.
 
-Below, a *grapheme* is a letter or letter group that spells one sound (like "sh"), and a *phoneme* is one distinct speech sound. Symbols between slashes, like /o/, are phonemes written in IPA, the International Phonetic Alphabet. Capitalised codes like AH, ER and SH are the CMU Pronouncing Dictionary's ARPAbet names for phonemes (see the [Phoneme Chart](phoneme-mapping.md)). A trailing digit marks stress (AH0 is an unstressed AH), and "+" means one sound followed by another.
+- **Reading (feedforward consistency):** how many ways can a grapheme be pronounced? The measure is how often the grapheme has its most common pronunciation, divided by how often it appears at all. A ratio of 1 means it always makes the same sound.
+- **Spelling (feedback consistency):** how many ways can a phoneme be spelled? It is the same ratio turned around: how often the phoneme gets its most common spelling, divided by how often it occurs.
 
-## The Standard Metrics
+The two need not match. French is fairly predictable to read but hard to spell, because one sound often has several spellings: /o/ can be o, au or eau. (Symbols between slashes are IPA, the International Phonetic Alphabet.)
 
-These metrics follow the method set out by [Ziegler, Stone & Jacobs (1997)](https://doi.org/10.3758/BF03214423) and refined by [Siegelman & Kearns (2019)](https://doi.org/10.3758/s13428-019-01317-y).
+## Where Languages Fall
 
-### Feedforward Consistency (Reading: Spelling -> Sound)
-
-How many ways can a given grapheme be pronounced? The measure is a ratio: how often the grapheme has its most common pronunciation, divided by how often it appears at all. A ratio of 1.0 means the grapheme always makes the same sound.
-
-### Feedback Consistency (Spelling: Sound -> Spelling)
-
-How many ways can a given phoneme be spelled? The measure is the same ratio turned around: how often the phoneme gets its most common spelling, divided by how often it appears.
-
-### Where Languages Fall
-
-Linguists rank European spelling systems from *shallow* (spelling tracks sound closely) to *deep* (it doesn't). In the ranking used by [Seymour, Aro & Erskine (2003)](https://doi.org/10.1348/000712603321661859), Finnish is the shallowest, Italian is close behind, German sits in the middle, French is deeper, and English is the deepest of all. The same study found that English-speaking children take far longer to learn to read than children learning shallow spellings.
-
-The two directions need not match. French is fairly predictable to read but hard to spell, because one sound often has many spellings: /o/ can be o, au or eau. English is inconsistent both ways, and worse for spelling than for reading.
+In the ranking used by [Seymour, Aro & Erskine (2003)](https://doi.org/10.1348/000712603321661859), Finnish is the shallowest European spelling system, Italian is close behind, German sits in the middle, French is deeper, and English is the deepest of all. The same study found that English-speaking children take far longer to learn to read than children learning shallow spellings.
 
 | System | Reading (feedforward) | Spelling (feedback) |
 |--------|----------------------|---------------------|
@@ -35,57 +23,41 @@ The two directions need not match. French is fairly predictable to read but hard
 | Italian | Very consistent | Consistent, with some sounds spelled more than one way |
 | German | Mostly consistent | Less consistent |
 | French | Fairly consistent (rule-governed) | Inconsistent |
-| **Ingglish** | **Almost fully consistent** (see [Reading Ambiguities](#reading-ambiguities)) | **Fully consistent**, by design |
+| **Ingglish** | **Almost fully consistent** (0.97; see [Reading Ambiguities](#reading-ambiguities)) | **Fully consistent**, by design |
 | English | Inconsistent ("ough" has six pronunciations) | Very inconsistent (/iː/ can be ee, ea, e, ie, ei, ey, ...) |
 
-Ingglish's reading figure has not been measured yet; see [Methodology](#methodology).
+The entries for the natural languages are a ranking, not measurements. The Ingglish entries are measured below.
 
-## Ingglish Grapheme Inventory
+## Four Spelling Systems That Work
 
-Ingglish spells the 39 phonemes of the CMU dictionary (15 vowels and 24 consonants). Some vowels also get their own spelling before R, such as "ar" in "star" and "air" in "fair". They use 24 of the 26 standard letters, with no accent marks and no new symbols: Q and X never appear, and C appears only in "ch". The [Phoneme Chart](phoneme-mapping.md) has the full table.
+Regular spelling is not a thought experiment. These four languages are written almost exactly as they are spoken, and millions of people read them every day.
 
-In the spelling direction this is complete: the translator turns each sequence of phonemes into exactly one spelling. A few sounds do have two spellings, but a fixed rule always picks one:
+**Finnish** is the usual example of a transparent spelling system.
 
-- The CMU dictionary's AH is spelled by stress: "uh" when stressed (the vowel in "but") and "a" when unstressed (schwa, as in "about").
-- Some vowels get a different spelling before R: the vowel of "hot" is "o", but before R it is "ar", as in "star".
+- Each sound has close to one spelling, and each spelling one sound (Seymour, Aro & Erskine 2003).
+- A doubled letter means a long sound (aa, ee, uu). Ingglish's ee and oo use the same idea.
+- Finnish-speaking children learn to read fluently much sooner than English-speaking children (Seymour et al. 2003; [Ziegler et al. 2010](https://doi.org/10.1037/a0019978)).
+- Dyslexia is less common in languages with transparent spelling ([Paulesu et al. 2001](https://doi.org/10.1126/science.1057179), "Dyslexia: Cultural Diversity and Biological Unity," *Science*).
 
-So knowing how a word sounds (including its stress) always gives exactly one Ingglish spelling.
+**Swahili** is written in Latin letters with nearly one letter per sound and one sound per letter. It uses letter pairs much as Ingglish does: sh for /ʃ/, ng' for /ŋ/, and dh for a dental sound in borrowed words.
 
-## Reading Ambiguities
+**Polish** looks forbidding and is very regular.
 
-A few Ingglish spellings can stand for more than one sequence of sounds, so reading them back can go two ways. The translator's reverse parser (which turns Ingglish back into English) keeps a list of these, and when a spelling has one, it tries both readings.
+- Its letter pairs are consistent: sz is /ʂ/, cz is /tʂ/, rz is /ʐ/, dż is /dʐ/.
+- Once you know the pairs and the accented letters (ą, ę, ć, ś, ź, ń, ł, ó, ż), you can say almost any word from its spelling.
+- The irregularities run the other way: ó and u both spell /u/, and rz and ż both spell /ʐ/. So Polish is easier to read than to spell.
 
-### 1. "a": the vowel in "cat" or schwa
+**Hungarian** gives every letter and letter pair a single sound.
 
-The letter "a" stands for both the vowel in "cat" (/æ/, AE) and schwa, the weak unstressed vowel in "about" (/ə/, AH0). This is the only ambiguity that comes up often.
+- Accent marks always show vowel length: a/á, e/é, i/í, o/ó, u/ú, ö/ő, ü/ű.
+- Its conventions are its own: plain s is /ʃ/ and sz is /s/, the reverse of Polish, and likewise cs is /tʃ/, zs is /ʒ/ and dzs is /dʒ/.
+- The one irregularity is ly, a historical spelling said /j/, exactly like the letter j.
 
-It is also the easiest compromise to defend. Schwa is the most common English vowel and appears in almost every unstressed syllable. And which sound "a" makes is largely predictable: in an unstressed syllable it is schwa; in a stressed syllable it is the "cat" vowel. [Schwa and STRUT](vowel-spellings.md#schwa-and-strut) explains why schwa is spelled "a".
-
-### 2. Letter + "h" across a word part
-
-"sh", "th", "dh", "zh" and "oh" each spell one sound. But the same two letters also turn up where one word part ends in s, t, d, z or the vowel of "hot", and the next begins with h:
-
-- "mishap" → **mishap** (S+HH, not "sh")
-- "courthouse" → **korthous** (T+HH, not "th")
-- "adhere" → **adheer** (D+HH, not "dh")
-- "clotheshorse" → **klohzhors** (Z+HH, not "zh")
-- "aha" → **oho** (AA+HH, not "oh")
-
-These are rare, and mostly in compounds and names.
-
-### 3. "air" and "eer" before R
-
-"air" is the vowel of "chair" (EH+R), and also of "admire" → **admair** (AY+R). "eer" covers both IH+R ("beer") and IY+R ("here"). The CMU dictionary gives some words of this kind IH+R and others IY+R, though most American speakers say them the same.
-
-### 4. "aw" before a vowel
-
-"aw" is the vowel in "law", but it also appears where schwa meets a W sound: "usual" → **yoozhawal**, "actual" → **akchawal**.
-
-The other spellings for vowels before R, "ur" (tour → **tur**) and "uhr" (curry → **kuhree**), add no ambiguity: "u" and "uh" each spell only one sound. Unstressed schwa before R is spelled "ar", the same as star, so "ar" can be read two ways.
+None of them is perfect, and none needs to be. [How Other Languages Spell It](orthography-comparison.md) compares these and 33 more languages with Ingglish one sound at a time.
 
 ## How English Compares
 
-English spells its sounds in hundreds of ways. A few sounds alone show the problem. In the table, "e_e" means an e, one consonant, then a silent e, as in "these".
+English spells its sounds in hundreds of ways. Four sounds are enough to show the problem. In the table, "e_e" means an e, one consonant, then a silent e, as in "these".
 
 | Sound | English spellings | Count |
 |-------|-------------------|-------|
@@ -98,13 +70,65 @@ English spells its sounds in hundreds of ways. A few sounds alone show the probl
 
 Ingglish spells each of these sounds one way: ee, sh, k and oo.
 
-## Uncertainty in Bits
+## Ingglish: From Sound to Spelling
 
-[Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) measures uncertainty in bits. An entropy of 0 means no uncertainty: the answer is fully predictable. Higher values mean more ambiguity.
+In the spelling direction Ingglish is exact. It spells the 39 sounds of the CMU Pronouncing Dictionary (15 vowels and 24 consonants; see the [Phoneme Chart](phoneme-mapping.md)) with 24 of the 26 letters and no accent marks, and the translator turns each sequence of sounds into exactly one spelling.
 
-In the spelling direction, Ingglish's entropy is **0 bits**, because knowing a word's sounds fixes its spelling completely. In the reading direction it should be **near 0**, since only the "a" ambiguity comes up often enough to add real uncertainty, but it has not been measured. English is well above zero in both directions.
+A few sounds do have two spellings, but a fixed rule always picks one:
 
-## Comparison with Other Spelling Reforms
+- The vowel of "but" is spelled uh when stressed and a when unstressed (schwa, the weak vowel that begins "about").
+- Some vowels get a different spelling before R: the vowel of "hot" is o, but before R it is ar, as in "star".
+
+So knowing how a word sounds, including its stress, always gives one Ingglish spelling. The feedback consistency is 1, and the uncertainty, in the bits of [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)), is 0.
+
+## Reading Ambiguities
+
+In the reading direction Ingglish is close to exact, not exact. Four kinds of spelling can stand for more than one sequence of sounds. The translator's reverse direction, from Ingglish back to English, keeps a list of them and tries both readings.
+
+### 1. "a": the vowel in "cat" or schwa
+
+The letter a stands for both the vowel in "cat" (/æ/) and schwa (/ə/). This is the only ambiguity that comes up often: in running text, a is schwa about 65% of the time and the "cat" vowel about 35%.
+
+Which one is meant is largely predictable: in an unstressed syllable it is schwa, in a stressed syllable the "cat" vowel. [Schwa and STRUT](vowel-spellings.md#schwa-and-strut) explains why schwa is spelled a.
+
+### 2. Letter + "h" across a word part
+
+The pairs sh, th, dh, zh and oh each spell one sound. The same two letters also turn up where one part of a word ends in s, t, d, z or the vowel of "hot" and the next part begins with h. Then they are two separate sounds:
+
+| English | Ingglish | Letters | Not |
+|---------|----------|---------|-----|
+| mishap | mishap | s + h | the sh of "she" |
+| household | houshohld | s + h | the sh of "she" |
+| courthouse | korthous | t + h | the th of "think" |
+| sweetheart | sweethart | t + h | the th of "think" |
+| adhere | adheer | d + h | the dh of "this" |
+| childhood | chaildhud | d + h | the dh of "this" |
+| clotheshorse | klohzhors | z + h | the zh of "measure" |
+| aha | oho | o + h | the oh of "go" |
+
+These are rare, and mostly in compounds and names. English has the same problem (compare "hothouse" with "nothing"), and a reader who knows the word parts sees the break.
+
+### 3. "air", "eer" and "ar" before R
+
+Three of the vowel-plus-R spellings cover two sounds each:
+
+- air is the vowel of "chair", and also of "admire" → **admair**.
+- eer covers the vowels of both "beer" and "here". The CMU dictionary gives some words of this kind one vowel and some the other, though most American speakers say them the same.
+- ar is the vowel of "star", and also schwa before R, as in "around" → **around**. In running text it is the "star" vowel 93% of the time.
+
+### 4. "aw" before a vowel
+
+The pair aw is the vowel in "law", but the same letters appear where schwa meets a W sound: "usual" → **yoozhawal**, "actual" → **akchawal**.
+
+### How Much It Adds Up To
+
+Measured over every dictionary word, Ingglish's reading consistency is **0.973** (0.972 when each word is weighted by how often it is used). Almost all of the missing 3% is the letter a. The uncertainty left about a sound once you see its grapheme is 0.088 bits (0.076 weighted), against 0 in the spelling direction. The ratio counts a, air, eer and ar; the split pairs of kinds 2 and 4 are counted in the next figure.
+
+A second measure reads every word by rule, with no dictionary. Counting either sound of a as right, the rules give the word's own sounds for 98.7% of dictionary words and 99.2% of running text. What is left is kinds 2, 3 and 4.
+
+These figures come from `npx vite-node --script scripts/analysis/round-trip-rate.ts`, run from `packages/core`. Word frequencies are from SUBTLEX-US (see [How a Spelling Is Scored](metrics.md)).
+
+## Compared with Other Reforms
 
 | System | Reading | Spelling | Script | Notes |
 |--------|---------|----------|--------|-------|
@@ -116,12 +140,6 @@ In the spelling direction, Ingglish's entropy is **0 bits**, because knowing a w
 | Cut Spelling | Somewhat better than English | Somewhat better than English | Latin | Drops silent and doubled letters but keeps many irregular spellings |
 | Traditional English | Inconsistent | Very inconsistent | Latin | The baseline |
 
-Among these, only the new alphabets and IPA are fully consistent in both directions. Ingglish's few reading ambiguities are the price of spelling every English sound with ordinary keyboard letters. [Spelling Reform History](spelling-reform-comparison.md) compares these reforms in more detail.
-
-## Methodology
-
-Ingglish's spelling-direction consistency follows from how the translator works. It builds each spelling from the word's [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary) phonemes, so the same sequence of phonemes always gives the same spelling ([to-ingglish.ts](https://github.com/ptarjan/ingglish/blob/main/packages/phonemes/src/to-ingglish.ts)). The reading ambiguities above are the ones the reverse parser tries both ways ([from-ingglish.ts](https://github.com/ptarjan/ingglish/blob/main/packages/phonemes/src/from-ingglish.ts)).
-
-The ratings for other languages and reforms are a ranking, not measurements. The reading-direction consistency ratio for Ingglish has not been computed yet. A proper figure would count these ambiguities across the CMU dictionary, weighted by how common each word is in the [SUBTLEX-US corpus](https://doi.org/10.3758/BRM.41.4.977) of American film and TV subtitles.
+Only the new alphabets and IPA are fully consistent in both directions. Ingglish's few reading ambiguities are the price of spelling every English sound with ordinary keyboard letters. [Spelling Reform History](spelling-reform-comparison.md) covers these reforms in more detail.
 
 Next in the design story: [Spelling History](spelling-iteration.md), every change and why.
