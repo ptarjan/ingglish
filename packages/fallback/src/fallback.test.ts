@@ -39,12 +39,12 @@ describe('compound word translation', () => {
 
 describe('stemming translation', () => {
   it.each([
-    ['rehashes', 'reehashiz', '-es suffix after sibilants'],
+    ['rehashes', 'rihashiz', '-es suffix after sibilants'],
     ['debugs', 'deebuhgz', '-s suffix after voiced consonants'],
     ['detoxing', 'deetoksing', '-ing suffix (detox + ing)'],
     ['boringly', 'boringlee', '-ly suffix (boring + ly)'],
-    ['unsorted', 'ansortid', 'un- prefix'],
-    ['rebooting', 'reebooting', 're- prefix (re + boot + ing)'],
+    ['unsorted', 'uhnsortid', 'un- prefix'],
+    ['rebooting', 'ribooting', 're- prefix (re + boot + ing)'],
     ['uglify', 'uhgleeifai', '-ify suffix'],
     ['uglification', 'uhgleeifikayshan', '-ification suffix'],
     ['uglifying', 'uhgleeifaiing', '-ifying suffix'],
@@ -54,7 +54,7 @@ describe('stemming translation', () => {
   });
 
   it.each([
-    ['loveliest', 'luhvleeast'],
+    ['loveliest', 'luhvleeist'],
     ['fussily', 'fuhseelee'],
     ['fussier', 'fuhser'],
   ])('handles i→y stem change: %s → %s', (input, expected) => {

@@ -66,7 +66,7 @@ Other accents could be supported later with alternative sound-to-spelling mappin
 | thought | thawt | /ɔ/ | /θɔt/ |
 | cloth | klawth | /ɔ/ | /klɔθ/ |
 
-The distinction is only partial in practice. The CMU dictionary gives some words more than one pronunciation, and Ingglish always uses the first one listed. For a few words, including "caught" and "bought", the first one listed has the LOT vowel and the THOUGHT vowel comes second. So "caught" comes out as **kot**, the same as "cot", and "bought" as **bot**. Ingglish's translator also works in reverse, and turning "kot" back into English gives "caught", the more common of the two words. This is a known gap: a later version may prefer the THOUGHT pronunciation for these words.
+The distinction is only partial in practice. The CMU dictionary gives some words more than one pronunciation, and for a few, including "caught" and "bought", it lists the LOT vowel first. The dictionary build repairs these: a word spelled with au, aw, augh, ough, alk or all takes the THOUGHT vowel, so "caught" is **kawt** and "bought" is **bawt**, and "coffee", "boss" and "cost" follow when CMU lists a THOUGHT variant.
 
 **Who this affects:** Speakers with the [cot-caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) say both vowels the same. They include speakers in the Western US, Canada and much of the US Midland. For them the choice between "o" and "aw" will seem arbitrary. Speakers who keep the two apart will find the few words like "caught" spelled with the wrong one.
 

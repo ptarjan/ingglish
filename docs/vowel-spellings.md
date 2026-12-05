@@ -72,7 +72,7 @@ Five of the six short vowels needed no decision: English already spells them wit
 
 **Considered:**
 - **u**, the English spelling in "but", "cup" and "just", and what STRUT used until February 2026. On identical words alone it wins by +20.2K /M, because just, but, up, us and much would match English again. But u now spells the vowel of "book", so the two vowels would merge: "look" and "luck" would both be luk, "book" and "buck" both buk. That adds 104 collisions.
-- **o**, as English writes "son" and "love": +3.7K /M, but o already spells the vowel of "hot". "Nut" would join "not", "but" would join "bought" (bot), and the collision count would rise by 742.
+- **o**, as English writes "son" and "love": +3.7K /M, but o already spells the vowel of "hot". "Nut" would join "not", "but" would join "bot", and the collision count would rise by 742.
 - **a**: −1.2K /M, and "cup" would read as "cap".
 
 **Precedent:** Rated Rare: no other language writes this sound uh, and the STRUT vowel itself is rare among the world's languages. Most of the other spelling reforms surveyed in [Reforms Proposed Today](community-landscape.md) keep u, so uh is one of Ingglish's less common choices.
@@ -176,7 +176,7 @@ The unstressed version of this vowel, at the end of "happy", is still an open qu
 
 **History:** aw → o → aw. This vowel changed more times than any other. The merge with o lasted less than a day before the next change reversed it.
 
-**The caught–cot caveat:** the CMU dictionary lists two pronunciations for some words, and the translator takes the first one listed. For "caught" and "bought" the first uses the vowel of "hot", so Ingglish currently writes kot and bot, merging "caught" with "cot". Words whose entry has the THOUGHT vowel keep it, including "taught", "daughter" and "thought". Whether Ingglish should prefer the THOUGHT pronunciation for such words when it builds its dictionary is an open question; see [Which Accent](dialect-assumptions.md).
+**The caught–cot rule:** the CMU dictionary lists two pronunciations for some words, and the translator takes the first one listed. The dictionary build moves words spelled with au, aw, augh, ough, alk or all to the THOUGHT vowel, so "caught" is kawt, "bought" is bawt and "falling" is fawling, while "cot" stays kot. See [Which Accent](dialect-assumptions.md).
 
 **Examples:**
 - law → law
@@ -251,7 +251,7 @@ Schwa is spelled a because English already spells it that way in its most common
 
 **Considered:** one spelling for every AH. Until February 2026 Ingglish wrote both sounds u, which gave "dhu" for "the", "ubout" for "about" and "nayshun" for "nation". When the change to a was adopted, the words it made identical appeared 67.6 times as often in real text as the words it broke. That ratio used the spellings of February 2026, not today's. Measured today, going back to one spelling for every AH (uh) would cost 41.1K /M, more than any other single change on this page: a (20,941 /M), and (13,733 /M) and about (3,725 /M) would all stop matching English. The split does add some collisions, because schwa now shares the letter a with the vowel of "cat": spelling every AH as uh again would remove 168.
 
-**The cost:** a now spells two sounds, the vowel of "cat" and schwa. A reader meeting "a" in an unfamiliar word can't tell which one is meant. Words where English spells schwa with another letter change: until → antil and upset → apset (the un- and up- prefixes), problem → problam. [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) lists every Ingglish spelling that can be read two ways.
+**The cost:** a now spells two sounds, the vowel of "cat" and schwa. A reader meeting "a" in an unfamiliar word can't tell which one is meant. Words where English spells schwa with another letter change: until → uhntil and upset → uhpset (the un- and up- prefixes), problem → problam. [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) lists every Ingglish spelling that can be read two ways.
 
 **Precedent:** languages disagree. Romanian and Albanian have special letters (ă, ë), and French, German, Dutch and Portuguese use an unstressed e. No other language uses a, so here Ingglish follows English's own most common words. Most of the other spelling reforms surveyed in [Reforms Proposed Today](community-landscape.md) don't address schwa at all.
 

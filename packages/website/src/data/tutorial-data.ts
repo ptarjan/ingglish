@@ -91,7 +91,7 @@ export const paragraphWords: ParagraphWord[] = [
   { english: 'a', ingglish: 'a', step: 0 },
   { english: 'physician', ingglish: 'fazishan', step: 3 },
   { english: 'was', ingglish: 'woz', step: 2 },
-  { english: 'caught', ingglish: 'kot', step: 5 },
+  { english: 'caught', ingglish: 'kawt', step: 5 },
   { english: 'in', ingglish: 'in', step: 0 },
   { english: 'traffic.', ingglish: 'trafik.', step: 4 },
 ];
