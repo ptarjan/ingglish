@@ -1,24 +1,23 @@
 # Which Accent Ingglish Spells
 
-The first constraint on any phonetic spelling is that it has to pick an accent. "Spell it as it sounds" only works once you say whose voice it sounds like, because English accents disagree about hundreds of common words. This page is the first step of the design story told in [How Ingglish Was Designed](design-decisions.md): it says which accent Ingglish follows, why, and where speakers of other accents will find the spelling doesn't match how they talk.
-
-Ingglish spells words as they sound in **General American English (GenAm)**, using the pronunciations in the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary), a free list of English words and how Americans say them.
-
-The CMU dictionary writes pronunciations in ARPAbet, a plain-text notation that names each sound with one or two capital letters (AH, K, SH). It has 39 phonemes (distinct sounds): 15 vowels and 24 consonants. That set of sounds is itself American. It has no /ɒ/ (the British vowel in "lot"), no /ʍ/ (a breathy "hw" sound), and no separate symbol for schwa, the weak vowel in "about". Schwa is written as the "but" vowel, AH, marked unstressed: AH0. A digit after a vowel gives its stress: 1 or 2 for stressed, 0 for none.
-
-In the tables, symbols between slashes, like /æ/, are IPA (the International Phonetic Alphabet) and show the sounds a speaker thinks of a word as having. Symbols in square brackets, like [ɾ], show exactly how a sound comes out.
-
-Capitalised names like LOT, TRAP and BATH are standard linguists' labels for groups of words that share a vowel, each named after one of its words: "the BATH words" means bath, grass, dance and so on. A *merger* is when an accent pronounces two such groups the same way; a *split* is the reverse.
+A spelling that follows sound has to follow someone's sound, and English accents disagree about hundreds of common words. Ingglish spells words as they sound in **General American English (GenAm)**, the accent recorded in the [CMU Pronouncing Dictionary](https://en.wikipedia.org/wiki/CMU_Pronouncing_Dictionary), a free list of English words and how Americans say them. Every word has one Ingglish spelling, the American one; there are no British or Australian variants. This page lists each place where that choice shows, and which speakers will find that the spelling doesn't match how they talk.
 
 ## Why General American?
 
-1. The CMU Pronouncing Dictionary is the largest free English pronunciation dictionary, with 126,051 entries.
+1. The CMU Pronouncing Dictionary is the largest free English pronunciation dictionary, with 126,052 entries.
 2. Thanks to American media, GenAm is the most widely recognized English accent worldwide.
 3. A spelling needs one accent to start from, and this one comes with the dictionary.
 
-Other accents could be supported later with alternative sound-to-spelling mappings.
+The dictionary's set of sounds is itself American. It writes pronunciations in ARPAbet, a plain-text notation with 39 phonemes (distinct sounds): 15 vowels and 24 consonants (see the [Phoneme Chart](phoneme-mapping.md)). It has no /ɒ/ (the British vowel in "lot"), no /ʍ/ (a breathy "hw" sound), and no separate symbol for schwa, the weak vowel in "about", which it writes as the "but" vowel without stress. A difference the dictionary cannot record is one Ingglish cannot spell.
 
-## Major Dialect Features
+## How to Read the Tables
+
+- Symbols between slashes, like /æ/, are IPA (the International Phonetic Alphabet) and show the sounds a speaker thinks of a word as having. Symbols in square brackets, like [ɾ], show exactly how a sound comes out.
+- RP (Received Pronunciation) is the standard British accent.
+- Capitalised names like LOT, TRAP and BATH are linguists' labels for groups of words that share a vowel, each named after one of its words: "the BATH words" means bath, grass, dance and so on.
+- A *merger* is when an accent pronounces two such groups the same way; a *split* is the reverse.
+
+## Where the Accent Shows
 
 ### Rhoticity (Post-Vocalic R)
 
@@ -32,7 +31,7 @@ Other accents could be supported later with alternative sound-to-spelling mappin
 | near | neer | /nɪɹ/ | /nɪə/ |
 | nurse | ners | /nɝs/ | /nɜːs/ |
 
-**Who this affects:** Speakers of non-rhotic accents see an R where they don't say one. These include RP (the standard British accent), Australian, New Zealand, some Southern US and some New England accents. This is the assumption with the widest reach: it touches almost every word with a vowel followed by R. It is also why Ingglish can give vowels before R their own spellings (see [R-Colored Vowels](vowel-spellings.md#r-colored-vowels)).
+**Who this affects:** Speakers of non-rhotic accents see an R where they don't say one. These include RP, Australian, New Zealand, some Southern US and some New England accents. This is the assumption with the widest reach: it touches almost every word with a vowel followed by R. It is also why Ingglish can give vowels before R their own spellings (see [R-Colored Vowels](vowel-spellings.md#r-colored-vowels)).
 
 **Who this matches:** General American, Canadian, and most other rhotic accents. Scottish and Irish accents are rhotic too, but their vowels before R differ. Many Scottish speakers keep the vowels of "fern", "bird" and "hurt" apart, where General American merges all three into /ɝ/, spelled "er" (fern, berd, hert). So for them the R is right but the vowel spelling may not match.
 
@@ -66,9 +65,9 @@ Other accents could be supported later with alternative sound-to-spelling mappin
 | thought | thawt | /ɔ/ | /θɔt/ |
 | cloth | klawth | /ɔ/ | /klɔθ/ |
 
-The distinction is only partial in practice. The CMU dictionary gives some words more than one pronunciation, and for a few, including "caught" and "bought", it lists the LOT vowel first. The dictionary build repairs these: a word spelled with au, aw, augh, ough, alk or all takes the THOUGHT vowel, so "caught" is **kawt** and "bought" is **bawt**, and "coffee", "boss" and "cost" follow when CMU lists a THOUGHT variant.
+The CMU dictionary gives some words more than one pronunciation, and for a few, including "caught" and "bought", it lists the LOT vowel first. The dictionary build corrects these: a word spelled with au, aw, augh, ough, alk or all takes the THOUGHT vowel, so "caught" is **kawt** and "bought" is **bawt**, and "coffee", "boss" and "cost" follow when CMU lists a THOUGHT variant.
 
-**Who this affects:** Speakers with the [cot-caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) say both vowels the same. They include speakers in the Western US, Canada and much of the US Midland. For them the choice between "o" and "aw" will seem arbitrary. Speakers who keep the two apart will find the few words like "caught" spelled with the wrong one.
+**Who this affects:** Speakers with the [cot-caught merger](https://en.wikipedia.org/wiki/Cot%E2%80%93caught_merger) say both vowels the same. They include speakers in the Western US, Canada and much of the US Midland. They cannot hear which words take "o" and which take "aw", so they have to learn it word by word.
 
 **Who this matches:** Speakers who keep the two apart, in the Eastern US and some of the Southern US. RP keeps them apart too, but with different vowel sounds.
 
@@ -153,7 +152,7 @@ The distinction is only partial in practice. The CMU dictionary gives some words
 | letter | leter | /lɛtɚ/ | [lɛɾɚ] (flapped) |
 | ladder | lader | /lædɚ/ | [læɾɚ] (flapped) |
 
-Ingglish records **phonemes** (in slashes, like /t/), not **phonetic** detail (in square brackets, like [ɾ]). So a /t/ between vowels is written "t" even though most Americans say it as a flap [ɾ], much like a quick "d". This happens to match RP more closely, since RP doesn't flap /t/.
+The flap sounds much like a quick "d", but it is predictable from the sounds around it, so Ingglish writes the /t/ or /d/ the speaker has in mind. This happens to match RP more closely, since RP doesn't flap /t/.
 
 ### The -ile Suffix
 
@@ -185,22 +184,20 @@ Some individual words are well known for sounding different in America and Brita
 | been | bin | /bɪn/ | /biːn/ |
 | leisure | leezher | /liːʒɚ/ | /lɛʒə/ |
 
-## Summary: Mergers and Distinctions
+## Summary
 
 | Feature | Ingglish status | Affects |
 |---------|----------------|---------|
 | Rhoticity | Rhotic (all R's pronounced) | RP, Australian, NZ speakers |
 | TRAP-BATH | No split (all /æ/) | RP, Australian, SA speakers |
-| Cot-caught | Mostly distinct (/ɑ/ vs /ɔ/); caught and bought use /ɑ/ | Western US, Canadian speakers |
+| Cot-caught | Distinct (/ɑ/ "o", /ɔ/ "aw") | Western US, Canadian speakers |
 | Father-bother | Merged (both /ɑ/) | RP, Australian speakers |
 | Mary-marry-merry | Fully merged | RP, NYC, Philadelphia speakers |
 | Wine-whine | Merged (both W) | Scottish, Irish speakers |
 | Yod after coronals | Dropped | RP, Australian speakers |
 | Horse-hoarse | Merged | Some Scottish, Irish speakers |
-| Flapping | Written as underlying /t/ | Matches all dialects phonemically |
+| Flapping | Not written: /t/ stays "t" | No accent: all agree on the /t/ |
 
 ## British Spellings
 
 The CMU dictionary also lists American *spellings*. When a British spelling such as "colour", "realise" or "centre" is not in it, Ingglish's translator looks up the American spelling ("color", "realize", "center") instead. This only changes which dictionary entry is found; the pronunciation, and so the Ingglish spelling, is still the American one.
-
-The next constraint is how to tell a good spelling from a bad one: see [How Spellings Were Scored and Tested](metrics.md).

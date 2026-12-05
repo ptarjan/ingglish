@@ -1,18 +1,10 @@
 # How Ingglish Spells Each Consonant
 
-This page covers the first goal in [How It Was Designed](design-decisions.md), one sound, one spelling, as it applies to consonants. It also shows the goal of staying familiar to English readers at work. For each consonant sound it gives the spelling Ingglish chose, the alternatives that were measured or considered, and the precedent in other languages.
+How does Ingglish spell each consonant sound, and why that letter? For each of English's 24 consonants this page gives the spelling chosen, the alternatives measured or considered, and the same spelling's use in other languages.
 
-Consonants needed far fewer decisions than vowels. English has 24 consonant sounds, and for most of them one letter already does the job: "b" is /b/ in almost every English word. So most of this page explains why a letter stays as it is. The real choices are few: dropping the letters that spell two sounds (c, q, x, and "s" when it sounds like "z"), and giving new spellings, dh and zh, to the two sounds English has no letters for: the "th" of "this" and the middle sound of "measure".
+Consonants needed far fewer decisions than vowels, because for most of them one letter already does the job: "b" is /b/ in almost every English word. So most of this page explains why a letter stays as it is. The real choices are few: dropping the letters that spell two sounds (c, q, x, and "s" when it sounds like "z"), and giving new spellings, dh and zh, to the two sounds English has no letters for: the "th" of "this" and the middle sound of "measure".
 
-A few terms used below:
-
-- An **identical word** is one whose Ingglish spelling is the same as its English spelling ("sit" → "sit").
-- **/M** means "per million words of running text". A change worth +5.7K /M makes 5,700 more words in every million words of ordinary English text come out spelled the same as English. Word frequencies come from the SUBTLEX-US corpus. See [Text Preserved](metrics.md#text-preserved).
-- A **collision** is two different English words that end up with the same Ingglish spelling.
-- **Familiarity** is how often English already uses a spelling for its sound: the share of text where the English spelling of a word containing the sound includes the Ingglish letters for it. See [How Familiar the Consonants Look](#how-familiar-the-consonants-look).
-- Sounds are written between slashes in IPA, the International Phonetic Alphabet: /ʃ/ is the "sh" in "she".
-
-Every Ingglish spelling on this page comes from the translator, and the numbers come from the analysis scripts listed under [Methodology](#methodology).
+Sounds are written between slashes in IPA, the International Phonetic Alphabet: /ʃ/ is the "sh" in "she". The measuring terms (identical word, /M, collision, familiarity) are defined on [How a Spelling Is Scored](metrics.md); in short, a change worth +5.7K /M makes 5,700 more words in every million words of ordinary text come out spelled the same as English. The /M figures come from `analyze-identical-words.ts` and `collision-deltas.ts`, and the familiarity scores from `familiarity-search.ts`, all in `packages/core/scripts/analysis/`; run one with `npx vite-node --script scripts/analysis/<name>` from `packages/core`.
 
 ## Letters Kept As They Are
 
@@ -31,13 +23,13 @@ What does change is everything around them. Each sound gets exactly one letter, 
 | phone | fohn | ph becomes f |
 | laugh | laf | gh becomes f |
 
-**Considered:** keeping English's other spellings for these sounds. The analysis script tested each one against the current letter. Every one makes less text identical to English, because the single letter is already the most common English spelling:
+**Considered:** keeping English's other spellings for these sounds. Each was measured against the current letter. Every one makes less text identical to English, because the single letter is already the most common English spelling:
 
 | Sound | Current | Alternative | Effect on identical text |
 |-------|---------|-------------|--------------------------|
 | /s/ | s | c | −20.5K /M |
-| /s/ | s | ss | −18.8K /M |
-| /f/ | f | ph | −16.6K /M |
+| /s/ | s | ss | −19.0K /M |
+| /f/ | f | ph | −16.5K /M |
 | /f/ | f | ff | −16.4K /M |
 
 Two of these letters were real decisions, because English has a second letter that competes with them: k against c, and z against s.
@@ -46,7 +38,7 @@ Two of these letters were real decisions, because English has a second letter th
 
 **Chosen:** k for /k/: cat → kat, come → kuhm, back → bak.
 
-**Considered:** c. It would have kept far more text identical: the script measures **+5.7K /M** for c and **+990 /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead. Neither c nor ck shows up in the exhaustive search either. That search tried 70 spellings for every sound and kept only the changes that make more text identical without causing a collision. It found six, and all six are vowels (see [Testing Every Alternative](metrics.md#what-the-search-found)).
+**Considered:** c. It would have kept far more text identical: **+5.7K /M** for c and **+990 /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead.
 
 **Precedent:** [How Other Languages Spell It](orthography-comparison.md#commonality-ratings-summary) rates each spelling by how many of 37 languages use it for the same sound: Universal (most of them), Common (five or more, from several language families), Regional (two to four) or Rare (one language, or only Ingglish). k for /k/ is Universal.
 
@@ -54,7 +46,7 @@ Two of these letters were real decisions, because English has a second letter th
 
 **Chosen:** s is always /s/ and z is always /z/: rose → rohz, is → iz, was → woz.
 
-**Considered:** s for both sounds, as English often does. This is the largest consonant gain Ingglish gives up: the script measures **+19.3K /M**, because "is", "was" and "his" would stay identical. It lost because /s/ and /z/ tell apart many pairs of English words. With one letter for both, these would collide:
+**Considered:** s for both sounds, as English often does. This is the second-largest consonant gain Ingglish gives up, after [th for both of its sounds](#th-and-dh): **+19.2K /M**, because "is", "as" and "his" would stay identical. It lost because /s/ and /z/ tell apart many pairs of English words. One letter for both would add 995 collisions, among them:
 
 | English | Ingglish |
 |---------|----------|
@@ -69,7 +61,7 @@ Only z keeps each pair apart. The cost is familiarity: most English words with /
 
 ### Sounds Ingglish doesn't write down
 
-Ingglish spells each word's sounds as a speaker thinks of them, not every detail of how they come out. Americans say the t in "butter" and "water" as a quick tap, close to a d, but Ingglish still writes t (butter → buhter, water → wawter). The puff of air after the p in "pin" but not in "spin" is not written either. These details are predictable from the surrounding sounds and never tell two words apart. See [Flapping](dialect-assumptions.md#flapping-allophonic-detail).
+Ingglish spells each word's sounds as a speaker thinks of them, not every detail of how they come out. Americans say the t in "butter" as a quick tap, close to a d, but Ingglish still writes t (butter → buhter). Details like this are predictable from the surrounding sounds and never tell two words apart. See [Flapping](dialect-assumptions.md#flapping-allophonic-detail).
 
 ## Letters Ingglish Never Uses
 
@@ -104,11 +96,11 @@ The two sounds differ the way s and z do: the tongue is in the same place, but f
 
 **Considered:**
 
-- **th for both sounds.** This keeps "the", one of the most common words in English, identical, and it is the choice of conservative reform proposals, the ones that change as little of English spelling as they can. The survey of today's reform proposals on [Reforms Proposed Today](community-landscape.md#consonants) records the split as the most debated consonant question. One designer argues that "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Ingglish splits them anyway, because one letter for two sounds is exactly the ambiguity its first goal rules out, and because pairs like thigh and thy do exist. The price is the most visible change in Ingglish, "the" → "dha". English never spells this sound "dh", so its familiarity score is 0%.
+- **th for both sounds.** This is the largest consonant gain Ingglish gives up: **+32.3K /M**, because "that", "this", "with", "them" and "then" would stay identical. It is the choice of conservative reform proposals, the ones that change as little of English spelling as they can, and the survey on [Reforms Proposed Today](community-landscape.md#consonants) records the split as the most debated consonant question. One designer argues that "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Ingglish splits them anyway, because one letter for two sounds is exactly the ambiguity its first goal rules out, and because it would add 38 collisions, such as thigh and thy. The price is the most visible change in Ingglish, "the" → "dha". English never spells this sound "dh", so its familiarity score is 0%.
 - **dd**, as Welsh writes /ð/. Rejected because English readers see "dd" as a doubled d (ladder, add), while "dh" follows the pattern of "th" and "sh".
 - **ð (eth)**, as Icelandic writes it. Rejected because it cannot be typed on a standard keyboard (see [ASCII vs. Diacritics](community-landscape.md#ascii-vs-diacritics-vs-new-characters)).
 
-**History:** unchanged since the first version of Ingglish (January 2026).
+**History:** unchanged since the first version of Ingglish.
 
 **Precedent:** dh is an official letter of the Albanian alphabet, and Arabic romanization uses it too. Few languages need a spelling at all: according to the [PHOIBLE](https://phoible.org/) database, only about 4% of the world's languages have /θ/ and about 7% have /ð/, so no standard Latin spelling ever emerged. See [the phoneme frequency table](orthography-comparison.md#phoneme-frequency-how-common-are-these-sounds).
 
@@ -138,7 +130,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 
 **Chosen:** ch for /tʃ/ and j for /dʒ/, the spellings English readers already know best. In Ingglish, ch never means /k/ or /ʃ/ as it can in English (character → kairikter, chef → shef), and g is never soft: gem and giant take j, while give → giv and gift → gift keep a hard g.
 
-**Considered:** English's other spellings of /dʒ/. The script measures both as losses: **−490 /M** for g and **−740 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
+**Considered:** English's other spellings of /dʒ/. Both measure as losses: **−489 /M** for g and **−737 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
 
 **History:** both unchanged since the first version.
 
@@ -178,7 +170,7 @@ The dictionary never has an /n/ followed directly by /g/. Words such as "engage"
 
 **Chosen:** y for /j/, the sound at the start of "yes", and w for /w/. English readers already read both letters this way (familiarity 90.7% and 91.1%).
 
-Outside the vowel spelling "ay" (say, day), y is always this consonant, never a vowel. That is also why Ingglish does not spell the vowel of "my" as y, even though the exhaustive search rates that change the biggest gain for any sound (+10.1K /M); the reasoning is on [Vowels, Sound by Sound](vowel-spellings.md#price-my-time-ai).
+Outside the vowel spelling "ay" (say, day), y is always this consonant, never a vowel. That is also why Ingglish does not spell the vowel of "my" as y, even though that change would keep more text identical (+10.1K /M); the reasoning is on [Vowels, Sound by Sound](vowel-spellings.md#price-my-time-ai).
 
 Two accent choices affect these letters:
 
@@ -187,22 +179,9 @@ Two accent choices affect these letters:
 
 **Precedent:** y for /j/ follows English, Indonesian, Swahili, Turkish and Pinyin (Common); German, Dutch and most Slavic languages write it j instead. w is rated Common.
 
-## When Two Letters Meet Across a Word Part
+## Double Consonants
 
-Ingglish's letter pairs (sh, th, dh, zh) all end in h. When one part of a word ends in s, t, d or z and the next part begins with h, the same two letters appear, but they spell two separate sounds:
-
-| English | Ingglish | Letters | Could be misread as |
-|---------|----------|---------|---------------------|
-| household | houshohld | s + h | the "sh" of "she" |
-| mishap | mishap | s + h | the "sh" of "she" |
-| sweetheart | sweethart | t + h | the "th" of "think" |
-| childhood | chaildhud | d + h | the "dh" of "this" |
-| adhere | adheer | d + h | the "dh" of "this" |
-| clotheshorse | klohzhors | z + h | the "zh" of "measure" |
-
-**Chosen:** Ingglish accepts this. Standard English has the same problem (compare "hothouse" with "nothing"), and a reader who knows the word parts sees the break. The translator's reverse direction, from Ingglish back to English, tries both readings, so these words still convert back correctly. See [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
-
-The same rule explains Ingglish's double consonants. English doubles a consonant to show that the vowel before it is short (hopping, hoping). Ingglish spells the vowel itself, so it never needs that signal. A doubled letter in Ingglish means the sound really occurs twice, where two word parts meet:
+English doubles a consonant to show that the vowel before it is short (hopping, hoping). Ingglish spells the vowel itself, so it never needs that signal. A doubled letter in Ingglish means the sound really occurs twice, where two word parts meet:
 
 | English | Ingglish |
 |---------|----------|
@@ -212,11 +191,13 @@ The same rule explains Ingglish's double consonants. English doubles a consonant
 | hopping | hoping |
 | hoping | hohping |
 
-One side effect: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md). The one exception to "a double consonant is two sounds" is the vowel+R spelling "arr" (carrot → karrat), covered in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+The letter pairs sh, th, dh and zh can arise the same way, as two separate sounds where one word part ends in s, t, d or z and the next begins with h (mishap → mishap, adhere → adheer). Ingglish accepts this, as English does in "hothouse"; see [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
+
+One side effect of single consonants: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md). The one exception to "a double consonant is two sounds" is the vowel+R spelling "arr" (carrot → karrat), covered in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
 
 ## How Familiar the Consonants Look
 
-[Spelling Familiarity](metrics.md#spelling-familiarity) asks, for every word containing a sound: does the English spelling of that word contain the Ingglish spelling of the sound anywhere? The answers are weighted by how often each word appears in ordinary text. The metric is rough, since it doesn't check that the letters actually spell that sound in the word, but it shows which spellings will look new.
+[Spelling Familiarity](metrics.md#spelling-familiarity) is the share of text in which a word containing the sound already has the Ingglish letters for it somewhere in its English spelling. The metric is rough, since it doesn't check that the letters actually spell that sound in the word, but it shows which spellings will look new.
 
 | Sound | Ingglish spelling | Familiarity |
 |-------|-------------------|-------------|
@@ -238,14 +219,4 @@ One side effect: "hopping" in Ingglish is spelled like the English word "hoping"
 | /ð/ ("this") | dh | 0.0% |
 | /ʒ/ ("measure") | zh | 0.0% |
 
-The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 64.17%.
-
-## Methodology
-
-All numbers on this page come from scripts in `packages/core/scripts/analysis/`, run at commit 0601e97b:
-
-- `analyze-identical-words.ts`: the /M effect of each alternative spelling (c, ck, ss, ph, ff, s for /z/, g and dge for /dʒ/).
-- `exhaustive-search.ts`: tests every one of 70 candidate spellings for each of the 39 sounds and reports the changes that make more words identical without adding collisions. It found six, all of them vowels.
-- `familiarity-search.ts`: the per-sound familiarity scores.
-
-Word frequencies are from SUBTLEX-US, a count of the words in 49.7 million words of film and TV subtitles. Pronunciations are from the CMU Pronouncing Dictionary (126,051 words). Every Ingglish spelling on this page was checked with the translator, and the docs test suite checks the tables again on every change. The spelling of each sound is defined in `packages/phonemes/src/ingglish-maps.ts`.
+The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 64.18%.
