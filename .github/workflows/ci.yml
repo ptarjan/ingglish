@@ -236,3 +236,16 @@ jobs:
           name: playwright-report-${{ matrix.browser }}-${{ strategy.job-index }}
           path: packages/website/test-results/
           retention-days: 7
+
+  # ============================================================================
+  # DEPLOY - Only a commit that passed every check reaches the live site
+  # ============================================================================
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test-unit, test-cli, knip, lint, build, test-e2e]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

@@ -10,7 +10,7 @@ Other sessions work in this checkout too. `git pull --rebase` before starting an
 - 100% line coverage per package. Use `it.each` tables for tests sharing an assertion.
 - Test through the public API (`translateSync`, `reverseTranslateSync`); coverage isn't attributed across package boundaries.
 - Load a shared dictionary once per file, not once per test.
-- The pre-push hook runs lint, type-check and tests for changed packages. `npx turbo test|lint|build:fast` runs everything; `npx vitest run packages/core` runs one package.
+- CI runs lint, type-check and all tests on every push, and deploys the site only when they pass. `npx turbo test|lint|build:fast` runs everything; `npx vitest run packages/core` runs one package.
 - e2e tests serve the built `dist/`: run `npx vite build` in packages/website first. On failed CI e2e runs, download the `playwright-report` artifact. `Web Vitals › INP` flakes on a busy machine; trust CI.
 - Dictionary artifacts are generated, not committed, and only checked for existence. After changing `packages/dictionary/scripts/build-dictionary.ts`, run `node scripts/ensure-dictionaries.cjs --force` in packages/dictionary.
 
