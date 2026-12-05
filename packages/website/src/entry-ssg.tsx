@@ -155,7 +155,7 @@ const exploreContent = (
       letters of an initialism, or the American spelling behind a British one. Underneath sits every
       other word with the identical pronunciation, as clickable chips with their own spellings and
       corpus counts — the homophones that phonetic spelling merges and English keeps apart. Try
-      words like <em>colonel</em>, <em>favourable</em> or <em>doomscroll</em>, or read about the{' '}
+      words like <em>colonel</em>, <em>favourable</em> or <em>doomscroll</em>, or read{' '}
       <a href={sitePath('docs/false-friends')}>why homophones share a spelling</a>.
     </p>
   </SeoPage>

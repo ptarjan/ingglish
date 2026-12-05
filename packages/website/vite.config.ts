@@ -9,10 +9,17 @@ import { dirname, join } from 'path';
 import { pathToFileURL } from 'url';
 import { build as esbuild } from 'esbuild';
 import { marked } from 'marked';
-import { DOC_ENTRIES, siteUrl } from './src/routes';
+import {
+  DOC_ENTRIES,
+  docFile,
+  docRedirectRoutes,
+  docRedirectTarget,
+  siteUrl,
+} from './src/routes';
 import { ALL_ROUTES, ROUTE_META } from './src/route-meta';
 import { generateOgImages, ROUTE_OG } from './scripts/generate-og-images';
-import { DOC_FILE_MAP, renderPagesSitemap } from './scripts/lastmod';
+import { renderPagesSitemap } from './scripts/lastmod';
+import { applyRedirectStub } from './scripts/redirect-stub';
 
 const BUILD_ID = randomUUID();
 
@@ -50,8 +57,7 @@ const DOCS_DIR = join(__dirname, '..', '..', 'docs');
 
 /** Read and render a doc's markdown to HTML for SEO injection. */
 function renderDocHtml(docId: string): string {
-  const filename = DOC_FILE_MAP[docId] ?? `${docId}.md`;
-  const mdPath = join(DOCS_DIR, filename);
+  const mdPath = join(DOCS_DIR, docFile(docId));
   if (!existsSync(mdPath)) return '';
   const md = readFileSync(mdPath, 'utf-8');
   return marked.parse(md, { async: false }) as string;
@@ -63,10 +69,15 @@ function customizeHtml(html: string, route: string): string {
 
   // Check for doc sub-pages (e.g. 'docs/design-decisions')
   const docId = route.startsWith('docs/') ? route.slice(5) : null;
+  const redirect = docId === null ? undefined : docRedirectTarget(docId);
   if (docId !== null) {
     const docMeta = DOC_META_MAP.get(docId);
     title = docMeta?.title ?? ROUTE_META.docs.title;
     description = docMeta?.description ?? ROUTE_META.docs.description;
+    if (docMeta === undefined && redirect !== undefined) {
+      title = DOC_META_MAP.get(redirect.id)?.title ?? title;
+      description = `This page has moved to ${siteUrl(redirect.route)}.`;
+    }
   } else {
     const meta = ROUTE_META[route];
     if (meta === undefined) {
@@ -118,6 +129,11 @@ function customizeHtml(html: string, route: string): string {
       `<meta name="twitter:image" content="${ogImageUrl}"`
     );
 
+  if (redirect !== undefined) {
+    // A removed doc id: point crawlers and browsers at its replacement.
+    result = applyRedirectStub(result, siteUrl(redirect.route) + redirect.hash);
+  }
+
   return result;
 }
 
@@ -161,7 +177,7 @@ function preRenderRoutes(): Plugin {
       const baseHtml = readFileSync(join(distDir, 'index.html'), 'utf-8');
 
       // Render each route
-      for (const route of ['', ...ALL_ROUTES]) {
+      for (const route of ['', ...ALL_ROUTES, ...docRedirectRoutes()]) {
         const url = route === '' ? '/' : `/${route}`;
         let appHtml: string;
         try {

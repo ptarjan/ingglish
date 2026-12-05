@@ -16,7 +16,7 @@
  */
 import { execFileSync } from 'node:child_process';
 
-import { siteUrl } from '../src/routes';
+import { docFile, docIdFromRoute, siteUrl } from '../src/routes';
 
 /**
  * The date a page gets when git can give none — an uncommitted source file, a
@@ -62,16 +62,9 @@ export function lastmodFor(paths: string[], read: GitDateReader = readGitDate): 
   }
 }
 
-/** Markdown source for each doc id, relative to docs/. */
-export const DOC_FILE_MAP: Record<string, string> = {
-  'how-to-read-english': 'english-spelling-rules.md',
-  'how-to-spell-english': 'english-spelling-choices.md',
-  'api-reference': 'generated/README.md',
-};
-
-/** Repo-root-relative markdown source behind /docs/<id>/. */
+/** Repo-root-relative markdown source behind a doc id (see DOC_ENTRIES). */
 export function docSourcePath(docId: string): string {
-  return `docs/${DOC_FILE_MAP[docId] ?? `${docId}.md`}`;
+  return `docs/${docFile(docId)}`;
 }
 
 const SRC = 'packages/website/src';
@@ -84,7 +77,6 @@ const SRC = 'packages/website/src';
 export const ROUTE_SOURCE: Record<string, string[]> = {
   '': [`${SRC}/components/Tutorial.tsx`, `${SRC}/components/tutorial`],
   challenge: [`${SRC}/routes-config.tsx`], // a redirect stub to /games/reading/
-  docs: [`${SRC}/components/Docs.tsx`],
   experiment: [`${SRC}/components/Experiment.tsx`],
   explore: [`${SRC}/components/WordExplorer.tsx`, `${SRC}/components/word-explorer`],
   extension: [`${SRC}/components/Extension.tsx`],
@@ -163,8 +155,8 @@ export function rhymePagesLastmod(read: GitDateReader = readGitDate): string {
  * the day its search snippet was retuned.
  */
 export function lastmodForRoute(route: string, read: GitDateReader = readGitDate): string {
-  if (route.startsWith('docs/')) {
-    return lastmodFor([docSourcePath(route.slice('docs/'.length))], read);
+  if (route === 'docs' || route.startsWith('docs/')) {
+    return lastmodFor([docSourcePath(docIdFromRoute(route))], read);
   }
   return lastmodFor([...(ROUTE_SOURCE[route] ?? []), ROUTE_META_SOURCE], read);
 }

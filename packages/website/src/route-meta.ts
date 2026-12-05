@@ -8,7 +8,7 @@
 // the homepage" and drops it. crawlable-urls.test.ts asserts every route in
 // ALL_ROUTES has an entry here, so that cannot ship again.
 
-import { DOC_ENTRIES, GAME_ENTRIES, TOP_LEVEL_ROUTES } from './routes';
+import { DOC_ENTRIES, DOC_INDEX_ID, docRoute, GAME_ENTRIES, TOP_LEVEL_ROUTES } from './routes';
 
 export interface RouteMeta {
   description: string;
@@ -28,8 +28,11 @@ export const ALL_ROUTES = [
   // Backward compat: /challenge redirects to /games/reading
   'challenge',
   ...GAME_ENTRIES.map((e) => `games/${e.id}`),
-  ...DOC_ENTRIES.map((e) => `docs/${e.id}`),
+  // The start page is the `docs` route in TOP_LEVEL_ROUTES.
+  ...DOC_ENTRIES.filter((e) => e.id !== DOC_INDEX_ID).map((e) => docRoute(e.id)),
 ];
+
+const DOC_INDEX = DOC_ENTRIES.find((e) => e.id === DOC_INDEX_ID)!;
 
 export const ROUTE_META: Record<string, RouteMeta> = {
   challenge: {
@@ -37,11 +40,8 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'How fast can you read Ingglish? 10 rounds of sentences that get harder as you go, with results you can share.',
     title: 'Ingglish Reading Challenge',
   },
-  docs: {
-    description:
-      'How the Ingglish phonetic English project works: its design decisions, its architecture and its API reference.',
-    title: 'Ingglish Documentation',
-  },
+  // The start page's head comes from its DOC_ENTRIES entry, like every doc.
+  docs: { description: DOC_INDEX.seoDescription, title: DOC_INDEX.seoTitle },
   experiment: {
     description:
       'Design your own phonetic spelling system. Choose how each sound is written, try it on sample text, and compare its statistics with standard Ingglish.',

@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { render } from '../entry-ssg';
+import { DOC_ENTRIES, DOC_INDEX_ID, DOC_REDIRECTS, docFile } from '../routes';
 
 // Resolve relative to this file so it works regardless of cwd
 const DOCS_DIR = path.resolve(import.meta.dirname, '../../../../docs');
@@ -55,13 +56,21 @@ function getDocFiles(): string[] {
 }
 
 describe('Docs sidebar completeness', () => {
-  it('every doc file in docs/ is imported in Docs.tsx', () => {
-    const docsComponent = fs.readFileSync(path.resolve(import.meta.dirname, 'Docs.tsx'), 'utf8');
+  it('every doc file in docs/ is an entry in DOC_ENTRIES', () => {
+    const listed = new Set(DOC_ENTRIES.map((e) => docFile(e.id)));
+    const missing = getDocFiles().filter((f) => !listed.has(f));
 
-    const docFiles = getDocFiles().filter((f) => f !== 'README.md');
-    const missing = docFiles.filter((f) => !docsComponent.includes(`'../../../../docs/${f}'`));
+    expect(missing, `Docs not in DOC_ENTRIES: ${missing.join(', ')}`).toEqual([]);
+  });
 
-    expect(missing, `Docs not in sidebar: ${missing.join(', ')}`).toEqual([]);
+  it('docs/README.md links every entry, in DOC_ENTRIES order', () => {
+    const content = fs.readFileSync(path.join(DOCS_DIR, 'README.md'), 'utf8');
+    const linked = extractLinks(content)
+      .map((l) => l.href.split('#')[0]!)
+      .filter((href) => href.endsWith('.md'));
+    const listed = DOC_ENTRIES.filter((e) => e.id !== DOC_INDEX_ID).map((e) => docFile(e.id));
+
+    expect(linked).toEqual(listed);
   });
 });
 
@@ -122,6 +131,21 @@ describe('Docs SSG .md link transformation', () => {
     expect(mdLinks, `Found raw .md links in SSG output: ${mdLinks?.join(', ')}`).toBeNull();
   });
 
+  it('/docs/ renders docs/README.md, not a copy of another doc', async () => {
+    const html = await render('/docs');
+    expect(html).toContain('<h1>Ingglish Documentation</h1>');
+    expect(html).toContain('href="/docs/design-decisions/"');
+    expect(html).toContain('href="/docs/api-reference/"');
+    expect(html).not.toContain('href="/docs/index/"');
+  });
+
+  it('the sidebar groups docs under each section heading once, in order', async () => {
+    const html = await render('/docs');
+    const headers = [...html.matchAll(/class="docs-section-header">([^<]*)</g)].map((m) => m[1]);
+    const sections = DOC_ENTRIES.map((e) => e.section).filter((s, i, all) => s !== all[i - 1]);
+    expect(headers).toEqual(sections.map((s) => s.replaceAll('&', '&amp;')));
+  });
+
   it('SSG output contains /docs/ links with correct paths', async () => {
     const html = await render('/docs');
     // design-decisions.md is referenced from multiple docs
@@ -133,5 +157,32 @@ describe('Docs SSG .md link transformation', () => {
     // Check for a link with fragment (e.g. phoneme-mapping.md#some-section)
     const fragLink = /href="\/docs\/[^"][^"#]*#[^"]+"/.exec(html);
     expect(fragLink, 'Expected at least one /docs/ link with fragment').not.toBeNull();
+  });
+});
+
+describe('Docs redirect stubs', () => {
+  const withRedirect = async (target: string): Promise<string> => {
+    DOC_REDIRECTS['old-page'] = target;
+    try {
+      return await render('/docs/old-page');
+    } finally {
+      delete DOC_REDIRECTS['old-page'];
+    }
+  };
+
+  it.each([
+    ['metrics', '/docs/metrics/'],
+    ['metrics#terms', '/docs/metrics/#terms'],
+    ['index', '/docs/'],
+  ])('a removed doc pointing at %s says where it went (%s)', async (target, href) => {
+    const html = await withRedirect(target);
+    expect(html).toContain('This page has moved');
+    expect(html).toContain(`href="${href}"`);
+    expect(html).not.toContain('docs-sidebar');
+  });
+
+  it('an unknown doc id falls back to the start page', async () => {
+    const html = await render('/docs/never-existed');
+    expect(html).toContain('<h1>Ingglish Documentation</h1>');
   });
 });

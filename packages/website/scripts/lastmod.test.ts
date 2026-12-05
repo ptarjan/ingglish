@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { ALL_ROUTES } from '../src/route-meta';
 import { DOC_ENTRIES, SITE } from '../src/routes';
 import {
-  DOC_FILE_MAP,
   LASTMOD_FALLBACK,
   ROUTE_SOURCE,
   docSourcePath,
@@ -106,7 +105,7 @@ describe('newestLastmodIn', () => {
 describe('route sources', () => {
   it('covers every route that gets an index.html', () => {
     const uncovered = ['', ...ALL_ROUTES].filter(
-      (r) => !r.startsWith('docs/') && ROUTE_SOURCE[r] === undefined
+      (r) => r !== 'docs' && !r.startsWith('docs/') && ROUTE_SOURCE[r] === undefined
     );
     expect(uncovered).toEqual([]);
   });
@@ -125,11 +124,25 @@ describe('route sources', () => {
       .filter((p) => !p.startsWith('docs/generated/'))
       .filter((p) => !existsSync(join(REPO_ROOT, p)));
     expect(missing).toEqual([]);
-    expect(DOC_FILE_MAP['api-reference']).toBe('generated/README.md');
+    expect(docSourcePath('api-reference')).toBe('docs/generated/README.md');
+    expect(docSourcePath('index')).toBe('docs/README.md');
   });
 });
 
 describe('lastmodForRoute', () => {
+  it.each([
+    ['docs', 'docs/README.md'],
+    ['docs/metrics', 'docs/metrics.md'],
+    ['docs/how-to-read-english', 'docs/english-spelling-rules.md'],
+  ])('%s is dated by %s alone', (route, source) => {
+    const asked: string[][] = [];
+    lastmodForRoute(route, (paths) => {
+      asked.push(paths);
+      return '2026-01-02T03:04:05+00:00';
+    });
+    expect(asked).toEqual([[source]]);
+  });
+
   it.each(['', ...ALL_ROUTES])('%s gets a parseable W3C date', (route) => {
     const value = lastmodForRoute(route);
     expect(value).toMatch(W3C);

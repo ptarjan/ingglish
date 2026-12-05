@@ -1,44 +1,39 @@
 import type { JSX } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-// Import markdown files - vite-plugin-md converts to HTML at build time
-import architecture from '../../../../docs/architecture.md';
-import communityLandscape from '../../../../docs/community-landscape.md';
-import consonantSpellings from '../../../../docs/consonant-spellings.md';
-import contributing from '../../../../docs/contributing.md';
-import deploymentDoc from '../../../../docs/deployment.md';
-import designDecisions from '../../../../docs/design-decisions.md';
-import dialectAssumptions from '../../../../docs/dialect-assumptions.md';
-import englishSpellingChoices from '../../../../docs/english-spelling-choices.md';
-import englishSpellingRules from '../../../../docs/english-spelling-rules.md';
-import falseFriends from '../../../../docs/false-friends.md';
-import apiReference from '../../../../docs/generated/README.md';
-import identicalWordsAnalysis from '../../../../docs/identical-words-analysis.md';
-import metricsDoc from '../../../../docs/metrics.md';
-import morphologicalAnalysis from '../../../../docs/morphological-analysis.md';
-import orthographicTransparency from '../../../../docs/orthographic-transparency.md';
-import orthographyComparison from '../../../../docs/orthography-comparison.md';
-import performanceDoc from '../../../../docs/performance.md';
-import phonemeMapping from '../../../../docs/phoneme-mapping.md';
-import spellingIteration from '../../../../docs/spelling-iteration.md';
-import spellingReformComparison from '../../../../docs/spelling-reform-comparison.md';
-import troubleshooting from '../../../../docs/troubleshooting.md';
-import vowelSpellings from '../../../../docs/vowel-spellings.md';
-import type { DocId } from '../routes';
-import { DOC_ENTRIES, sitePath, siteUrl } from '../routes';
+import {
+  DOC_ENTRIES,
+  DOC_INDEX_ID,
+  docFile,
+  docIdFromRoute,
+  docRedirectTarget,
+  docRoute,
+  sitePath,
+  siteUrl,
+} from '../routes';
 
-// The sidebar list below carries each doc's content and order; its short
-// label, search-facing title and description live in routes.ts, shared with the
-// build-time HTML so the pre-rendered <head> and the SPA's cannot disagree.
+// Every markdown file under docs/ is bundled as HTML (vite-plugin-md converts it
+// at build time). Which of them are pages, and in what order, is decided by
+// DOC_ENTRIES in routes.ts alone.
+const DOC_HTML = import.meta.glob<string>(
+  ['../../../../docs/*.md', '../../../../docs/generated/README.md'],
+  { eager: true, import: 'default' }
+);
+
+// A missing file (an API reference that was not generated) fails the build here.
+const docHtml = (id: string): string => DOC_HTML[`../../../../docs/${docFile(id)}`]!;
+
+// Order, section, short label, search-facing title and description of every doc
+// live in routes.ts, shared with the build-time HTML so the pre-rendered <head>
+// and the SPA's cannot disagree.
 const DOC_SEO = new Map(
   DOC_ENTRIES.map((e) => [e.id, { description: e.seoDescription, title: e.seoTitle }])
 );
 
 interface DocEntry {
   content: string;
-  filename?: string; // undefined for auto-generated docs
-  id: DocId;
-  section?: string; // section header label shown before this item (when it's first in its group)
+  id: string;
+  section: string;
   title: string;
 }
 
@@ -48,128 +43,16 @@ interface HeadingInfo {
   text: string;
 }
 
-const docList: Omit<DocEntry, 'title'>[] = [
-  // How the Spelling Was Designed — the design story, read in order
-  {
-    content: designDecisions,
-    filename: 'design-decisions.md',
-    id: 'design-decisions',
-    section: 'How the Spelling Was Designed',
-  },
-  {
-    content: dialectAssumptions,
-    filename: 'dialect-assumptions.md',
-    id: 'dialect-assumptions',
-  },
-  {
-    content: metricsDoc,
-    filename: 'metrics.md',
-    id: 'metrics',
-  },
-  {
-    content: identicalWordsAnalysis,
-    filename: 'identical-words-analysis.md',
-    id: 'identical-words-analysis',
-  },
-  {
-    content: vowelSpellings,
-    filename: 'vowel-spellings.md',
-    id: 'vowel-spellings',
-  },
-  {
-    content: consonantSpellings,
-    filename: 'consonant-spellings.md',
-    id: 'consonant-spellings',
-  },
-  {
-    content: falseFriends,
-    filename: 'false-friends.md',
-    id: 'false-friends',
-  },
-  {
-    content: morphologicalAnalysis,
-    filename: 'morphological-analysis.md',
-    id: 'morphological-analysis',
-  },
-  {
-    content: orthographicTransparency,
-    filename: 'orthographic-transparency.md',
-    id: 'orthographic-transparency',
-  },
-  {
-    content: spellingIteration,
-    filename: 'spelling-iteration.md',
-    id: 'spelling-iteration',
-  },
-  // Reference — look-up tables
-  {
-    content: phonemeMapping,
-    filename: 'phoneme-mapping.md',
-    id: 'phoneme-mapping',
-    section: 'Reference',
-  },
-  {
-    content: orthographyComparison,
-    filename: 'orthography-comparison.md',
-    id: 'orthography-comparison',
-  },
-  // Other Spelling Reforms — comparisons with other reform efforts
-  {
-    content: spellingReformComparison,
-    filename: 'spelling-reform-comparison.md',
-    id: 'spelling-reform-comparison',
-    section: 'Other Spelling Reforms',
-  },
-  {
-    content: communityLandscape,
-    filename: 'community-landscape.md',
-    id: 'community-landscape',
-  },
-  // English Spelling — standalone reference guides
-  {
-    content: englishSpellingRules,
-    filename: 'english-spelling-rules.md',
-    id: 'how-to-read-english',
-    section: 'English Spelling',
-  },
-  {
-    content: englishSpellingChoices,
-    filename: 'english-spelling-choices.md',
-    id: 'how-to-spell-english',
-  },
-  // Development — technical reference
-  {
-    content: architecture,
-    filename: 'architecture.md',
-    id: 'architecture',
-    section: 'Development',
-  },
-  { content: apiReference, id: 'api-reference' }, // auto-generated
-  {
-    content: performanceDoc,
-    filename: 'performance.md',
-    id: 'performance',
-  },
-  { content: deploymentDoc, filename: 'deployment.md', id: 'deployment' },
-  { content: contributing, filename: 'contributing.md', id: 'contributing' },
-  {
-    content: troubleshooting,
-    filename: 'troubleshooting.md',
-    id: 'troubleshooting',
-  },
-];
+// Map markdown paths (relative to docs/) to doc ids for link handling
+const fileToId = new Map(DOC_ENTRIES.map((e) => [docFile(e.id), e.id]));
 
-// Sidebar labels live in routes.ts beside the SEO text, so a doc has one title.
-const DOC_TITLE = new Map(DOC_ENTRIES.map((e) => [e.id, e.title]));
-const docs: DocEntry[] = docList.map((d) => ({ ...d, title: DOC_TITLE.get(d.id)! }));
-
-// Map filenames to doc IDs for link handling
-const filenameToId: Record<string, string> = {};
-for (const doc of docs) {
-  if (doc.filename !== undefined) {
-    filenameToId[doc.filename] = doc.id;
-  }
-}
+const docs: DocEntry[] = DOC_ENTRIES.map((e) => ({
+  // Pre-transform so .md links work without JS
+  content: transformMdLinks(docHtml(e.id)),
+  id: e.id,
+  section: e.section,
+  title: e.title,
+}));
 
 function decodeHtmlEntities(text: string): string {
   if (typeof document === 'undefined') {
@@ -187,19 +70,42 @@ function decodeHtmlEntities(text: string): string {
   return textarea.value;
 }
 
-// Pre-transform all doc content so .md links work without JS
-for (const doc of docs) {
-  doc.content = transformMdLinks(doc.content);
+/**
+ * The stub for a doc id that no longer has a page. The pre-rendered HTML says
+ * where the page went (and the build adds a canonical and a meta refresh); in
+ * the browser the location is replaced at once.
+ */
+function DocRedirect({ hash, route }: { hash: string; route: string }): JSX.Element {
+  const navigate = useNavigate();
+  const to = `${sitePath(route)}${hash}`;
+  useEffect(() => {
+    void navigate(to, { replace: true });
+  }, [navigate, to]);
+  return (
+    <div className="docs-container">
+      <article className="docs-content">
+        <h1>This page has moved</h1>
+        <p>
+          It is now at <a href={to}>{to}</a>, and your browser is being sent there now.
+        </p>
+      </article>
+    </div>
+  );
 }
 
 function Docs(): JSX.Element {
-  const { docId: paramDocId } = useParams<{ docId?: string }>();
+  const { docId } = useParams<{ docId?: string }>();
+  const redirect = docId === undefined ? undefined : docRedirectTarget(docId);
+  return redirect === undefined ? <DocsPage docId={docId} /> : <DocRedirect {...redirect} />;
+}
+
+function DocsPage({ docId: paramDocId }: { docId: string | undefined }): JSX.Element {
   const navigate = useNavigate();
   const contentRef = useRef<HTMLDivElement>(null);
 
   // Resolve activeDoc from URL param — default to first doc if param is missing or invalid
   const resolvedDocId =
-    paramDocId !== undefined && docs.some((d) => d.id === paramDocId) ? paramDocId : docs[0]!.id;
+    paramDocId !== undefined && docs.some((d) => d.id === paramDocId) ? paramDocId : DOC_INDEX_ID;
 
   const [activeDoc, setActiveDoc] = useState(resolvedDocId);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -216,7 +122,7 @@ function Docs(): JSX.Element {
     node?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }, []);
 
-  const currentDoc = docs.find((d) => d.id === activeDoc) ?? docs[0]!;
+  const currentDoc = docs.find((d) => d.id === activeDoc)!;
   const seo = DOC_SEO.get(currentDoc.id)!;
 
   // Extract headings from current doc for TOC
@@ -252,17 +158,17 @@ function Docs(): JSX.Element {
       // Internal doc links — add SPA navigation click handler
       if (href.startsWith('/docs/')) {
         const url = new URL(href, globalThis.location.origin);
-        const docId = url.pathname.split('/').pop() ?? '';
+        const docId = docIdFromRoute(url.pathname);
         const section = url.hash ? url.hash.slice(1) : undefined;
         link.addEventListener('click', (e) => {
           e.preventDefault();
           if (section !== undefined && section !== '') {
-            void navigate(`${sitePath(`/docs/${docId}`)}#${section}`);
+            void navigate(`${sitePath(docRoute(docId))}#${section}`);
             setTimeout(() => {
               document.querySelector(`#${CSS.escape(section)}`)?.scrollIntoView();
             }, 100);
           } else {
-            void navigate(sitePath(`/docs/${docId}`));
+            void navigate(sitePath(docRoute(docId)));
             window.scrollTo(0, 0);
           }
         });
@@ -296,7 +202,7 @@ function Docs(): JSX.Element {
   const handleDocClick = useCallback(
     (docId: string) => (e: React.MouseEvent) => {
       e.preventDefault();
-      void navigate(sitePath(`/docs/${docId}`));
+      void navigate(sitePath(docRoute(docId)));
       window.scrollTo(0, 0);
     },
     [navigate]
@@ -306,7 +212,7 @@ function Docs(): JSX.Element {
     (docId: string, headingId: string) => (e: React.MouseEvent) => {
       e.preventDefault();
       document.querySelector(`#${CSS.escape(headingId)}`)?.scrollIntoView();
-      void navigate(`${sitePath(`/docs/${docId}`)}#${headingId}`);
+      void navigate(`${sitePath(docRoute(docId))}#${headingId}`);
     },
     [navigate]
   );
@@ -315,7 +221,7 @@ function Docs(): JSX.Element {
     <>
       <title>{seo.title}</title>
       <meta content={seo.description} name="description" />
-      <link href={siteUrl(`/docs/${currentDoc.id}`)} rel="canonical" />
+      <link href={siteUrl(docRoute(currentDoc.id))} rel="canonical" />
       <div className="docs-container">
         <button
           aria-label={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
@@ -330,14 +236,17 @@ function Docs(): JSX.Element {
         </button>
         <nav className={`docs-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
           <ul className="hide-scrollbar">
-            {docs.map((doc) => (
-              <li className={doc.section === undefined ? '' : 'docs-section-start'} key={doc.id}>
-                {doc.section !== undefined && (
+            {docs.map((doc, i) => (
+              <li
+                className={doc.section === docs[i - 1]?.section ? '' : 'docs-section-start'}
+                key={doc.id}
+              >
+                {doc.section !== docs[i - 1]?.section && (
                   <div className="docs-section-header">{doc.section}</div>
                 )}
                 <a
                   className={`docs-nav-item ${activeDoc === doc.id ? 'active' : ''}`}
-                  href={sitePath(`/docs/${doc.id}`)}
+                  href={sitePath(docRoute(doc.id))}
                   onClick={handleDocClick(doc.id)}
                   ref={activeDoc === doc.id ? activePillRef : undefined}
                 >
@@ -349,7 +258,7 @@ function Docs(): JSX.Element {
                       <li key={heading.id}>
                         <a
                           className={`docs-subsection-link docs-subsection-h${heading.level}`}
-                          href={`${sitePath(`/docs/${doc.id}`)}#${heading.id}`}
+                          href={`${sitePath(docRoute(doc.id))}#${heading.id}`}
                           onClick={handleHeadingClick(doc.id, heading.id)}
                         >
                           {heading.text}
@@ -406,13 +315,17 @@ function transformMdLinks(html: string): string {
   return html.replaceAll(
     /href="([^"]*\.md)(?:#([^"]*))?"/g,
     (_match, mdPath: string, section?: string) => {
+      // Links are relative to docs/. A bare file name also matches, except
+      // README.md, which would otherwise capture any README outside docs/.
       const filename = mdPath.split('/').pop() ?? '';
-      const docId = filenameToId[filename];
+      const docId =
+        fileToId.get(mdPath.replace(/^\.\//, '')) ??
+        (filename === 'README.md' ? undefined : fileToId.get(filename));
       if (docId === undefined) {
         return _match;
       }
       const frag = section !== undefined && section !== '' ? `#${section}` : '';
-      return `href="${sitePath(`/docs/${docId}`)}${frag}"`;
+      return `href="${sitePath(docRoute(docId))}${frag}"`;
     }
   );
 }
