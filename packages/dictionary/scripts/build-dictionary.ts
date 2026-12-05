@@ -79,7 +79,10 @@ export function parseVariants(text: string): PronunciationVariants {
       continue;
     }
     // Strip variant suffix e.g. AND(2) -> AND
-    const word = line.slice(0, spaceIndex).replace(/\(\d+\)$/, '').toLowerCase();
+    const word = line
+      .slice(0, spaceIndex)
+      .replace(/\(\d+\)$/, '')
+      .toLowerCase();
     // Strip inline "# ..." annotations (e.g. "AO1 L B ... # place, danish")
     // so comment tokens don't end up as fake phonemes.
     const rest = line.slice(spaceIndex + 1);

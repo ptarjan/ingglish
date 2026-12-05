@@ -24,7 +24,12 @@ describe('normalizeLotThought', () => {
     ['caution', 'K AA1 SH AH0 N', ['K AO1 SH AH0 N'], 'K AO1 SH AH0 N'],
     ['coffee', 'K AA1 F IY0', ['K AO1 F IY0'], 'K AO1 F IY0'],
     ['cost', 'K AA1 S T', ['K AO1 S T'], 'K AO1 S T'],
-    ['unaudited', 'AH0 N AA1 D IH0 T IH0 D', ['AH0 N AO1 D IH0 T IH0 D'], 'AH0 N AO1 D IH0 T IH0 D'],
+    [
+      'unaudited',
+      'AH0 N AA1 D IH0 T IH0 D',
+      ['AH0 N AO1 D IH0 T IH0 D'],
+      'AH0 N AO1 D IH0 T IH0 D',
+    ],
     // LOT words stay
     ['possible', 'P AA1 S AH0 B AH0 L', [], 'P AA1 S AH0 B AH0 L'],
     ['hostage', 'HH AA1 S T IH0 JH', [], 'HH AA1 S T IH0 JH'],
@@ -142,7 +147,11 @@ describe('inheritFromStems', () => {
     [{ want: 'W AO1 N T', wanted: 'W AA1 N T IH0 D' }, 'wanted', 'W AO1 N T IH0 D'],
     [{ fall: 'F AO1 L', falling: 'F AA1 L IH0 NG' }, 'falling', 'F AO1 L IH0 NG'],
     [{ fall: 'F AO1 L', falls: 'F AA1 L Z' }, 'falls', 'F AO1 L Z'],
-    [{ sometime: 'S AH1 M T AY2 M', sometimes: 'S AH0 M T AY2 M Z' }, 'sometimes', 'S AH1 M T AY2 M Z'],
+    [
+      { sometime: 'S AH1 M T AY2 M', sometimes: 'S AH0 M T AY2 M Z' },
+      'sometimes',
+      'S AH1 M T AY2 M Z',
+    ],
     [{ box: 'B AA1 K S', boxes: 'B AO1 K S AH0 Z' }, 'boxes', 'B AA1 K S AH0 Z'],
     [{ try: 'T R AY1', tries: 'T R AY1 Z' }, 'tries', 'T R AY1 Z'],
     [{ cry: 'K R AY1', cried: 'K R AY1 D' }, 'cried', 'K R AY1 D'],
@@ -151,9 +160,17 @@ describe('inheritFromStems', () => {
     [{ hop: 'HH AA1 P', hopping: 'HH AO1 P IH0 NG' }, 'hopping', 'HH AA1 P IH0 NG'],
     [{ move: 'M UW1 V', moving: 'M UW1 V IH0 NG' }, 'moving', 'M UW1 V IH0 NG'],
     [{ quick: 'K W IH1 K', quickly: 'K W IH1 K L IY0' }, 'quickly', 'K W IH1 K L IY0'],
-    [{ hospital: 'HH AA1 S P IH2 T AH0 L', hospitalize: 'HH AO1 S P IH2 T AH0 L AY2 Z' }, 'hospitalize', 'HH AA1 S P IH2 T AH0 L AY2 Z'],
     [
-      { hospital: 'HH AA1 S P IH2 T AH0 L', hospitalize: 'HH AO1 S P IH2 T AH0 L AY2 Z', hospitalized: 'HH AO1 S P IH2 T AH0 L AY2 Z D' },
+      { hospital: 'HH AA1 S P IH2 T AH0 L', hospitalize: 'HH AO1 S P IH2 T AH0 L AY2 Z' },
+      'hospitalize',
+      'HH AA1 S P IH2 T AH0 L AY2 Z',
+    ],
+    [
+      {
+        hospital: 'HH AA1 S P IH2 T AH0 L',
+        hospitalize: 'HH AO1 S P IH2 T AH0 L AY2 Z',
+        hospitalized: 'HH AO1 S P IH2 T AH0 L AY2 Z D',
+      },
       'hospitalized',
       'HH AA1 S P IH2 T AH0 L AY2 Z D',
     ],

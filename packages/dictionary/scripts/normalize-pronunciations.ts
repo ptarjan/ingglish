@@ -18,7 +18,8 @@
 export type PronunciationVariants = Map<string, string[][]>;
 
 const VOWEL = /^[A-Z]{2}[012]$/;
-const isVowel = (phoneme: string | undefined): boolean => phoneme !== undefined && VOWEL.test(phoneme);
+const isVowel = (phoneme: string | undefined): boolean =>
+  phoneme !== undefined && VOWEL.test(phoneme);
 const base = (phoneme: string): string => phoneme.replace(/\d$/, '');
 const SIBILANTS = new Set(['S', 'Z', 'SH', 'ZH', 'CH', 'JH']);
 
@@ -78,7 +79,11 @@ function fromFirstVowelLetter(word: string): string {
 }
 
 /** True when `variant` is `phonemes` with AA swapped for AO at index `i`. */
-function isAoVariantAt(phonemes: readonly string[], variant: readonly string[], i: number): boolean {
+function isAoVariantAt(
+  phonemes: readonly string[],
+  variant: readonly string[],
+  i: number
+): boolean {
   return (
     variant.length === phonemes.length &&
     variant.every((p, j) => (j === i ? base(p) === 'AO' : p === phonemes[j]))
@@ -135,7 +140,12 @@ const PLAIN_INITIAL_O = /^o(?![aeiouyr]|ng|th|ugh|ff|ss|st|g|ft)/;
  */
 export function normalizeInitialO(word: string, phonemes: string[]): string[] {
   const first = firstVowelIndex(phonemes);
-  if (first < 0 || base(phonemes[first]!) !== 'AO' || phonemes[first + 1] === 'R' || !PLAIN_INITIAL_O.test(word)) {
+  if (
+    first < 0 ||
+    base(phonemes[first]!) !== 'AO' ||
+    phonemes[first + 1] === 'R' ||
+    !PLAIN_INITIAL_O.test(word)
+  ) {
     return phonemes;
   }
   const result = [...phonemes];
