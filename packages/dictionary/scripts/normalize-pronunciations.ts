@@ -5,7 +5,7 @@
  * sound different ways from word to word (AH0 vs IH0 in the same ending,
  * AA vs AO in the same spelling, ER0 where the dictionary means schwa + R).
  * These passes repair that at the source, so no per-word entry is needed in
- * custom-words.ts.
+ * corrections.tsv.
  *
  * Every pass is a pure function of one word's spelling and phonemes, except
  * {@link inheritFromStems}, which also reads the stem's final pronunciation.

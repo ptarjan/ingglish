@@ -27,13 +27,19 @@
     "lint": {
       "inputs": ["src/**", "tsconfig*.json"]
     },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "test": {
+      "dependsOn": ["transit"],
       "inputs": ["src/**", "scripts/**", "tsconfig*.json", "vitest.config.*", "vitest.setup.*"]
     },
     "test:cli": {
+      "dependsOn": ["transit"],
       "inputs": ["scripts/**", "src/**", "tsconfig*.json", "vitest.config.*", "vitest.setup.*"]
     },
     "test:dict-coverage": {
+      "dependsOn": ["transit"],
       "inputs": ["src/**", "tsconfig*.json", "vitest.config.*"]
     },
     "bench": {

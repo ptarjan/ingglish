@@ -1,0 +1,74 @@
+import { ARPABET_CONSONANTS, ARPABET_VOWELS } from '@ingglish/phonemes';
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  applyCorrections,
+  type Corrections,
+  parseCorrections,
+  readCorrections,
+} from './corrections';
+
+const example = parseCorrections(
+  'word\tpronunciations\tfound by\tconfirmed by\twhy\n' +
+    'om\tOW1 M | AO1 M\tread-through\tsecond reader, Moby\tmantra; long O\n'
+);
+
+it('parses a row', () => {
+  expect([...example]).toEqual([
+    [
+      'om',
+      {
+        confirmedBy: 'second reader, Moby',
+        foundBy: 'read-through',
+        pronunciations: [
+          ['OW1', 'M'],
+          ['AO1', 'M'],
+        ],
+        why: 'mantra; long O',
+      },
+    ],
+  ]);
+});
+
+it("replaces the listed words' pronunciations and adds no word", () => {
+  const variants = new Map([['cat', [['K', 'AE1', 'T']]]]);
+  expect(applyCorrections(variants, example)).toEqual(variants);
+  expect(applyCorrections(new Map([...variants, ['om', [['AA1', 'M']]]]), example)).toEqual(
+    new Map([
+      ...variants,
+      [
+        'om',
+        [
+          ['OW1', 'M'],
+          ['AO1', 'M'],
+        ],
+      ],
+    ])
+  );
+});
+
+describe('corrections.tsv', () => {
+  const symbols = new Set([
+    ...ARPABET_CONSONANTS,
+    ...[...ARPABET_VOWELS].flatMap((vowel) => ['0', '1', '2'].map((stress) => vowel + stress)),
+  ]);
+  let corrections: Corrections;
+
+  beforeAll(async () => {
+    corrections = await readCorrections();
+  });
+
+  it('corrects known mistakes', () => {
+    expect(corrections.get('thyme')?.pronunciations).toEqual([['T', 'AY1', 'M']]);
+    expect(corrections.get('gibberish')?.pronunciations[0]?.[0]).toBe('JH');
+  });
+
+  it('has legal pronunciations and a reason for every word', () => {
+    const bad = [...corrections].filter(
+      ([, { confirmedBy, foundBy, pronunciations, why }]) =>
+        pronunciations.some((p) => p.some((symbol) => !symbols.has(symbol))) ||
+        new Set(pronunciations.map((p) => p.join(' '))).size !== pronunciations.length ||
+        [confirmedBy, foundBy, why].includes('')
+    );
+    expect(bad).toEqual([]);
+  });
+});

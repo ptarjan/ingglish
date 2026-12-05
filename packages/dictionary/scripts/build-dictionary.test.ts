@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getWordScore, parseDictionary, stripStress } from './build-dictionary';
+import { parseCorrections } from './corrections';
 
 describe('parseDictionary', () => {
   it('parses simple entries', () => {
@@ -49,6 +50,15 @@ describe('parseDictionary', () => {
     const text = 'ten T EH1 N\n';
     const dict = parseDictionary(text);
     expect(dict['ten']).toEqual(['T', 'EH1', 'N']);
+  });
+
+  it('corrects words, then normalizes them', () => {
+    const corrections = parseCorrections(
+      'word\tpronunciations\tfound by\tconfirmed by\twhy\nthink\tTH IH1 N K\thand\thand\ttypo\n'
+    );
+    expect(parseDictionary('think T IH1 N K\n', corrections)).toEqual({
+      think: ['TH', 'IH1', 'NG', 'K'],
+    });
   });
 });
 

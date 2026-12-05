@@ -7,17 +7,17 @@
  * Downloads upstream, applies the corrections that hold for any user of the
  * dictionary, and writes every published file. Commit and push the result there.
  *
- * The corrections are the ones Ingglish uses (normalize-pronunciations.ts and
- * custom-words.ts). What only serves Ingglish's spelling is left out: word-initial
- * ER0 as schwa + R, un-/up- as STRUT, IY0 in re- as IH0, and {@link INGGLISH_ONLY}.
+ * The corrections are the ones Ingglish uses: the rules in normalize-pronunciations.ts
+ * and the words in corrections.tsv, whose pronunciations are final. What only serves
+ * Ingglish's spelling is left out: custom-words.ts, word-initial ER0 as schwa + R,
+ * un-/up- as STRUT, and IY0 in re- as IH0.
  */
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import wordFrequencies from 'subtlex-word-frequencies';
-import { getCustomPronunciation } from '../src/custom-words';
-import { HETERONYMS } from '../src/heteronyms';
+import { type Correction, type Corrections, readCorrections } from './corrections';
 import {
   normalizeEnding,
   normalizeInitialO,
@@ -31,30 +31,15 @@ const UPSTREAM = 'cmusphinx/cmudict';
 /** Upstream files published unchanged. */
 const COPIED_FILES = ['LICENSE', 'cmudict.phones', 'cmudict.symbols', 'cmudict.vp'];
 
-/** custom-words.ts entries that are Ingglish's choice, not a better pronunciation. */
-const INGGLISH_ONLY = new Set([
-  // Homographs: CMU lists both readings, and Ingglish has to pick one.
-  ...HETERONYMS.keys(),
-  ...['bass', 'buffet', 'celtic', 'conflicts', 'records', 'subject', 'tears'],
-  // One weak vowel for another, only to steady the spelling.
-  ...['dedicate', 'dedicated', 'dedication', 'rededicate', 'rededication'],
-  // Doubled consonants, a lost /t/ and stress marks that only matter in spelling.
-  ...['github', 'potshots', 'roommate', 'roommates', 'unknowns'],
-  // Readings of an abbreviation.
-  ...["this'", 'vs'],
-]);
-
 /** Words a rule would make worse, left as upstream has them. */
 const KEEP_UPSTREAM = new Set([
   // Their stems have LOT: "jog", "clog".
   ...['clogging', 'jogging'],
   // "o" and "aw" that are neither LOT nor THOUGHT.
-  ...['gawain', 'om', 'ot'],
+  ...['gawain', 'ot'],
   // /n/ before a velar, at a boundary the spelling hides.
   ...['avant-garde', 'grandkid', 'grandkids', 'kebab-n-kurry'],
   ...['nomenclature', 'vancouver', "vancouver's"],
-  // Only in "hors d'oeuvre", where it has no main stress.
-  'hors',
   // Unstressed "e" that is schwa in every dictionary.
   ...['hundred', 'renault', 'rene', 'renee'],
 ]);
@@ -68,23 +53,27 @@ interface Entry {
   comment: string;
 }
 
-/** What a correction is about; the names used in changes.tsv. */
-const REASONS = [
-  'weekday',
-  'n before k or g',
-  'weak ending',
-  'cot or caught',
-  're- prefix',
-  'single word',
-] as const;
-type Reason = (typeof REASONS)[number];
+/** The rules, by the name changes.tsv gives them, and what each one does. */
+const RULES = {
+  'cot or caught': 'the vowel of "cot" or of "caught", whichever fits the spelling',
+  'n before k or g': 'N before K or G inside a word is NG',
+  're- prefix': 're- has the vowel of "it"',
+  'weak ending': 'one vowel for each weak ending',
+  weekday: 'days of the week end in "day"',
+};
+type RuleName = keyof typeof RULES;
 
+/** One word whose pronunciations differ from upstream's: a row of changes.tsv. */
 interface Change {
-  head: string;
-  before: string;
-  after: string;
-  /** Every correction the word got, in order. */
-  reasons: readonly Reason[];
+  word: string;
+  /** Every pronunciation upstream lists, separated by " | ". */
+  upstream: string;
+  /** Every pronunciation published, likewise. */
+  corrected: string;
+  /** The rules that changed it, then how its entry in corrections.tsv was found. */
+  reasons: string[];
+  note: string;
+  confirmedBy: string;
 }
 
 export function parseEntries(text: string): Entry[] {
@@ -144,7 +133,7 @@ function asListed(phonemes: string[], variants: readonly string[][]): string[] {
   return exact ?? variants.find((p) => withoutStress(p) === withoutStress(phonemes)) ?? phonemes;
 }
 
-type Rule = [Reason, (phonemes: string[], index: number) => string[]];
+type Rule = [RuleName, (phonemes: string[], index: number) => string[]];
 
 /** The rules for one word, in order. Each sees what the one before it left. */
 function rulesFor(
@@ -194,34 +183,68 @@ function place(list: string[][], index: number, corrected: string[]): boolean {
   return true;
 }
 
-/** A word's pronunciations, corrected: as many as before, and what was corrected. */
-function correctWord(
+/** A word's pronunciations after the rules: as many as before, and the rules that changed one. */
+function applyRules(
   word: string,
   upstream: readonly string[][],
   vocabulary: ReadonlySet<string>
-): { list: string[][]; reasons: Reason[] } {
+): { list: string[][]; rules: RuleName[] } {
   const list = [...upstream];
-  const reasons = new Set<Reason>();
-  if (KEEP_UPSTREAM.has(word)) {
-    return { list, reasons: [] };
-  }
-  for (const [reason, rule] of rulesFor(word, list, vocabulary)) {
-    for (let i = 0; i < list.length; i++) {
-      if (place(list, i, rule(list[i]!, i))) {
-        reasons.add(reason);
+  const rules = new Set<RuleName>();
+  if (!KEEP_UPSTREAM.has(word)) {
+    for (const [name, rule] of rulesFor(word, list, vocabulary)) {
+      for (let i = 0; i < list.length; i++) {
+        if (place(list, i, rule(list[i]!, i))) {
+          rules.add(name);
+        }
       }
     }
   }
-  const custom = INGGLISH_ONLY.has(word) ? undefined : getCustomPronunciation(word);
-  if (custom !== undefined && place(list, 0, asListed(custom, list))) {
-    reasons.add('single word');
-  }
-  return { list, reasons: [...reasons] };
+  return { list, rules: [...rules] };
 }
 
+const show = (list: readonly string[][]): string => list.map((p) => p.join(' ')).join(' | ');
+
+/** Why a word changed: the rules whose work is still in it, then its correction. */
+function explain(
+  rules: readonly RuleName[],
+  correction: Correction | undefined
+): Pick<Change, 'confirmedBy' | 'note' | 'reasons'> {
+  const notes: string[] = rules.map((rule) => RULES[rule]);
+  const confirmedBy = rules.length > 0 ? ['rule'] : [];
+  const reasons: string[] = [...rules];
+  if (correction !== undefined) {
+    notes.push(correction.why);
+    confirmedBy.push(correction.confirmedBy);
+    reasons.push(...correction.foundBy.split(', '));
+  }
+  return { confirmedBy: confirmedBy.join('; '), note: notes.join('; '), reasons };
+}
+
+/**
+ * What each of a word's lines becomes when its pronunciations are `list`. Lines
+ * keep their place and comment; extra pronunciations follow the last line.
+ */
+function relist(group: readonly Entry[], list: readonly string[][]): [Entry, Entry[]][] {
+  return group.map((entry, i) => [
+    entry,
+    list.slice(i, i === group.length - 1 ? undefined : i + 1).map((phonemes, j) => ({
+      comment: j === 0 ? entry.comment : '',
+      head: i + j === 0 ? entry.word : `${entry.word}(${i + j + 1})`,
+      phonemes,
+      word: entry.word,
+    })),
+  ]);
+}
+
+/**
+ * Corrects upstream's text. A word in `corrections` gets exactly the
+ * pronunciations listed there, and the rules apply to the others.
+ */
 export function correctDictionary(
   text: string,
-  vocabulary: ReadonlySet<string>
+  vocabulary: ReadonlySet<string>,
+  corrections: Corrections
 ): { changes: Change[]; text: string } {
   const byWord = new Map<string, Entry[]>();
   const entries = parseEntries(text);
@@ -229,23 +252,44 @@ export function correctDictionary(
     byWord.set(entry.word, [...(byWord.get(entry.word) ?? []), entry]);
   }
   const changes: Change[] = [];
+  const changed = new Map<Entry, Entry[]>();
   for (const [word, group] of byWord) {
-    const { list, reasons } = correctWord(
-      word,
-      group.map((e) => e.phonemes),
-      vocabulary
-    );
-    for (const [i, entry] of group.entries()) {
-      const before = entry.phonemes.join(' ');
-      const after = list[i]!.join(' ');
-      if (before !== after) {
-        changes.push({ after, before, head: entry.head, reasons });
-        entry.phonemes = list[i]!;
-      }
+    const upstream = group.map((e) => e.phonemes);
+    const ruled = applyRules(word, upstream, vocabulary);
+    const correction = corrections.get(word);
+    const list = correction?.pronunciations ?? ruled.list;
+    if (show(list) === show(upstream)) {
+      continue;
     }
+    for (const [entry, lines] of relist(group, list)) {
+      changed.set(entry, lines);
+    }
+    const listed = (p: string[], where: readonly string[][]): boolean =>
+      where.some((q) => q.join(' ') === p.join(' '));
+    const ruleRemains =
+      correction === undefined || ruled.list.some((p) => listed(p, list) && !listed(p, upstream));
+    changes.push({
+      corrected: show(list),
+      upstream: show(upstream),
+      word,
+      ...explain(ruleRemains ? ruled.rules : [], correction),
+    });
   }
-  const lines = entries.map((e) => `${e.head} ${e.phonemes.join(' ')}${e.comment}\n`);
+  const lines = entries
+    .flatMap((e) => changed.get(e) ?? [e])
+    .map((e) => `${e.head} ${e.phonemes.join(' ')}${e.comment}\n`);
   return { changes, text: lines.join('') };
+}
+
+/** `template` with each {{name}} filled in. */
+export function fillTemplate(template: string, values: ReadonlyMap<string, string>): string {
+  return template.replaceAll(/\{\{(.+?)\}\}/g, (_, name: string) => {
+    const value = values.get(name);
+    if (value === undefined) {
+      throw new Error(`The README template has an unknown {{${name}}}`);
+    }
+    return value;
+  });
 }
 
 async function download(url: string, accept = '*/*'): Promise<string> {
@@ -268,37 +312,43 @@ async function main(outDir: string): Promise<void> {
 
   const vocabulary = new Set(wordFrequencies.map(({ word }) => word.toLowerCase()));
   const upstream = await fetchFile('cmudict.dict');
-  const { changes, text } = correctDictionary(upstream, vocabulary);
+  const { changes, text } = correctDictionary(upstream, vocabulary, await readCorrections());
   await write('cmudict.dict', text);
   await write(
     'changes.tsv',
-    ['entry\tupstream\tcorrected\treason']
-      .concat(changes.map((c) => [c.head, c.before, c.after, c.reasons.join(', ')].join('\t')))
-      .join('\n')
-      .concat('\n')
+    [
+      ['word', 'upstream', 'corrected', 'reason', 'note', 'confirmed by'],
+      ...changes.map((c) => [
+        c.word,
+        c.upstream,
+        c.corrected,
+        c.reasons.join(', '),
+        c.note,
+        c.confirmedBy,
+      ]),
+    ]
+      .map((row) => row.join('\t') + '\n')
+      .join('')
   );
   for (const name of COPIED_FILES) {
     await write(name, await fetchFile(name));
   }
 
   const count = (n: number): string => n.toLocaleString('en-US');
-  const reasonsByWord = new Map(
-    changes.map((c) => [c.head.replace(/\(\d+\)$/, ''), c.reasons] as const)
-  );
-  const template = new URL('export-cmudict-readme.md', import.meta.url);
-  let readme = (await fs.readFile(template, 'utf8'))
-    .replaceAll('{{commit}}', commit)
-    .replaceAll('{{entries}}', count(parseEntries(upstream).length))
-    .replaceAll('{{changedEntries}}', count(changes.length))
-    .replaceAll('{{changedWords}}', count(reasonsByWord.size));
-  for (const reason of REASONS) {
-    const words = [...reasonsByWord.values()].filter((r) => r.includes(reason)).length;
-    readme = readme.replaceAll(`{{${reason}}}`, count(words));
+  const upstreamEntries = parseEntries(upstream);
+  const values = new Map([
+    ['changedWords', count(changes.length)],
+    ['commit', commit],
+    ['entries', count(parseEntries(text).length)],
+    ['upstreamEntries', count(upstreamEntries.length)],
+    ['words', count(new Set(upstreamEntries.map((e) => e.word)).size)],
+  ]);
+  for (const reason of new Set(changes.flatMap((c) => c.reasons))) {
+    values.set(reason, count(changes.filter((c) => c.reasons.includes(reason)).length));
   }
-  await write('README.md', readme);
-  console.log(
-    `${changes.length} entries changed (${reasonsByWord.size} words), written to ${outDir}`
-  );
+  const template = await fs.readFile(new URL('export-cmudict-readme.md', import.meta.url), 'utf8');
+  await write('README.md', fillTemplate(template, values));
+  console.log(Object.fromEntries(values));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

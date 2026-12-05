@@ -4,7 +4,7 @@ A copy of the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict)
 
 CMUdict gives the pronunciation of about 126,000 English words. It was built up over many years, so the same sound is sometimes written differently from one word to the next: `sunday` ends in "day" but `monday` ends in "dee", and `mansion` has an "sh" where `mansions` has a "ch". This copy fixes cases like those and leaves everything else alone.
 
-It has the same {{entries}} entries as the original, in the same order and the same format. {{changedEntries}} of them differ, across {{changedWords}} words.
+It has the same {{words}} words as the original, in the same order and the same format. {{changedWords}} of them have different pronunciations.
 
 This is an independent project. It is not made, reviewed or endorsed by Carnegie Mellon University.
 
@@ -17,7 +17,9 @@ This is an independent project. It is not made, reviewed or endorsed by Carnegie
 | N before K or G inside a word is NG | {{n before k or g}} | `pancreas` | `P AE1 N K R IY0 AH0 S` | `P AE1 NG K R IY0 AH0 S` |
 | Words starting with re- that had the vowel of "about" | {{re- prefix}} | `recital` | `R AH0 S AY1 T AH0 L` | `R IH0 S AY1 T AH0 L` |
 | Days of the week end in "day" | {{weekday}} | `monday` | `M AH1 N D IY0` | `M AH1 N D EY2` |
-| Single words, corrected by hand | {{single word}} | `thyme` | `TH AY1 M` | `T AY1 M` |
+| Single words, found by AI models reading every word | {{read-through}} | `gibberish` | `G IH1 B ER0 IH0 SH` | `JH IH1 B ER0 IH0 SH` |
+| Single words, found in a second look at words other dictionaries disagree about | {{second look}} | | | |
+| Single words, corrected by hand | {{hand}} | `thyme` | `TH AY1 M` | `T AY1 M` |
 
 More single words:
 
@@ -28,15 +30,15 @@ More single words:
 | `touche` | `T UW1 SH` | `T UW0 SH EY1` |
 | `privatize` | `P R IH1 V AH0 T AY2 Z` | `P R AY1 V AH0 T AY2 Z` |
 
-[`changes.tsv`](changes.tsv) lists every entry that differs, with the original, the correction and the reason.
+[`changes.tsv`](changes.tsv) lists every word that differs, with the original pronunciations, the corrected ones and the reason.
 
 Some things to know:
 
 - Most of the changes are to weak endings. Both vowels are heard in American English, so the original was not wrong there, only inconsistent.
 - Many words have more than one pronunciation in CMUdict: `monday`, `monday(2)`. If the better one was already listed second, the two swap places and neither is lost.
 - The corrections follow General American, keeping "cot" and "caught" apart.
-- Names are mostly left as they were, because their spelling says little about how they are said.
-- No words were added or removed, and plenty of mistakes remain.
+- The rules mostly leave names as they were, because their spelling says little about how they are said. The single words include many names.
+- No words were added or removed, and mistakes remain.
 
 ## How to use it
 

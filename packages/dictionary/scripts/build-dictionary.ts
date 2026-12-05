@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url';
 import wordFrequencies from 'subtlex-word-frequencies';
 import { CUSTOM_PRONUNCIATIONS } from '../src/custom-words';
 import { scoreWordWithFrequency } from '../src/frequency';
+import { applyCorrections, type Corrections, readCorrections } from './corrections';
 import { normalizeDictionary, type PronunciationVariants } from './normalize-pronunciations';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -92,11 +93,11 @@ export function parseVariants(text: string): PronunciationVariants {
 
 /**
  * Parses CMU text into one pronunciation per word: the first variant, with
- * velar nasals and the normalisation passes applied at build time so the
- * runtime loader doesn't have to.
+ * `corrections`, velar nasals and the normalisation passes applied at build
+ * time so the runtime loader doesn't have to.
  */
-export function parseDictionary(text: string): CMUDictionary {
-  return normalizeDictionary(parseVariants(text));
+export function parseDictionary(text: string, corrections: Corrections = new Map()): CMUDictionary {
+  return normalizeDictionary(applyCorrections(parseVariants(text), corrections));
 }
 
 /**
@@ -146,7 +147,7 @@ async function main(): Promise<void> {
 
   let dict: CMUDictionary;
   const text = await downloadDictionary();
-  dict = parseDictionary(text);
+  dict = parseDictionary(text, await readCorrections());
 
   const wordCount = Object.keys(dict).length;
   console.log(`Total entries: ${wordCount}`);

@@ -31,7 +31,7 @@ describe('hasCustomPronunciation', () => {
   it.each([
     ['read', true],
     ['emoji', true],
-    ['thyme', true],
+    ['webpack', true],
     ['hello', false],
     ['xyzzy', false],
     ['constructor', false],
@@ -78,7 +78,7 @@ describe('CUSTOM_PRONUNCIATIONS data validation', () => {
       await loadDictionary();
     });
 
-    it('every custom entry either corrects CMU or differs from G2P', () => {
+    it('every custom entry differs from CMU or from G2P', () => {
       const dict = getDictionary();
       const redundant: string[] = [];
 
@@ -92,7 +92,7 @@ describe('CUSTOM_PRONUNCIATIONS data validation', () => {
         const cmuPhonemes = inCMU ? dict[word]! : null;
 
         // If the word is in CMU and CMU differs from custom, this entry is
-        // a CMU correction — keep it regardless of what G2P produces.
+        // Ingglish's choice — keep it regardless of what G2P produces.
         if (cmuPhonemes && cmuPhonemes.join(' ') !== customPhonemes.join(' ')) {
           continue;
         }

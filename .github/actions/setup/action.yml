@@ -51,7 +51,8 @@ runs:
           packages/dictionary/src/cmudict.js
           packages/dictionary/src/reverse-cmudict.js
           packages/dictionary/src/data/word-frequencies.js
-        key: dictionaries-v5-${{ hashFiles('packages/dictionary/scripts/*.ts', 'packages/dictionary/src/custom-words.ts', 'packages/dictionary/src/frequency.ts', '!packages/dictionary/scripts/*.test.ts') }}-${{ steps.upstream.outputs.cmudict }}
+          packages/website/public/ipa-dicts/en.json
+        key: dictionaries-v5-${{ hashFiles('packages/dictionary/scripts/*.ts', 'packages/dictionary/scripts/corrections.tsv', 'packages/dictionary/src/custom-words.ts', 'packages/dictionary/src/heteronyms.ts', 'packages/dictionary/src/frequency.ts', '!packages/dictionary/scripts/*.test.ts') }}-${{ steps.upstream.outputs.cmudict }}
 
     - name: Cache Turbo
       uses: actions/cache@v6
@@ -99,7 +100,10 @@ runs:
       uses: actions/cache@v6
       id: ipa-dict-cache
       with:
-        path: packages/website/public/ipa-dicts/
+        # en.json is built, and cached, with the CMU dictionary
+        path: |
+          packages/website/public/ipa-dicts/*
+          !packages/website/public/ipa-dicts/en.json
         key: ipa-dicts-v2-${{ hashFiles('packages/website/scripts/build-ipa-dicts.ts', 'packages/website/scripts/extract-kaikki-ipa.ts') }}-${{ steps.upstream.outputs.ipadict }}-${{ steps.upstream.outputs.kaikki }}
 
     - name: Generate IPA dictionaries (if not cached)
