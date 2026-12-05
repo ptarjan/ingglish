@@ -230,7 +230,7 @@ export const DOC_ENTRIES = [
     section: 'For developers',
     seoDescription:
       'How to translate English to phonetic spelling in JavaScript or TypeScript: install the ingglish npm package, translate text both ways, and translate a web page.',
-    seoTitle: 'Using the Ingglish Library: Translate Text and Web Pages in JavaScript',
+    seoTitle: 'Ingglish JavaScript Library: Translate Text and Web Pages',
     title: 'Using the Library',
   },
   {
