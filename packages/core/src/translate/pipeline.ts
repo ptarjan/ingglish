@@ -23,10 +23,10 @@ export interface TranslateResult {
 }
 
 /** Callback that returns just the translated string (used by renderText). */
-export type WordRenderer = (word: string) => string;
+export type WordRenderer = (word: string, index: number) => string;
 
-/** Callback signature for translating a single word token. */
-export type WordTranslator = (word: string) => TranslateResult;
+/** Callback signature for translating the word token at `index` in the raw tokens. */
+export type WordTranslator = (word: string, index: number) => TranslateResult;
 
 // Pre-compiled regex patterns
 /** Sentence-ending punctuation; a mark followed by a letter or digit ("3.14") ends nothing. */
@@ -100,7 +100,7 @@ export function mapTokens(
     }
 
     if (i % 2 === 1) {
-      const { matched, translated } = translateWord(token);
+      const { matched, translated } = translateWord(token, i);
       result.push({ isWord: true, matched, original: token, translated });
     } else {
       result.push({ isWord: false, matched: true, original: token, translated: token });
@@ -215,7 +215,7 @@ export function renderText(
     }
 
     if (i % 2 === 1) {
-      const translated = translateWord(token);
+      const translated = translateWord(token, i);
       wordCount++;
 
       if (preservesCase && sentenceStart && translated.length > 0) {

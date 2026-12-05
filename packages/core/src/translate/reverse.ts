@@ -11,10 +11,22 @@
  *   (uses pre-built reverse map from PhoneDict)
  */
 
-import { lookupPhonemeKey, sortByFrequency, getWordFrequency } from '@ingglish/dictionary';
-import { ipaToArpabetClean } from '@ingglish/ipa';
-import { applyCasePattern, detectCasePattern, tokenizeIPA } from '@ingglish/normalize';
 import {
+  getWordFrequency,
+  HETERONYMS,
+  isPastRead,
+  lookupPhonemeKey,
+  sortByFrequency,
+} from '@ingglish/dictionary';
+import { ipaToArpabetClean } from '@ingglish/ipa';
+import {
+  applyCasePattern,
+  detectCasePattern,
+  tokenizeIPA,
+  WORD_SPLIT_REGEX,
+} from '@ingglish/normalize';
+import {
+  arpabetToFormat,
   expandArpabetAlternatives,
   getFormatHandler,
   ingglishToArpabet,
@@ -94,6 +106,24 @@ export function reverseTranslateWord(ingglishWord: string): string[] {
   return ranked.map((word) => applyCasePattern(word, casePattern));
 }
 
+function hasReadingSpelled(word: string, spelling: string): boolean {
+  const heteronym = HETERONYMS.get(word);
+  return (
+    heteronym !== undefined &&
+    [heteronym.marked, heteronym.plain].some(
+      (phonemes) => arpabetToFormat(phonemes, 'ingglish') === spelling
+    )
+  );
+}
+
+function isFarMoreCommon(word: string, rival: string | undefined): boolean {
+  return (
+    rival === undefined ||
+    (sortByFrequency([rival, word])[0] === word &&
+      (getWordFrequency(word) ?? 0) > (getWordFrequency(rival) ?? 0) * ALT_FREQUENCY_THRESHOLD)
+  );
+}
+
 /**
  * Looks up English words matching an ARPAbet sequence.
  * Tries primary interpretation first. Only considers alternatives (e.g.,
@@ -164,21 +194,28 @@ function lookupByArpabet(variants: string[][]): string[] {
  * alone can't tell them apart: the reverse dictionary is stress-stripped and
  * holds every CMU variant, and the parse alternatives (AE→AH, ER→EH+R) cover
  * spellings the forward translator never writes for those phonemes.
+ *
+ * A heteronym's other reading counts too, if the word is far more common than
+ * the rest: "yoos" is "use" rather than "yous", but "led" isn't "lead".
  */
 function wordsSpelledAs(spelling: string, variants: string[][]): string[] {
   const seen = new Set<string>();
   const exact: string[] = [];
+  const otherReading: string[] = [];
   for (const variant of variants) {
     for (const word of lookupPhonemeKey(variant.join(' ')) ?? []) {
       if (!seen.has(word)) {
         seen.add(word);
         if (translateWord(word).toLowerCase() === spelling) {
           exact.push(word);
+        } else if (hasReadingSpelled(word, spelling)) {
+          otherReading.push(word);
         }
       }
     }
   }
-  return exact.length > 1 ? sortByFrequency(exact) : exact;
+  const ranked = exact.length > 1 ? sortByFrequency(exact) : exact;
+  return [...otherReading.filter((word) => isFarMoreCommon(word, ranked[0])), ...ranked];
 }
 
 // ============================================================================
@@ -218,11 +255,8 @@ export function reverseTranslateSync(text: string, options: TranslateOptions = {
       .join('');
   }
 
-  const handler = getFormatHandler(format);
-  if (handler?.reverseText) {
-    return handler.reverseText(text);
-  }
-  return reverseTranslateIngglishText(text);
+  const reverseText = getFormatHandler(format)?.reverseText ?? reverseTranslateIngglishText;
+  return restorePastRead(reverseText(text).split(WORD_SPLIT_REGEX)).join('');
 }
 
 /**
@@ -242,11 +276,11 @@ export function reverseTranslateSyncWithMapping(
     return mapTokens(rawTokens, preserved, (w) => reverseLangWordAsResult(w, reverseMap));
   }
 
-  const handler = getFormatHandler(format);
-  if (handler?.reverseTextWithMapping) {
-    return handler.reverseTextWithMapping(text);
-  }
-  return reverseTranslateIngglishTextWithMapping(text);
+  const reverseText =
+    getFormatHandler(format)?.reverseTextWithMapping ?? reverseTranslateIngglishTextWithMapping;
+  const tokens = reverseText(text);
+  const words = restorePastRead(tokens.map((token) => token.translated));
+  return tokens.map((token, i) => ({ ...token, translated: words[i]! }));
 }
 
 /**
@@ -269,6 +303,13 @@ function joinSeparatedWords(rawTokens: string[]): string[] {
     out.push(token);
   }
   return out;
+}
+
+/** Turns "red" back into "read" where its neighbours call for a verb ("I have red it"). */
+function restorePastRead(words: string[]): string[] {
+  return words.map((word, i) =>
+    /^[Rr]ed$/.test(word) && isPastRead(words, i) ? `${word.slice(0, 2)}ad` : word
+  );
 }
 
 // ============================================================================

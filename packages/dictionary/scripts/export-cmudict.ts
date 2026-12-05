@@ -17,6 +17,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import wordFrequencies from 'subtlex-word-frequencies';
 import { getCustomPronunciation } from '../src/custom-words';
+import { HETERONYMS } from '../src/heteronyms';
 import {
   normalizeEnding,
   normalizeInitialO,
@@ -33,7 +34,8 @@ const COPIED_FILES = ['LICENSE', 'cmudict.phones', 'cmudict.symbols', 'cmudict.v
 /** custom-words.ts entries that are Ingglish's choice, not a better pronunciation. */
 const INGGLISH_ONLY = new Set([
   // Homographs: CMU lists both readings, and Ingglish has to pick one.
-  ...['buffet', 'close', 'lead', 'live', 'read', 'record', 'use', 'wind'],
+  ...HETERONYMS.keys(),
+  ...['bass', 'buffet', 'celtic', 'conflicts', 'records', 'subject', 'tears'],
   // One weak vowel for another, only to steady the spelling.
   ...['dedicate', 'dedicated', 'dedication', 'rededicate', 'rededication'],
   // Doubled consonants, a lost /t/ and stress marks that only matter in spelling.

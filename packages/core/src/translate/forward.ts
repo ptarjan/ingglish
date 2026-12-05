@@ -13,6 +13,7 @@
  * the requested output format.
  */
 
+import { pronounceInContext } from '@ingglish/dictionary';
 import {
   translateUnknown,
   isInitialism,
@@ -66,6 +67,16 @@ const TRIPLE_CHAR = /(.)\1\1/;
 const HAS_VOWEL = /[aeiouy]/i;
 const TITLE_CASE = /^[A-Z][a-z]*$/;
 
+/** A word's place in the text, which picks the reading of words like "read". */
+interface WordContext {
+  index: number;
+  tokens: string[];
+}
+
+// ============================================================================
+// Public API
+// ============================================================================
+
 /**
  * Synchronous forward translation. Dictionary must already be loaded.
  *
@@ -83,12 +94,13 @@ export function translateSync(text: string, options: TranslateOptions = {}): str
   const { preserved, rawTokens } =
     dict.nonLatinScript === true ? extractTokensUnicode(processed) : extractTokens(processed);
 
-  return renderText(rawTokens, preserved, (w) => translateWordString(w, dict, format), format);
+  return renderText(
+    rawTokens,
+    preserved,
+    (word, index) => translateWordString(word, dict, format, { index, tokens: rawTokens }),
+    format
+  );
 }
-
-// ============================================================================
-// Public API
-// ============================================================================
 
 /**
  * Like {@link translate}, but returns token-by-token mappings instead of a string.
@@ -107,10 +119,16 @@ export function translateSyncWithMapping(
   const { preserved, rawTokens } =
     dict.nonLatinScript === true ? extractTokensUnicode(processed) : extractTokens(processed);
 
-  const tokens = mapTokens(rawTokens, preserved, (w) => translateWordInternal(w, dict, format));
+  const tokens = mapTokens(rawTokens, preserved, (word, index) =>
+    translateWordInternal(word, dict, format, { index, tokens: rawTokens })
+  );
   capitalizeSentenceStarts(tokens, format);
   return tokens;
 }
+
+// ============================================================================
+// Character classification helpers (used by fast paths)
+// ============================================================================
 
 /**
  * Translates a single word (or contraction) to the specified format.
@@ -124,10 +142,6 @@ export function translateWord(word: string, options: TranslateOptions = {}): str
   const dict = requireLangDict(resolveLang(lang));
   return translateWordInternal(word, dict, format).translated;
 }
-
-// ============================================================================
-// Character classification helpers (used by fast paths)
-// ============================================================================
 
 /** Returns true if every character is a-z (pure lowercase ASCII). */
 function isAllLowerAscii(word: string): boolean {
@@ -199,6 +213,19 @@ function keepsInitialismPassthrough(lower: string, dict: PhoneDict): boolean {
   // Letter names end voiced, so a plural 's' is pronounced Z ("IDs" → aideez)
   const spelled = base === lower ? letters : [...letters, 'Z'];
   return phonemesMatchIgnoringStress(entry, spelled);
+}
+
+/** Looks up a lowercase word, letting the words around it choose between two readings. */
+function lookupInContext(
+  lower: string,
+  dict: PhoneDict,
+  context: undefined | WordContext
+): string[] | undefined {
+  const reading =
+    context !== undefined && dict.lang === 'en'
+      ? pronounceInContext(lower, context.tokens, context.index)
+      : undefined;
+  return reading ?? dict.entries[lower];
 }
 
 /** Create a lookup function from PhoneDict entries (same pattern as WORD_RESOLVERS). */
@@ -297,7 +324,8 @@ function translateWithLowConfidenceG2P(
 function translateWordInternal(
   word: string,
   dict: PhoneDict,
-  format: OutputFormat
+  format: OutputFormat,
+  context?: WordContext
 ): TranslateResult {
   // 1. Empty / non-letter tokens
   // callers (translateWordString, mapTokens) pre-filter non-letter tokens
@@ -308,7 +336,8 @@ function translateWordInternal(
   /* v8 ignore stop */
 
   // 2–3. Fast paths for common dictionary words (pure lowercase or title-case)
-  const fast = tryFastPath(word, dict, format) ?? tryTitleCaseFastPath(word, dict, format);
+  const fast =
+    tryFastPath(word, dict, format, context) ?? tryTitleCaseFastPath(word, dict, format, context);
   if (fast !== null) {
     return { matched: true, translated: fast };
   }
@@ -376,18 +405,24 @@ function translateWordInternal(
  * allocation for the ~80% of words that are simple dictionary lookups).
  * Falls through to the full pipeline for everything else.
  */
-function translateWordString(word: string, dict: PhoneDict, format: OutputFormat): string {
+function translateWordString(
+  word: string,
+  dict: PhoneDict,
+  format: OutputFormat,
+  context: WordContext
+): string {
   // Word tokens from WORD_SPLIT_REGEX always contain a letter; defensive guard
   /* v8 ignore start */
   if (!word || !HAS_LETTER.test(word)) {
     return word;
   }
   /* v8 ignore stop */
-  const fast = tryFastPath(word, dict, format) ?? tryTitleCaseFastPath(word, dict, format);
+  const fast =
+    tryFastPath(word, dict, format, context) ?? tryTitleCaseFastPath(word, dict, format, context);
   if (fast !== null) {
     return fast;
   }
-  return translateWordInternal(word, dict, format).translated;
+  return translateWordInternal(word, dict, format, context).translated;
 }
 
 /**
@@ -435,14 +470,19 @@ function tryCamelCase(word: string, dict: PhoneDict, format: OutputFormat): null
  * pronoun, not "US"); see keepsInitialismPassthrough.
  * Returns the translated string, or null if the word doesn't qualify.
  */
-function tryFastPath(word: string, dict: PhoneDict, format: OutputFormat): null | string {
+function tryFastPath(
+  word: string,
+  dict: PhoneDict,
+  format: OutputFormat,
+  context?: WordContext
+): null | string {
   if (!isAllLowerAscii(word)) {
     return null;
   }
   if (isInitialismLower(word) && keepsInitialismPassthrough(word, dict)) {
     return null;
   }
-  const phonemes = dict.entries[word];
+  const phonemes = lookupInContext(word, dict, context);
   return phonemes ? toFormat(phonemes, format, dict) : null;
 }
 
@@ -495,7 +535,12 @@ function tryInitialismWithSuffix(
  * These are the first word of every sentence — very common in natural text.
  * Returns the translated string, or null if the word doesn't qualify.
  */
-function tryTitleCaseFastPath(word: string, dict: PhoneDict, format: OutputFormat): null | string {
+function tryTitleCaseFastPath(
+  word: string,
+  dict: PhoneDict,
+  format: OutputFormat,
+  context?: WordContext
+): null | string {
   if (!isTitleCaseAscii(word)) {
     return null;
   }
@@ -505,7 +550,7 @@ function tryTitleCaseFastPath(word: string, dict: PhoneDict, format: OutputForma
     return null;
   }
 
-  const phonemes = dict.entries[lower];
+  const phonemes = lookupInContext(lower, dict, context);
   if (!phonemes) {
     return null;
   }

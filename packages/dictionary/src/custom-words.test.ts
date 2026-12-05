@@ -6,6 +6,7 @@ import {
   getCustomPronunciation,
   getDictionary,
   hasCustomPronunciation,
+  HETERONYMS,
   loadDictionary,
 } from './index';
 
@@ -82,6 +83,11 @@ describe('CUSTOM_PRONUNCIATIONS data validation', () => {
       const redundant: string[] = [];
 
       for (const [word, customPhonemes] of Object.entries(CUSTOM_PRONUNCIATIONS)) {
+        // Heteronyms are all listed, whichever reading CMU prefers
+        if (HETERONYMS.has(word)) {
+          continue;
+        }
+
         const inCMU = word in dict;
         const cmuPhonemes = inCMU ? dict[word]! : null;
 

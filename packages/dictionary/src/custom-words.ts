@@ -1,3 +1,5 @@
+import { HETERONYMS } from './heteronyms';
+
 /**
  * Custom pronunciations that override CMU dictionary entries or add missing words.
  *
@@ -9,6 +11,9 @@
  * at build time in scripts/build-dictionary.ts and don't need entries here.
  */
 export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
+  // Heteronyms ("read", "close") on their own take their usual reading
+  ...Object.fromEntries([...HETERONYMS].map(([word, { usual }]) => [word, usual])),
+
   // ---------------------------------------------------------------------------
   // CMU corrections — wrong consonant
   // ---------------------------------------------------------------------------
@@ -21,7 +26,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   africa: ['AE1', 'F', 'R', 'IH0', 'K', 'AH0'], // /ˈæfrɪkə/ — CMU has /ə/ for /ɪ/ and /ɑ/ for /ə/
   alienate: ['EY1', 'L', 'IY0', 'AH0', 'N', 'EY2', 'T'], // /ˈeɪliəˌneɪt/ — CMU has /j/ for /i/
   // CMU has /s/ instead of /ʃ/ in -ciate/-ciation suffix
-  associate: ['AH0', 'S', 'OW1', 'SH', 'IY0', 'AH0', 'T'], // /əˈsoʊʃiˌət/ — CMU has /s/
   associated: ['AH0', 'S', 'OW1', 'SH', 'IY0', 'EY2', 'T', 'IH0', 'D'], // /əˈsoʊʃiˌeɪtɪd/ — CMU has /s/
   associates: ['AH0', 'S', 'OW1', 'SH', 'IY0', 'AH0', 'T', 'S'], // /əˈsoʊʃiˌəts/ — CMU has /s/
 
@@ -45,13 +49,14 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   camelcase: ['K', 'AE1', 'M', 'AH0', 'L', 'K', 'EY2', 'S'], // /ˈkæməlˌkeɪs/ — G2P gives /eɪ/ for first vowel
   ceaselessly: ['S', 'IY1', 'S', 'L', 'AH0', 'S', 'L', 'IY0'], // /ˈsisləsli/ — CMU has /z/
   // Irregular English words
+  celtic: ['K', 'EH1', 'L', 'T', 'IH0', 'K'], // /ˈkɛltɪk/ — CMU default is the sports team
   chamois: ['SH', 'AE1', 'M', 'IY0'], // /ˈʃæmi/
   chatgpt: ['CH', 'AE1', 'T', 'JH', 'IY1', 'P', 'IY1', 'T', 'IY1'], // /tʃæt dʒi pi ti/
   cholmondeley: ['CH', 'AH1', 'M', 'L', 'IY0'], // /ˈtʃʌmli/
   circumflex: ['S', 'ER1', 'K', 'AH0', 'M', 'F', 'L', 'EH2', 'K', 'S'], // /ˈsɜrkəmˌflɛks/ — G2P inserts vowel in fl cluster
 
   circumvention: ['S', 'ER2', 'K', 'AH0', 'M', 'V', 'EH1', 'N', 'SH', 'AH0', 'N'], // /ˌsɝkəmˈvɛnʃən/ — CMU has /tʃ/
-  close: ['K', 'L', 'OW1', 'Z'], // /kloʊz/ — CMU default is adjective /kloʊs/
+  conflicts: ['K', 'AA1', 'N', 'F', 'L', 'IH0', 'K', 'T', 'S'], // /ˈkɑnflɪkts/ — CMU default is the verb
   conscientiously: ['K', 'AA2', 'N', 'SH', 'IY0', 'EH1', 'N', 'SH', 'AH0', 'S', 'L', 'IY0'], // /ˌkɑnʃiˈɛnʃəsli/ — CMU has /tʃ/
   contravention: ['K', 'AA2', 'N', 'T', 'R', 'AH0', 'V', 'EH1', 'N', 'SH', 'AH0', 'N'], // /ˌkɑntrəˈvɛnʃən/ — CMU has /tʃ/
   convulsant: ['K', 'AH0', 'N', 'V', 'AH1', 'L', 'S', 'AH0', 'N', 'T'], // /kənˈvʌlsənt/ — CMU missing /n/
@@ -129,12 +134,10 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   intention: ['IH0', 'N', 'T', 'EH1', 'N', 'SH', 'AH0', 'N'], // /ɪnˈtɛnʃən/ — CMU has /tʃ/
   intentions: ['IH0', 'N', 'T', 'EH1', 'N', 'SH', 'AH0', 'N', 'Z'], // /ɪnˈtɛnʃənz/ — CMU has /tʃ/
   islington: ['IH1', 'Z', 'L', 'IH0', 'NG', 'T', 'AH0', 'N'], // /ˈɪzlɪŋtən/
-  lead: ['L', 'IY1', 'D'], // /liːd/ — CMU default is metal /lɛd/
   legalese: ['L', 'IY2', 'G', 'AH0', 'L', 'IY1', 'Z'], // /ˌliɡəˈliz/ — CMU has /ɛ/, /s/, wrong stress
   legit: ['L', 'AH0', 'JH', 'IH1', 'T'], // /ləˈdʒɪt/ — CMU has /ɛ/ and wrong stress
   leisure: ['L', 'IY1', 'ZH', 'ER0'], // /ˈliʒɝ/ — CMU has British /ɛ/, AmE is /i/
   leniently: ['L', 'IY1', 'N', 'IY0', 'AH0', 'N', 'T', 'L', 'IY0'], // /ˈliniəntli/ — CMU has /j/ for /i/
-  live: ['L', 'IH1', 'V'], // /lɪv/ — CMU default is adjective /laɪv/
   localhost: ['L', 'OW1', 'K', 'AH0', 'L', 'HH', 'OW2', 'S', 'T'], // /ˈloʊkəlˌhoʊst/
   manana: ['M', 'AE0', 'N', 'Y', 'AA1', 'N', 'AH0'], // /mænˈjɑnə/
   mansions: ['M', 'AE1', 'N', 'SH', 'AH0', 'N', 'Z'], // /ˈmænʃənz/ — CMU has /tʃ/ (singular is correct)
@@ -184,10 +187,7 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   psalm: ['S', 'AA1', 'M'], // /sɑm/ — CMU has /l/, but L is silent in psalm
   psalms: ['S', 'AA1', 'M', 'Z'], // /sɑmz/ — CMU has /l/, but L is silent in psalm
   puisne: ['P', 'Y', 'UW1', 'N', 'IY0'], // /ˈpjuni/
-  // Homographs: CMU default is the less common sense
-  read: ['R', 'IY1', 'D'], // /riːd/ — CMU default is past tense /rɛd/
-
-  record: ['R', 'EH1', 'K', 'ER0', 'D'], // /ˈrɛkɝd/ — CMU default is verb /rɪˈkɔrd/
+  records: ['R', 'EH1', 'K', 'ER0', 'D', 'Z'], // /ˈrɛkɝdz/ — CMU default is the verb
   rededicate: ['R', 'IY2', 'D', 'EH1', 'D', 'IH0', 'K', 'EY2', 'T'], // /ˌriˈdɛdɪˌkeɪt/ — CMU has /ə/ for /ɪ/
 
   rededication: ['R', 'IY0', 'D', 'EH2', 'D', 'IH0', 'K', 'EY1', 'SH', 'AH0', 'N'], // /riˌdɛdɪˈkeɪʃən/ — CMU has /ə/ for /ɪ/
@@ -203,7 +203,9 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   sometimes: ['S', 'AH1', 'M', 'T', 'AY2', 'M', 'Z'], // /ˈsʌmˌtaɪmz/ — CMU has /ə/ for /ʌ/
   soupcon: ['S', 'UW0', 'P', 'S', 'AA1', 'N'], // /supˈsɑn/
   streatham: ['S', 'T', 'R', 'EH1', 'T', 'AH0', 'M'], // /ˈstrɛtəm/
+  subject: ['S', 'AH1', 'B', 'JH', 'IH0', 'K', 'T'], // /ˈsʌbdʒɪkt/ — CMU default is the verb
   syllabification: ['S', 'IH0', 'L', 'AE1', 'B', 'IH0', 'F', 'IH0', 'K', 'EY2', 'SH', 'AH0', 'N'], // /sɪˌlæbɪfɪˈkeɪʃən/ — G2P drops /b/
+  tears: ['T', 'IH1', 'R', 'Z'], // /tɪɹz/ — CMU default is the verb
   temptation: ['T', 'EH0', 'M', 'P', 'T', 'EY1', 'SH', 'AH0', 'N'], // /tɛmpˈteɪʃən/ — CMU missing /p/
 
   temptations: ['T', 'EH0', 'M', 'P', 'T', 'EY1', 'SH', 'AH0', 'N', 'Z'], // /tɛmpˈteɪʃənz/ — CMU missing /p/
@@ -217,7 +219,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   tuition: ['T', 'UW0', 'IH1', 'SH', 'AH0', 'N'], // /tuˈɪʃən/ — CMU has /tju/
 
   unknowns: ['AH2', 'N', 'N', 'OW1', 'N', 'Z'], // /ˌʌnˈnoʊnz/ — CMU missing second /n/
-  use: ['Y', 'UW1', 'Z'], // /juːz/ — CMU default is noun /juːs/
   valium: ['V', 'AE1', 'L', 'IY0', 'AH0', 'M'], // /ˈvæliəm/ — CMU has /eɪ/ for /æ/
   velar: ['V', 'IY1', 'L', 'ER0'], // /ˈviːlɚ/ — G2P gives short /ɛ/ for first vowel
   victual: ['V', 'IH1', 'T', 'AH0', 'L'], // /ˈvɪtəl/ — silent c
@@ -228,7 +229,6 @@ export const CUSTOM_PRONUNCIATIONS: Record<string, string[]> = {
   wanted: ['W', 'AA1', 'N', 'T', 'IH0', 'D'], // /ˈwɑntɪd/ — CMU has /ɔ/, should match want's /ɑ/
   webpack: ['W', 'EH1', 'B', 'P', 'AE1', 'K'], // /ˈwɛbˌpæk/
   'well-doer': ['W', 'EH1', 'L', 'D', 'UW1', 'ER0'], // /ˈwɛlˌduɝ/ — CMU has 1-syllable doer
-  wind: ['W', 'IH1', 'N', 'D'], // /wɪnd/ — CMU default is verb /waɪnd/
   withdrawals: ['W', 'IH0', 'DH', 'D', 'R', 'AO1', 'AH0', 'L', 'Z'], // /wɪðˈdrɔəlz/ — CMU has /θ/
   withdrawing: ['W', 'IH0', 'DH', 'D', 'R', 'AO1', 'IH0', 'NG'], // /wɪðˈdrɔɪŋ/ — CMU has /θ/
   withdrawn: ['W', 'IH0', 'DH', 'D', 'R', 'AO1', 'N'], // /wɪðˈdrɔn/ — CMU has /θ/

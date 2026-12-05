@@ -8,6 +8,7 @@
 import { stripStress } from '@ingglish/phonemes';
 import { CUSTOM_PRONUNCIATIONS } from './custom-words';
 import { loadFrequencies, sortByFrequency } from './frequency';
+import { HETERONYMS } from './heteronyms';
 import { createLazyLoader } from './lazy-loader';
 import { loadJson } from './load-json';
 import type { ReverseDictionary } from './types';
@@ -32,7 +33,15 @@ const loader = createLazyLoader<ReverseDictionary>(async () => {
   // Merge custom pronunciations into the dictionary once at load time.
   // Custom words correct CMU pronunciations but shouldn't override
   // frequency ranking (e.g., "hors" shouldn't beat "or" for AO+R).
-  for (const [word, phonemes] of Object.entries(CUSTOM_PRONUNCIATIONS)) {
+  // Heteronyms are listed under both of their readings.
+  const readings: [string, string[]][] = [
+    ...Object.entries(CUSTOM_PRONUNCIATIONS),
+    ...[...HETERONYMS].flatMap(([word, { marked, plain }]): [string, string[]][] => [
+      [word, marked],
+      [word, plain],
+    ]),
+  ];
+  for (const [word, phonemes] of readings) {
     const key = phonemes.map((p) => stripStress(p)).join(' ');
     const existing = dict[key];
     if (existing === undefined) {
