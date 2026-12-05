@@ -86,7 +86,7 @@ Three choices are unusual or unique:
 
 **[Schwa spelled "a"](vowel-spellings.md#schwa-and-strut).** Most systems either skip the schwa question or spell it according to each word's history. Ingglish spells it "a" in most words, which keeps many familiar spellings unchanged ("about", "banana"). Words where English spells schwa with another letter do change: "problem" becomes "problam" and "computer" becomes "kampyooter". Giving schwa one fixed spelling at all is unusual, whatever the letter.
 
-**["u" for FOOT](vowel-spellings.md#foot-book-put-u).** Ingglish uses 'u' for the vowel of "book" and 'oo' for the vowel of "too". Plain 'u' is one of the two most common choices in the survey (it ties with 'oo'), and several systems independently arrived at plain `u` for FOOT with a letter pair for GOOSE. The trade-off: "book", "good" and "look" change (to "buk", "gud" and "luk"), while "too", "food" and "moon" stay as they are.
+**["uh" for STRUT](vowel-spellings.md#strut-but-cup-uh).** Most systems keep English's plain u for the vowel of "but". Ingglish writes "uh" and gives plain u to [the vowel of "book"](vowel-spellings.md#foot-book-put-u), where it ties with 'oo' as the most common choice in the survey; several systems independently arrived at plain `u` for FOOT with a letter pair for GOOSE. The trade-off: "but" and "cup" change (to "buht" and "kuhp"), and so do "book", "good" and "look" (to "buk", "gud" and "luk"), while "too", "food" and "moon" stay as they are.
 
 ## Criticism Patterns
 
@@ -98,7 +98,7 @@ By far the most common objection:
 
 > "Accent/dialect-specific spelling reforms eradicate the strongest selling point of English: Americans, Britons, Australians, Irish, New Zealanders, Hong Kongers can easily understand each others' writing." (u/Delusionn)
 
-Every system that spells by sound faces this, and Ingglish has no answer that makes it go away. It spells General American and accepts that other speakers will find mismatches; [Which Accent Ingglish Spells](dialect-assumptions.md) lists them.
+Every system that spells by sound faces this, and Ingglish has no answer that makes it go away. It spells General American and accepts that other speakers will find mismatches; [Which Accent](dialect-assumptions.md) lists them.
 
 ### 2. Keyboard and typing concerns
 
@@ -174,7 +174,7 @@ Other systems the survey drew on: Plupsnup's Australian reforms, which let each 
 
 Ingglish is meant to replace English spelling in the long run, not to stay a proposal. The survey is some evidence about its spellings and none about that goal.
 
-On the spellings: in the tables above, Ingglish uses the most common spelling, or one of two tied for it, for all six consonants and for nine of the twelve vowels. Two of the other three (GOAT and schwa) have no consensus to follow. The third is [STRUT](vowel-spellings.md#schwa-and-strut), where Ingglish writes "uh" against a strong preference for plain u. Plain letters draw the fewest complaints. None of that shows Ingglish's choices are right, only that most of them are not eccentric.
+On the spellings: in the tables above, Ingglish uses the most common spelling, or one of two tied for it, for all six consonants and for nine of the twelve vowels. Two of the other three (GOAT and schwa) have no consensus to follow. The third is [STRUT](vowel-spellings.md#strut-but-cup-uh), where Ingglish writes "uh" against a strong preference for plain u. Plain letters draw the fewest complaints. None of that shows Ingglish's choices are right, only that most of them are not eccentric.
 
 On the goal: the survey is of designers reading each other's work. It says nothing about whether people with no interest in spelling reform would read or write any of these systems, Ingglish included. The two objections that no design choice removes, "whose English?" and "it looks weird", are the ones a wider public would raise first. [Spelling Reform History](spelling-reform-comparison.md#could-ingglish-succeed) covers what past reforms suggest about the odds.
 

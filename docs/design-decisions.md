@@ -1,6 +1,6 @@
 # How Ingglish Was Designed
 
-What was Ingglish trying to achieve, what limits did it work within, and what spelling came out? This page answers in that order. Ingglish is a spelling of English in which each spelling always stands for the same sound; [Ingglish in Five Minutes](README.md) shows what it looks like. The pages linked from here make the full argument for each choice.
+What was Ingglish trying to achieve, what limits did it work within, and what spelling came out? This page answers in that order. Ingglish is a spelling of English in which each sound is always written the same way; [Ingglish in Five Minutes](README.md) shows what it looks like. The pages linked from here make the full argument for each choice.
 
 ## The Goals
 
@@ -28,7 +28,7 @@ Four limits shaped every choice:
 Every candidate spelling for a sound was put through five tests. [How Spellings Were Scored and Tested](metrics.md) defines each measure and gives the full results.
 
 1. **Text kept as it is.** How much everyday text would be spelled exactly as English spells it, counting each word by how often it is used. Gaining "my" counts for far more than gaining a rare surname. See [Text Preserved](metrics.md#text-preserved).
-2. **No new collisions.** A collision is two words that sound different ending up with the same spelling. A candidate that adds collisions is rejected, however much text it keeps. See [Unambiguous Text](metrics.md#unambiguous-text).
+2. **No new collisions.** A collision is two words sharing one spelling. Words that sound the same always will; a candidate that makes words that sound different collide is rejected, however much text it keeps. See [Unambiguous Text](metrics.md#unambiguous-text).
 3. **Pronounceability.** A program that sounds out spellings by the rules of English reading guesses how each Ingglish word would be said, and the guess is compared with the real pronunciation. The score is a warning about spellings English readers will get wrong, not a ranking to follow blindly. See [Pronounceability](metrics.md#pronounceability).
 4. **The mispronunciation check.** Some failures are clearer by reading than by scoring. "ow" for the vowel of "go" would keep "snow" and "show" unchanged, but an English reader would say "howm" (home) to rhyme with "cow". Other candidates fail because the letter already has a job: "y" for the vowel in "my" is rejected because "y" already spells the first sound of "yes".
 5. **Precedent.** Whether other languages already use the spelling for that sound. Each spelling is rated by how many of 37 compared languages use it; see the [commonality ratings](orthography-comparison.md#commonality-ratings-summary).

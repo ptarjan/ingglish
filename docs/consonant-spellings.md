@@ -4,7 +4,7 @@ How does Ingglish spell each consonant sound, and why that letter? For each of E
 
 Consonants needed far fewer decisions than vowels, because for most of them one letter already does the job: "b" is /b/ in almost every English word. So most of this page explains why a letter stays as it is. The real choices are few: dropping the letters that spell two sounds (c, q, x, and "s" when it sounds like "z"), and giving new spellings, dh and zh, to the two sounds English has no letters for: the "th" of "this" and the middle sound of "measure".
 
-Sounds are written between slashes in IPA, the International Phonetic Alphabet: /ʃ/ is the "sh" in "she". The measuring terms (identical word, /M, collision, familiarity) are defined on [How a Spelling Is Scored](metrics.md); in short, a change worth +5.7K /M makes 5,700 more words in every million words of ordinary text come out spelled the same as English. The /M figures come from `analyze-identical-words.ts` and `collision-deltas.ts`, and the familiarity scores from `familiarity-search.ts`, all in `packages/core/scripts/analysis/`; run one with `npx vite-node --script scripts/analysis/<name>` from `packages/core`.
+Sounds are written between slashes in IPA, the International Phonetic Alphabet: /ʃ/ is the "sh" in "she". The measuring terms (identical word, /M, collision, familiarity) are defined on [How Spellings Were Scored and Tested](metrics.md); in short, a change worth +5.7K /M makes 5,700 more words in every million words of ordinary text come out spelled the same as English. The /M figures come from `analyze-identical-words.ts` and `collision-deltas.ts`, and the familiarity scores from `familiarity-search.ts`, all in `packages/core/scripts/analysis/`; run one with `npx vite-node --script scripts/analysis/<name>` from `packages/core`.
 
 ## Letters Kept As They Are
 
@@ -155,7 +155,7 @@ The dictionary never has an /n/ followed directly by /g/. Words such as "engage"
 
 **History:** unchanged since the first version.
 
-**Precedent:** ng is rated Universal: at least 15 of the compared languages write /ŋ/ this way.
+**Precedent:** ng is rated Universal: 15 of the compared languages write /ŋ/ this way, and the rest have the sound only before k and g.
 
 ## Y and W
 

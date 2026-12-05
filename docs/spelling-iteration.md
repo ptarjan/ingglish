@@ -143,9 +143,9 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 ## What the History Shows
 
-The principles each spelling is judged by are on [How It Was Designed](design-decisions.md) and [How a Spelling Is Scored](metrics.md). Four things came out of the changes themselves:
+The principles each spelling is judged by are on [How It Was Designed](design-decisions.md) and [How Spellings Were Scored and Tested](metrics.md). Four things came out of the changes themselves:
 
-1. **Collisions get fixed, even at the cost of simple rules.** A collision is two words that sound different but share a spelling. Without the R rules, "air" and "her" would share one, so each vowel before R got a spelling of its own.
+1. **Collisions get fixed, even at the cost of simple rules.** Without the R rules, "air" and "her", which sound different, would share a spelling, so each vowel before R got a spelling of its own.
 2. **A total can hide a collision.** A candidate spelling passes the collision test if the total count of collisions doesn't rise. Spelling /aɪ/ as y passes, because it removes more collisions than it adds. But it still spells "iron" and "yearn" the same (yern), since y also spells the consonant at the start of "yearn".
 3. **Reverting is fine.** THOUGHT went aw → o → aw, and GOAT oh → o → oh. The goal is the best final system, not loyalty to earlier decisions.
 4. **Splitting a sound by stress can pay off.** The schwa split needed a rule in the translator (the software that converts English to Ingglish), not just a new row in the table of spellings, and it was the biggest single gain. Other vowels may benefit too; see [Still Open: Unstressed Vowels](vowel-spellings.md#still-open-unstressed-vowels).

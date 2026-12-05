@@ -527,4 +527,4 @@ Most languages have five to seven distinct vowel sounds. English has 14 or 15, d
 
 English spelling is hard largely because it has about 15 vowel sounds and five vowel letters to write them with. [Vowels, Sound by Sound](vowel-spellings.md) shows how Ingglish spells each one.
 
-For languages whose whole spelling system is regular, and how English and Ingglish measure against them, see [How Transparent Is Ingglish?](orthographic-transparency.md#four-spelling-systems-that-work).
+For languages whose whole spelling system is regular, and how English and Ingglish measure against them, see [How Transparent Is It?](orthographic-transparency.md#four-spelling-systems-that-work).

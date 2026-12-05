@@ -2,9 +2,9 @@
 
 You see a word on the page. How do you know what it sounds like? This guide goes from letters to sounds: it covers every major letter pattern in English, what sound each one makes, and how many words contain it.
 
-For the other direction (you know the word and want to spell it), see [How to Spell English Sounds](english-spelling-choices.md).
+For the other direction (you know the word and want to spell it), see [Writing: Sounds to Letters](english-spelling-choices.md).
 
-The rules here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
+The rules here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses about 970 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
 
 Sounds are written between slashes in the International Phonetic Alphabet, so /ʃ/ is the "sh" sound. Each section gives example words, so you can hear the sound without knowing the symbol.
 
@@ -566,4 +566,4 @@ English spelling's reputation for chaos has four main causes:
 
 Measurement tells a different story from the folklore. A 1966 study by Hanna and colleagues, as summarized by [Louisa Moats](https://www.readingrockets.org/topics/early-literacy-development/articles/how-spelling-supports-reading), found that half of English words can be spelled correctly from sound-to-letter rules alone and another 34% with a single error, so 84% are mostly predictable. Only 4% were truly irregular. Much of the rest can be predicted from a word's origin. A French word with **ch** almost always says /ʃ/; a Greek word with **ch** almost always says /k/.
 
-For a system with none of these complications, see [Ingglish](/), a respelling of English where every letter always makes the same sound.
+For a system with none of these complications, see [Ingglish in Five Minutes](README.md): a respelling of English in which each sound is always written the same way.

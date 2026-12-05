@@ -1,6 +1,6 @@
 # Ingglish in Five Minutes
 
-Ingglish is a way of spelling English in which each spelling always stands for the same sound. It uses the ordinary alphabet, so you can say a word from how it is written and write it from how it is said. The long-term goal is for it to replace today's English spelling, for people who already read and for children who have yet to learn. This page shows what it looks like and where to go next.
+Ingglish is a way of spelling English in which each sound is always written the same way. It uses the ordinary alphabet, so you can write a word from how it is said and, with few exceptions, say it from how it is written. The long-term goal is for it to replace today's English spelling, for people who already read and for children who have yet to learn. This page shows what it looks like and where to go next.
 
 > **About the name:** "Ingglish" is how "English" is spelled in Ingglish. To tell the two apart out loud, stress the first syllable and pause briefly between the two g's: **ING·glish**.
 
@@ -8,18 +8,18 @@ Ingglish is a way of spelling English in which each spelling always stands for t
 
 My five-year-old is learning to read, and I keep saying "sorry, that letter is silent" and "no, those letters make a different sound in this word". The letters "ough" alone have at least six pronunciations: though, through, rough, cough, thought, bough. Every learner of English, child or adult, has to memorize words like these one at a time.
 
-In Ingglish those six words are dhoh, throo, ruhf, kawf, thawt and bou. Each spelling stands for one sound wherever it appears: "oh" is always the vowel of "go", and "aw" is always the vowel of "law".
+In Ingglish those six words are dhoh, throo, ruhf, kawf, thawt and bou. Each sound keeps one spelling wherever it occurs: the vowel of "go" is always "oh", and the vowel of "law" is always "aw".
 
 ## Eight Words
 
 | English | Ingglish | IPA |
 |---------|----------|-----|
 | hello | haloh | /həˈloʊ/ |
-| world | werld | /wɝld/ |
+| world | werld | /ˈwɝld/ |
 | beautiful | byootafal | /ˈbjutəfəl/ |
-| through | throo | /θɹu/ |
-| though | dhoh | /ðoʊ/ |
-| thought | thawt | /θɔt/ |
+| through | throo | /ˈθɹu/ |
+| though | dhoh | /ˈðoʊ/ |
+| thought | thawt | /ˈθɔt/ |
 | the | dha | /ðə/ |
 | English | Ingglish | /ˈɪŋɡlɪʃ/ |
 

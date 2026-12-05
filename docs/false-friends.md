@@ -5,7 +5,7 @@ If words are spelled by how they sound, won't different words start to look the 
 ## Three Different Things
 
 - **Homophones** are words that already sound the same in English, such as "there" and "their". Ingglish spells them the same (dhair), because it spells sounds. No system that spells by sound can avoid this.
-- **Collisions** are words that sound *different* but would end up with the same spelling. Ingglish does not allow them: a spelling that creates one is rejected, however many words it would leave looking as they do in English.
+- **Collisions** are any two words that share a spelling. Homophones collide by definition. The collisions that matter are between words that sound *different*, and a candidate spelling that adds those is rejected, however many words it would leave looking as they do in English.
 - **False friends** are Ingglish spellings that happen to be a *different* English word: "white" is spelled wait. Inside Ingglish nothing is ambiguous, because wait is always read as the sound of "white". The risk is only that a reader used to English sees the English word "wait".
 
 ## Homophones: The Cost of Spelling by Sound
@@ -35,7 +35,7 @@ Readers already handle these words in speech, where they sound identical and con
 
 ## Collisions the Design Refused
 
-Every candidate spelling was tested against the whole dictionary before it was adopted; [How a Spelling Is Scored](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 18,965 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 15 of the 2,693 spelling changes tested, and 2 of the 1,036 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 21.0K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.2K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
+Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 18,965 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 15 of the 2,693 spelling changes tested, and 2 of the 1,036 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 21.0K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.2K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
 
 ## False Friends
 

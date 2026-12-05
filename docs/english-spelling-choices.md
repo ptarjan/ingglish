@@ -4,9 +4,9 @@ You know how to say the word. Now how do you write it? This guide is organized b
 
 English often has several ways to spell the same sound. The choice isn't random. It follows patterns based on where the sound falls in the word and which letters surround it, and this guide covers those patterns.
 
-For the other direction (you see a word and want to pronounce it), see [How to Read English](english-spelling-rules.md).
+For the other direction (you see a word and want to pronounce it), see [Reading: Letters to Sounds](english-spelling-rules.md).
 
-The patterns here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses ~960 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
+The patterns here draw on [Ingglish's grapheme-to-phoneme (G2P) engine](architecture.md), the part of Ingglish that turns spellings into sounds. It uses about 970 letter-to-sound rules that each depend on the surrounding letters, based on the [NRL/Elovitz system](https://apps.dtic.mil/sti/citations/ADA021929) (1976). Word counts are the number of entries, out of 126,000 in the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), whose spelling contains the letters, whatever sound they make there. `packages/core/scripts/spelling-pattern-counts.ts` prints them.
 
 Sounds are written between slashes in the International Phonetic Alphabet, so /ʃ/ is the "sh" sound. Every sound comes with example words, so you don't need to know the symbols.
 
@@ -470,4 +470,4 @@ In several letter combinations, one letter is silent. These follow patterns too:
 | [Single vs double consonant](#when-to-double-a-consonant) | *hopping* vs *hoping* | Double after short vowels when adding suffixes |
 | [**ie** vs **ei**](#ie-vs-ei) | Which order? | I before E except after C (with exceptions) |
 
-For a writing system with none of these ambiguities, where every sound has exactly one spelling, see [Ingglish](/).
+For a writing system with none of these ambiguities, where every sound has exactly one spelling, see [Ingglish in Five Minutes](README.md).
