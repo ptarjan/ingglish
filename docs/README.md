@@ -144,9 +144,7 @@ Many words do not change at all: North, Wind, and, in, a, agreed, hard, him, at,
 
 ### For developers
 
-- [API Reference](generated/README.md) - Generated from the TypeScript source
-- [Architecture](architecture.md) - How the system is built: packages, modules and data flow
-- [Contributing](contributing.md) - Local setup, commands and pull requests
-- [Performance](performance.md) - Profiling, benchmarks and optimization
-- [Deployment](deployment.md) - Deploying the website, Chrome extension and CORS proxy
-- [Troubleshooting](troubleshooting.md) - Common problems and how to fix them
+- [Using the Library](using-the-library.md) - Install it, translate text and web pages from your own code
+- [API Reference](generated/README.md) - Every function, option and type, generated from the TypeScript source
+- [Architecture](architecture.md) - How the system is built: packages and data flow
+- [Working on Ingglish](contributing.md) - Setup, tests, profiling, deploying and common problems

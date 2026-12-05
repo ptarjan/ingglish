@@ -1,252 +1,140 @@
 # Architecture Overview
 
-How the Ingglish project is organized: its packages, how they depend on each other, and how text flows through them.
+How the Ingglish code is organized: the packages, how they depend on each other, and how a word travels through them. To call the translator from your own code, see [Using the Library](using-the-library.md); to change it, see [Working on Ingglish](contributing.md).
 
 Two terms come up throughout. Pronunciations come from the CMU Pronouncing Dictionary (Carnegie Mellon University's pronunciation list), which writes sounds in **ARPAbet**, a plain-ASCII phoneme notation. **G2P** (grapheme-to-phoneme) means guessing a word's pronunciation from its spelling.
 
-## Project Structure
+## Packages
+
+Everything lives in one repository, under `packages/`. Ten packages are libraries published to npm; three are applications.
 
 ```
-ingglish/
-├── packages/
-│   ├── normalize/      # Text cleanup, case handling, tokenization, word patterns
-│   ├── phonemes/       # Phoneme data + conversion
-│   ├── dictionary/     # CMU dict, lookup, frequency
-│   ├── g2p/            # Rule-based grapheme-to-phoneme
-│   ├── ipa/            # IPA ↔ ARPAbet conversion
-│   ├── shavian/        # Shavian alphabet conversion
-│   ├── deseret/        # Deseret alphabet conversion
-│   ├── fallback/       # Unknown word strategies
-│   ├── core/           # Translation API (translate + reverse)
-│   ├── dom/            # DOM translation utilities
-│   ├── website/        # React web application
-│   ├── extension/      # Chrome extension
-│   └── cors-proxy/     # Cloudflare Worker proxy
-├── docs/               # Documentation
-└── .github/            # CI/CD workflows
+packages/
+├── normalize/      # Text cleanup, case handling, splitting text into words
+├── phonemes/       # The sounds, their Ingglish spellings, the registry of output formats
+├── dictionary/     # CMU dictionary, lookup in both directions, word frequency
+├── g2p/            # Rules that guess a pronunciation from a spelling
+├── ipa/            # IPA ↔ ARPAbet, dictionaries for other languages
+├── shavian/        # Shavian alphabet as an output format
+├── deseret/        # Deseret alphabet as an output format
+├── fallback/       # What to do with a word the dictionary lacks
+├── core/           # The `ingglish` package: translate and reverseTranslate
+├── dom/            # Translates a web page in place
+├── website/        # React site (ingglish.com)
+├── extension/      # Chrome extension
+└── cors-proxy/     # Cloudflare Worker that fetches pages for the site
 ```
 
 ## Package Dependencies
 
-```
-@ingglish/normalize (0 deps)
-@ingglish/phonemes  (0 deps) ◄┐
-@ingglish/dictionary (0 deps) ◄┤
-@ingglish/g2p ──► phonemes    ◄┼── @ingglish/fallback
-                               │
-@ingglish/ipa ──► phonemes     │
-@ingglish/shavian ──► phonemes + dictionary
-@ingglish/deseret ──► phonemes + dictionary
-                               │
-ingglish ◄── all above packages
-       ▲
-@ingglish/dom ──► @ingglish/normalize (peer: core)
-       ▲
-@ingglish/website ──► @ingglish/dom + ingglish
-@ingglish/extension ──► ingglish
-```
-
-## Library Packages
-
-### `@ingglish/normalize` - Text cleanup, case handling, tokenization
+An arrow points from a package to the packages it imports.
 
 ```
-src/
-├── index.ts            # Barrel exports
-├── case.ts             # Case pattern detection/application, splitCamelCase
-├── text.ts             # normalizeApostrophes, stripDiacritics, URL/email preservation
-└── tokenize.ts         # WORD_SPLIT_REGEX, WORD_TEST_REGEX, tokenizeText, tokenizeIPA, etc.
+@ingglish/normalize   (none)
+@ingglish/phonemes    (none)
+@ingglish/dictionary ──► phonemes
+@ingglish/g2p        ──► phonemes
+@ingglish/ipa        ──► normalize, phonemes
+@ingglish/fallback   ──► phonemes, ipa, dictionary, g2p
+@ingglish/shavian    ──► normalize, phonemes, dictionary
+@ingglish/deseret    ──► normalize, phonemes, dictionary
+
+ingglish             ──► normalize, phonemes, ipa, dictionary, fallback, g2p
+
+@ingglish/dom        ──► normalize, phonemes, ipa   (peer: ingglish)
+
+@ingglish/website    ──► ingglish, dom, and the libraries above
+@ingglish/extension  ──► ingglish, dom, normalize, phonemes, ipa, shavian, deseret
+@ingglish/cors-proxy  (none)
 ```
 
-### `@ingglish/phonemes` - Phoneme data + conversion
+`ingglish` is a thin layer: it ties the libraries together and exports the public API. Shavian and Deseret are not among its dependencies. Each registers itself as an output format when imported, so only the applications that offer those alphabets pay for them.
+
+## Translation Flow
+
+English to Ingglish, or to any other output format:
 
 ```
-src/
-├── index.ts            # Barrel exports
-├── arpabet.ts          # ARPAbet phoneme definitions
-├── phonotactics.ts     # English sound rules for stress
-├── types.ts            # OutputFormat type
-├── to-ingglish.ts      # ARPAbet → Ingglish
-├── from-ingglish.ts    # Ingglish → ARPAbet
-├── ingglish-maps.ts    # Phoneme mapping tables
-├── custom-format.ts    # Custom format registration
-└── format-registry.ts  # Format registry for extensible output
-```
-
-### `@ingglish/dictionary` - CMU dict, lookup, frequency
-
-```
-src/
-├── index.ts            # Barrel exports
-├── loader.ts           # Load and cache CMU dictionary
-├── lookup.ts           # Word pronunciation lookup
-├── reverse.ts          # Build reverse index (phoneme → words)
-├── frequency.ts        # Word frequency ranking
-├── custom-words.ts     # Custom pronunciations (tech terms)
-└── data/               # Generated dictionary and frequency data
-```
-
-### `@ingglish/g2p` - Rule-based grapheme-to-phoneme
-
-```
-src/
-├── index.ts            # Public API
-├── g2p-rules.ts        # Core G2P conversion rules
-├── stress.ts           # Stress assignment
-└── stress.test.ts      # Stress prediction tests
-```
-
-### `@ingglish/ipa` - IPA ↔ ARPAbet conversion
-
-```
-src/
-├── index.ts            # Barrel exports
-├── to-ipa.ts           # ARPAbet → IPA with stress
-└── from-ipa.ts         # IPA → ARPAbet
-```
-
-### `@ingglish/shavian` - Shavian alphabet conversion
-
-```
-src/
-├── index.ts            # Barrel exports
-├── to-shavian.ts       # ARPAbet → Shavian
-├── from-shavian.ts     # Shavian → ARPAbet
-├── shavian-maps.ts     # Shavian mapping tables
-└── tokenize.ts         # Shavian tokenization
-```
-
-### `@ingglish/deseret` - Deseret alphabet conversion
-
-```
-src/
-├── index.ts            # Barrel exports
-├── to-deseret.ts       # ARPAbet → Deseret
-├── from-deseret.ts     # Deseret → ARPAbet
-├── deseret-maps.ts     # Deseret mapping tables
-└── tokenize.ts         # Deseret tokenization
-```
-
-### `@ingglish/fallback` - Unknown word strategies
-
-```
-src/
-├── index.ts            # Fallback orchestration
-├── acronyms.ts         # Acronym/initialism handling
-├── compounds.ts        # Compound word splitting
-├── stemming.ts         # Base word + suffix matching
-└── british.ts          # British spelling variants
-```
-
-### `ingglish` - Translation API
-
-The core package is a thin layer that ties the packages above together and exports the public translation API.
-
-```
-src/
-├── index.ts            # Public API: translate, reverseTranslate, Sync variants
-├── dict-loader.ts      # Per-language dictionary registration/loading
-├── register-english.ts # Registers the English dictionary loader
-└── translate/          # Translation logic
-    ├── index.ts        # Re-exports the translate/reverse API
-    ├── forward.ts      # English → Ingglish/IPA (incl. contractions)
-    ├── reverse.ts      # Ingglish/IPA → English (incl. contractions)
-    ├── pipeline.ts     # Shared tokenize → map → render stages
-    └── preserved.ts    # URL/email preservation during translation
-```
-
-Contractions ("don't", "I'm") are handled directly in `forward.ts` and `reverse.ts`.
-There is no separate module for contractions or language detection.
-
-### Translation Flow
-
-```
-English Text
+English text
      │
      ▼
-┌─────────────────┐
-│  translateText  │ (format: 'ingglish' | 'ipa')
-└────────┬────────┘
-         │ tokenize
+┌──────────────────┐
+│  translateSync   │  set URLs and email addresses aside, split into words and gaps
+└────────┬─────────┘
+         │ each word
          ▼
-┌─────────────────┐     ┌──────────────────────┐
-│ translateWord   │────>│ lookupPronunciation  │
-└────────┬────────┘     └────────┬─────────────┘
-         │                       │
-         │ found?                │ CMU Dictionary
-         │                       │
-    ┌────┴────┐                  │
-    │         │                  ▼
-    ▼         ▼           ┌──────────────┐
- phonemes   unknown       │   phonemes   │
-    │         │           └──────┬───────┘
-    │         │                  │
-    │    ┌────┴────┐             │
-    │    │ stemming│             │
-    │    │  rules  │             │
-    │    └────┬────┘             │
-    │         │                  │
-    └────┬────┘                  │
-         │                       │
-         ▼                       │
-┌────────────────────┐           │
-│   Output Format?   │<──────────┘
-└────────┬───────────┘
+┌──────────────────┐
+│ dictionary lookup│  custom pronunciations first, then the CMU dictionary
+└────────┬─────────┘
          │
-    ┌────┴────┐
-    │         │
-    ▼         ▼
-Ingglish    IPA
-    │         │
-    ▼         ▼
-┌───────────┐ ┌───────────┐
-│ phonemes  │ │phonemesTo │
-│ToIngglish │ │   IPA     │
-└─────┬─────┘ └─────┬─────┘
-      │             │
-      ▼             ▼
- "haloh"       "/həˈloʊ/"
+    ┌────┴─────┐
+  found     not found
+    │          │
+    │          ▼
+    │   ┌──────────────────┐
+    │   │ translateUnknown │  initialism, British spelling, compound,
+    │   │ (fallback)       │  word ending, then G2P rules
+    │   └──────┬───────────┘
+    │          │
+    └────┬─────┘
+         ▼
+   ARPAbet phonemes          e.g. HH AH0 L OW1
+         │
+         ▼
+┌──────────────────┐
+│ arpabetToFormat  │  the output format's converter, from the registry
+└────────┬─────────┘
+         │
+    ┌────┴─────────┬───────────────┐
+    ▼              ▼               ▼
+ Ingglish         IPA        Shavian, Deseret
+ "haloh"       "həˈloʊ"
+         │
+         ▼
+  restore the word's capitals, rejoin words and gaps
 ```
 
-### Reverse Translation Flow
+Every path ends in an array of ARPAbet phonemes before anything is spelled. That is what lets one translator serve several output formats, and other languages too: a language is a dictionary from its words to these phonemes.
 
-Reverse translation accepts either Ingglish or IPA input:
+Contractions ("don't", "I'm") and camelCase words are split and handled inside the same pipeline; there is no separate module for them.
+
+## Reverse Translation Flow
+
+Ingglish, or text in another format, back to English:
 
 ```
-Ingglish Text          IPA Text
-     │                     │
-     ▼                     ▼
-┌─────────────────┐  ┌────────────────────┐
-│reverseTranslate │  │ reverseTranslate   │
-│     Text        │  │     IPAText        │
-└────────┬────────┘  └─────────┬──────────┘
-         │                     │
-         ▼                     ▼
-┌────────────────────┐  ┌────────────────────┐
-│ingglishToPhonemes  │  │   ipaToArpabet     │
-└─────────┬──────────┘  └─────────┬──────────┘
-          │                       │
-          └───────────┬───────────┘
-                      │
-                      ▼
-         ┌─────────────────────┐
-         │  lookupByPhonemes   │  Reverse dictionary lookup
-         └────────┬────────────┘
-                  │
-                  ▼
-         ┌─────────────────────┐
-         │   sortByFrequency   │  Rank homophones
-         └────────┬────────────┘
-                  │
-                  ▼
-            English Text (most common match)
+Ingglish text                    IPA text
+     │                               │
+     ▼                               ▼
+┌───────────────────┐       ┌───────────────────┐
+│ ingglishToArpabet │       │   ipaToArpabet    │
+└─────────┬─────────┘       └─────────┬─────────┘
+          │                           │
+          ▼                           │
+┌──────────────────────────┐          │
+│ expandArpabetAlternatives│          │
+└─────────┬────────────────┘          │
+          └─────────────┬─────────────┘
+                        ▼
+              ┌──────────────────┐
+              │ lookupPhonemeKey │  reverse dictionary: phonemes → words
+              └────────┬─────────┘
+                       ▼
+              ┌──────────────────┐
+              │ sortByFrequency  │  rank the words that sound the same
+              └────────┬─────────┘
+                       ▼
+        English text (the best match for each word)
 ```
 
-### Key Data Structures
+An Ingglish spelling can sometimes be read as more than one sequence of sounds (`sh` is one sound in "ship" and two where "exhumed" becomes `ekshyoomd`), so the reverse translator looks up each reading. Among the words found, it prefers one that the forward translator spells exactly as the input, then the most common.
 
-**CMU Dictionary**
+## Key Data Structures
+
+**Forward dictionary**, generated when the dictionary package is built:
+
 ```typescript
-// Word → Phoneme array (pre-split at build time)
+// Word → phonemes, already split into an array
 {
   "hello": ["HH", "AH0", "L", "OW1"],
   "world": ["W", "ER1", "L", "D"],
@@ -254,10 +142,12 @@ Ingglish Text          IPA Text
 }
 ```
 
-**Reverse Dictionary** (built at runtime)
+The digit on a vowel is its stress: 1 for the main stress, 0 for none.
+
+**Reverse dictionary**, generated at the same time:
+
 ```typescript
-// Phoneme key → English words (sorted by frequency)
-Map<string, string[]>
+// Phonemes, without stress → English words, most common first
 {
   "T UW": ["to", "too", "two"],
   "DH EH R": ["there", "their", "they're"],
@@ -265,7 +155,8 @@ Map<string, string[]>
 }
 ```
 
-**Phoneme Map**
+**Phoneme map**, in `@ingglish/phonemes`:
+
 ```typescript
 // ARPAbet → Ingglish spelling
 {
@@ -277,74 +168,27 @@ Map<string, string[]>
 }
 ```
 
+The [Phoneme Chart](phoneme-mapping.md) lists the whole map.
+
 ## DOM Library (`@ingglish/dom`)
 
 Browser-only tools for translating the text of a live web page (its DOM).
 
-### Module Structure
+Public API: `translateDOM`, `restoreDOM` and `applyTranslationsMap`, plus the helpers `collectTextNodes`, `extractWordsFromNodes`, `injectTooltipStyles` and `injectTooltipBehavior`.
 
-```
-src/
-├── index.ts                    # Public API exports
-├── types.ts                    # DOMTranslatorOptions interface
-├── translate/                  # DOM translation logic
-│   ├── index.ts                # translateDOM orchestration
-│   ├── translator.ts           # Core DOM translation algorithm
-│   ├── apply-map.ts            # Apply pre-computed translations
-│   ├── chunked.ts              # requestAnimationFrame chunked processing
-│   ├── restore.ts              # Restore original text
-│   └── tooltip-fragment.ts     # Hover tooltip HTML generation
-└── traversal/                  # DOM traversal
-    ├── index.ts                # Traversal exports
-    ├── browser.ts              # Browser detection
-    ├── extract.ts              # Word extraction from text nodes
-    ├── skip-rules.ts           # Skip logic for tags/classes
-    ├── text-nodes.ts           # TreeWalker and text node utilities
-    └── tooltip.ts              # Tooltip styling utilities
-```
+- **Chunked translation**: spreads the work across frames with `requestAnimationFrame`, so large pages stay smooth
+- **Tooltips**: wraps each translated word in a span that shows the original text on hover
+- **Attribute translation**: also translates `title`, `alt`, `placeholder` and `aria-label`
+- **Skip rules**: leaves `<code>`, `<pre>`, form fields, `.no-translate` and `contenteditable` content untouched
+- **Translations from elsewhere**: `applyTranslationsMap` applies a word-to-translation map produced somewhere else, such as the extension's background worker
 
-Public API: `translateDOM` / `translateDOMSync`, `restoreDOM`, and
-`applyTranslationsMap`, plus traversal helpers (`collectTextNodes`,
-`extractWordsFromNodes`, `injectTooltipStyles`, `injectTooltipBehavior`).
-
-### Key Features
-
-- **Chunked translation**: Spreads work across frames with `requestAnimationFrame`, so large pages stay smooth
-- **Tooltips**: Wraps each translated word in a span that shows the original text on hover
-- **Attribute translation**: Also translates `title`, `alt`, `placeholder` and `aria-label`
-- **Skip rules**: Leaves `<code>`, `<pre>`, `.no-translate` and `contenteditable` content untouched
-- **Pre-computed translations**: `applyTranslationsMap()` applies translations produced elsewhere
-
-Translating content that appears after the page loads (via a MutationObserver) happens
-in the Chrome extension's content script, not in this package.
+Translating content that appears after the page loads (with a `MutationObserver`) happens in the Chrome extension's content script, not in this package.
 
 ## Website (`@ingglish/website`)
 
-A React single-page application. Each page is its own route, and every page except the tutorial is lazy-loaded:
+A React single-page application. Each page is its own route; the route table is `src/routes-config.tsx`, and every page except the home page is loaded on demand. The build also renders every route to static HTML, so each page can be read and indexed without JavaScript.
 
-### Components
-
-```
-src/
-├── components/
-│   ├── Tutorial.tsx         # Home page: interactive introduction (sections in tutorial/)
-│   ├── TextTranslator.tsx   # Bidirectional text translation
-│   ├── UrlTranslator.tsx    # Web page translation
-│   ├── SpellingGuide.tsx    # Phoneme mapping reference
-│   ├── WordExplorer.tsx     # Per-word breakdown of spelling and sound
-│   ├── Experiment.tsx       # Custom mappings, scored by lib/mapping-metrics.ts
-│   ├── Games.tsx            # Reading and spelling games (games/)
-│   ├── Extension.tsx        # Chrome extension info page
-│   └── Docs.tsx             # Documentation viewer
-├── contexts/
-│   └── FormatContext.tsx    # Output format state (Ingglish/IPA)
-├── hooks/
-│   └── useUrlTranslator.ts  # URL fetching & translation logic
-├── routes-config.tsx        # Route table
-└── AppLayout.tsx            # Tab navigation shell
-```
-
-### URL Translation Architecture
+### URL Translation
 
 ```
 ┌─────────────┐     ┌─────────────┐     ┌──────────────┐
@@ -354,7 +198,7 @@ src/
        │
        ▼
 ┌─────────────┐
-│ translateDOM│  In-place DOM modification
+│ translateDOM│  changes the page in place
 └─────────────┘
 ```
 
@@ -366,105 +210,70 @@ src/
 
 ## Chrome Extension (`@ingglish/extension`)
 
-### Components
-
-```
-src/
-├── manifest.json     # Extension configuration
-├── content-script.ts   # Content script (DOM walking + message passing)
-├── background.ts     # Service worker (holds dictionary ~5MB)
-└── popup.ts          # Popup UI
-```
-
-### Architecture
-
-The extension keeps the script injected into each page small by passing messages to a background worker that does the heavy lifting:
-
-- **Background service worker**: Loads the full CMU dictionary (~5MB) once
-- **Content script**: Small (~11KB); walks the page and sends its words to the background worker for translation
-- **Translation cache**: The background worker keeps up to 50K translations in memory, so repeated words are fast
-
-### Flow
+The extension keeps the script injected into each page small by passing messages to a background worker that does the heavy lifting.
 
 ```
 ┌──────────────┐     ┌──────────────┐
 │   Popup UI   │────>│   Message    │
-│ (popup.ts)   │     │   Passing    │
+│  (popup.ts)  │     │   Passing    │
 └──────────────┘     └──────┬───────┘
                             │
                             ▼
 ┌──────────────────────────────────────────────────┐
-│              Content Script (content-script.ts)    │
-│  • Walks DOM, collects text nodes                │
-│  • Sends batches of words to background          │
-│  • Applies translations in chunks (RAF)          │
-│  • Debounced MutationObserver (100ms)            │
-│  • In-place span updates for format switching    │
+│         Content script (content-script.ts)       │
+│  • Walks the page, collects text nodes           │
+│  • Sends batches of words to the background      │
+│  • Applies translations in chunks, per frame     │
+│  • Watches for new content (MutationObserver)    │
+│  • Updates spans in place when the format changes│
 └──────────────────────┬───────────────────────────┘
                        │ chrome.runtime.sendMessage
                        ▼
 ┌──────────────────────────────────────────────────┐
-│              Background (background.ts)          │
-│  • Loads CMU dictionary on startup               │
-│  • Caches translations (50K entries, FIFO)       │
+│           Background (background.ts)             │
+│  • Loads the dictionary once                     │
+│  • Caches up to 50,000 translations              │
 │  • Returns translated words                      │
-│  • Manages tab-specific translation state        │
+│  • Remembers which tabs are translated           │
 └──────────────────────────────────────────────────┘
 ```
 
-### Performance Optimizations
+Four choices keep it responsive:
 
-1. **Debounced MutationObserver**: Waits until page changes have been quiet for 100ms before
-   translating them, so sites that update constantly (e.g., infinite scroll) don't freeze
-
-2. **In-place format switching**: Switching between Ingglish and IPA updates the existing
-   spans directly instead of restoring and re-translating the whole page
-
-3. **Chunked DOM updates**: Applies translations 50 elements at a time with
-   `requestAnimationFrame`, so the page stays responsive
-
-4. **Pre-collected text nodes**: Passes the text nodes it already collected to
-   `applyTranslationsMap()`, so the page is not walked twice
+1. **Debounced observer**: waits until page changes have been quiet for 100ms before translating them, so sites that update constantly (infinite scroll) don't freeze
+2. **In-place format switching**: switching between Ingglish and IPA updates the existing spans instead of restoring and re-translating the page
+3. **Chunked updates**: applies translations a batch at a time with `requestAnimationFrame`
+4. **One walk**: passes the text nodes it already collected to `applyTranslationsMap`, so the page is not walked twice
 
 ## CORS Proxy (`@ingglish/cors-proxy`)
 
 A Cloudflare Worker that fetches pages on the website's behalf. Browsers block a site from reading most other sites' pages directly (CORS restrictions); the proxy adds the headers that allow it.
 
-```
-┌────────────┐     ┌───────────────────┐     ┌─────────────┐
-│  Website   │────>│ Cloudflare Worker │────>│ Target URL  │
-│            │     │                   │     │             │
-│            │<────│ + CORS headers    │<────│             │
-└────────────┘     └───────────────────┘     └─────────────┘
-```
+- Accepts requests only from allowlisted origins
+- Refuses private and reserved IP addresses (127.\*, 10.\*, 172.16-31.\*, 192.168.\*, ::1 and others), on every redirect hop, so it can't be used to reach internal servers (server-side request forgery, SSRF)
+- Fetches only HTTP and HTTPS URLs
+- Returns only HTML (checks Content-Type)
+- Sets a cache lifetime of at least 5 minutes
 
-**Security features:**
-- Only accepts requests from allowlisted origins
-- Blocks requests to private IP ranges (127.*, 10.*, 172.16-31.*, 192.168.*, ::1), so it can't be used to reach internal servers (server-side request forgery, SSRF)
-- Only fetches HTTP/HTTPS URLs
-- Only returns HTML (checks Content-Type)
-- Sets cache headers (minimum 5 minutes)
-
-## Data Flow Summary
+## Build Time and Run Time
 
 ```
-┌───────────────────────────────────────────────────────────────────┐
-│                         Build Time                                │
-├───────────────────────────────────────────────────────────────────┤
-│  CMU Dictionary (126K words) ──> bundled with @ingglish/dictionary│
-│  SUBTLEX Frequencies (74K) ──> bundled with @ingglish/dictionary  │
-└───────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────┐
-│                        Runtime                              │
-├─────────────────────────────────────────────────────────────┤
-│  loadDictionary() ──> parse & cache dictionary              │
-│  translateText() ──> O(n) word lookup + phoneme conversion  │
-│  reverseTranslate() ──> O(1) phoneme key lookup + frequency │
-└─────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                           Build time                             │
+├──────────────────────────────────────────────────────────────────┤
+│  CMU dictionary ──► corrected, phonemes split ──► forward dict   │
+│                 └─► grouped by pronunciation  ──► reverse dict   │
+│  SUBTLEX word frequencies ──► sorts each reverse entry           │
+└──────────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────────┐
+│                            Run time                              │
+├──────────────────────────────────────────────────────────────────┤
+│  first translate()        ──► loads the forward dictionary       │
+│  first reverseTranslate() ──► loads reverse dict and frequencies │
+│  every call after         ──► hash lookups, no parsing           │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
-Every path runs in linear time or better; none is quadratic or exponential. Dictionary data is loaded only when needed, via dynamic imports.
-
-See [Performance](performance.md) for complexity tables, profiling scripts, and optimization guidelines.
+The dictionary data is generated when the dictionary package is built and is not committed to the repository. Each part is loaded with a dynamic `import()`, only when first needed. [Profiling](contributing.md#profiling) has the scripts that measure all of this and the sizes of each part.

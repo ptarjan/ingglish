@@ -46,11 +46,11 @@ const english = await reverseTranslate('haloh, werld!');
 console.log(english); // "hello, world!"
 ```
 
-`@ingglish/dom` translates a web page in place. The [docs for developers](docs/README.md#for-developers) cover the API, the packages in this repo and how the translator is built.
+`@ingglish/dom` translates a web page in place. [Using the Library](docs/using-the-library.md) covers output formats, the sync functions, web pages and the packages in this repo.
 
 ## Contributing
 
-The [Contributing Guide](docs/contributing.md) covers development setup, testing and CLI scripts.
+[Working on Ingglish](docs/contributing.md) covers setup, testing, profiling and deploying.
 
 ## License
 

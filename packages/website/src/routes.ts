@@ -226,6 +226,14 @@ export const DOC_ENTRIES = [
   },
   // For developers
   {
+    id: 'using-the-library',
+    section: 'For developers',
+    seoDescription:
+      'How to translate English to phonetic spelling in JavaScript or TypeScript: install the ingglish npm package, translate text both ways, and translate a web page.',
+    seoTitle: 'Using the Ingglish Library: Translate Text and Web Pages in JavaScript',
+    title: 'Using the Library',
+  },
+  {
     file: 'generated/README.md',
     id: 'api-reference',
     section: 'For developers',
@@ -246,33 +254,9 @@ export const DOC_ENTRIES = [
     id: 'contributing',
     section: 'For developers',
     seoDescription:
-      'How to contribute to Ingglish: local setup, build and test commands, debugging scripts, commit message format and the pull request process.',
-    seoTitle: 'Contributing to Ingglish: Setup, Tests & Pull Requests',
-    title: 'Contributing',
-  },
-  {
-    id: 'performance',
-    section: 'For developers',
-    seoDescription:
-      'How fast the Ingglish translator is: benchmarks, profiling scripts, the complexity of each code path, and how the dictionary bundle is split.',
-    seoTitle: 'Ingglish Performance: Benchmarks, Profiling & Bundle Size',
-    title: 'Performance',
-  },
-  {
-    id: 'deployment',
-    section: 'For developers',
-    seoDescription:
-      'How to deploy Ingglish: the website on GitHub Pages, the Chrome extension (local and Web Store), and the Cloudflare Worker CORS proxy.',
-    seoTitle: 'Deploying Ingglish: Website, Chrome Extension & CORS Proxy',
-    title: 'Deployment',
-  },
-  {
-    id: 'troubleshooting',
-    section: 'For developers',
-    seoDescription:
-      "Fixes for common Ingglish problems: build and type errors, a dictionary that won't load, extension issues, and words that change on a round trip to Ingglish.",
-    seoTitle: 'Ingglish Troubleshooting: Common Problems and Fixes',
-    title: 'Troubleshooting',
+      'How to work on Ingglish: local setup, build and test commands, profiling scripts, deploying the website, Chrome extension and CORS proxy, and common problems.',
+    seoTitle: 'Working on Ingglish: Setup, Tests, Profiling & Deployment',
+    title: 'Working on Ingglish',
   },
 ] as const satisfies readonly DocEntryShape[];
 
@@ -288,7 +272,11 @@ export const DOC_INDEX_ID = 'index';
  * with a meta refresh and a client-side replace (the /challenge pattern). Stubs
  * are left out of the sitemap. Example: `'performance': 'contributing#profiling'`.
  */
-export const DOC_REDIRECTS: Record<string, string> = {};
+export const DOC_REDIRECTS: Record<string, string> = {
+  deployment: 'contributing#deploying',
+  performance: 'contributing#profiling',
+  troubleshooting: 'contributing#common-problems',
+};
 
 /** Route (no slashes at the ends) of a doc: `docs` for the start page, else `docs/<id>`. */
 export function docRoute(id: string): string {

@@ -12,8 +12,8 @@ describe('applyRedirectStub', () => {
   const html = applyRedirectStub(PAGE, 'https://ingglish.com/docs/metrics/#what-the-search-found');
 
   it.each([
-    '<link rel="canonical" href="https://ingglish.com/docs/metrics/#what-the-search-found"',
-    '<meta property="og:url" content="https://ingglish.com/docs/metrics/#what-the-search-found"',
+    '<link rel="canonical" href="https://ingglish.com/docs/metrics/"',
+    '<meta property="og:url" content="https://ingglish.com/docs/metrics/"',
     '<meta http-equiv="refresh" content="0; url=https://ingglish.com/docs/metrics/#what-the-search-found" />',
   ])('contains %s', (expected) => {
     expect(html).toContain(expected);
@@ -24,7 +24,9 @@ describe('applyRedirectStub', () => {
   });
 
   it('puts the refresh in the head, first', () => {
-    expect(html.indexOf('http-equiv="refresh"')).toBeLessThan(html.indexOf('<link rel="canonical"'));
+    expect(html.indexOf('http-equiv="refresh"')).toBeLessThan(
+      html.indexOf('<link rel="canonical"')
+    );
   });
 
   it('escapes characters that would end an attribute', () => {

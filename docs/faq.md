@@ -54,7 +54,7 @@ Type or paste Ingglish into the right-hand box of the [translator](https://inggl
 
 ## What can I use it for?
 
-You can [translate text](https://ingglish.com/text/), [read any web page in Ingglish](https://ingglish.com/extension/), [look up how a word is said](https://ingglish.com/explore/) and [practice reading it](https://ingglish.com/games/). Developers can use the translator as a library; see the [API Reference](generated/README.md).
+You can [translate text](https://ingglish.com/text/), [read any web page in Ingglish](https://ingglish.com/extension/), [look up how a word is said](https://ingglish.com/explore/) and [practice reading it](https://ingglish.com/games/). Developers can use the translator as a library; see [Using the Library](using-the-library.md).
 
 Other uses are possible, and none has been formally tested yet:
 
