@@ -124,7 +124,7 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 ### /ʌ/, /ʊ/, /uː/: the chain shift, u/oo/uu → uh/u/oo
 
-20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. No other change in this log cost as much: the three old spellings would make 22.3K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-chain-shift-of-february-2026).
+20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. No other change in this log cost as much: the three old spellings would make 22.3K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-three-vowel-chain-shift).
 
 **Examples:**
 - but → buht
