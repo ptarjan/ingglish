@@ -144,7 +144,7 @@ describe('renderRhymePage', () => {
     expect(html).toContain('<a href="/word/acrobat/">acrobat</a> akrabat');
     expect(html).toContain('<a href="/rhymes/back/">back</a> bak');
     expect(html).toContain('<a href="/word/yak/">yak</a>');
-    expect(html.match(/href="\/rhymes\/[a-z]{2,}/g)).toEqual(['href="/rhymes/back']);
+    expect(html.match(/href="\/rhymes\/[a-z]{2,}\/"/g)).toEqual(['href="/rhymes/back/"']);
   });
 
   it('leaves out the sections it has nothing for', () => {
