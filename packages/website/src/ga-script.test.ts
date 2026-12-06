@@ -8,7 +8,7 @@ const SCRIPT = readFileSync(path.join(__dirname, '../public/ga.js'), 'utf8');
 function visit({ referrer = '', webdriver = false }) {
   const handlers = new Map<string, (event: { isTrusted: boolean }) => void>();
   const appendChild = vi.fn();
-  const window: { dataLayer?: unknown[] } & Record<string, unknown> = {
+  const window: Record<string, unknown> & { dataLayer?: unknown[] } = {
     addEventListener: (type: string, handler: (event: { isTrusted: boolean }) => void) => {
       handlers.set(type, handler);
     },
