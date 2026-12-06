@@ -647,7 +647,7 @@ describe('renderWordsHub', () => {
     expect(html).toContain('href="/words/c/"');
     expect(html).toContain('Most common words');
     expect(html).toContain('/word/the/');
-    expect(html).toContain('href="/rhymes/"'); // the only way between sibling rhyme pages
+    expect(html).toContain('href="/rhymes/"');
   });
 });
 

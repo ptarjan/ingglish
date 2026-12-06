@@ -243,6 +243,7 @@ describe('WORD_PAGE_SOURCES', () => {
     expect(WORD_PAGE_SOURCES).toEqual([
       'packages/website/scripts/build-word-pages.ts',
       'packages/website/scripts/rhymes.ts',
+      'packages/website/scripts/unpromoted-words.ts',
       'packages/core/src',
       'packages/dictionary/src',
       'packages/dictionary/scripts',
@@ -272,7 +273,9 @@ describe('RHYME_PAGE_SOURCES', () => {
   it('lists exactly the sources that decide rhyme-page content', () => {
     expect(RHYME_PAGE_SOURCES).toEqual([
       'packages/website/scripts/build-rhyme-pages.ts',
+      'packages/website/scripts/near-rhymes.ts',
       'packages/website/scripts/rhymes.ts',
+      'packages/website/scripts/unpromoted-words.ts',
       'packages/core/src',
       'packages/dictionary/src',
       'packages/dictionary/scripts',

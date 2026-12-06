@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   buildStrictRhymeMap,
   countSyllables,
-  hasRhymePage,
   isVowel,
   rhymeGroup,
+  rhymePageFor,
   rhymesFor,
   rimeStartIndex,
-  RHYME_LIST_LIMIT,
+  RHYME_COMMON_MIN_RHYMES,
+  RHYME_COMMON_RANK,
   RHYME_MAX_PER_GROUP,
   RHYME_MAX_RANK,
   RHYME_MIN_RHYMES,
@@ -130,14 +131,14 @@ describe('rhymesFor', () => {
     expect(rhymeGroup('hmm', map, deps(words))).toEqual([]);
   });
 
-  it('truncates at RHYME_LIST_LIMIT', () => {
-    const many = Array.from({ length: RHYME_LIST_LIMIT + 40 }, (_, i) => `w${i}`);
-    const big = new Map([['AE T', ['cat', ...many]]]);
-    const fake: RhymeDeps = {
-      lookupPronunciation: (w) => (w === 'cat' ? PRON.cat! : ['K', 'AE1', 'T']),
-      rankOf: ranker(['cat', ...many]),
+  it('lists unpromoted words last, however common and near they are', () => {
+    const order = ['fuck', 'duck', 'amok', 'luck'];
+    const rhyming: RhymeDeps = {
+      lookupPronunciation: (w) => (w === 'amok' ? ['AH0', 'M', 'AH1', 'K'] : ['D', 'AH1', 'K']),
+      rankOf: ranker(order),
     };
-    expect(rhymesFor('cat', big, fake)).toHaveLength(RHYME_LIST_LIMIT);
+    const group = buildStrictRhymeMap(order, rhyming.lookupPronunciation);
+    expect(rhymesFor('duck', group, rhyming)).toEqual(['luck', 'amok', 'fuck']);
   });
 });
 
@@ -146,25 +147,34 @@ describe('selectRhymePages', () => {
   function group(size: number, prefix = 'w'): string[] {
     return Array.from({ length: size }, (_, i) => `${prefix}${i}`);
   }
+  /** Ranks like `ranker`, but past the words common enough for the lower bar. */
+  const uncommon = (words: string[]): RhymeDeps['rankOf'] => {
+    const rank = ranker(words);
+    return (w) => RHYME_COMMON_RANK + rank(w);
+  };
 
-  it(`drops a group with ${RHYME_MIN_RHYMES - 1} rhymes and keeps one with ${RHYME_MIN_RHYMES}`, () => {
-    const small = group(RHYME_MIN_RHYMES); // headword + 7 rhymes
-    const big = group(RHYME_MIN_RHYMES + 1, 'x'); // headword + 8 rhymes
+  it.each([
+    ['common', RHYME_COMMON_MIN_RHYMES, ranker],
+    ['uncommon', RHYME_MIN_RHYMES, uncommon],
+  ] as const)('gives %s words a page from %i rhymes up', (_kind, min, rankBy) => {
+    const small = group(min); // a headword and one rhyme too few
+    const big = group(min + 1, 'x');
     const map = new Map([
       ['AE T', small],
       ['IH T', big],
     ]);
     const words = [...small, ...big];
-    expect(selectRhymePages(words, map, ranker(words))).toEqual(big);
+    expect(selectRhymePages(words, map, rankBy(words))).toEqual(big);
   });
 
-  it(`gives at most ${RHYME_MAX_PER_GROUP} pages to one group`, () => {
+  it(`gives at most ${RHYME_MAX_PER_GROUP} uncommon words of a group a page`, () => {
     const forty = group(40);
     const map = new Map([['AE T', forty]]);
-    const pages = selectRhymePages(forty, map, ranker(forty));
-    expect(pages).toHaveLength(RHYME_MAX_PER_GROUP);
     // The most common members, in the caller's order.
-    expect(pages).toEqual(forty.slice(0, RHYME_MAX_PER_GROUP));
+    expect(selectRhymePages(forty, map, uncommon(forty))).toEqual(
+      forty.slice(0, RHYME_MAX_PER_GROUP)
+    );
+    expect(selectRhymePages(forty, map, ranker(forty))).toEqual(forty);
   });
 
   it('drops a word nobody searches for, keeping its commoner rhymes', () => {
@@ -178,10 +188,17 @@ describe('selectRhymePages', () => {
   });
 });
 
-describe('hasRhymePage', () => {
-  it('is true only for words that got a page', () => {
-    const pages = new Set(['cat']);
-    expect(hasRhymePage('cat', pages)).toBe(true);
-    expect(hasRhymePage('colonel', pages)).toBe(false);
+describe('rhymePageFor', () => {
+  const map = new Map([
+    ['AE T', ['shit', 'cat', 'hat']],
+    ['ER N AH L', ['colonel']],
+  ]);
+
+  it.each([
+    ['its own page first', 'hat', ['shit', 'cat', 'hat'], 'hat'],
+    ['else the commonest rhyme fit to promote', 'hat', ['shit', 'cat'], 'cat'],
+    ['nothing when the group has no page', 'colonel', ['cat'], undefined],
+  ])('gives %s', (_what, word, pages, expected) => {
+    expect(rhymePageFor(word, map, new Set(pages), deps([]))).toBe(expected);
   });
 });

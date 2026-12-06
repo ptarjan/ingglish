@@ -61,16 +61,20 @@ export function renderWordsSitemaps(
 }
 
 /**
- * Builds the rhyme sitemaps: the /rhymes/ hub and every /rhymes/<word>/ page,
- * chunked like the word sitemaps. Today's 6,361 pages fit in one file — the
+ * Builds the rhyme sitemaps: the /rhymes/ hub, its letter pages and every
+ * /rhymes/<word>/ page, chunked like the word sitemaps. Today's pages fit in one file — the
  * chunking is here so growth past the cap is a non-event rather than a rejected
  * sitemap, exactly as for the words.
  */
 export function renderRhymesSitemaps(
   rhymeWords: string[],
+  letters: string[],
   lastmod: string
 ): { filename: string; xml: string }[] {
-  const locs = [`${SITE}/rhymes/`, ...rhymeWords.map((w) => `${SITE}/rhymes/${w}/`)];
+  const locs = [
+    `${SITE}/rhymes/`,
+    ...[...letters, ...rhymeWords].map((name) => `${SITE}/rhymes/${name}/`),
+  ];
   const result: { filename: string; xml: string }[] = [];
   for (let i = 0; i < locs.length; i += SITEMAP_CHUNK_SIZE) {
     const urls = locs
@@ -106,7 +110,8 @@ export function writeSitemaps(
   distDir: string,
   words: string[],
   letters: string[],
-  rhymeWords: string[]
+  rhymeWords: string[],
+  rhymeLetters: string[]
 ): number {
   const wordsLastmod = wordPagesLastmod();
   const wordSitemaps = renderWordsSitemaps(words, letters, wordsLastmod);
@@ -116,7 +121,7 @@ export function writeSitemaps(
   // Dated from their own generator: a rhyme page changes when the rhyme model
   // or its renderer changes, which is not when a word page changes.
   const rhymesLastmod = rhymePagesLastmod();
-  const rhymeSitemaps = renderRhymesSitemaps(rhymeWords, rhymesLastmod);
+  const rhymeSitemaps = renderRhymesSitemaps(rhymeWords, rhymeLetters, rhymesLastmod);
   for (const { filename, xml } of rhymeSitemaps) {
     writeFileSync(join(distDir, filename), xml);
   }

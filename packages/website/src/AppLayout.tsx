@@ -206,10 +206,12 @@ export default function AppLayout() {
 
         <footer className="footer">
           <p>
-            {/* Plain anchor (not react-router Link): /words is a build-time
-                static page, not an SPA route, and this link makes the per-word
-                pages crawlable from every page rather than the sitemap alone. */}
-            Browse the phonetic spelling of <a href="/words/">common English words</a>.
+            {/* Plain anchors (not react-router Links): /words and /rhymes are
+                build-time static pages, not SPA routes, and these links make the
+                pages under them crawlable from every page rather than the
+                sitemap alone. */}
+            Browse the phonetic spelling of <a href="/words/">common English words</a>, or find{' '}
+            <a href="/rhymes/">words that rhyme</a>.
           </p>
           <p>
             Ingglish uses the{' '}

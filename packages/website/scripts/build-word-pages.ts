@@ -32,9 +32,9 @@ import {
   countSyllables,
   isVowel,
   rimeStartIndex,
+  rhymePageFor,
   rhymesFor,
   selectRhymePages,
-  hasRhymePage,
   type RhymeDeps,
 } from './rhymes';
 import { writeSitemaps } from './sitemaps';
@@ -541,13 +541,16 @@ background:#4f46e5;color:#fff;font-weight:600}
 .try input,.find input{padding:.55rem .7rem;border:1px solid #ccc;border-radius:.5rem;font:inherit;background:#fff;color:inherit}
 .try input{width:min(100%,24rem);margin:.4rem .5rem .6rem 0}.find input{width:100%;padding:.3rem .7rem;font-weight:400}
 .try button{padding:.6rem 1.1rem;border:0;border-radius:.5rem;background:#4f46e5;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+nav{font-size:.9rem}
+.words{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));
+gap:.35rem 1rem;color:#767676;overflow-wrap:anywhere}
 .rhymes a{display:inline-block;margin:.25rem .5rem .25rem 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{color:#666;font-size:.9rem;padding-top:1.5rem;border-top:1px solid #e0e0e0;margin-top:2rem}
 @media(prefers-color-scheme:dark){
 body{background:#0f0f0f;color:#f5f5f5}a{color:#818cf8}.ing{color:#818cf8}
 button.hear{background:#1a1a1a;color:#f5f5f5;border-color:#333}button.hear:hover{background:#252525}
-.facts{background:#1a1a1a;border-color:#333}th,td{border-color:#333}td.snd{color:#818cf8}
+.words{color:#999}.facts{background:#1a1a1a;border-color:#333}th,td{border-color:#333}td.snd{color:#818cf8}
 .try input,.find input{background:#1a1a1a;border-color:#333}.try button{background:#6366f1}.cta{background:#6366f1}.cta:hover{background:#818cf8}footer{border-color:#333}
 }`;
 
@@ -576,6 +579,12 @@ export const SITE_HEADER = `<header><a href="/">Ingglish</a>
 <form class="find" action="/words/" data-event="word_search"><input name="t" type="search" placeholder="Find a word" aria-label="Look up a word" autocapitalize="none" maxlength="200"></form>
 <a href="/text/">Translator</a></header>`;
 
+/** Bottom of every generated page. */
+export const SITE_FOOTER = `<footer>
+<a href="/">Ingglish</a> respells English so that each spelling always makes the same sound.
+<a href="/words/">Words A–Z</a> · <a href="/rhymes/">Rhymes</a>
+</footer>`;
+
 /** A link list of word pages ("cat" → <a href="/word/cat/">cat</a>). */
 function wordLinks(words: string[]): string {
   return words.map((w) => `<a href="/word/${w}/">${escapeHtml(w)}</a>`).join('');
@@ -584,14 +593,14 @@ function wordLinks(words: string[]): string {
 /**
  * Renders one word's static landing page. `rhymes` and `homophones` are other
  * pageable words (with their own pages) that rhyme with / sound identical to
- * it. `rhymePageTotal` is how many rhymes /rhymes/<word>/ lists, or 0 when the
- * word has no rhyme page — the link must promise the count that page delivers.
+ * it. `rhymePage` is the rhyme page to send the reader on to (see rhymePageFor)
+ * and how many rhymes it lists.
  */
 export function renderWordPage(
   data: WordData,
   rhymes: string[],
   homophones: string[] = [],
-  rhymePageTotal = 0
+  rhymePage?: { word: string; total: number }
 ): string {
   const { word, ingglish, ipa, guide } = data;
   const title = wordTitle(data, rhymes);
@@ -654,11 +663,10 @@ export function renderWordPage(
   const homophoneBlock = homophones.length
     ? `<h2>Words that sound like “${escapeHtml(word)}” (homophones)</h2><p class="rhymes">${wordLinks(homophones)}</p>`
     : '';
-  const moreRhymes =
-    rhymePageTotal > 0
-      ? `<p><a href="/rhymes/${word}/">See all ${rhymePageTotal} words that rhyme with ` +
-        `“${escapeHtml(word)}” →</a></p>`
-      : '';
+  const moreRhymes = rhymePage
+    ? `<p><a href="/rhymes/${rhymePage.word}/">See all ${rhymePage.total} words that rhyme with ` +
+      `“${escapeHtml(rhymePage.word)}” →</a></p>`
+    : '';
   const rhymeBlock = rhymes.length
     ? `<h2>Words that rhyme with “${escapeHtml(word)}” (/${escapeHtml(rime)}/)</h2>` +
       `<p class="rhymes">${wordLinks(rhymes)}</p>${moreRhymes}`
@@ -781,9 +789,7 @@ ${faqHtml}
 <a class="cta" href="/words/">Browse all words</a>
 </p>
 </main>
-<footer>
-<a href="/">Ingglish</a> respells English so that each spelling always makes the same sound.
-</footer>
+${SITE_FOOTER}
 </body>
 </html>
 `;
@@ -833,7 +839,7 @@ ${SITE_HEADER}
 ${body}
 <p><a class="cta" href="/text/">Translate any text →</a></p>
 </main>
-<footer><a href="/">Ingglish</a> — every spelling always makes the same sound.</footer>
+${SITE_FOOTER}
 </body>
 </html>
 `;
@@ -948,8 +954,6 @@ async function main(): Promise<void> {
       continue;
     }
     const ph = deps.lookupPronunciation(word)!;
-    // The rhyme page lists the same words in the same order, so the "see all"
-    // link can only promise what that page delivers.
     const rhymes = rhymesFor(word, rhymeMap, rhymeDeps);
     const homophones = pickHomophones(
       word,
@@ -957,6 +961,7 @@ async function main(): Promise<void> {
       wordSet,
       HOMOPHONES_PER_PAGE
     );
+    const rhymePage = rhymePageFor(word, rhymeMap, rhymePages, rhymeDeps);
     const dir = join(distDir, 'word', word);
     mkdirSync(dir, { recursive: true });
     writeFileSync(
@@ -965,7 +970,8 @@ async function main(): Promise<void> {
         data,
         rhymes.slice(0, RHYMES_PER_PAGE),
         homophones,
-        hasRhymePage(word, rhymePages) ? rhymes.length : 0
+        // Every page of a group lists all of the group but its own headword.
+        rhymePage === undefined ? undefined : { word: rhymePage, total: rhymes.length }
       )
     );
     written++;
@@ -991,14 +997,15 @@ async function main(): Promise<void> {
   // imports this module's renderers, and a static edge back would make the two
   // a cycle for every test that touches either.
   const { writeRhymePages } = await import('./build-rhyme-pages');
-  const rhymeWords = writeRhymePages(distDir, [...rhymePages], rhymeMap, {
+  const rhymeWords = [...rhymePages];
+  const rhymeLetters = writeRhymePages(distDir, rhymeWords, rhymeMap, {
     ...rhymeDeps,
     translateSync: ingglish.translateSync,
     arpabetPhonemeToIPA: ipa.arpabetPhonemeToIPA,
     arpabetToIngglish: phonemes.arpabetToIngglish,
   });
 
-  const wordSitemapCount = writeSitemaps(distDir, words, letters, rhymeWords);
+  const wordSitemapCount = writeSitemaps(distDir, words, letters, rhymeWords, rhymeLetters);
 
   console.log(
     `Word pages: wrote ${written} pages + ${letters.length} letter pages + ` +

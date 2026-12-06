@@ -2,84 +2,111 @@ import { describe, expect, it } from 'vitest';
 import {
   rhymeDescription,
   rhymeTitle,
+  renderRhymeLetterPage,
   renderRhymePage,
   renderRhymesHub,
   type RhymePageData,
-  type RhymeRow,
 } from './build-rhyme-pages';
 import { renderWordPage, DESCRIPTION_LIMIT, TITLE_LIMIT, type WordData } from './build-word-pages';
-import { RHYME_LIST_LIMIT } from './rhymes';
 import { AUDIO_CLAIM } from './seo-claims';
 
 const len = (s: string): number => [...s].length;
 
 /** Headwords across the length range that really get rhyme pages, with their counts. */
-const SAMPLE: { word: string; ipa: string; n: number }[] = [
-  { word: 'cat', ipa: 'ˈkæt', n: 60 },
-  { word: 'day', ipa: 'ˈdeɪ', n: 60 },
-  { word: 'colonel', ipa: 'ˈkɝnəl', n: 9 },
-  { word: 'station', ipa: 'ˈsteɪʃən', n: 60 },
-  { word: 'believe', ipa: 'bɪˈliv', n: 24 },
-  { word: 'celebration', ipa: 'ˌsɛləˈbɹeɪʃən', n: 60 },
-  { word: 'understanding', ipa: 'ˌʌndɝˈstændɪŋ', n: 12 },
-  { word: 'international', ipa: 'ˌɪntɝˈnæʃənəl', n: 8 },
-  { word: 'responsibility', ipa: 'ɹiˌspɑnsəˈbɪlɪti', n: 41 },
+const SAMPLE: { word: string; examples: string[]; n: number; near: number }[] = [
+  { word: 'cat', examples: ['that', 'at', 'bat', 'hat', 'flat', 'rat'], n: 29, near: 40 },
+  { word: 'day', examples: ['they', 'okay', 'hey', 'way', 'say', 'away'], n: 167, near: 0 },
+  { word: 'colonel', examples: ['journal', 'eternal', 'internal'], n: 9, near: 1 },
+  {
+    word: 'celebration',
+    examples: [
+      'information',
+      'situation',
+      'conversation',
+      'operation',
+      'vacation',
+      'investigation',
+    ],
+    n: 655,
+    near: 16,
+  },
+  {
+    word: 'responsibility',
+    examples: ['ability', 'possibility', 'facility', 'utility', 'stability', 'humility'],
+    n: 41,
+    near: 0,
+  },
 ];
-
-/** A rhyme row generator — the table only needs word, spelling, IPA, syllables. */
-function rows(count: number, syllables = 1): RhymeRow[] {
-  return Array.from({ length: count }, (_, i) => ({
-    word: `w${i}`,
-    ingglish: `w${i}`,
-    ipa: 'æt',
-    syllables,
-  }));
-}
+const titleOf = (s: (typeof SAMPLE)[number]): string => rhymeTitle(s.word, s.n, s.near);
+const descriptionOf = (s: (typeof SAMPLE)[number]): string =>
+  rhymeDescription(s.word, s.examples, s.n, s.near);
 
 const CAT: RhymePageData = {
   word: 'cat',
   ipa: 'ˈkæt',
   rime: 'æt',
   rimeIngglish: 'at',
+  examples: ['that', 'hat'],
   rhymes: [
-    { word: 'hat', ingglish: 'hat', ipa: 'ˈhæt', syllables: 1 },
-    { word: 'that', ingglish: 'dhat', ipa: 'ˈðæt', syllables: 1 },
-    { word: 'combat', ingglish: 'kombat', ipa: 'ˈkɑmˌbæt', syllables: 2 },
+    { word: 'hat', ingglish: 'hat', syllables: 1 },
+    { word: 'combat', ingglish: 'kambat', syllables: 2 },
+    { word: 'that', ingglish: 'dhat', syllables: 1 },
+  ],
+  endRhymes: [{ word: 'acrobat', ingglish: 'akrabat', syllables: 3 }],
+  nearRhymes: [
+    { word: 'back', ingglish: 'bak', syllables: 1, hasPage: true },
+    { word: 'yak', ingglish: 'yak', syllables: 1, hasPage: false },
   ],
 };
 
 describe('rhymeTitle and rhymeDescription', () => {
   it.each(SAMPLE.map((s) => [s.word, s] as const))('%s fits the SERP limits', (_word, s) => {
-    const title = rhymeTitle(s.word, s.n);
-    const desc = rhymeDescription(s.word, s.ipa, s.n);
-    expect(len(title)).toBeLessThanOrEqual(TITLE_LIMIT);
-    expect(len(desc)).toBeLessThanOrEqual(DESCRIPTION_LIMIT);
+    expect(len(titleOf(s))).toBeLessThanOrEqual(TITLE_LIMIT);
+    expect(len(descriptionOf(s))).toBeLessThanOrEqual(DESCRIPTION_LIMIT);
     // Degrades by dropping a whole clause, never by truncating one.
-    expect(title).not.toMatch(/[—:]\s*$/);
-    expect(desc.endsWith('.')).toBe(true);
-    expect(title).toContain(`${s.n}`);
+    expect(titleOf(s)).not.toMatch(/[&:]\s*$/);
+    expect(descriptionOf(s).endsWith('.')).toBe(true);
+    expect(titleOf(s)).toContain(`${s.n}`);
   });
 
-  it('leads with the query it is answering', () => {
-    expect(rhymeTitle('cat', 60)).toBe('Words that rhyme with Cat: 60 perfect rhymes');
-    expect(rhymeDescription('cat', 'ˈkæt', 60)).toBe(
-      'All 60 words that rhyme with Cat (/ˈkæt/), each with its IPA, Ingglish phonetic ' +
-        'spelling and syllable count. Sorted by syllables, then how common.'
-    );
+  it.each([
+    ['cat', 29, 40, 'Words that rhyme with Cat: 29 rhymes & 40 near rhymes'],
+    ['day', 167, 0, 'Words that rhyme with Day: 167 rhymes'],
+    ['colonel', 9, 1, 'Words that rhyme with Colonel: 9 rhymes & 1 near rhyme'],
+  ])('titles the page for %s with what it lists', (word, n, near, expected) => {
+    expect(rhymeTitle(word, n, near)).toBe(expected);
+  });
+
+  it.each([
+    [
+      'names the commonest rhymes and counts the rest',
+      descriptionOf(SAMPLE[0]!),
+      'Cat rhymes with that, at, bat, hat, flat, rat and 23 more. ' +
+        'Every rhyme by syllable count, plus 40 near rhymes.',
+    ],
+    [
+      'names fewer when they are long',
+      rhymeDescription('celebration', SAMPLE[3]!.examples, 655, 16),
+      'Celebration rhymes with information, situation, conversation and 652 more. ' +
+        'Every rhyme by syllable count, plus 16 near rhymes.',
+    ],
+    [
+      'counts no rest when it names them all, and promises no near rhymes it lacks',
+      rhymeDescription('cat', ['hat', 'bat'], 2, 0),
+      'Cat rhymes with hat and bat. Every rhyme by syllable count, most common first.',
+    ],
+  ])('%s', (_what, description, expected) => {
+    expect(description).toBe(expected);
   });
 
   it('gives every headword its own title and description', () => {
-    expect(new Set(SAMPLE.map((s) => rhymeTitle(s.word, s.n))).size).toBe(SAMPLE.length);
-    expect(new Set(SAMPLE.map((s) => rhymeDescription(s.word, s.ipa, s.n))).size).toBe(
-      SAMPLE.length
-    );
+    expect(new Set(SAMPLE.map(titleOf)).size).toBe(SAMPLE.length);
+    expect(new Set(SAMPLE.map(descriptionOf)).size).toBe(SAMPLE.length);
   });
 
   // The page has no recording, and neither do the pages it links to.
   it.each(SAMPLE.map((s) => [s.word, s] as const))('%s promises no audio', (_word, s) => {
-    expect(`${rhymeTitle(s.word, s.n)} ${rhymeDescription(s.word, s.ipa, s.n)}`).not.toMatch(
-      AUDIO_CLAIM
-    );
+    expect(`${titleOf(s)} ${descriptionOf(s)}`).not.toMatch(AUDIO_CLAIM);
   });
 });
 
@@ -93,28 +120,47 @@ describe('renderRhymePage', () => {
     // to the page that already exists.
     expect(html).not.toContain('href="https://ingglish.com/word/cat/">');
     expect(html).toContain('<h1>Words that rhyme with cat</h1>');
-    expect(html).toContain('/æt/ · 3 perfect rhymes');
   });
 
-  it('links the headword and every rhyme to its word page', () => {
-    expect(html).toContain('<a href="/word/cat/">');
-    expect(html).toContain('<a href="/word/hat/">hat</a>');
-    expect(html).toContain('<a href="/word/combat/">combat</a>');
-  });
-
-  it('renders one table row per rhyme, sectioned by syllable count', () => {
-    expect(html.match(/<tr><td class="eng">/g)).toHaveLength(CAT.rhymes.length);
-    expect(html).toContain('<h2>1-syllable rhymes for “cat”</h2>');
-    expect(html).toContain('<h2>2-syllable rhymes for “cat”</h2>');
-    expect(html).toContain('<p>A perfect rhyme matches every sound from the stressed vowel');
+  it('answers the question before the lists', () => {
+    expect(html).toContain('<p>“Cat” rhymes with that, hat and 1 more.</p>');
+    expect(html.indexOf('“Cat” rhymes with')).toBeLessThan(html.indexOf('<h2>'));
     expect(html).toContain('Ingglish spells it\n“at”');
   });
 
-  it('marks the list up as an ItemList and nothing as a question', () => {
-    expect(html).toContain('"@type":"ItemList"');
-    expect(html).toContain('"numberOfItems":3');
-    expect(html).toContain('"url":"https://ingglish.com/word/hat/"');
-    expect(html).not.toContain('FAQPage');
+  it('lists the rhymes by syllable count, with the Ingglish spelling where it differs', () => {
+    expect(html).toContain(
+      '<h2>1-syllable rhymes for “cat”</h2>\n<ul class="words">' +
+        '<li><a href="/word/hat/">hat</a></li><li><a href="/word/that/">that</a> dhat</li></ul>\n' +
+        '<h2>2-syllable rhymes for “cat”</h2>\n<ul class="words">' +
+        '<li><a href="/word/combat/">combat</a> kambat</li></ul>'
+    );
+    expect(html).toContain('<a href="/word/cat/">');
+  });
+
+  // A perfect rhyme's own rhyme page lists the same words over again; a near
+  // rhyme's lists different ones.
+  it('links near rhymes, and only those, to their rhyme pages', () => {
+    expect(html).toContain('<a href="/word/acrobat/">acrobat</a> akrabat');
+    expect(html).toContain('<a href="/rhymes/back/">back</a> bak');
+    expect(html).toContain('<a href="/word/yak/">yak</a>');
+    expect(html.match(/href="\/rhymes\/[a-z]{2,}/g)).toEqual(['href="/rhymes/back']);
+  });
+
+  it('leaves out the sections it has nothing for', () => {
+    const bare = renderRhymePage({ ...CAT, endRhymes: [], nearRhymes: [] });
+    expect(html).toContain('Other words that end like “cat”');
+    expect(html).toContain('Near rhymes for “cat”');
+    expect(bare).not.toContain('Other words that end like');
+    expect(bare).not.toContain('Near rhymes');
+  });
+
+  it('leads back to the index, for readers and for search results', () => {
+    expect(html).toContain('<a href="/rhymes/">Rhymes</a> › <a href="/rhymes/c/">C</a>');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain(
+      '{"@type":"ListItem","position":2,"name":"C","item":"https://ingglish.com/rhymes/c/"}'
+    );
   });
 
   it('carries the Google Analytics tag so rhyme landings are measured', () => {
@@ -136,45 +182,38 @@ describe('renderRhymePage', () => {
     expect(html).not.toContain('SUBTLEX');
     expect(html).not.toContain('class="facts"');
   });
-
-  /**
-   * Twelve pages per group all listing the same words and linking each other
-   * is the footprint of a doorway cluster. Siblings meet at the hub only.
-   */
-  it('does not link sibling rhyme pages', () => {
-    expect(html).not.toMatch(/href="\/rhymes\/[a-z]/);
-    expect(html).toContain('href="/rhymes/"'); // the hub, which is the way across
-  });
-
-  it('quotes the number of rhymes it actually lists', () => {
-    const many = renderRhymePage({ ...CAT, rhymes: rows(200) });
-    expect(many).toContain(`Words that rhyme with Cat: ${RHYME_LIST_LIMIT} perfect rhymes`);
-    expect(many).toContain(`All ${RHYME_LIST_LIMIT} words that rhyme with Cat`);
-    expect(many.match(/<tr><td class="eng">/g)).toHaveLength(RHYME_LIST_LIMIT);
-    expect(many).toContain(`"numberOfItems":${RHYME_LIST_LIMIT}`);
-  });
-
-  it('uses the singular for a lone rhyme', () => {
-    expect(renderRhymePage({ ...CAT, rhymes: rows(1) })).toContain('1 perfect rhyme<');
-  });
 });
 
 describe('renderRhymesHub', () => {
-  const html = renderRhymesHub([
-    { rime: 'æt', word: 'cat', size: 40 },
-    { rime: 'ɝnəl', word: 'journal', size: 9 },
-  ]);
+  const html = renderRhymesHub(
+    [
+      { rime: 'æt', word: 'cat', size: 40 },
+      { rime: 'ɝnəl', word: 'journal', size: 9 },
+    ],
+    ['c', 'j'],
+    ['you']
+  );
 
-  it('lists every rhyme group by sound, linking its most common member', () => {
-    expect(html).toContain('href="/rhymes/cat/"');
-    expect(html).toContain('/æt/ — cat');
-    expect(html).toContain('href="/rhymes/journal/"');
-    expect(html).toContain('2 rhyme groups');
+  it('links the letter pages, the most common words and every rhyme group', () => {
+    expect(html).toContain('<a href="/rhymes/c/">c</a><a href="/rhymes/j/">j</a>');
+    expect(html).toContain('<a href="/rhymes/you/">you</a>');
+    expect(html).toContain('<a href="/rhymes/cat/">/æt/ — cat</a> 40 words');
+    expect(html).toContain('<a href="/rhymes/journal/">/ɝnəl/ — journal</a> 9 words');
     expect(html).toContain('<link rel="canonical" href="https://ingglish.com/rhymes/">');
   });
 });
 
-describe('renderWordPage links to the rhymes page only when the word has one', () => {
+describe('renderRhymeLetterPage', () => {
+  it('links every rhyme page for the letter, and back to the hub', () => {
+    const html = renderRhymeLetterPage('c', ['cat', 'cut']);
+    expect(html).toContain('<h1>Rhymes for words starting with C</h1>');
+    expect(html).toContain('<a href="/rhymes/cat/">cat</a><a href="/rhymes/cut/">cut</a>');
+    expect(html).toContain('<a href="/rhymes/">← All rhymes</a>');
+    expect(html).toContain('<link rel="canonical" href="https://ingglish.com/rhymes/c/">');
+  });
+});
+
+describe('renderWordPage links to rhymes', () => {
   const data: WordData = {
     word: 'colonel',
     ingglish: 'kernal',
@@ -196,13 +235,24 @@ describe('renderWordPage links to the rhymes page only when the word has one', (
     spelling: [{ from: 'colonel', to: 'kernal' }],
   };
 
-  it('adds the "see all" link, quoting the count that page lists', () => {
-    const html = renderWordPage(data, ['kernel'], [], 9);
-    expect(html).toContain('<a href="/rhymes/colonel/">See all 9 words that rhyme with');
+  it.each([
+    ['its own rhyme page', 'colonel'],
+    ['the rhyme page of a commoner word', 'journal'],
+  ])('links %s, quoting the count that page lists', (_what, word) => {
+    const html = renderWordPage(data, ['kernel'], [], { word, total: 9 });
+    expect(html).toContain(
+      `<a href="/rhymes/${word}/">See all 9 words that rhyme with “${word}” →</a>`
+    );
   });
 
-  it('omits it when the word has no rhyme page', () => {
-    expect(renderWordPage(data, ['kernel'])).not.toContain('/rhymes/colonel/');
-    expect(renderWordPage(data, [], [], 9)).not.toContain('/rhymes/colonel/');
+  it('links none when the word has no rhymes or no rhyme page', () => {
+    expect(renderWordPage(data, ['kernel'])).not.toMatch(/rhymes\/[a-z]/);
+    expect(renderWordPage(data, [], [], { word: 'colonel', total: 9 })).not.toMatch(
+      /rhymes\/[a-z]/
+    );
+  });
+
+  it('links the rhyme index from the footer', () => {
+    expect(renderWordPage(data, [])).toContain('<a href="/rhymes/">Rhymes</a>\n</footer>');
   });
 });

@@ -11,6 +11,7 @@
  * holding 4,074. The strict key gives 22,487 keys, 17,130 of them singletons,
  * the largest 639.
  */
+import { isUnpromoted } from './unpromoted-words';
 
 /** ARPAbet vowels are exactly the phonemes carrying a stress digit. */
 const STRESS_DIGIT = /[0-2]$/;
@@ -70,8 +71,14 @@ export const RHYME_MIN_RHYMES = 8;
 export const RHYME_MAX_PER_GROUP = 12;
 /** A headword rarer than this is not searched for often enough to earn a page. */
 export const RHYME_MAX_RANK = 20_000;
-/** How many rhymes one page lists. Past this the table stops being readable. */
-export const RHYME_LIST_LIMIT = 60;
+/**
+ * A headword commoner than this is searched for often enough to earn a page
+ * whatever its group looks like: past the cap above ("sky", "snow"), or with
+ * only RHYME_COMMON_MIN_RHYMES to list ("love", "life").
+ */
+export const RHYME_COMMON_RANK = 5_000;
+/** How many rhymes a common word needs before it gets a page. */
+export const RHYME_COMMON_MIN_RHYMES = 5;
 
 /** Dependencies the rhyme model needs, injected so it can be unit-tested. */
 export interface RhymeDeps {
@@ -81,13 +88,14 @@ export interface RhymeDeps {
 }
 
 /**
- * Groups words by strict rhyme key. Input order is preserved inside each
+ * Groups words by rhyme key, the strict one unless `keyOf` says otherwise. Input order is preserved inside each
  * group, which is frequency order when built from the frequency-ranked word
  * list. Words with no pronunciation or no vowel are skipped.
  */
 export function buildStrictRhymeMap(
   words: string[],
-  lookupPronunciation: RhymeDeps['lookupPronunciation']
+  lookupPronunciation: RhymeDeps['lookupPronunciation'],
+  keyOf: (phonemes: string[]) => string | null = strictRhymeKey
 ): Map<string, string[]> {
   const map = new Map<string, string[]>();
   for (const word of words) {
@@ -95,7 +103,7 @@ export function buildStrictRhymeMap(
     if (!phonemes || phonemes.length === 0) {
       continue;
     }
-    const key = strictRhymeKey(phonemes);
+    const key = keyOf(phonemes);
     if (key === null) {
       continue;
     }
@@ -120,31 +128,36 @@ export function rhymeGroup(word: string, map: Map<string, string[]>, deps: Rhyme
 }
 
 /**
- * The words that rhyme with `word`, nearest first: same syllable count before
- * one syllable off, and within that the more common word first. A rhyme of the
- * same length is the one a reader is actually looking for.
+ * `candidates` without `word` itself, nearest to it first: same syllable count
+ * before one syllable off, and within that the more common word first. A rhyme
+ * of the same length is the one a reader is actually looking for. Unpromoted
+ * words come last.
  */
-export function rhymesFor(word: string, map: Map<string, string[]>, deps: RhymeDeps): string[] {
-  const phonemes = deps.lookupPronunciation(word);
-  if (!phonemes) {
-    return [];
-  }
-  const own = countSyllables(phonemes);
-  return rhymeGroup(word, map, deps)
+export function nearestFirst(word: string, candidates: string[], deps: RhymeDeps): string[] {
+  const syllables = (w: string): number => countSyllables(deps.lookupPronunciation(w) ?? []);
+  const own = syllables(word);
+  return candidates
     .filter((w) => w !== word)
-    .map((w) => {
-      const ph = deps.lookupPronunciation(w);
-      return { word: w, distance: Math.abs(countSyllables(ph ?? []) - own), rank: deps.rankOf(w) };
-    })
-    .sort((a, b) => a.distance - b.distance || a.rank - b.rank)
-    .slice(0, RHYME_LIST_LIMIT)
+    .map((w) => ({
+      word: w,
+      unpromoted: Number(isUnpromoted(w)),
+      distance: Math.abs(syllables(w) - own),
+      rank: deps.rankOf(w),
+    }))
+    .sort((a, b) => a.unpromoted - b.unpromoted || a.distance - b.distance || a.rank - b.rank)
     .map((r) => r.word);
 }
 
+/** Every word that rhymes with `word`, nearest first. */
+export function rhymesFor(word: string, map: Map<string, string[]>, deps: RhymeDeps): string[] {
+  return nearestFirst(word, rhymeGroup(word, map, deps), deps);
+}
+
 /**
- * The words that get a /rhymes/<word>/ page: enough rhymes to fill a list,
- * common enough to be searched for, and at most RHYME_MAX_PER_GROUP per rhyme
- * group. Returned in `words` order, so the caller keeps its own ranking.
+ * The words that get a /rhymes/<word>/ page. A common word needs a handful of
+ * rhymes; a rarer one needs enough to fill a list, and a place among the
+ * RHYME_MAX_PER_GROUP commonest of its group. Returned in `words` order, so the
+ * caller keeps its own ranking.
  */
 export function selectRhymePages(
   words: string[],
@@ -153,21 +166,32 @@ export function selectRhymePages(
 ): string[] {
   const chosen = new Set<string>();
   for (const group of map.values()) {
-    if (group.length - 1 < RHYME_MIN_RHYMES) {
-      continue;
-    }
-    const eligible = [...group]
-      .filter((w) => rankOf(w) < RHYME_MAX_RANK)
-      .sort((a, b) => rankOf(a) - rankOf(b))
-      .slice(0, RHYME_MAX_PER_GROUP);
-    for (const w of eligible) {
-      chosen.add(w);
+    const rhymes = group.length - 1;
+    const byRank = [...group].sort((a, b) => rankOf(a) - rankOf(b));
+    for (const [i, w] of byRank.entries()) {
+      const common = rankOf(w) < RHYME_COMMON_RANK && rhymes >= RHYME_COMMON_MIN_RHYMES;
+      const listed =
+        rankOf(w) < RHYME_MAX_RANK && rhymes >= RHYME_MIN_RHYMES && i < RHYME_MAX_PER_GROUP;
+      if (common || listed) {
+        chosen.add(w);
+      }
     }
   }
   return words.filter((w) => chosen.has(w));
 }
 
-/** True when `word` is one of the words that got a rhyme page. */
-export function hasRhymePage(word: string, pages: ReadonlySet<string>): boolean {
-  return pages.has(word);
+/**
+ * Whose rhyme page to send a reader of `word` to: its own, or that of the most
+ * common word it rhymes with. Undefined when its group has no page. `map` must
+ * hold each group in frequency order.
+ */
+export function rhymePageFor(
+  word: string,
+  map: Map<string, string[]>,
+  pages: ReadonlySet<string>,
+  deps: RhymeDeps
+): string | undefined {
+  return pages.has(word)
+    ? word
+    : rhymeGroup(word, map, deps).find((w) => pages.has(w) && !isUnpromoted(w));
 }

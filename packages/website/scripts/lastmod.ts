@@ -115,6 +115,7 @@ const ROUTE_META_SOURCE = `${SRC}/route-meta.ts`;
 export const WORD_PAGE_SOURCES = [
   'packages/website/scripts/build-word-pages.ts',
   'packages/website/scripts/rhymes.ts',
+  'packages/website/scripts/unpromoted-words.ts',
   'packages/core/src',
   'packages/dictionary/src',
   'packages/dictionary/scripts',
@@ -136,7 +137,9 @@ export function wordPagesLastmod(read: GitDateReader = readGitDate): string {
  */
 export const RHYME_PAGE_SOURCES = [
   'packages/website/scripts/build-rhyme-pages.ts',
+  'packages/website/scripts/near-rhymes.ts',
   'packages/website/scripts/rhymes.ts',
+  'packages/website/scripts/unpromoted-words.ts',
   'packages/core/src',
   'packages/dictionary/src',
   'packages/dictionary/scripts',
