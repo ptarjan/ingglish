@@ -551,9 +551,8 @@ button.hear{background:#1a1a1a;color:#f5f5f5;border-color:#333}button.hear:hover
 .try input,.find input{background:#1a1a1a;border-color:#333}.try button{background:#6366f1}.cta{background:#6366f1}.cta:hover{background:#818cf8}footer{border-color:#333}
 }`;
 
-/** Same Google Analytics tag as index.html, so static pages fire a page_view too. */
-export const GA_SNIPPET = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-2RPKS54P74"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-2RPKS54P74')</script>`;
+/** Same Google Analytics script as index.html, so static pages fire a page_view too. */
+export const GA_SNIPPET = '<script defer src="/ga.js"></script>';
 
 /** The stylesheet and script every generated page shares. */
 export const PAGE_ASSETS = `<link rel="stylesheet" href="/word.css">

@@ -657,12 +657,8 @@ describe('Google Analytics tag', () => {
     ['word page', () => renderWordPage(data, [])],
     ['words hub', () => renderWordsHub(['a'], ['the'])],
     ['letter page', () => renderLetterPage('a', ['ant'])],
-  ])('%s carries the same async gtag as index.html', (_name, render) => {
-    const html = render();
-    expect(html).toContain(
-      '<script async src="https://www.googletagmanager.com/gtag/js?id=G-2RPKS54P74"></script>'
-    );
-    expect(html).toContain("gtag('config','G-2RPKS54P74')");
+  ])('%s loads the same analytics script as index.html', (_name, render) => {
+    expect(render()).toContain('<script defer src="/ga.js"></script>');
   });
 });
 

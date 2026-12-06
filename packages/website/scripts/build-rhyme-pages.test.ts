@@ -118,8 +118,7 @@ describe('renderRhymePage', () => {
   });
 
   it('carries the Google Analytics tag so rhyme landings are measured', () => {
-    expect(html).toContain('googletagmanager.com/gtag/js?id=G-2RPKS54P74');
-    expect(html).toContain("gtag('config','G-2RPKS54P74')");
+    expect(html).toContain('<script defer src="/ga.js"></script>');
   });
 
   // ~6.4k more generated pages share the word pages' stylesheet.
