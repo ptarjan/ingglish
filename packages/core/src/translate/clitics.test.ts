@@ -61,7 +61,7 @@ describe('endings on words with no listed form', () => {
   it.each(['ingglish', 'ipa', 'pronunciation', 'shavian'])(
     'adds the sound, not a letter, in %s',
     (format) => {
-      const huckleberry = getDictionary()['huckleberry']!;
+      const huckleberry = getDictionary().huckleberry!;
       const expected = arpabetToFormat([...huckleberry, 'Z'], format);
       expect(translateSync("huckleberry's", { format }).toLowerCase()).toBe(expected.toLowerCase());
     }

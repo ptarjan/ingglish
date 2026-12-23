@@ -69,7 +69,12 @@ const TRIPLE_CHAR = /(.)\1\1/;
 const HAS_VOWEL = /[aeiouy]/i;
 const TITLE_CASE = /^[A-Z][a-z]*$/;
 /** A word with an English ending after an apostrophe: "Frodo's", "cat'll". */
-const CLITIC = /^(.*\p{L})['\u2019](s|ll|d|ve|re|m)$/iu;
+const CLITIC = /^(.*\p{L})['\u2019]([sdm]|ll|ve|re)$/iu;
+
+interface SplitWord {
+  base: string;
+  clitic?: Clitic;
+}
 
 /** A word's place in the text, which picks the reading of words like "read". */
 interface WordContext {
@@ -130,10 +135,6 @@ export function translateSyncWithMapping(
   return tokens;
 }
 
-// ============================================================================
-// Character classification helpers (used by fast paths)
-// ============================================================================
-
 /**
  * Translates a single word (or contraction) to the specified format.
  *
@@ -146,6 +147,10 @@ export function translateWord(word: string, options: TranslateOptions = {}): str
   const dict = requireLangDict(resolveLang(lang));
   return translateWordInternal(word, dict, format).translated;
 }
+
+// ============================================================================
+// Character classification helpers (used by fast paths)
+// ============================================================================
 
 /** Returns true if every character is a-z (pure lowercase ASCII). */
 function isAllLowerAscii(word: string): boolean {
@@ -232,14 +237,20 @@ function lookupInContext(
   return reading ?? dict.entries[lower];
 }
 
+/**
+ * lookupDict, except that an unlisted ending is said after the word it is on:
+ * split up letter by letter, "zygote's" would end in the letter name "es".
+ */
+function lookupWithClitic(dict: PhoneDict, word: string): string[] | undefined {
+  const { base, clitic } = splitClitic(word, dict);
+  const phonemes = lookupDict(dict, base);
+  return phonemes && withClitic(phonemes, clitic);
+}
+
 /** Create a lookup function from PhoneDict entries (same pattern as WORD_RESOLVERS). */
 function makeDictLookup(dict: PhoneDict): (word: string) => null | string[] {
   return (w: string) => dict.entries[w] ?? dict.entries[w.toLowerCase()] ?? null;
 }
-
-// ============================================================================
-// Unified word translation
-// ============================================================================
 
 /** Compares two ARPAbet sequences ignoring stress markers. */
 function phonemesMatchIgnoringStress(a: string[], b: string[]): boolean {
@@ -252,6 +263,21 @@ function phonemesMatchIgnoringStress(a: string[], b: string[]): boolean {
     }
   }
   return true;
+}
+
+// ============================================================================
+// Apostrophe endings
+// ============================================================================
+
+/** Cuts "Frodo's" into "Frodo" and "s", unless the dictionary lists it whole. */
+function splitClitic(word: string, dict: PhoneDict): SplitWord {
+  const match = dict.lang === 'en' ? CLITIC.exec(word) : null;
+  const straight = word.replaceAll('\u2019', "'");
+  const listed = dict.entries[straight] ?? dict.entries[straight.toLowerCase()];
+  if (!match || listed !== undefined) {
+    return { base: word };
+  }
+  return { base: match[1]!, clitic: match[2]!.toLowerCase() as Clitic };
 }
 
 /** Convert ARPAbet to format, respecting dict's R-coloring setting. */
@@ -311,6 +337,10 @@ function translateWithLowConfidenceG2P(
   }
   return { matched: false, translated: fallbackResult };
 }
+
+// ============================================================================
+// Unified word translation
+// ============================================================================
 
 /**
  * Full translation pipeline returning both the translated word and match status.
@@ -472,54 +502,6 @@ function tryCamelCase(word: string, dict: PhoneDict, format: OutputFormat): null
 }
 
 // ============================================================================
-// Apostrophe endings
-// ============================================================================
-
-interface SplitWord {
-  base: string;
-  clitic?: Clitic;
-}
-
-/** Cuts "Frodo's" into "Frodo" and "s", unless the dictionary lists it whole. */
-function splitClitic(word: string, dict: PhoneDict): SplitWord {
-  const match = dict.lang === 'en' ? CLITIC.exec(word) : null;
-  const straight = word.replaceAll('\u2019', "'");
-  const listed = dict.entries[straight] ?? dict.entries[straight.toLowerCase()];
-  if (!match || listed !== undefined) {
-    return { base: word };
-  }
-  return { base: match[1]!, clitic: match[2]!.toLowerCase() as Clitic };
-}
-
-/**
- * A known initialism in capitals followed by an ending ("API'll", "UK'd"): the
- * word as written in Latin scripts, else its letter names and the ending.
- */
-function tryInitialismWithClitic(
-  word: string,
-  dict: PhoneDict,
-  format: OutputFormat,
-  isLatinScript: boolean
-): null | string {
-  const { base, clitic } = splitClitic(word, dict);
-  if (clitic === undefined || base !== base.toUpperCase() || !isInitialism(base)) {
-    return null;
-  }
-  const letters = letterSpellingPhonemes(base.toLowerCase())!;
-  return isLatinScript ? word : arpabetToFormat(withClitic(letters, clitic), format);
-}
-
-/**
- * lookupDict, except that an unlisted ending is said after the word it is on:
- * split up letter by letter, "zygote's" would end in the letter name "es".
- */
-function lookupWithClitic(dict: PhoneDict, word: string): string[] | undefined {
-  const { base, clitic } = splitClitic(word, dict);
-  const phonemes = lookupDict(dict, base);
-  return phonemes && withClitic(phonemes, clitic);
-}
-
-// ============================================================================
 // Routing helpers
 // ============================================================================
 
@@ -566,6 +548,24 @@ function tryInitialism(
     return { matched: true, translated: translateAsAcronym(word, format) };
   }
   return null;
+}
+
+/**
+ * A known initialism in capitals followed by an ending ("API'll", "UK'd"): the
+ * word as written in Latin scripts, else its letter names and the ending.
+ */
+function tryInitialismWithClitic(
+  word: string,
+  dict: PhoneDict,
+  format: OutputFormat,
+  isLatinScript: boolean
+): null | string {
+  const { base, clitic } = splitClitic(word, dict);
+  if (clitic === undefined || base !== base.toUpperCase() || !isInitialism(base)) {
+    return null;
+  }
+  const letters = letterSpellingPhonemes(base.toLowerCase())!;
+  return isLatinScript ? word : arpabetToFormat(withClitic(letters, clitic), format);
 }
 
 /**
