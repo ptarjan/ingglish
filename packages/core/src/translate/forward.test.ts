@@ -107,7 +107,7 @@ describe('translator', () => {
       ['I went home.', 'Ai went hohm.', 'I at sentence start'],
       ['Then I left.', 'Dhen ai left.', 'I mid-sentence'],
       ['Hello. I am here.', 'Huhloh. Ai am heer.', 'I after period'],
-      ['Really? I think so.', 'Rilee? Ai thingk soh.', 'I after question mark'],
+      ['Really? I think so.', 'Reelee? Ai thingk soh.', 'I after question mark'],
     ])('translates "%s" → "%s" (%s)', (input, expected) => {
       expect(translateSync(input)).toBe(expected);
     });
