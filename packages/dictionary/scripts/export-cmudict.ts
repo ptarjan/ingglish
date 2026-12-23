@@ -147,7 +147,8 @@ function rulesFor(
     ['weekday', (p, i) => (i === 0 ? asListed(normalizeWeekday(word, p), variants) : p)],
   ];
   if (!hasVelarBoundary(word, vocabulary)) {
-    rules.push(['n before k or g', normalizeVelarNasals]);
+    // Not passed by name: a rule's second argument is the variant number, not a seam.
+    rules.push(['n before k or g', (p) => normalizeVelarNasals(p)]);
   }
   if (inUse || !SHORT_ENDING.test(word)) {
     rules.push(['weak ending', (p) => normalizeEnding(word, p)]);

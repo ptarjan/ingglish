@@ -67,6 +67,16 @@ describe('correctDictionary', () => {
     expect(correct(line)).toEqual([line]);
   });
 
+  it('spells every variant NG before K', () => {
+    expect(correct('anxious AE1 NG K SH AH0 S', 'anxious(2) AE1 NG SH AH0 S')).toEqual([
+      'anxious AE1 NG K SH AH0 S',
+      'anxious(2) AE1 NG SH AH0 S',
+    ]);
+    expect(correct('pancreas P AE1 N K R IY0', 'pancreas(2) P AE1 N K R IY0 AH0 S')[1]).toBe(
+      'pancreas(2) P AE1 NG K R IY0 AH0 S'
+    );
+  });
+
   it('swaps the first pronunciation with the better one already listed', () => {
     expect(correct('monday M AH1 N D IY0', 'monday(2) M AH1 N D EY2')).toEqual([
       'monday M AH1 N D EY2',
