@@ -309,6 +309,40 @@ export function normalizeInitialSchwaR(word: string, phonemes: string[]): string
   return ['AH0', 'R', ...phonemes.slice(1)];
 }
 
+/**
+ * "-ual" is /uəl/: CMU writes a W in "actual" and "visually" and none in
+ * "actually" and "sexual". After K or G the W is a real one ("equal").
+ */
+export function normalizeUal(word: string, phonemes: string[]): string[] {
+  const w = phonemes.findIndex(
+    (p, i) =>
+      p === 'W' &&
+      phonemes[i + 1] === 'AH0' &&
+      phonemes[i + 2] === 'L' &&
+      !/^[GK]$/.test(phonemes[i - 1] ?? '')
+  );
+  if (!word.includes('ual') || w < 1) {
+    return phonemes;
+  }
+  // The vowel already written before the W is the same "u".
+  const from = /^(?:AH[02]|UH0|UW[02])$/.test(phonemes[w - 1]!) ? w - 1 : w;
+  return [...phonemes.slice(0, from), 'UW0', ...phonemes.slice(w + 1)];
+}
+
+/**
+ * Unstressed es- and ex- before the stress have the vowel of "it" ("escape",
+ * "expect"); CMU writes schwa for some of them ("especially", "essential").
+ */
+export function normalizeEsPrefix(word: string, phonemes: string[]): string[] {
+  const stress = phonemes.slice(1).find((p) => isVowel(p));
+  return /^e[sx]/.test(word) &&
+    phonemes[0] === 'AH0' &&
+    /^[SKG]$/.test(phonemes[1] ?? '') &&
+    stress?.endsWith('1') === true
+    ? ['IH0', ...phonemes.slice(1)]
+    : phonemes;
+}
+
 const WEEKDAY = /^(?:mon|tues|wednes|thurs|fri|satur|sun)day(?:'?s)?$/;
 
 /**
@@ -361,6 +395,9 @@ const IZE_TAILS = [
   ['AY1', 'Z'],
 ] as const;
 
+/** Not built on the word they start with ("terminable" and the surname "Termine"). */
+const UNRELATED_STEM = /^(?:cardinal|retinal|terminabl)/;
+
 function stemCandidates(word: string): StemCandidate[] {
   const out: StemCandidate[] = [];
   const add = (stem: string, tails: StemCandidate['tails'], inflection = true): void => {
@@ -402,6 +439,13 @@ function stemCandidates(word: string): StemCandidate[] {
     add(word.slice(0, -1), S_TAILS);
   } else if (word.endsWith('s') && !word.endsWith('ss')) {
     add(word.slice(0, -1), S_TAILS);
+  }
+  // "personal" is "person" plus a sound, "believable" is "believe" plus two.
+  if (!UNRELATED_STEM.test(word)) {
+    if (word.endsWith('al')) {
+      add(word.slice(0, -2), [['AH0', 'L']], false);
+    }
+    addInflected('able', [['AH0', 'B', 'AH0', 'L']], false);
   }
   addInflected('ed', D_TAILS);
   addInflected('ing', ING_TAILS);
@@ -449,6 +493,11 @@ function isNoise(a: string, b: string, inflection: boolean): boolean {
   return inflection && ((baseA === 'AA' && baseB === 'AO') || (baseA === 'AO' && baseB === 'AA'));
 }
 
+/** Whether the two are N and NG before K, which the seam passes may split in a family. */
+function isNasalBeforeK(phonemes: readonly string[], at: number, other: string): boolean {
+  return phonemes[at + 1] === 'K' && /^NG?$/.test(phonemes[at]!) && /^NG?$/.test(other);
+}
+
 /**
  * The inflected form `phonemes` rebuilt on `stemPhonemes`, or undefined when
  * its head differs from the stem in more than CMU's inconsistencies. A real
@@ -464,7 +513,9 @@ function inheritHead(
     if (
       headLength !== stemPhonemes.length ||
       !tail.every((p, j) => phonemes[headLength + j] === p) ||
-      !stemPhonemes.every((p, j) => isNoise(phonemes[j]!, p, inflection))
+      !stemPhonemes.every(
+        (p, j) => isNoise(phonemes[j]!, p, inflection) || isNasalBeforeK(phonemes, j, p)
+      )
     ) {
       continue;
     }
@@ -510,6 +561,20 @@ export function inheritFromStems(dict: Record<string, string[]>): void {
         break;
       }
     }
+    inheritAfterUn(dict, word);
+  }
+}
+
+/** "unbelievable" ends the way "believable" does. */
+function inheritAfterUn(dict: Record<string, string[]>, word: string): void {
+  const rest = word.startsWith('un') && Object.hasOwn(dict, word.slice(2)) && dict[word.slice(2)];
+  const own = dict[word]!;
+  if (
+    rest &&
+    own.length === rest.length + 2 &&
+    rest.every((p, i) => isNoise(own[i + 2]!, p, false))
+  ) {
+    dict[word] = [own[0]!, own[1]!, ...rest.map((p, i) => keepStress(own[i + 2]!, p))];
   }
 }
 
@@ -658,7 +723,9 @@ export function normalizeVelarNasals(phonemes: string[], seam = -1): string[] {
   const result: string[] = [];
   for (const [i, phoneme] of phonemes.entries()) {
     const next = phonemes[i + 1];
-    if (phoneme === 'N' && i !== seam && (next === 'K' || next === 'G')) {
+    if (i === seam && (phoneme === 'N' || phoneme === 'NG')) {
+      result.push('N');
+    } else if (phoneme === 'N' && (next === 'K' || next === 'G')) {
       result.push('NG');
     } else if (phoneme !== 'G' || phonemes[i - 1] !== 'N' || followsSpokenG(next)) {
       result.push(phoneme);
@@ -696,6 +763,26 @@ function compoundSeam(word: string, variants: PronunciationVariants): number {
   return -1;
 }
 
+const PREFIXED = /^(?:dis|mis|non|pre|re|self-|un)?(?:con|en|in|syn|un)(?=[ckq])/;
+
+/** Families with the main stress on the prefix in some members ("incubate"). */
+const NG_FAMILIES = /^(?:un)?(?:concub|incub|increment|synchr|syncop)/;
+
+/**
+ * Index of the N that ends a prefix before K ("in|clude", "con|clude"), or -1.
+ * Dictionaries keep /n/ there unless the prefix takes the main stress ("uncle",
+ * "conquer", "increment"). Before G ("engage") it stays NG, as in compounds.
+ */
+function prefixSeam(word: string, variants: PronunciationVariants): number {
+  if (!PREFIXED.test(word) || NG_FAMILIES.test(word)) {
+    return -1;
+  }
+  const said = variants.get(word)![0]!;
+  const at = said.findIndex((p, i) => /^NG?$/.test(p) && said[i + 1] === 'K');
+  const vowel = said[at - 1];
+  return isVowel(vowel) && !vowel!.endsWith('1') ? at : -1;
+}
+
 /**
  * Picks each word's pronunciation from CMU's variants (the first by default)
  * and applies every normalisation pass.
@@ -707,7 +794,8 @@ export function normalizeDictionary(
   const dict: Record<string, string[]> = {};
   const isWord = (candidate: string): boolean => variants.has(candidate);
   for (const [word, list] of variants) {
-    const seam = compoundSeam(word, variants);
+    const compound = compoundSeam(word, variants);
+    const seam = compound === -1 ? prefixSeam(word, variants) : compound;
     const all = list.map((v) => normalizeVelarNasals(v, seam));
     const preferred = pinned.has(word) ? undefined : baseFormVariant(word, variants);
     let phonemes = preferred === undefined ? all[0]! : normalizeVelarNasals(preferred, seam);
@@ -716,6 +804,8 @@ export function normalizeDictionary(
     phonemes = normalizeEnding(word, phonemes);
     phonemes = normalizeRePrefix(word, phonemes);
     phonemes = normalizeInitialSchwaR(word, phonemes);
+    phonemes = normalizeEsPrefix(word, phonemes);
+    phonemes = normalizeUal(word, phonemes);
     phonemes = normalizeUnUpPrefix(word, phonemes, isWord);
     phonemes = normalizeWeekday(word, phonemes);
     dict[word] = phonemes;

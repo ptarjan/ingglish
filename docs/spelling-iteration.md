@@ -155,13 +155,13 @@ The two spellings had been compared before, in September 2026 (commit b0a1a3e6).
 | Running text misread by a reader who gives each spelling its most common sound | 1 word in 12 | 1 word in 4,000 |
 | Words with a schwa (leaving out the, a, and) in which a pronunciation model gets every sound right | 44% | 65% |
 | Running text spelled exactly as in English | 20.6% | 17.8% |
-| Dictionary words spelled exactly as in English | 9,411 | 7,176 |
+| Dictionary words spelled exactly as in English | 9,412 | 7,175 |
 | Letters per running word (English: 3.70) | 3.90 | 4.03 |
 | Collisions | 19,514 | 19,350 |
 
 The first row counts air and eer, which each cover two sounds, as read correctly either way. A reader who can guess which syllables are weak, and knows the commonest short words by sight, would misread far less with a, about 1 word in 60. But Ingglish does not mark stress, so that reader is guessing. The first two rows are a rule and a program, not people: no human reader has tested either spelling.
 
-**What it cost:** 28.0K /M fewer words match English, the largest loss of any change here. Nearly all of it is "a", "about", "around" and "away". "And" would have been lost too, but the same commit stores it with its full vowel, as "an", "at" and "than" already were, so it stays and.
+**What it cost:** 28.2K /M fewer words match English, the largest loss of any change here. Nearly all of it is "a", "about", "around" and "away". "And" would have been lost too, but the same commit stores it with its full vowel, as "an", "at" and "than" already were, so it stays and.
 
 **Rejected:**
 - A hyphen where two spellings run together, as in "a-way": a special rule, and a would still have two sounds everywhere else.

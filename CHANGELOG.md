@@ -59,6 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reading too ("director's" is "derekterz", like "director"), "you're" is
   spelled like "your" ("yor"), "chiropractic" starts like "chiropractor", and
   "settler", "wrestler", "hustler" and "rattler" have two syllables.
+- Word families are spelled alike: "include" keeps its n ("inklood", like
+  "in"), "actual" and "visual" are "akchoouhl" and "vizhoouhl", "especially"
+  starts with i ("ispeshlee"), "personal" starts like "person" and
+  "unbelievable" like "believe".
+- "replace", "require" and "reported" start with "ri", and "colin", "recall"
+  and "ya" are "kolin", "rikawl" and "yuh".
 
 #### ingglish
 - Bidirectional translation between English and phonetic spelling (Ingglish)

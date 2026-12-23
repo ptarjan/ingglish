@@ -61,6 +61,7 @@ const ADDITIONS: Record<string, string[]> = {
   piquet: ['P', 'IH0', 'K', 'EY1'], // /pɪˈkeɪ/
   placeholder: ['P', 'L', 'EY1', 'S', 'HH', 'OW2', 'L', 'D', 'ER0'], // /ˈpleɪsˌhoʊldɝ/
   puisne: ['P', 'Y', 'UW1', 'N', 'IY0'], // /ˈpjuni/
+  rajah: ['R', 'AA1', 'JH', 'AH0'], // "RAH-juh"; letter rules read the "ah" as "aw"
   regex: ['R', 'EH1', 'JH', 'EH0', 'K', 'S'], // /ˈrɛdʒɛks/ — G2P gives /iː/ for first vowel
   résumé: ['R', 'EH1', 'Z', 'AH0', 'M', 'EY2'], // /ˈrɛzəˌmeɪ/ — French noun (CV), not verb "to resume"
   retroflex: ['R', 'EH1', 'T', 'R', 'OW0', 'F', 'L', 'EH2', 'K', 'S'], // /ˈrɛtroʊˌflɛks/ — G2P gives /iː/ + epenthetic vowel in fl

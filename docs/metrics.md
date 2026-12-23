@@ -13,7 +13,7 @@ For the goals the measures serve, see [How It Was Designed](design-decisions.md)
 - **/M (per million):** how often a word occurs per million words of SUBTLEX. "My" occurs about 6,900 times per million, written 6.9K /M.
 - **Identical word:** a word Ingglish spells exactly as English does, like "bit". "Boat" is spelled boht, so it is not identical.
 - **Net /M:** what a change of spelling is worth. It is the frequency of the words the change makes identical minus the frequency of the identical words it breaks.
-- **Collision:** two English words that end up with the same Ingglish spelling. Some are unavoidable: "right" and "write" sound the same, so a spelling built from sound must merge them. The ones to avoid are between words that sound different. Three words sharing one spelling count as two collisions. The current spellings have 19,493; [Homophones & False Friends](false-friends.md) goes through them.
+- **Collision:** two English words that end up with the same Ingglish spelling. Some are unavoidable: "right" and "write" sound the same, so a spelling built from sound must merge them. The ones to avoid are between words that sound different. Three words sharing one spelling count as two collisions. The current spellings have 19,481; [Homophones & False Friends](false-friends.md) goes through them.
 - **Sound notation:** sounds are written in IPA between slashes with an example word: /aɪ/ is the vowel in "my". Tables add the dictionary's own code for the sound, in a plain-letter alphabet called ARPAbet (AY for /aɪ/). A 0 after a vowel code means the vowel is unstressed, so IY0 is the weak "ee" at the end of "happy". The [Phoneme Chart](phoneme-mapping.md) lists every code.
 
 Every measure counts each word by its frequency. Most dictionary entries are rare: surnames, place names, borrowed words. A raw count treats "einstein" the same as "my", so a change that gained 200 surnames and lost "say", "day" and "way" would look like a win. Weighting by frequency measures what a reader actually sees.
@@ -118,7 +118,7 @@ Spellings that can be read two ways, such as the "air" of "chair" (chair) and of
 
 ## What the Search Found
 
-The current spellings leave **7,176 words identical** to English, 5.69% of the dictionary. Two scripts asked whether a different spelling for any one sound would do better. In short: the changes that would keep the most text identical nearly all merge words that sound different; five changes pass the search's filters, and none of them gains text; and the one direction still open is a separate spelling for some unstressed vowels.
+The current spellings leave **7,175 words identical** to English, 5.69% of the dictionary. Two scripts asked whether a different spelling for any one sound would do better. In short: the changes that would keep the most text identical nearly all merge words that sound different; five changes pass the search's filters, and none of them gains text; and the one direction still open is a separate spelling for some unstressed vowels.
 
 ### Changes That Win Only by Colliding
 
@@ -128,7 +128,7 @@ Several changes would keep many more common words identical. Every one gives the
 |--------|--------|-----------------------------------|
 | /ð/: dh → th | +32.3K | "thy" and "thigh" would both become "thai" |
 | /iː/: ee → e | +28.3K | "here" and "her" would both become "her" |
-| /ʌ, ə/: uh → a | +26.1K | "us" and "ass" would both become "as" |
+| /ʌ, ə/: uh → a | +26.2K | "us" and "ass" would both become "as" |
 | /ʌ, ə/: uh → u | +20.9K | "luck" and "look" would both become "luk" |
 | /oʊ/: oh → o | +20.5K | "own" and "on" would both become "on" |
 | /z/: z → s | +19.0K | "as" and "ass" would both become "as" |
@@ -137,11 +137,11 @@ Several changes would keep many more common words identical. Every one gives the
 | /ʌ, ə/: uh → o | +4.9K | "done" and "don" would both become "don" |
 | /ɔ/: aw → o | +651 | "law" would become "lo", which is already Ingglish for "la" |
 
-The table spells the stressed vowel of "cup" (/ʌ/) and the weak one of "sofa" (/ə/) together, as Ingglish does. Spelling only the weak one "a" would gain more, +28.0K /M; [Schwa and STRUT](vowel-spellings.md#schwa-and-strut) says why it was rejected.
+The table spells the stressed vowel of "cup" (/ʌ/) and the weak one of "sofa" (/ə/) together, as Ingglish does. Spelling only the weak one "a" would gain more, +28.2K /M; [Schwa and STRUT](vowel-spellings.md#schwa-and-strut) says why it was rejected.
 
 Three more changes add almost no collisions but fail on reading. English "c" reads as /s/ before e, i and y, so /k/ → "c" (+5.4K /M) would turn "kid" and "keep" into "cid" and "ceep". /aʊ/ → "ow" (+3.3K /M) would keep "now" and "how", but "ow" also spells the vowel of "snow" ([MOUTH](vowel-spellings.md#mouth-cow-out-ou)). /k/ → "ck" (+1.1K /M) would put "ck" at the start of words, where English never uses it.
 
-Five changes applied at once (/oʊ/ → o, /ʌ, ə/ → a, /z/ → s and /ɔ/ → o from the table, plus /ɑ/ → a, which loses text on its own at −23.7K /M) would raise identical words to 12,200 (9.68%). The price is merging many pairs of common words, so all five were rejected.
+Five changes applied at once (/oʊ/ → o, /ʌ, ə/ → a, /z/ → s and /ɔ/ → o from the table, plus /ɑ/ → a, which loses text on its own at −23.8K /M) would raise identical words to 12,201 (9.68%). The price is merging many pairs of common words, so all five were rejected.
 
 ### The Five Survivors
 
@@ -179,11 +179,11 @@ It tested the 15 unstressed vowels against the same 70 options: 1,037 combinatio
 |------------------|---------|-----------|--------|-----------|------------|
 | IY0 (the "ee" in "happy") | ee | y | **+2.4K** | every (563), party (239), story (226), body (201) | godspeed (1), chimpanzee (1) |
 | IY0 | ee | e | **+1.0K** | maybe (950), pretend (41), pretending (16) | godspeed (1), chimpanzee (1) |
-| AH0 (the "a" in "sofa") | uh | u | **+260** | awful (65), upon (64), status (15), helpful (12) | debruhl (<1) |
+| AH0 (the "a" in "sofa") | uh | u | **+259** | awful (65), upon (64), status (15), helpful (12) | debruhl (<1) |
 | OW0 (the "o" in "hotel") | oh | o | **+228** | hotel (106), noel (19), motel (19), november (9) | none |
 | IY0 | ee | ie | **+199** | charlie (114), sweetie (55) | godspeed (1), chimpanzee (1) |
 
-The other 22 are worth +131 /M or less each. AH0 as "a" is not among them: it gains the most text of all (+28.0K /M) but fails the second test, with 165 more collisions.
+The other 22 are worth +131 /M or less each. AH0 as "a" is not among them: it gains the most text of all (+28.2K /M) but fails the second test, with 163 more collisions.
 
 "u" for schwa fails because "u" is the vowel of "book". Two candidates stand out, and both match how English already spells the sound. English writes the unstressed "ee" as "y" in "every", "party" and "body", and the unstressed /oʊ/ as "o" in "hotel". Many phoneticians treat the "happy" vowel as a sound of its own ([happy tensing](https://en.wikipedia.org/wiki/Happy-tensing)).
 
@@ -191,7 +191,7 @@ Neither has been adopted. A split by stress is a rule a reader cannot see on the
 
 ### The Combined Upper Bound
 
-When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 7,176 (5.69%) to 9,019 (7.15%), and collisions fall from 19,493 to 19,166. That set includes the rejected /aɪ/ → "ei", /ɔ/ → "au" and /oʊ/ → "ow", which lose everyday text, so it is an upper bound on what the search could offer, not a proposal.
+When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 7,175 (5.69%) to 9,018 (7.15%), and collisions fall from 19,481 to 19,153. That set includes the rejected /aɪ/ → "ei", /ɔ/ → "au" and /oʊ/ → "ow", which lose everyday text, so it is an upper bound on what the search could offer, not a proposal.
 
 ## Per-Sound Familiarity
 

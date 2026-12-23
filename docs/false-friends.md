@@ -10,7 +10,7 @@ If words are spelled by how they sound, won't different words start to look the 
 
 ## Homophones: The Cost of Spelling by Sound
 
-Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 25,945 share their spelling with at least one other word. They fall into 10,491 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
+Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 25,950 share their spelling with at least one other word. They fall into 10,494 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
 
 | English | Ingglish |
 |---------|----------|
@@ -35,7 +35,7 @@ Readers already handle these words in speech, where they sound identical and con
 
 ## Collisions the Design Refused
 
-Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,493 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 21 of the 2,693 spelling changes tested, and 14 of the 1,037 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 20.5K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.0K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
+Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,481 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 21 of the 2,693 spelling changes tested, and 14 of the 1,037 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 20.5K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.0K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
 
 ## False Friends
 
@@ -43,8 +43,8 @@ Every candidate spelling was tested against the whole dictionary before it was a
 |--------|-------|
 | Words checked | 117,493 |
 | Ingglish spellings that are also a different English word | 968 |
-| ...where at least one of the words is common (20 or more per million words of text) | 156 |
-| ...where both words are common | 17 |
+| ...where at least one of the words is common (20 or more per million words of text) | 155 |
+| ...where both words are common | 16 |
 
 Most false friends turn a common word into a rare one. "want" becomes wont (an old word for a habit), and "fine" becomes fain (archaic for "gladly"). Rare words like these seldom appear in text a reader would confuse them with.
 
@@ -65,7 +65,7 @@ Frequencies are per million words of text, first for the English word and then f
 | lied | laid | 45 → 31 |
 | luke | look | 62 → 2.0K |
 
-The other seven pairs involve interjections and letters: "nah" is spelled no, "ha" is ho, "ah" is o, "da" is do, "eh" is e, "mm" is m, and "yah" is yo.
+The other six pairs involve interjections and letters: "nah" is spelled no, "ha" is ho, "ah" is o, "da" is do, "eh" is e, and "mm" is m.
 
 ### When the Look-Alike Is Rare
 

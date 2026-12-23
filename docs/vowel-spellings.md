@@ -2,7 +2,7 @@
 
 Why does Ingglish spell each vowel the way it does, and what else was tried? General American English (the accent Ingglish follows; see [Which Accent](dialect-assumptions.md)) has 14 or 15 vowel sounds, plus the vowels blended with R in "star" and "air", but only five vowel letters. So most vowels need a letter pair, and every pair Ingglish picked had rivals. Each vowel below has up to four parts: **Chosen** (the spelling and why), **Considered** (the alternatives measured and why they lost), **History** (earlier spellings, in order) and **Precedent** (which other languages use the spelling).
 
-Four terms carry the numbers. An **identical word** is spelled the same in Ingglish as in English ("sit" → "sit"): 7,176 of the dictionary's 126,052 words. **/M** means per million words of ordinary text: a change worth +5.7K /M makes 5,700 more words in every million come out as English spells them. A **collision** is two different English words sharing one Ingglish spelling; the count is 19,493, nearly all true homophones such as "right" and "write", and a change that raises it merges words that sound different. Capitalized names such as KIT and PRICE are linguists' names for vowels: each is a word containing the vowel. [Terms](metrics.md#terms) defines these in full, and the **rating** of each spelling (Universal, Common, Regional, Rare) comes from [How Other Languages Spell It](orthography-comparison.md#commonality-ratings-summary).
+Four terms carry the numbers. An **identical word** is spelled the same in Ingglish as in English ("sit" → "sit"): 7,175 of the dictionary's 126,052 words. **/M** means per million words of ordinary text: a change worth +5.7K /M makes 5,700 more words in every million come out as English spells them. A **collision** is two different English words sharing one Ingglish spelling; the count is 19,481, nearly all true homophones such as "right" and "write", and a change that raises it merges words that sound different. Capitalized names such as KIT and PRICE are linguists' names for vowels: each is a word containing the vowel. [Terms](metrics.md#terms) defines these in full, and the **rating** of each spelling (Universal, Common, Regional, Rare) comes from [How Other Languages Spell It](orthography-comparison.md#commonality-ratings-summary).
 
 The figures come from `analyze-identical-words.ts`, `collision-deltas.ts` and `exhaustive-search.ts` in `packages/core/scripts/analysis/`; "the search" below is the last of these, which tried 70 candidate spellings for every sound ([What the Search Found](metrics.md#what-the-search-found)). The shares of text misread or read correctly under [Schwa and STRUT](#schwa-and-strut) come from a separate one-time comparison, described in [Spelling History](spelling-iteration.md), which also has the date of each change.
 
@@ -47,7 +47,7 @@ Five of the six short vowels needed no decision: English already spells them wit
 
 **Considered:**
 - **ah**, the first spelling Ingglish used. It is an accurate spelling of the vowel in "father", but "hot" became "haht" and "rock" became "rahk". It scores −27.4K /M against o: on, don, not, got and god all stop matching English.
-- **a**, as in "father": −23.7K /M, and 1,157 more collisions, because it would merge with the a of "cat" ("hot" with "hat").
+- **a**, as in "father": −23.8K /M, and 1,157 more collisions, because it would merge with the a of "cat" ("hot" with "hat").
 
 **History:** ah → o. Taking o for this vowel meant o could not also spell the vowel of "go"; see [GOAT](#goat-go-show-oh).
 
@@ -62,8 +62,8 @@ Five of the six short vowels needed no decision: English already spells them wit
 
 **Considered,** each for the stressed and the weak vowel together:
 - **u**, the English spelling in "but", "cup" and "just", and the spelling before uh. On identical words alone it wins by +20.9K /M, because just, but, up, us and much would match English again. But u spells the vowel of "book", so the two vowels would merge: "look" and "luck" would both be luk, "book" and "buck" both buk. That adds 117 collisions.
-- **o**, as English writes "son" and "love": +4.9K /M, but o already spells the vowel of "hot". "Done" would join "don", "shut" would join "shot", and the collision count would rise by 1,023.
-- **a**: +26.1K /M, nearly all of it from "a" and "about", and 1,218 more collisions; "cup" would be spelled like "cap", and "us" like "ass".
+- **o**, as English writes "son" and "love": +4.9K /M, but o already spells the vowel of "hot". "Done" would join "don", "shut" would join "shot", and the collision count would rise by 1,020.
+- **a**: +26.2K /M, nearly all of it from "a" and "about", and 1,217 more collisions; "cup" would be spelled like "cap", and "us" like "ass".
 
 **Precedent:** Rated Rare: no other language writes this sound uh, and the vowel itself is rare among the world's languages. Most of the other spelling reforms surveyed in [Reforms Proposed Today](community-landscape.md) keep u, so uh is one of Ingglish's less common choices.
 
@@ -95,7 +95,7 @@ Five of the six short vowels needed no decision: English already spells them wit
 
 **Considered:**
 - **e** scores +28.3K /M, because me, we, he, be and she would match English. But e already spells the vowel of "bed", so "here" would join "her" and "meet" would join "met": 970 more collisions.
-- **i** (−9.7K /M, 1,007 more collisions), **ie** (−9.4K /M) and **y** (−7.4K /M, 6 more collisions) all make less text identical.
+- **i** (−9.7K /M, 1,008 more collisions), **ie** (−9.4K /M) and **y** (−7.4K /M, 7 more collisions) all make less text identical.
 
 The unstressed version of this vowel, at the end of "happy", is still an open question; see [Still Open: Unstressed Vowels](#still-open-unstressed-vowels).
 
@@ -160,7 +160,7 @@ The unstressed version of this vowel, at the end of "happy", is still an open qu
 **Chosen:** aw, as in English "law", "saw" and "draw". Rated Regional: English is almost alone in writing this sound aw.
 
 **Considered:**
-- **o**, which would spell THOUGHT the same as the vowel of "hot". Many Americans already say the two alike (the cot–caught merger), and Ingglish tried it. It scores +651 /M, but it merges every pair that speakers who keep the vowels apart can hear: "dawn" and "don", "taught" and "tot", "naught" and "not", "talk" and "tock". That adds 500 collisions. And since GOAT was spelled o at the time, it had to move to oh.
+- **o**, which would spell THOUGHT the same as the vowel of "hot". Many Americans already say the two alike (the cot–caught merger), and Ingglish tried it. It scores +651 /M, but it merges every pair that speakers who keep the vowels apart can hear: "dawn" and "don", "taught" and "tot", "naught" and "not", "talk" and "tock". That adds 501 collisions. And since GOAT was spelled o at the time, it had to move to oh.
 - **au**, as in "fault", "Paul" and "launch": −585 /M. It loses saw (413 /M), law (119 /M), lawyer (82 /M) and draw (41 /M).
 - **a**: −515 /M and 547 more collisions.
 
@@ -237,7 +237,7 @@ Schwa (/ə/) is the weak, unstressed vowel in "about", "sofa" and "the". It is t
 - **It needs no rule.** STRUT appears in stressed syllables and schwa in unstressed ones, so the two almost never tell a pair of words apart. Linguists call this [complementary distribution](https://en.wikipedia.org/wiki/Complementary_distribution), and many analyses treat the two as forms of a single phoneme, one distinctive sound (for example [Giegerich 1992](https://books.google.com/books/about/English_Phonology.html?id=ALJKvQWP8FAC), *English Phonology: An Introduction*). One sound gets one spelling. Two spellings would mean a rule based on stress, which Ingglish does not mark.
 
 **Considered:**
-- **a** for schwa alone, as English writes "a", "about" and "away". It keeps the most text: +28.0K /M, from a (20,941 /M), about (3,725 /M), around (756 /M) and away (750 /M). But a is also the vowel of "cat". A reader who gives each spelling its most common sound would misread 1 word in 12 of ordinary text, against 1 in 4,000 with uh. The letter also runs into its neighbours: "awhile" would be spelled awail, which reads as the aw of "law" followed by "ail". It would add 165 collisions.
+- **a** for schwa alone, as English writes "a", "about" and "away". It keeps the most text: +28.2K /M, from a (20,941 /M), about (3,725 /M), around (756 /M) and away (750 /M). But a is also the vowel of "cat". A reader who gives each spelling its most common sound would misread 1 word in 12 of ordinary text, against 1 in 4,000 with uh. The letter also runs into its neighbours: "awhile" would be spelled awail, which reads as the aw of "law" followed by "ail". It would add 163 collisions.
 - **a with a rule for the clashes:** a hyphen where two spellings run together (a-way), or reading aw before a vowel as a + w and hyphenating "draw-ing", or writing uh only before w. Each is a special case to learn, and each mends only the clashes. Everywhere else a would still have two sounds.
 - **u** for schwa alone scores +260 /M, but u spells the vowel of "book". Using u for schwa and STRUT and moving "book" to uu would free it. That is as unambiguous as uh and shorter, but it brings back "buuk", a spelling English never uses, and English habits read a u at the start or end of a word as "yoo" or "oo", so "dhu" (the) invites "dhoo".
 - **e**, as in "problem" and "children": +1.6K /M and 331 more collisions. It is the vowel of "bed", so "again" would be spelled egen.
@@ -272,7 +272,7 @@ Spelling STRUT as uh was one move in a three-step chain. Each vowel took the spe
 
 So "but", "book" and "too", once spelled but, book and tuu, are spelled buht, buk and too.
 
-The chain removed uu, which English never uses; gave FOOT the letter most languages use; and gave GOOSE its usual English spelling. It was also one of the two most expensive changes in identical words, with spelling [schwa](#schwa-and-strut) uh. The old three spellings would make 22.5K /M more text identical than the chosen ones do, because just, but, up, good and look would match English, while too, room, soon and food, which match with the chosen spellings, count for less. The dictionary would have 8,159 identical words in place of 7,176. The change was made for readability and precedent, not for identical words.
+The chain removed uu, which English never uses; gave FOOT the letter most languages use; and gave GOOSE its usual English spelling. It was also one of the two most expensive changes in identical words, with spelling [schwa](#schwa-and-strut) uh. The old three spellings would make 22.5K /M more text identical than the chosen ones do, because just, but, up, good and look would match English, while too, room, soon and food, which match with the chosen spellings, count for less. The dictionary would have 8,158 identical words in place of 7,175. The change was made for readability and precedent, not for identical words.
 
 ## R-Colored Vowels
 
@@ -292,7 +292,7 @@ The table names each vowel by its sound name; NURSE is the vowel of "her". More 
 | STRUT + R | uhr | curry | kuhree | no change: uh + r is already uhr |
 | schwa + R | uhr | around | uhround | no change: uh + r is already uhr |
 
-The last column is each rule removed on its own. Removing them all at once raises the collision count from 19,493 to 19,697 and costs 14.3K /M. The eer rule is the one kept for reading and not for the count: it adds collisions, because ee followed by r also gives eer, but without it "beard" would be spelled like a real English word with a different sound. The FOOT and STRUT rows are listed so that the R spellings stay in place if either vowel's spelling changes.
+The last column is each rule removed on its own. Removing them all at once raises the collision count from 19,481 to 19,685 and costs 14.3K /M. The eer rule is the one kept for reading and not for the count: it adds collisions, because ee followed by r also gives eer, but without it "beard" would be spelled like a real English word with a different sound. The FOOT and STRUT rows are listed so that the R spellings stay in place if either vowel's spelling changes.
 
 The NURSE vowel of "her" and "bird" is its own sound, not a vowel followed by R, so it takes the plain er. Schwa before R is uh and then r, just as STRUT is ("arrive" → uhraiv, "mozzarella" → motsuhreluh). CMU transcribes the schwa + R of "around" as a rhotic vowel, so the dictionary build rewrites a word-initial ER0 before a stressed vowel, in a word spelled with a leading a, to schwa + R. Words like "correct", "operation" and "forever" keep their er.
 

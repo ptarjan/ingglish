@@ -146,6 +146,56 @@ describe('normalizeInitialSchwaR', () => {
   });
 });
 
+describe('spelling evened out inside a word', () => {
+  const of = (entries: Record<string, string>): PronunciationVariants =>
+    new Map(Object.entries(entries).map(([w, x]) => [w, [x.split(' ')]]));
+  it.each([
+    // Prefix N before K
+    ['include', 'IH0 N K L UW1 D', 'IH0 N K L UW1 D'],
+    ['conclude', 'K AH0 NG K L UW1 D', 'K AH0 N K L UW1 D'],
+    ['reinclude', 'R IY0 IH0 N K L UW1 D', 'R IY0 IH0 N K L UW1 D'],
+    ['uncle', 'AH1 N K AH0 L', 'AH1 NG K AH0 L'],
+    ['incubation', 'IH2 N K Y UW0 B EY1', 'IH2 NG K Y UW0 B EY1'],
+    ['incline', 'IH2 N K L AY1 N', 'IH2 N K L AY1 N'],
+    ['engage', 'EH0 N G EY1 JH', 'EH0 NG G EY1 JH'],
+    // -ual, es- and ex-
+    ['actual', 'AE1 K CH AH0 W AH0 L', 'AE1 K CH UW0 AH0 L'],
+    ['visually', 'V IH1 ZH W AH0 L IY0', 'V IH1 ZH UW0 AH0 L IY0'],
+    ['equal', 'IY1 K W AH0 L', 'IY1 K W AH0 L'],
+    ['essential', 'AH0 S EH1 N SH AH0 L', 'IH0 S EH1 N SH AH0 L'],
+  ])('%s: %s → %s', (word, from, to) => {
+    const variants = of({ [word]: from });
+    expect(normalizeDictionary(variants)[word]).toEqual(p(to));
+  });
+
+  it("says a possessive's N before K like its base", () => {
+    const variants = of({
+      con: 'K AA1 N',
+      cord: 'K AO1 R D',
+      concord: 'K AA1 N K AO2 R D',
+      "concord's": 'K AA1 N K AO2 R D Z',
+    });
+    const dict = normalizeDictionary(variants);
+    expect(dict["concord's"]).toEqual([...dict['concord']!, 'Z']);
+  });
+
+  it('gives suffixed and un- words the vowels of their base', () => {
+    const variants = of({
+      person: 'P ER1 S AH0 N',
+      personal: 'P ER1 S IH0 N AH0 L',
+      believe: 'B IH0 L IY1 V',
+      believable: 'B AH0 L IY1 V AH0 B AH0 L',
+      unbelievable: 'AH2 N B AH0 L IY1 V AH0 B AH0 L',
+      termine: 'T ER1 M IH0 N',
+      terminable: 'T ER1 M AH0 N AH0 B AH0 L',
+    });
+    const dict = normalizeDictionary(variants);
+    expect(dict['personal']).toEqual(p('P ER1 S AH0 N AH0 L'));
+    expect(dict['unbelievable']).toEqual(p('AH2 N B IH0 L IY1 V AH0 B AH0 L'));
+    expect(dict['terminable']).toEqual(p('T ER1 M AH0 N AH0 B AH0 L'));
+  });
+});
+
 describe('normalizeUnUpPrefix', () => {
   const words = new Set(['happy', 'set', 'holstery']);
   const isWord = (w: string): boolean => words.has(w);

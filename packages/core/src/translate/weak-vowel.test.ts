@@ -12,7 +12,7 @@ describe('weak vowel', () => {
     ['awhile', 'uhwail'],
     ['around', 'uhround'],
     ['problem', 'probluhm'],
-    ['usual', 'yoozhuhwuhl'],
+    ['usual', 'yoozhoouhl'],
     ['drawing', 'drawing'],
     ['law', 'law'],
     ['star', 'star'],

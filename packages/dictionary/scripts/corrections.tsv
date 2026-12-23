@@ -48,10 +48,12 @@ adderley	AE1 D ER0 L IY0	read-through	second reader	Cannonball Adderley; first s
 adequate	AE1 D AH0 K W AH0 T	review	review	nobody ends it in "-ate"
 adlai	AE1 D L EY0	read-through	second reader, Say How	Adlai Stevenson, AD-lay
 adman	AE1 D M AE2 N | AE1 D M AH0 N	read-through	second reader, Misaki, Moby	full vowel in man
-administratively	AE0 D M IH1 N AH0 S T R EY2 T IH0 V L IY0	read-through	second reader, Misaki, Moby	main stress is on MIN
+administratively	AH0 D M IH1 N AH0 S T R EY2 T IH0 V L IY0 | AE0 D M IH1 N AH0 S T R EY2 T IH0 V L IY0	hand	hand	"administrative" and its ending
 admins	AE1 D M IH0 N Z	read-through	second reader	stress is on AD; usual one listed second
+admittedly	AH0 D M IH1 T IH0 D L IY0 | AE0 D M IH1 T IH0 D L IY0	hand	hand	"admitted" and its ending
 adrenergic	AE2 D R AH0 N ER1 JH IH0 K	second look	second reader, Misaki	third syllable is ER, not "air"
 adrienne	EY2 D R IY0 EH1 N | AA0 D R IY0 EH1 N	read-through	second reader, Wiktionary	given name starts with AY
+advisement	AE0 D V AY1 Z M AH0 N T | AH0 D V AY1 Z M AH0 N T	hand	hand	"advise" and its ending
 aeneas	IH0 N IY1 AH0 S	read-through	second reader, Misaki, Moby, Say How, Wiktionary	stress is on the second syllable; Trojan hero
 aeolus	IY1 AH0 L AH0 S	read-through	second reader, Moby, Wiktionary	starts with long E; Greek wind god
 aerogenosa	EH2 R AH0 JH AH0 N OW1 S AH0	read-through	second reader	main stress is on -no-
@@ -274,6 +276,7 @@ aon	EY1 AA0 N	read-through	second reader	Aon, insurance firm; second vowel as in
 apennine	AE1 P AH0 N AY2 N	read-through	second reader, Moby, Wiktionary	ends in "nine"
 apercu	AE2 P ER0 S UW1	review	review	main stress on the last syllable
 applegarth	AE1 P AH0 L G AA2 R TH	read-through	second reader	surname, apple plus garth
+apprenticeship	AH0 P R EH1 N T IH0 S SH IH2 P | AH0 P R EH1 N T AH0 S SH IH2 P	hand	hand	"apprentice" and its ending
 approximates	AH0 P R AA1 K S AH0 M EY2 T S	review	review	a verb, so it ends in "-mates"
 aqaba	AA1 K AH0 B AH0 | AH0 K AA1 B AH0	read-through	second reader, Misaki, Wiktionary	Jordanian port; stress on first syllable
 araiza	ER0 AY1 Z AH0	read-through	second reader	Spanish surname; ai is "eye"
@@ -395,6 +398,7 @@ autobot	AO1 T OW0 B AA2 T	read-through	second reader	Transformers; main stress i
 autobots	AO1 T OW0 B AA2 T S	read-through	second reader	Transformers; main stress is on first syllable
 autoimmune	AO2 T OW0 IH0 M Y UW1 N	read-through	second reader, Misaki, Moby, Wiktionary	missing syllable and wrong stress
 automatix	AO2 T OW0 M AE1 T IH0 K S	read-through	second reader	company name said like automatics
+autonomously	AO2 T AA1 N AH0 M AH0 S L IY0 | AO2 T AA1 N OW0 M AH0 S L IY0	hand	hand	"autonomous" and its ending
 autospa	AO1 T OW0 S P AA2	read-through	second reader	spa has AA, not a weak vowel
 aux	AO1 K S | OW1	read-through	second reader, Moby, Wiktionary	English aux, not French
 aveline	AE1 V AH0 L IY2 N	read-through	second reader, Moby	given name, no final "-ee"
@@ -611,6 +615,7 @@ biosciences	B AY2 OW0 S AY1 AH0 N S IH0 Z	read-through	second reader	bio + scien
 biosis	B AY0 OW1 S IH0 S | B AY0 OW1 S IH2 S	read-through	second reader	starts "by", not "bee"
 biostatistician	B AY2 OW0 S T AE2 T IH0 S T IH1 SH AH0 N	read-through	second reader, Misaki	"stat" vowel, not "stot"
 biostatistics	B AY2 OW0 S T AH0 T IH1 S T IH2 K S	read-through	second reader, Misaki	weak vowel in "sta", not "stah"
+bipartisanship	B AY0 P AA1 R T IH0 Z AH0 N SH IH2 P | B AY0 P AA1 R T AH0 Z AH0 N SH IH2 P | B AY0 P AA1 R T AH0 S AH0 N SH IH2 P	hand	hand	"bipartisan" and its ending
 biphenyl	B AY0 F EH1 N AH0 L	read-through	second reader, Misaki, Moby	bi- is BY, stress on second syllable
 biphenyls	B AY0 F EH1 N AH0 L Z	read-through	second reader	bi- is BY, stress on second syllable
 birchard	B ER1 CH ER0 D | B ER1 K ER0 D	read-through	second reader, Say How	Rutherford Birchard Hayes, CH, not K
@@ -634,6 +639,7 @@ blasingame	B L EY1 Z IH0 NG G EY2 M	read-through	second reader	surname ends in "
 blassingame	B L AE1 S IH0 NG G EY2 M	read-through	second reader	surname ends in "game"; historian John Blassingame
 blenheim	B L EH1 N AH0 M | B L EH1 N HH AY2 M	second look	second reader, Misaki, Moby, Wiktionary	Blenheim Palace; H is silent
 blincoe	B L IH1 N K OW0	read-through	second reader	surname stressed on first syllable
+blithely	B L AY1 DH L IY0 | B L AY1 TH L IY0	hand	hand	"blithe" and its ending
 bluestein	B L UW1 S T AY0 N | B L UW1 S T IY0 N	second look	second reader, Say How; second reader	"blue" vowel
 bluesy	B L UW1 Z IY0	read-through	second reader, Misaki, Wiktionary	not a pronunciation anyone uses
 bluett	B L UW1 IH0 T	read-through	second reader, Say How	surname has two syllables
@@ -1131,6 +1137,7 @@ cinemark	S IH1 N AH0 M AA2 R K	read-through	second reader	missing R
 cingular	S IH1 NG G Y AH0 L ER0	read-through	second reader	no main stress, missing Y; phone company
 circulation	S ER2 K Y AH0 L EY1 SH AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	main stress on third syllable
 circumvention	S ER2 K AH0 M V EH1 N SH AH0 N	hand	hand	"-tion" after N is SH, not CH
+citizenship	S IH1 T AH0 Z AH0 N SH IH2 P | S IH1 T IH0 Z AH0 N SH IH2 P	hand	hand	"citizen" and its ending
 citron	S IH1 T R AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	plural Z on the singular
 claes	K L AA1 S	review	review	Claes Oldenburg's name is "klahs"
 clagett	K L AE1 G IH0 T	read-through	second reader	Maryland surname, hard G like Claggett
@@ -1180,6 +1187,8 @@ colestipol	K OW0 L EH1 S T IH0 P AA2 L	read-through	second reader, Wiktionary	dr
 colette	K OW0 L EH1 T	read-through	second reader, Misaki, Moby	only the last syllable has main stress
 colglazier	K OW1 L G L EY2 Z IY0 ER0	read-through	second reader	contains glazier
 colgrove	K OW1 L G R OW2 V	read-through	second reader	contains grove
+colin	K AA1 L IH0 N | K OW1 L IH0 N	hand	hand	usually said KOL-in
+colin's	K AA1 L IH0 N Z | K OW1 L IH0 N Z	hand	hand	usually said KOL-in
 collaborations	K AH0 L AE2 B ER0 EY1 SH AH0 N Z	read-through	second reader, Misaki	missing the "lab" vowel
 collagen	K AA1 L AH0 JH AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	soft G
 collingsworth	K AA1 L IH0 NG Z W ER0 TH	read-through	second reader	surname stressed on first syllable
@@ -1206,12 +1215,14 @@ comparable	K AA1 M P ER0 AH0 B AH0 L | K AH0 M P EH1 R AH0 B AH0 L | K AA1 M P R
 comparator	K AH0 M P EH1 R AH0 T ER0	read-through	second reader, Misaki, Wiktionary	stressed vowel is as in compare
 complainers	K AH0 M P L EY1 N ER0 Z	read-through	second reader, Misaki	stress on second syllable, as in complainer
 complementary	K AA2 M P L AH0 M EH1 N T R IY0 | K AA2 M P L AH0 M EH1 N CH R IY0	review	review	R missing in the second one
+comprehensive	K AA2 M P R IH0 HH EH1 N S IH0 V	hand	hand	the second vowel is short
 compulsions	K AH0 M P AH1 L SH AH0 N Z	read-through	second reader, Misaki	stressed vowel is AH, as in compulsion
 concavity	K AA0 N K AE1 V AH0 T IY0	read-through	second reader, Misaki, Moby, Wiktionary	stressed vowel is short a
 conceptualization	K AH0 N S EH2 P CH W AH0 L IH0 Z EY1 SH AH0 N	read-through	second reader	main stress on -za-
 conchoid	K AA1 NG K OY2 D	read-through	second reader, Misaki, Moby	ch is K
 concomitant	K AA2 N K AA1 M AH0 T AH0 N T	read-through	second reader, Misaki, Moby, Wiktionary	stress never on -mit-
 concomitantly	K AA2 N K AA1 M AH0 T AH0 N T L IY0	read-through	second reader, Misaki, Moby	stress never on -mit-
+concretely	K AH0 N K R IY1 T L IY0	hand	hand	same start as "concrete"
 conde	K AA1 N D EY0	review	review	two syllables, as in Condé Nast
 condren	K AA1 N D R AH0 N	read-through	second reader	extra syllable; surname
 condry	K AA1 N D R IY0	read-through	second reader	extra syllable; surname
@@ -1228,6 +1239,7 @@ consoles	K AA1 N S OW0 L Z | K AH0 N S OW1 L Z	review	review	the noun, stressed 
 consonantal	K AA2 N S AH0 N AE1 N T AH0 L | K AA2 N S AH0 N AE1 N AH0 L	read-through	second reader, Misaki, Moby, Wiktionary; second reader	stressed vowel is short a
 constitutive	K AA1 N S T AH0 T UW2 T IH0 V | K AH0 N S T IH1 CH AH0 T IH0 V	review	review	stressed on the first syllable, or said "kun-STICH-"
 construcciones	K AH0 N S T R UW0 K S IY0 OW1 N EY0 S	read-through	second reader	Spanish word; cc is K S, stress on -o-
+contemptuously	K AH0 N T EH1 M P CH UW0 AH0 S L IY0 | K AH0 N T EH1 M P CH W AH0 S L IY0	hand	hand	"contemptuous" and "-ly"
 contrapunction	K AA2 N T R AH0 P AH1 NG K SH AH0 N	read-through	second reader	missing NG and wrong vowels
 contrapunctual	K AA2 N T R AH0 P AH1 NG K CH UW2 AH0 L	read-through	second reader	missing NG and wrong vowels
 contravene	K AA2 N T R AH0 V IY1 N	read-through	second reader, Misaki, Moby	main stress is on last syllable
@@ -1245,6 +1257,7 @@ coos	K UW1 Z | K UW1 S	review	review	the verb ends in Z
 copelan	K OW1 P L AH0 N	read-through	second reader	surname, variant of Copeland
 copenhaver	K OW1 P AH0 N HH EY2 V ER0	read-through	second reader	surname stressed on first syllable
 copiague	K OW1 P EY2 G	read-through	second reader	Long Island town, two syllables
+copiously	K OW1 P IY0 AH0 S L IY0 | K OW1 P Y AH0 S L IY0	hand	hand	"copious" and its ending
 copland	K OW1 P L AH0 N D | K AA1 P L AH0 N D	read-through	second reader, Moby, Say How, Wiktionary	composer Aaron Copland, long O
 coppinger	K AA1 P IH0 N JH ER0 | K AA1 P IH0 NG ER0	review	review	usually soft G
 coppola	K OW1 P AH0 L AH0 | K OW0 P OW1 L AH0	second look	second reader, Say How, Wiktionary	Francis Ford Coppola; stress on first syllable
@@ -1577,6 +1590,7 @@ deslauriers	D EH0 L AO1 R IY0 EY0 | D EH1 S L AO0 R IY0 ER0 Z	read-through	secon
 desmids	D EH1 Z M AH0 D Z | D EH1 S M AH0 D Z	second look	second reader, Misaki	S is said Z
 desmith	D IH0 S M IH1 TH	read-through	second reader	De Smith; stress on SMITH
 desousa	D IH0 S UW1 S AH0	read-through	second reader	SOO, not SOW; right one listed second
+desperately	D EH1 S P R IH0 T L IY0 | D EH1 S P ER0 AH0 T L IY0 | D EH1 S P R AH0 T L IY0	hand	hand	"desperate" and its ending
 despina's	D EH0 S P IY1 N AH0 Z	read-through	second reader	Greek name stressed on SPEE
 destitution	D EH2 S T AH0 T UW1 SH AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	main stress on TOO
 detach	D IH0 T AE1 CH | D IY0 T AE1 CH	read-through	second reader, Misaki, Moby, Wiktionary	main stress on TACH
@@ -1647,11 +1661,35 @@ disability	D IH2 S AH0 B IH1 L AH0 T IY0 | D IH0 S AH0 B IH1 L IH0 T IY0	read-th
 disabuse	D IH0 S AH0 B Y UW1 Z	read-through	second reader, Misaki, Moby, Wiktionary	verb ends in Z
 disabuses	D IH0 S AH0 B Y UW1 Z IH0 Z	read-through	second reader	verb has Z, not S
 disadvantages	D IH2 S AH0 D V AE1 N T IH0 JH IH0 Z | D IH2 S AH0 D V AE1 N IH0 JH IH0 Z	read-through	second reader	missing vowel before plural ending
+disbelieve	D IH0 S B IH0 L IY1 V | D IH0 S B AH0 L IY1 V	hand	hand	ends like "believe"
+disbelieving	D IH0 S B IH0 L IY1 V IH0 NG | D IH0 S B AH0 L IY1 V IH0 NG	hand	hand	ends like "believing"
+discontinuity	D IH0 S K AA2 N T AH0 N UW1 AH0 T IY0 | D IH0 S K AA2 N T IH0 N UW1 AH0 T IY0	hand	hand	ends like "continuity"
+discourage	D IH0 S K ER1 AH0 JH | D IH0 S K ER1 IH0 JH	hand	hand	ends like "courage"
+disembodied	D IH2 S IH0 M B AA1 D IY0 D	hand	hand	the M of "embodied" was missing
+disembody	D IH2 S IH0 M B AA1 D IY0	hand	hand	the M of "embody" was missing
+disenchanted	D IH0 S EH0 N CH AE1 N T IH0 D | D IH0 S IH0 N CH AE1 N T IH0 D | D IH0 S IH0 N CH AE1 N IH0 D	hand	hand	ends like "enchanted"
+disenchantment	D IH0 S EH0 N CH AE1 N T M AH0 N T | D IH0 S IH0 N CH AE1 N T M AH0 N T	hand	hand	ends like "enchantment"
+disenfranchise	D IH0 S EH0 N F R AE1 N CH AY2 Z | D IH0 S IH0 N F R AE1 N CH AY2 Z	hand	hand	ends like "enfranchised"
+disenfranchised	D IH0 S EH0 N F R AE1 N CH AY2 Z D | D IH0 S IH0 N F R AE1 N CH AY2 Z D	hand	hand	ends like "enfranchised"
+disenfranchisement	D IH0 S EH0 N F R AE1 N CH AY2 Z M AH0 N T | D IH0 S IH0 N F R AE1 N CH AY2 Z M AH0 N T	hand	hand	ends like "enfranchised"
+disengage	D IH0 S EH0 NG G EY1 JH | D IH0 S IH0 N G EY1 JH	hand	hand	ends like "engage"
+disengaged	D IH0 S EH0 NG G EY1 JH D | D IH0 S IH0 N G EY1 JH D	hand	hand	ends like "engaged"
+disengagement	D IH0 S EH0 NG G EY1 JH M AH0 N T | D IH0 S IH0 N G EY1 JH M AH0 N T	hand	hand	ends like "engagement"
+disengaging	D IH0 S EH0 NG G EY1 JH IH0 NG | D IH0 S IH0 N G EY1 JH IH0 NG	hand	hand	ends like "engaging"
+disentangle	D IH2 S EH0 N T AE1 NG G AH0 L | D IH2 S AH0 N T AE1 NG G AH0 L	hand	hand	ends like "entangle"
 disinformation	D IH0 S IH2 N F ER0 M EY1 SH AH0 N	read-through	second reader, Misaki, Wiktionary	dis- has S, not Z
+disinterest	D IH0 S IH1 N T R IH0 S T | D IH0 S IH1 N T ER0 AH0 S T	hand	hand	ends like "interest"
 dislocation	D IH2 S L OW0 K EY1 SH AH0 N	read-through	second reader, Misaki, Moby	second syllable is not main stress
 dislocations	D IH2 S L OW0 K EY1 SH AH0 N Z	read-through	second reader	second syllable is not main stress
 dismutase	D IH0 S M Y UW1 T EY2 Z	read-through	second reader	enzyme, stress on MYOO
+disproportionate	D IH2 S P R AH0 P AO1 R SH AH0 N AH0 T | D IH2 S P R AH0 P AO1 R SH AH0 N IH0 T	hand	hand	ends like "proportionate"
+disproportionately	D IH2 S P R AH0 P AO1 R SH AH0 N AH0 T L IY0	hand	hand	ends like "proportionately"
+disproven	D IH0 S P R UW1 V AH0 N | D IH0 S P R UW1 V IH0 N	hand	hand	ends like "proven"
 disputation	D IH2 S P Y UW0 T EY1 SH AH0 N	read-through	second reader, Misaki, Moby	no main stress on "pu"
+dissatisfaction	D IH2 S S AE2 T AH0 S F AE1 K SH AH0 N | D IH2 S AE0 T IH0 S F AE1 K SH AH0 N	hand	hand	ends like "satisfaction"
+dissymmetric	D IH2 S S AH0 M EH1 T R IH0 K | D IH2 S IH0 M EH1 T R IH0 K	hand	hand	ends like "symmetric"
+distributorship	D IH0 S T R IH1 B Y AH0 T ER0 SH IH2 P | D IH0 S T R IH1 B Y UW0 T ER0 SH IH2 P	hand	hand	"distributor" and its ending
+distributorships	D IH0 S T R IH1 B Y AH0 T ER0 SH IH2 P S | D IH0 S T R IH1 B Y UW0 T ER0 SH IH2 P S	hand	hand	"distributorship" and "-s"
 dittemore	D IH1 T AH0 M AO2 R	read-through	second reader	surname stressed on first syllable
 diversicare	D IH0 V ER1 S IH0 K EH2 R	read-through	second reader	company; stressed as in diversity
 djukanovic	JH UW0 K AE1 N AH0 V IH0 CH | JH UW0 K AE1 N AH0 V IH0 K | JH AH0 K AE1 N AH0 V IH0 CH	read-through	second reader, Say How	Montenegrin politician, ends in CH
@@ -1830,6 +1868,7 @@ eldwin	EH1 L D W IH0 N	read-through	second reader	name, stress on first syllable
 electrolyte	IH0 L EH1 K T R AH0 L AY2 T	read-through	second reader, Misaki, Moby, Wiktionary	main stress on "lec"
 electrolytes	IH0 L EH1 K T R AH0 L AY2 T S	read-through	second reader	main stress on "lec"
 electrophoresis	IH2 L EH2 K T R OW0 F ER0 IY1 S IH0 S | IH0 L EH0 K T R OW0 F ER0 IY1 S IH0 S	read-through	second reader, Misaki, Moby	stressed vowel is "ee"
+elegantly	EH1 L AH0 G AH0 N T L IY2 | EH1 L IH0 G AH0 N T L IY2	hand	hand	"elegant" and its ending
 eleven	IH0 L EH1 V AH0 N | IY0 L EH1 V AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	stress is on second syllable
 eleven's	IH0 L EH1 V AH0 N Z | IY0 L EH1 V AH0 N Z	read-through	second reader	stress is on second syllable
 elevens	IH0 L EH1 V AH0 N Z | IY0 L EH1 V AH0 N Z	read-through	second reader, Wiktionary	stress is on second syllable
@@ -1863,7 +1902,9 @@ emailed	IY1 M EY2 L D	read-through	second reader	stressed on first syllable
 emailing	IY1 M EY2 L IH0 NG	read-through	second reader	stressed on first syllable
 emails	IY1 M EY2 L Z	read-through	second reader	stressed on first syllable
 emanuelson	IH0 M AE1 N Y UW0 AH0 L S AH0 N	read-through	second reader	missing Y and a syllable of Emanuel
+embellishment	IH0 M B EH1 L IH0 SH M AH0 N T | EH0 M B EH1 L IH0 SH M AH0 N T	hand	hand	"embellish" and its ending
 emberton	EH1 M B ER0 T AH0 N	read-through	second reader	surname stressed on first syllable
+embezzlement	IH0 M B EH1 Z AH0 L M AH0 N T | EH0 M B EH1 Z AH0 L M AH0 N T	hand	hand	"embezzle" and its ending
 embree	EH1 M B R IY0	read-through	second reader, Wiktionary	surname stressed on first syllable
 emeraude	EH1 M ER0 OW2 D	read-through	second reader	French perfume name; au is OH
 emerge	IH0 M ER1 JH | IY0 M ER1 JH	read-through	second reader, Misaki, Moby, Wiktionary	stress on second syllable
@@ -1887,20 +1928,27 @@ emotionally	IH0 M OW1 SH N AH0 L IY0 | IY0 M OW1 SH N AH0 L IY0	review	review	st
 emotions	IH0 M OW1 SH AH0 N Z | IY0 M OW1 SH AH0 N Z	read-through	second reader, Wiktionary	main stress is on the second syllable
 emotive	IH0 M OW1 T IH0 V | IY0 M OW1 T IH0 V	read-through	second reader, Misaki, Moby, Wiktionary	main stress is on the second syllable
 emslie	EH1 M Z L IY0	read-through	second reader	surname; extra syllable
+enactment	IH0 N AE1 K T M AH0 N T | EH0 N AE1 K T M AH0 N T | EH0 N AE1 K M AH0 N T	hand	hand	"enact" and its ending
+enactments	IH0 N AE1 K T M AH0 N T S | EH2 N AE1 K T M AH0 N T S | EH2 N AE1 K M AH0 N T S | EH2 N AE1 K M AH0 N S	hand	hand	"enactment" and "-s"
 encinas	EH0 N S IY1 N AH0 S	read-through	second reader	Spanish surname stressed on second syllable
 encomium	EH0 N K OW1 M IY0 AH0 M	read-through	second reader, Misaki, Moby, Wiktionary	long o, "en-KOH-mee-um"
 encomiums	EH0 N K OW1 M IY0 AH0 M Z	read-through	second reader, Misaki	long o, "en-KOH-mee-ums"
+encroachment	IH0 N K R OW1 CH M AH0 N T | EH0 N K R OW1 CH M AH0 N T	hand	hand	"encroach" and its ending
 endara	EH0 N D AA1 R AH0	read-through	second reader	Panamanian president; first syllable unstressed
+endearment	EH0 N D IY1 R M AH0 N T | IH0 N D IH1 R M AH0 N T	hand	hand	"endear" and its ending
 endometrial	EH2 N D OW0 M IY1 T R IY0 AH0 L	read-through	second reader, Misaki, Wiktionary	wrong vowel, no main stress
 endometriosis	EH2 N D OW0 M IY2 T R IY0 OW1 S IH0 S	read-through	second reader, Misaki, Moby, Wiktionary	metri has long E
 endoscopy	EH2 N D AO1 S K AH0 P IY0	read-through	second reader, Misaki, Moby, Wiktionary	weak vowel before P
 endurance	EH0 N D UH1 R AH0 N S	read-through	second reader, Misaki, Moby, Wiktionary	main stress is on second syllable
+enfranchise	EH0 N F R AE1 N CH AY2 Z | IH0 N F R AE1 N CH AY2 Z	hand	hand	same start as "enfranchised"
 engenders	EH0 N JH EH1 N D ER0 Z	hand	hand	soft G, and stress on "-gen-"
 engines'	EH1 N JH AH0 N Z	read-through	second reader	soft g; same as engines
 engles	EH1 NG G AH0 L Z	review	review	starts "eng-g", as in engle
 englishmen	IH1 NG G L IH0 SH M AH0 N	read-through	second reader, Misaki, Wiktionary	starts "ing", stress on first syllable
 engwall	EH1 NG W AO2 L	read-through	second reader	surname; "ENG-wall", first syllable stressed
 enichem	EH1 N IH0 K EH2 M	read-through	second reader	Italian chemical company; "-kem"
+enlargement	EH2 N L AA1 R JH M AH0 N T | IH0 N L AA1 R JH M AH0 N T	hand	hand	"enlarge" and its ending
+enlargements	EH2 N L AA1 R JH M AH0 N T S | IH0 N L AA1 R JH M AH0 N T S	hand	hand	"enlargement" and "-s"
 enlarger	IH0 N L AA1 R JH ER0	read-through	second reader, Misaki, Moby	soft g
 ennosuke	EH1 N AH0 S UW0 K EY0	read-through	second reader	Japanese name, final e is sounded
 ennui	AA0 N W IY1	read-through	second reader, Misaki, Moby, Wiktionary	said "on-WEE"
@@ -1912,6 +1960,7 @@ enrile	EH0 N R IY1 L EY2	read-through	second reader	Philippine senator, final e 
 enriquez	IH0 N R IY1 K EH0 Z	read-through	second reader	Spanish surname, no W
 ensuing	IH0 N S UW1 IH0 NG	read-through	second reader, Misaki	main stress on second syllable
 entangling	IH0 N T AE1 NG G L IH0 NG | IH0 N T AE1 NG L IH0 NG | EH0 N T AE1 NG G L IH0 NG	read-through, review	second reader, Misaki; review	missing G; G missing in the last one
+entombment	EH0 N T UW1 M M AH0 N T | IH0 N T UW1 M M AH0 N T	hand	hand	"entomb" and its ending
 entrepreneurialism	AA2 N T R AH0 P R AH0 N ER1 IY0 AH0 L IH2 Z AH0 M	read-through	second reader, Misaki	wrong first vowel and main stress
 entwisle	EH1 N T W IH2 S AH0 L	read-through	second reader	surname, variant of Entwistle
 environmentalism	EH0 N V AY2 R AH0 N M EH1 N T AH0 L IH2 Z AH0 M | EH0 N V AY2 R AH0 N M EH1 N AH0 L IH2 Z AH0 M	read-through, review	second reader, Misaki; review	main stress belongs on -men-; main stress is on "men"
@@ -1951,10 +2000,13 @@ estee	EH1 S T EY0 | EH1 S T IY0	read-through	second reader, Say How, Wiktionary	
 estefan	EH1 S T IH0 F AA0 N | EH0 S T EH1 F AH0 N	read-through	second reader, Say How	Gloria Estefan; F, not V
 estimator	EH1 S T IH0 M EY2 T ER0	read-through	second reader, Misaki, Wiktionary	stress first, -mator has EY
 estimators	EH1 S T IH0 M EY2 T ER0 Z	read-through	second reader	stress first, -mator has EY
+estrange	IH0 S T R EY1 N JH | EH0 S T R EY1 N JH	hand	hand	unstressed es- has the vowel of "it"
+estranged	IH0 S T R EY1 N JH D | EH0 S T R EY1 N JH D	hand	hand	unstressed es- has the vowel of "it"
 estridge	EH1 S T R IH0 JH	read-through	second reader	surname stressed on first syllable
 ethelinda	EH0 TH EH0 L IH1 N D AH0	read-through	second reader, Moby	given name ending like Linda
 etheljean	EH2 TH AH0 L JH IY1 N	read-through	second reader	Ethel plus Jean
 etherton	EH1 TH ER0 T AH0 N	read-through	second reader	surname stressed on first syllable
+ethically	EH1 TH IH0 K L IY0 | EH1 TH IH0 K AH0 L IY0	hand	hand	"-ically" is two syllables
 ethridge	EH1 TH R IH0 JH	read-through	second reader	surname stressed on first syllable
 eurailpass	Y UW2 R EY1 L P AE2 S	read-through	second reader	ends in "pass"
 eureca	Y UH0 R IY1 K AH0	read-through	second reader	said like eureka
@@ -1972,6 +2024,9 @@ evangelistic	IY0 V AE2 N JH AH0 L IH1 S T IH0 K	read-through	second reader, Misa
 evel	IY1 V AH0 L	read-through	second reader, Say How	Evel Knievel, said like evil
 evendale	IY1 V AH0 N D EY2 L | EH1 V AH0 N D EY2 L	read-through	second reader, Moby	Ohio village, starts like even
 evenhandedly	IY1 V AH0 N HH AE2 N D IH0 D L IY0	read-through	second reader	starts with even
+eventual	IH0 V EH1 N CH UW0 AH0 L | AH0 V EH1 N CH UW0 AH0 L | IY0 V EH1 N CH UW0 AH0 L	hand	hand	same start as "event"
+eventuality	IH0 V EH2 N CH UW0 AE1 L AH0 T IY0 | AH0 V EH2 N CH UW0 AE1 L AH0 T IY0 | IY0 V EH2 N CH UW0 AE1 L AH0 T IY0	hand	hand	same start as "event"
+eventually	IH0 V EH1 N CH UW0 AH0 L IY0 | IH0 V EH1 N CH AH0 W AH0 L IY0 | IH0 V EH1 N SH AH0 L IY0 | IY0 V EH1 N CH AH0 W AH0 L IY0 | IY0 V EH1 N SH AH0 L IY0	hand	hand	same start as "event"
 ex-girlfriend	EH1 K S G ER1 L F R EH2 N D	read-through	second reader	ex- ends in S, not Z
 ex-girlfriends	EH1 K S G ER1 L F R EH2 N D Z	read-through	second reader	ex- ends in S, not Z
 exasperation	IH0 G Z AE2 S P ER0 EY1 SH AH0 N	read-through	second reader, Misaki, Moby	GZ, not KS
@@ -1986,14 +2041,19 @@ excruciatingly	EH2 K S K R UW1 SH IY0 EY2 T IH0 NG L IY0	hand	hand	SH, as in "ex
 execrable	EH1 K S AH0 K R AH0 B AH0 L	read-through	second reader, Misaki, Moby, Wiktionary	"EK-si-kruh-bul", stress on first syllable
 exigencies	EH1 K S IH0 JH AH0 N S IY0 Z | IH0 G Z IH1 JH AH0 N S IY0 Z	review	review	stressed on the first syllable, or said "ig-ZIJ-"
 exigency	EH1 K S IH0 JH AH0 N S IY0 | EH2 K S IH1 JH AH0 N S IY0	read-through	second reader, Moby, Wiktionary	stress on first syllable when said with K S
+existent	IH0 G Z IH1 S T AH0 N T | EH0 G Z IH1 S T AH0 N T	hand	hand	same start as "exist"
 exogenous	EH2 K S AA1 JH AH0 N AH0 S	read-through	second reader, Moby, Wiktionary	stressed vowel is short O
 exon	EH1 K S AA2 N	read-through	second reader, Misaki, Moby, Wiktionary	main stress is on first syllable
+expensively	IH0 K S P EH1 N S IH0 V L IY0 | EH2 K S P EH1 N S IH0 V L IY0	hand	hand	"expensive" and its ending
 exploited	IH0 K S P L OY1 T IH0 D | EH1 K S P L OY2 T IH0 D	second look	second reader, Misaki	usual pronunciation is listed second
 exploiting	IH0 K S P L OY1 T IH0 NG | EH1 K S P L OY2 T IH0 NG	second look	second reader, Misaki	usual pronunciation is listed second
 exploration's	EH2 K S P L ER0 EY1 SH AH0 N Z | EH2 K S P L AO0 R EY1 SH AH0 N Z	read-through	second reader	main stress only on third syllable
 explorations	EH2 K S P L ER0 EY1 SH AH0 N Z | EH2 K S P L AO0 R EY1 SH AH0 N Z	read-through	second reader	main stress only on third syllable
+explosively	IH0 K S P L OW1 S IH0 V L IY0 | EH2 K S P L OW1 S IH0 V L IY0	hand	hand	"explosive" and its ending
 expressionless	IH0 K S P R EH1 SH AH0 N L AH0 S	read-through	second reader, Misaki	no main stress marked
+expressly	IH0 K S P R EH1 S L IY0 | EH0 K S P R EH1 S L IY0	hand	hand	"express" and its ending
 expresso	IH0 K S P R EH1 S OW0 | EH0 K S P R EH1 S OW0	read-through	second reader, Moby, Wiktionary	missing R
+exquisite	EH1 K S K W IH0 Z IH0 T	hand	hand	said "-quiz-it"
 extender	IH0 K S T EH1 N D ER0	read-through	second reader, Misaki, Moby	stress on second syllable
 extenders	IH0 K S T EH1 N D ER0 Z	read-through	second reader	stress on second syllable
 extortionate	EH0 K S T AO1 R SH AH0 N AH0 T	read-through	second reader, Misaki, Moby, Wiktionary	adjective never ends in "-ate" as in "ate"
@@ -2006,6 +2066,7 @@ eyman	AY1 M AH0 N | EY1 M AH0 N	read-through	second reader, Say How	Tim Eyman, s
 eyring	AY1 R IH0 NG	review	review	surname starts like "eye"
 ezekiel	IH0 Z IY1 K IY0 AH0 L	read-through	second reader, Misaki, Moby, Wiktionary	main stress on second syllable, missing vowel
 faberge	F AE2 B ER0 ZH EY1 | F AE2 B ER0 JH EY1	read-through	second reader, Moby	final syllable missing; Faberge eggs
+fabulously	F AE1 B Y AH0 L AH0 S L IY0 | F AE1 B Y UW0 L AH0 S L IY0	hand	hand	"fabulous" and its ending
 facemire	F EY1 S M AY2 R	read-through	second reader	American surname read as Italian
 fae	F EY1	read-through	second reader, Misaki, Moby	fairy; rhymes with "day"
 fagen	F EY1 G AH0 N | F AE1 G AH0 N	read-through	second reader, Say How	Donald Fagen; long A
@@ -2119,7 +2180,10 @@ forbids	F ER0 B IH1 D Z | F AO0 R B IH1 D Z	read-through	second reader, Misaki	m
 forcier	F AO1 R S IY0 ER0	read-through	second reader	surname; soft C before I
 forero	F AO0 R EH1 R OW0	read-through	second reader	Spanish surname; middle syllable missing
 foresta	F AO0 R EH1 S T AH0	read-through	second reader	Italian surname; stressed middle syllable missing
+forgetful	F ER0 G EH1 T F AH0 L | F AO0 R G EH1 T F AH0 L	hand	hand	same start as "forget"
+forgettable	F ER0 G EH1 T AH0 B AH0 L | F AO0 R G EH1 T AH0 B AH0 L	hand	hand	same start as "forget"
 forgings	F AO1 R JH IH0 NG Z	hand	hand	missing R
+forgivable	F ER0 G IH1 V AH0 B AH0 L | F AO0 R G IH1 V AH0 B AH0 L	hand	hand	same start as "forgive"
 formalization	F AO2 R M AH0 L AH0 Z EY1 SH AH0 N	read-through	second reader, Misaki	main stress is on "ZAY"
 forman	F AO1 R M AH0 N	read-through	second reader	Milos Forman, weak last vowel
 formulae	F AO1 R M Y AH0 L IY2 | F AO1 R M Y AH0 L EY2	read-through	second reader, Wiktionary	ends in "ee"
@@ -2564,6 +2628,7 @@ hervey	HH ER1 V IY0 | HH ER0 V EY1	read-through	second reader, Moby	name, stress
 heseltine	HH EH1 S AH0 L T AY2 N	read-through	second reader, Say How	politician Michael Heseltine, ends in -tine as in fine
 heselton	HH EH1 S AH0 L T AH0 N	read-through	second reader	surname, stress on first syllable
 hesther	HH EH1 S T ER0	read-through	second reader	variant of Hester, TH said as T
+heterosexuality	HH EH2 T ER0 OW0 S EH2 K SH UW0 AE1 L AH0 T IY0 | HH EH2 T ER0 OW0 S EH0 K SH AH0 W AE1 L AH0 T IY0	hand	hand	ends like "sexuality"
 heusen	HH Y UW1 Z AH0 N	read-through	second reader	Van Heusen has a Z sound
 hezbollah	HH EH2 Z B AH0 L AA1 | HH EH1 Z B AA0 L AH2	read-through	second reader, Misaki, Moby, Wiktionary	main stress on last syllable, ending "lah"
 hezbullah	HH EH2 Z B AH0 L AA1 | HH EH1 Z B AA0 L AH2	read-through	second reader	ends in "lah", not "luh"
@@ -2715,6 +2780,7 @@ imam	IH0 M AA1 M	read-through	second reader, Misaki, Wiktionary	stress on second
 iman	IH0 M AA1 N | AY1 M AH0 N	read-through	second reader, Say How	the model Iman; "ih-MAHN"
 imasco	IH0 M AE1 S K OW0	read-through	second reader	Canadian company; K missing
 imlay	IH1 M L EY0	read-through	second reader	surname and Michigan city; stress on first syllable
+immaculately	IH2 M AE1 K Y UW0 L IH0 T L IY0 | IH2 M AE1 K Y AH0 L AH0 T L IY0	hand	hand	"immaculate" and its ending
 immanuel	IH2 M AE1 N Y UW0 AH0 L	read-through	second reader, Moby, Wiktionary	name; stress on MAN, missing Y
 immature	IH2 M AH0 CH UH1 R	hand	hand	CH, as in "mature"
 immeasurable	IH2 M EH1 ZH ER0 AH0 B AH0 L	read-through	second reader, Misaki, Moby, Wiktionary	weak -able, not "abble"
@@ -2754,8 +2820,14 @@ indemnifying	IH2 N D EH1 M N IH0 F AY2 IH0 NG	read-through	second reader, Misaki
 indica	IH1 N D AH0 K AH0	read-through	second reader, Misaki, Wiktionary	missing N
 indicia	IH2 N D IH1 SH IY0 AH0 | IH2 N D IH1 S Y AH0	read-through	second reader, Misaki, Moby	SH, not S
 indisputably	IH2 N D IH0 S P Y UW1 T AH0 B L IY2 | IH2 N D IH1 S P Y UW0 T AE2 B L IY2	read-through	second reader, Misaki, Wiktionary	main stress belongs on -pu-
-individualism	IH2 N D IH0 V IH1 JH UW0 AH0 L IH2 Z AH0 M	read-through	second reader, Moby, Wiktionary	stress on "vij"; d is JH
-individualist	IH2 N D IH0 V IH1 JH UW0 AH0 L IH0 S T	read-through	second reader, Moby	stress on "vij"; d is JH
+individualism	IH2 N D AH0 V IH1 JH UW0 AH0 L IH2 Z AH0 M | IH2 N D IH0 V IH1 JH UW0 AH0 L IH2 Z AH0 M	hand	hand	same start as "individual"
+individualist	IH2 N D AH0 V IH1 JH UW0 AH0 L IH0 S T | IH2 N D IH0 V IH1 JH UW0 AH0 L IH0 S T	hand	hand	same start as "individual"
+individualistic	IH2 N D AH0 V IH2 JH UW0 AH0 L IH1 S T IH0 K | IH2 N D IH0 V IH2 JH UW0 AH0 L IH1 S T IH0 K	hand	hand	same start as "individual"
+individualists	IH2 N D AH0 V IH1 JH UW0 AH0 L IH0 S T S	hand	hand	same start as "individual"
+individuality	IH2 N D AH0 V IH0 JH UW0 AE1 L AH0 T IY0 | IH2 N D IH2 V IH0 JH UW0 AE1 L AH0 T IY0	hand	hand	same start as "individual"
+individualize	IH2 N D AH0 V IH1 JH UW0 AH0 L AY0 Z | IH2 N D IH0 V IH1 JH UW0 AH0 L AY0 Z | IH2 N D IH0 V IH1 JH AH0 L AY0 Z	hand	hand	same start as "individual"
+individualized	IH2 N D AH0 V IH1 JH UW0 AH0 L AY0 Z D | IH2 N D IH0 V IH1 JH UW0 AH0 L AY0 Z D | IH2 N D IH0 V IH1 JH AH0 L AY0 Z D	hand	hand	same start as "individual"
+individuals'	IH2 N D AH0 V IH1 JH UW0 AH0 L Z | IH2 N D IH0 V IH1 JH AH0 W AH0 L Z	hand	hand	same start as "individuals"
 indivisible	IH2 N D IH0 V IH1 Z IH0 B AH0 L	read-through	second reader, Misaki, Moby, Wiktionary	s is Z
 indri	IH1 N D R IY0	read-through	second reader, Misaki, Moby, Wiktionary	lemur; stress on first syllable
 indubious	IH2 N D UW1 B IY0 AH0 S	read-through	second reader, Misaki, Wiktionary	missing N
@@ -2807,15 +2879,22 @@ intelsat	IH1 N T EH2 L S AE2 T	second look	second reader, Misaki, Moby	stress is
 intention	IH0 N T EH1 N SH AH0 N	hand	hand	"-tion" after N is SH, not CH
 intentions	IH0 N T EH1 N SH AH0 N Z	hand	hand	"-tion" after N is SH, not CH
 interacciones	IH2 N T ER0 AE2 K S IY0 OW1 N EH0 S	read-through	second reader	Spanish word; missing the last syllable
+interamerican	IH2 N T ER0 AH0 M EH1 R IH0 K AH0 N | IH2 N T ER0 AH0 M EH1 R AH0 K AH0 N	hand	hand	ends like "american"
+interdependence	IH2 N T ER0 D IH0 P EH1 N D AH0 N S | IH2 N T ER0 D AH0 P EH1 N D AH0 N S	hand	hand	ends like "dependence"
+interdigital	IH2 N T ER0 D IH1 JH IH0 T AH0 L | IH2 N T ER0 D IH1 JH AH0 T AH0 L	hand	hand	ends like "digital"
 interminably	IH2 N T ER1 M IH0 N AH0 B L IY0	read-through	second reader, Misaki	stress on second syllable
+intermountain	IH2 N T ER0 M AW1 N T AH0 N | IH2 N T ER0 M AW1 N T IH0 N	hand	hand	ends like "mountain"
 internationale	IH0 N T ER0 N AE2 SH AH0 N AA1 L | IH2 N ER0 N AE2 SH AH0 N AA1 L	read-through	second reader	the anthem; final E silent
-interoperate	IH2 N T ER0 AO1 P ER0 EY2 T	read-through	second reader, Misaki	verb ends in "ate"
-interoperates	IH2 N T ER0 AO1 P ER0 EY2 T S	read-through	second reader	verb ends in "ates"
+interoperate	IH2 N T ER0 AA1 P ER0 EY2 T | IH2 N T ER0 AO1 P ER0 EY2 T	hand	hand	ends like "operate"
+interoperates	IH2 N T ER0 AA1 P ER0 EY2 T S | IH2 N T ER0 AO1 P ER0 EY2 T S	hand	hand	ends like "operates"
 interpolate	IH2 N T ER1 P AH0 L EY2 T	read-through	second reader, Misaki, Moby, Wiktionary	missing N
 interpolated	IH2 N T ER1 P AH0 L EY2 T IH0 D	read-through	second reader	missing N
 interpolation	IH2 N T ER2 P AH0 L EY1 SH AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	missing N, main stress on "lay"
 interpolations	IH2 N T ER2 P AH0 L EY1 SH AH0 N Z	read-through	second reader, Misaki	missing N, main stress on "lay"
 interpreting	IH2 N T ER1 P R AH0 T IH0 NG	read-through	second reader, Misaki	stress on second syllable
+interprovincial	IH2 N T ER0 P R AH0 V IH1 N SH AH0 L | IH2 N T ER0 P R OW0 V IH1 N SH AH0 L	hand	hand	ends like "provincial"
+interrelationship	IH1 N T ER0 R IH0 L EY1 SH AH0 N SH IH0 P | IH1 N T ER0 R IY0 L EY1 SH AH0 N SH IH0 P	hand	hand	ends like "relationship"
+intertechnology	IH2 N T ER0 T EH0 K N AA1 L AH0 JH IY0 | IH2 N T ER0 T AH0 K N AA1 L AH0 JH IY0	hand	hand	ends like "technology"
 intertwining	IH2 N T ER0 T W AY1 N IH0 NG	read-through	second reader, Misaki	main stress on twine
 intracompany	IH2 N T R AH0 K AH1 M P AH0 N IY0	read-through	second reader	company has AH
 intraocular	IH2 N T R AH0 AA1 K Y UW0 L ER0	read-through	second reader	ocular starts with AA
@@ -3347,6 +3426,7 @@ letourneau	L AH0 T UH1 R N OW0 | L EH1 T UH0 R N OW0	second look	second reader, 
 levalley	L AH0 V AE1 L IY0	read-through	second reader	surname stressed on valley
 levander	L AH0 V AE1 N D ER0	read-through	second reader	Governor Harold LeVander, stress on second syllable
 levell	L AH0 V EH1 L	read-through	second reader	surname has short E, not "lay-vale"
+leveraged	L EH1 V ER0 IH0 JH D | L IY1 V ER0 IH0 JH D | L EH1 V R IH0 JH D	hand	hand	same vowel as "leverage"
 levert	L AH0 V ER1 T | L EH1 V ER0 T	second look	second reader, Say How	singer Gerald Levert, luh-VERT
 leverton	L EH1 V ER0 T AH0 N	read-through	second reader	stress on first syllable
 levesque	L IH0 V EH1 K	read-through	second reader	surname with silent S
@@ -3714,6 +3794,7 @@ medellin	M EH2 D AH0 Y IY1 N | M IH0 D EH1 L IH0 N	second look	second reader, Mo
 medici	M EH1 D IH0 CH IY0	read-through	second reader, Misaki, Moby	Florentine family, C is CH
 medieval	M IH0 D IY1 V AH0 L | M IY0 D IY1 V AH0 L | M IH2 D IY0 IY1 V AH0 L	review	review	the last one has four syllables
 medina	M AH0 D IY1 N AH0 | M AH0 D AY1 N AH0	second look	second reader, Misaki, Moby, Wiktionary	usual pronunciation is listed second
+medlock	M EH1 D L AA2 K	hand	hand	ends in "lock"
 megace	M EH1 G EY2 S	read-through	second reader	drug brand, "MEG-ace"
 mehaffey	M AH0 HH AE1 F IY0	read-through	second reader	surname, stress on second syllable
 mehitabel	M EH0 HH IH1 T AH0 B AH0 L	read-through	second reader, Moby	stress on second syllable
@@ -3815,6 +3896,7 @@ mindanao	M IH2 N D AH0 N AW1 | M IH2 N D AH0 N AA1 OW0	read-through	second reade
 minden	M IH1 N D AH0 N	read-through	second reader	towns in Nevada and Louisiana; short i
 mingo	M IH1 NG G OW0	read-through	second reader, Misaki	first vowel as in "mingle"
 minimill	M IH1 N IY0 M IH2 L	read-through	second reader	ends in "mill" not "moll"
+ministership	M IH1 N AH0 S T ER0 SH IH0 P | M IH1 N IH0 S T ER0 SH IH0 P	hand	hand	"minister" and its ending
 minke	M IH1 NG K AH0 | M IH1 NG K	read-through	second reader, Misaki, Moby, Wiktionary	whale; two syllables
 minogue	M IH0 N OW1 G	read-through	second reader, Say How, Wiktionary	Kylie Minogue; no final "-ee"
 minolta	M IH0 N OW1 L T AH0	read-through	second reader	camera brand; OW vowel
@@ -3822,14 +3904,44 @@ minorco's	M IH0 N AO1 R K OW0 Z	read-through	second reader	final vowel is OW, as
 minot	M AY1 N AA2 T | M IH1 N AH0 T	read-through	second reader, Misaki, Moby, Say How, Wiktionary	North Dakota city; city and surname both start "my"
 mintzer	M IH1 N T S ER0	read-through	second reader	tz is TS
 minutely	M AY0 N UW1 T L IY0 | M IH1 N AH0 T L IY0	review	review	usually the adverb of "minute" meaning tiny
+misapprehension	M IH0 S AE2 P R IH0 HH EH1 N SH AH0 N | M IH0 S AE2 P R IY0 HH EH1 N SH AH0 N	hand	hand	ends like "apprehension"
+misbehave	M IH2 S B IH0 HH EY1 V | M IH2 S B AH0 HH EY1 V | M IH2 S B IY0 HH EY1 V	hand	hand	ends like "behave"
+misbehaved	M IH2 S B IH0 HH EY1 V D | M IH2 S B AH0 HH EY1 V D | M IH2 S B IY0 HH EY1 V D	hand	hand	ends like "behaved"
+misbehaves	M IH2 S B IH0 HH EY1 V Z | M IH2 S B AH0 HH EY1 V Z | M IH2 S B IY0 HH EY1 V Z	hand	hand	ends like "behaves"
+misbehaving	M IH2 S B IH0 HH EY1 V IH0 NG | M IH2 S B AH0 HH EY1 V IH0 NG | M IH2 S B IY0 HH EY1 V IH0 NG	hand	hand	ends like "behaving"
+misbehavior	M IH2 S B IH0 HH EY1 V Y ER0 | M IH2 S B AH0 HH EY1 V Y ER0 | M IH2 S B IY0 HH EY1 V Y ER0	hand	hand	ends like "behavior"
 miscavige	M IH0 S K AE1 V IH0 JH	read-through	second reader, Say How, Wiktionary	David Miscavige; last syllable is unstressed
 mischa	M IY1 SH AH0 | M IH1 SH AH0	read-through	second reader, Moby, Say How	Mischa Barton, "MEE-sha"
+mischaracterization	M IH0 S K EH2 R AH0 K T ER0 IH0 Z EY1 SH AH0 N | M IH0 S K AE2 R AH0 K T ER0 AH0 Z EY1 SH AH0 N	hand	hand	ends like "characterization"
+mischaracterizations	M IH0 S K EH2 R AH0 K T ER0 IH0 Z EY1 SH AH0 N Z | M IH0 S K AE2 R AH0 K T ER0 AH0 Z EY1 SH AH0 N Z	hand	hand	ends like "characterizations"
+mischaracterize	M IH0 S K EH1 R IH0 K T ER0 AY2 Z | M IH0 S K AE1 R AH0 K T ER0 AY2 Z	hand	hand	ends like "characterize"
+mischaracterized	M IH0 S K EH1 R IH0 K T ER0 AY2 Z D | M IH0 S K AE1 R AH0 K T ER0 AY2 Z D	hand	hand	ends like "characterized"
+mischaracterizes	M IH0 S K EH1 R IH0 K T ER0 AY2 Z IH0 Z | M IH0 S K AE1 R AH0 K T ER0 AY2 Z IH0 Z	hand	hand	ends like "characterizes"
+mischaracterizing	M IH0 S K EH1 R IH0 K T ER0 AY2 Z IH0 NG | M IH0 S K AE1 R AH0 K T ER0 AY2 Z IH0 NG	hand	hand	ends like "characterizing"
+misdiagnose	M IH0 S D AY2 AH0 G N OW1 S | M IH0 S D AY2 IH0 G N OW1 Z	hand	hand	ends like "diagnose"
+misdiagnosed	M IH0 S D AY2 AH0 G N OW1 S T | M IH0 S D AY2 IH0 G N OW1 Z D	hand	hand	ends like "diagnosed"
+misdiagnoses	M IH0 S D AY2 AH0 G N OW1 S IY0 Z | M IH0 S D AY2 IH0 G N OW1 S IY0 Z | M IH0 S D AY2 IH0 G N OW1 S IH0 Z	hand	hand	ends like "diagnoses"
+misdiagnosis	M IH0 S D AY2 AH0 G N OW1 S AH0 S | M IH0 S D AY2 IH0 G N OW1 S AH0 S	hand	hand	ends like "diagnosis"
+misdirect	M IH0 S D ER0 EH1 K T | M IH0 S D IH0 R EH1 K T	hand	hand	ends like "direct"
+misdirected	M IH0 S D ER0 EH1 K T IH0 D | M IH0 S D IH0 R EH1 K T IH0 D	hand	hand	ends like "directed"
 mises	M IY1 Z IH0 S	read-through	second reader	Ludwig von Mises, "MEE-zis"
 mishkin	M IH1 SH K IH0 N	read-through	second reader	surname, short i in both syllables
+misidentification	M IH2 S AY0 D EH2 N T AH0 F AH0 K EY1 SH AH0 N | M IH2 S AY0 D EH2 N T IH0 F IH0 K EY1 SH AH0 N | M IH2 S AY0 D EH2 N IH0 F IH0 K EY1 SH AH0 N	hand	hand	ends like "identification"
+misinterpretation	M IH0 S IH0 N T ER2 P R IH0 T EY1 SH AH0 N | M IH0 S IH0 N T ER2 P R AH0 T EY1 SH AH0 N	hand	hand	ends like "interpretation"
 misogynist	M IH0 S AA1 JH IH0 N IH0 S T	read-through	second reader, Misaki, Moby, Wiktionary	stress on second syllable; S, not Z
 misogynists	M IH0 S AA1 JH IH0 N IH0 S T S	read-through	second reader	stress on second syllable; S, not Z; wrong stress and Z; ending missing
 misogyny	M IH0 S AA1 JH IH0 N IY0	read-through	second reader, Misaki, Moby, Wiktionary	stress on second syllable; S, not Z
+misremember	M IH0 S R IH0 M EH1 M B ER0 | M IH0 S R IY0 M EH1 M B ER0	hand	hand	ends like "remember"
+misremembered	M IH0 S R IH0 M EH1 M B ER0 D | M IH0 S R IY0 M EH1 M B ER0 D	hand	hand	ends like "remembered"
+misrepresent	M IH0 S R EH2 P R IH0 Z EH1 N T | M IH0 S R EH2 P R AH0 Z EH1 N T	hand	hand	ends like "represent"
+misrepresentation	M IH0 S R EH2 P R AH0 Z EH0 N T EY1 SH AH0 N | M IH0 S R EH2 P R IH0 Z EH0 N T EY1 SH AH0 N	hand	hand	ends like "representation"
+misrepresentations	M IH0 S R EH2 P R AH0 Z EH0 N T EY1 SH AH0 N Z | M IH0 S R EH2 P R IH0 Z EH0 N T EY1 SH AH0 N Z	hand	hand	ends like "representations"
+misrepresented	M IH2 S R EH0 P R IH0 Z EH1 N T IH0 D | M IH2 S R EH0 P R IH0 Z EH1 N IH0 D	hand	hand	ends like "represented"
+misrepresenting	M IH0 S R EH2 P R IH0 Z EH1 N T IH0 NG | M IH0 S R EH2 P R AH0 Z EH1 N T IH0 NG | M IH0 S R EH2 P R AH0 Z EH1 N IH0 NG	hand	hand	ends like "representing"
+misrepresents	M IH0 S R EH2 P R IH0 Z EH1 N T S | M IH0 S R EH2 P R AH0 Z EH1 N T S | M IH0 S R EH2 P R AH0 Z EH1 N S	hand	hand	ends like "represents"
 misshapen	M IH0 S SH EY1 P AH0 N	read-through	second reader, Misaki, Moby, Wiktionary	reads it as mis-happen
+misstatement	M IH0 S S T EY1 T M AH0 N T | M IH0 S T EY1 T M AH0 N T	hand	hand	"misstate" and its ending
+misstatements	M IH0 S S T EY1 T M AH0 N T S | M IH0 S T EY1 T M AH0 N T S | M IH0 S T EY1 T M AH0 N S	hand	hand	"misstatement" and "-s"
 mitcheltree	M IH1 CH IH0 L T R IY2	read-through	second reader	stress on first syllable, as Mitchell
 mitchener	M IH1 CH AH0 N ER0	read-through	second reader	middle vowel is weak, not EE
 mithridates	M IH2 TH R IH0 D EY1 T IY0 Z	read-through	second reader, Wiktionary	king of Pontus, ends in -teez
@@ -3973,6 +4085,7 @@ naidoo	N AY1 D UW2	read-through	second reader	South African Indian surname; firs
 naik	N AY1 K	review	review	Indian surname, long I
 naira	N AY1 R AH0	read-through	second reader, Misaki	Nigerian currency; first vowel AY
 naito	N AY1 T OW0	read-through	second reader	Japanese surname; first vowel AY
+naively	N AY2 IY1 V L IY0	hand	hand	"naive" and "-ly"
 nandaime	N AA0 N D AY1 M EY0	read-through	second reader	Nicaraguan town, final vowel sounded
 naoki	N AA0 OW1 K IY0 | N EY0 OW1 K IY0	read-through	second reader, Say How	Japanese name starts NAH, not NAY
 naral	N EY1 R AH0 L	read-through	second reader	abortion-rights group, said NAY-ral
@@ -4059,7 +4172,27 @@ nominate	N AA1 M AH0 N EY2 T	read-through, review	second reader, Misaki, Moby, W
 nominates	N AA1 M AH0 N EY2 T S	review	review	the verb only ends in "-ates"
 nomura's	N OW0 M UH1 R AH0 Z	read-through	second reader	wrong vowel and stress for Nomura
 nona	N OW1 N AH0	read-through	second reader, Moby	given name, "NOH-nuh"
+nonagricultural	N AA2 N AE2 G R AH0 K AH1 L CH ER0 AH0 L | N AA2 N AE2 G R IH0 K AH1 L CH ER0 AH0 L	hand	hand	ends like "agricultural"
 nonaligned	N AA2 N AH0 L AY1 N D | N AA1 N AH0 L AY2 N D	second look	second reader, Misaki	main stress on last syllable
+nonautomotive	N AA2 N AO2 T AH0 M OW1 T IH0 V | N AA2 N AO2 T OW0 M OW1 T IH0 V	hand	hand	ends like "automotive"
+nonbeliever	N AA2 N B IH0 L IY1 V ER0 | N AA2 N B AH0 L IY1 V ER0	hand	hand	ends like "believer"
+nonbelievers	N AA2 N B IH0 L IY1 V ER0 Z | N AA2 N B AH0 L IY1 V ER0 Z	hand	hand	ends like "believers"
+noncommunist	N AA1 NG K AA1 M Y AH0 N IH0 S T | N AA1 N K AA1 M Y UW0 N IH0 S T	hand	hand	ends like "communist"
+noncommunists	N AA1 NG K AA1 M Y AH0 N IH0 S T S | N AA1 N K AA1 M Y UW0 N IH0 S T S	hand	hand	ends like "communists"
+noncriminal	N AA0 NG K R IH1 M AH0 N AH0 L | N AA0 N K R IH1 M IH0 N AH0 L	hand	hand	ends like "criminal"
+nondeductible	N AA0 N D IH0 D AH1 K T AH0 B AH0 L | N AA0 N D IH0 D AH1 K T IH0 B AH0 L	hand	hand	ends like "deductible"
+nondiscrimination	N AA0 N D IH2 S K R IH0 M AH0 N EY1 SH AH0 N | N AA0 N D IH2 S K R IH0 M IH0 N EY1 SH AH0 N	hand	hand	ends like "discrimination"
+nonessential	N AA2 N EH0 S EH1 N SH AH0 L | N AA2 N IH0 S EH1 N SH AH0 L	hand	hand	ends like "essential"
+nonexistent	N AA2 N IH0 G Z IH1 S T AH0 N T | N AA2 N AH0 G Z IH1 S T AH0 N T	hand	hand	ends like "existent"
+nongovernment	N AA0 NG G AH1 V ER0 M AH0 N T | N AA0 N G AH1 V ER0 N M AH0 N T	hand	hand	ends like "government"
+nongovernmental	N AA0 NG G AH2 V ER0 M EH1 N T AH0 L | N AA0 N G AH2 V ER0 N M EH1 N T AH0 L	hand	hand	ends like "governmental"
+nonoperating	N AA1 N AA1 P ER0 EY2 T IH0 NG | N AA1 N AO1 P ER0 EY2 T IH0 NG	hand	hand	ends like "operating"
+nonproliferation	N AA0 N P R OW2 L IH2 F ER0 EY1 SH AH0 N | N AA0 N P R AH0 L IH2 F ER0 EY1 SH AH0 N	hand	hand	ends like "proliferation"
+nonrenewable	N AA0 N R IH0 N UW1 AH0 B AH0 L | N AA0 N R IY0 N UW1 AH0 B AH0 L	hand	hand	ends like "renewable"
+nonresident	N AA0 N R EH1 Z IH0 D AH0 N T | N AA0 N R EH1 Z AH0 D AH0 N T	hand	hand	ends like "resident"
+nonresidential	N AA2 N R EH2 Z IH0 D EH1 N SH AH0 L | N AA2 N R EH2 Z AH0 D EH1 N SH AH0 L	hand	hand	ends like "residential"
+nonresidents	N AA0 N R EH1 Z IH0 D AH0 N T S | N AA0 N R EH1 Z AH0 D AH0 N T S	hand	hand	ends like "residents"
+nonwoven	N AA1 N W OW1 V AH0 N | N AA1 N W OW1 V IH0 N	hand	hand	ends like "woven"
 nordine	N AO0 R D IY1 N	read-through	second reader, Say How	Ken Nordine; final e silent
 noriegas	N AO2 R IY0 EY1 G AH0 Z	read-through	second reader	plural ends in Z
 nostradamus	N AO2 S T R AH0 D AA1 M AH0 S | N AO2 S T R AH0 D AE1 M AH0 S	second look	second reader, Misaki	stressed vowel is "dah"
@@ -4089,7 +4222,9 @@ o'keson	OW0 K IY1 S AH0 N	read-through	second reader	missing final N
 o'loughlin	OW0 L AO1 K L IH0 N	read-through	second reader	surname; vowel is not "ow"
 oaxaca	W AH0 HH AA1 K AH0	read-through	second reader, Misaki, Wiktionary	Mexican city; wuh-HAH-kuh
 obelia	OW0 B IY1 L IY0 AH0 | OW0 B EH1 L IY0 AH0	read-through	second reader, Misaki, Moby	hydroid genus; stressed vowel is IY
+objectively	AH0 B JH EH1 K T IH0 V L IY0 | AA0 B JH EH1 K T IH0 V L IY0	hand	hand	"objective" and its ending
 obscenely	AA0 B S IY1 N L IY0	read-through	second reader, Misaki	extra syllable
+obsessively	AH0 B S EH1 S IH0 V L IY0 | AA0 B S EH1 S IH0 V L IY0	hand	hand	"obsessive" and its ending
 ocain	OW0 K EY1 N	read-through	second reader	surname O'Cain
 ocheltree	AA1 K IH0 L T R IY2	read-through	second reader	surname, "OCK-ul-tree"
 oclair	OW0 K L EH1 R	read-through	second reader	O'Clair, rhymes with "air"
@@ -4241,9 +4376,13 @@ overbooking	OW2 V ER0 B UH1 K IH0 NG | OW1 V ER0 B UH2 K IH0 NG	read-through	sec
 overbooks	OW2 V ER0 B UH1 K S | OW1 V ER0 B UH2 K S	second look	second reader, Misaki	main stress is after "over", not on it
 overbuilding	OW2 V ER0 B IH1 L D IH0 NG | OW1 V ER0 B IH2 L D IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
 overbuy	OW2 V ER0 B AY1 | OW1 V ER0 B AY2	second look	second reader, Misaki, Moby	main stress is after "over", not on it
+overclock	OW1 V ER0 K L AA1 K | OW1 V ER0 K L AO1 K	hand	hand	ends like "clock"
+overclocking	OW1 V ER0 K L AA1 K IH0 NG | OW1 V ER0 K L AO1 K IH0 NG	hand	hand	ends like "clocking"
 overcome	OW2 V ER0 K AH1 M	second look	second reader, Misaki, Moby, Wiktionary	main stress is after "over", not on it
 overcomes	OW2 V ER0 K AH1 M Z	second look	second reader, Misaki	main stress is after "over", not on it
 overcoming	OW2 V ER0 K AH1 M IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
+overconfidence	OW2 V ER0 K AA1 N F AH0 D AH0 N S | OW2 V ER0 K AA1 N F IH0 D AH0 N S	hand	hand	ends like "confidence"
+overconfident	OW2 V ER0 K AA1 N F AH0 D AH0 N T | OW2 V ER0 K AA1 N F IH0 D AH0 N T	hand	hand	ends like "confident"
 overconsumption	OW2 V ER0 K AH0 N S AH1 M P SH AH0 N | OW1 V ER0 K AH0 N S AH2 M P SH AH0 N	second look	second reader, Misaki	main stress is after "over", not on it
 overcrowded	OW2 V ER0 K R AW1 D IH0 D | OW1 V ER0 K R AW2 D IH0 D	second look	second reader, Misaki	main stress is after "over", not on it
 overcrowding	OW2 V ER0 K R AW1 D IH0 NG | OW1 V ER0 K R AW2 D IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
@@ -4251,14 +4390,24 @@ overdependence	OW2 V ER0 D IH0 P EH1 N D AH0 N S | OW1 V ER0 D IH0 P EH2 N D AH0
 overdid	OW2 V ER0 D IH1 D | OW1 V ER0 D IH2 D	second look	second reader, Wiktionary	main stress is after "over", not on it
 overdraw	OW2 V ER0 D R AO1 | OW1 V ER0 D R AO2	second look	second reader, Misaki	main stress is after "over", not on it
 overeat	OW2 V ER0 IY1 T | OW1 V ER0 IY2 T	second look	second reader, Misaki, Moby, Wiktionary	main stress is after "over", not on it
+overexcite	OW2 V ER0 IH0 K S AY1 T | OW2 V ER0 EH0 K S AY1 T	hand	hand	ends like "excite"
+overexcited	OW2 V ER0 IH0 K S AY1 T IH0 D | OW2 V ER0 EH0 K S AY1 T IH0 D	hand	hand	ends like "excited"
+overexcites	OW2 V ER0 IH0 K S AY1 T S | OW2 V ER0 EH0 K S AY1 T S	hand	hand	ends like "excites"
+overexciting	OW2 V ER0 IH0 K S AY1 T IH0 NG | OW2 V ER0 EH0 K S AY1 T IH0 NG	hand	hand	ends like "exciting"
 overfill	OW2 V ER0 F IH1 L | OW1 V ER0 F IH2 L	second look	second reader, Misaki, Moby	main stress is after "over", not on it
 overfishing	OW2 V ER0 F IH1 SH IH0 NG | OW1 V ER0 F IH2 SH IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
 overfund	OW2 V ER0 F AH1 N D | OW1 V ER0 F AH2 N D	second look	second reader, Misaki	main stress is after "over", not on it
 overgenerous	OW2 V ER0 JH EH1 N ER0 AH0 S | OW1 V ER0 JH EH2 N ER0 AH0 S	second look	second reader, Misaki	main stress is after "over", not on it
 overgrowing	OW2 V ER0 G R OW1 IH0 NG	read-through	second reader, Misaki	extra W
 overmyer	OW1 V ER0 M AY2 ER0	read-through	second reader	surname ending in "-myer"
+overoptimism	OW2 V ER0 AA1 P T AH0 M IH2 Z AH0 M | OW2 V ER0 AA1 P T IH0 M IH2 Z AH0 M	hand	hand	ends like "optimism"
+overproducing	OW2 V ER0 P R AH0 D UW1 S IH0 NG | OW2 V ER0 P R AH0 D Y UW1 S IH0 NG	hand	hand	ends like "producing"
+overqualified	OW1 V ER0 K W AA2 L AH0 F AY2 D	hand	hand	ends like "qualified"
+overqualify	OW1 V ER0 K W AA2 L AH0 F AY2 | OW1 V ER0 K W AA2 L IH0 F AY2	hand	hand	ends like "qualify"
 overreaction	OW2 V ER0 R IY0 AE1 K SH AH0 N | OW1 V ER0 R IY0 AE2 K SH AH0 N	second look	second reader, Misaki	main stress is after "over", not on it
 overreliance	OW2 V ER0 R IH0 L AY1 AH0 N S | OW1 V ER0 R IH0 L AY2 AH0 N S	second look	second reader, Misaki	main stress is after "over", not on it
+overrepresent	OW1 V ER0 R EH2 P R IH0 Z EH1 N T | OW1 V ER0 R EH2 P R AH0 Z EH1 N T	hand	hand	ends like "represent"
+overrepresented	OW1 V ER0 R EH2 P R IH0 Z EH1 N T IH0 D | OW1 V ER0 R EH2 P R AH0 Z EH1 N T IH0 D	hand	hand	ends like "represented"
 overriding	OW2 V ER0 R AY1 D IH0 NG | OW1 V ER0 R AY2 D IH0 NG	second look	second reader, Misaki, Moby, Wiktionary	main stress is after "over", not on it
 overrule	OW2 V ER0 R UW1 L | OW1 V ER0 R UW2 L	second look	second reader, Misaki, Moby, Wiktionary	main stress is after "over", not on it
 overrunning	OW2 V ER0 R AH1 N IH0 NG | OW1 V ER0 R AH2 N IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
@@ -4266,8 +4415,12 @@ oversee	OW2 V ER0 S IY1 | OW1 V ER0 S IY2	second look	second reader, Misaki, Mob
 overseeing	OW2 V ER0 S IY1 IH0 NG | OW1 V ER0 S IY2 IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
 oversees	OW2 V ER0 S IY1 Z | OW1 V ER0 S IY2 Z	second look	second reader, Misaki, Wiktionary	main stress is after "over", not on it
 overselling	OW2 V ER0 S EH1 L IH0 NG | OW1 V ER0 S EH2 L IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
+oversensitivity	OW2 V ER0 S EH0 N S IH0 T IH1 V AH0 T IY0 | OW2 V ER0 S EH0 N S AH0 T IH1 V AH0 T IY0	hand	hand	ends like "sensitivity"
 overshooting	OW2 V ER0 SH UW1 T IH0 NG | OW1 V ER0 SH UW2 T IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
-oversimplification	OW2 V ER0 S IH2 M P L IH0 F IH0 K EY1 SH AH0 N	read-through	second reader, Misaki	main stress is on -ca-
+oversimplification	OW2 V ER0 S IH2 M P L AH0 F IH0 K EY1 SH AH0 N | OW2 V ER0 S IH2 M P L IH0 F IH0 K EY1 SH AH0 N	hand	hand	ends like "simplification"
+oversimplified	OW0 V ER0 S IH1 M P L AH0 F AY2 D | OW0 V ER0 S IH1 M P L IH0 F AY2 D	hand	hand	ends like "simplified"
+oversimplify	OW0 V ER0 S IH1 M P L AH0 F AY2 | OW0 V ER0 S IH1 M P L IH0 F AY2	hand	hand	ends like "simplify"
+oversimplifying	OW0 V ER0 S IH1 M P L AH0 F AY2 IH0 NG | OW0 V ER0 S IH1 M P L IH0 F AY2 IH0 NG	hand	hand	ends like "simplifying"
 overspending	OW2 V ER0 S P EH1 N D IH0 NG | OW1 V ER0 S P EH2 N D IH0 NG	second look	second reader, Misaki	main stress is after "over", not on it
 overstaff	OW2 V ER0 S T AE1 F | OW1 V ER0 S T AE2 F	second look	second reader, Misaki	main stress is after "over", not on it
 overstaffed	OW2 V ER0 S T AE1 F T | OW1 V ER0 S T AE2 F T	second look	second reader, Misaki	main stress is after "over", not on it
@@ -4358,6 +4511,7 @@ parte	P AA1 R T IY0 | P AA1 R T EY0	review	review	two syllables, as in ex parte
 partenope	P AA0 R T EH1 N AH0 P IY0	read-through	second reader	Italian name, four syllables
 parthenia	P AA0 R TH IY1 N IY0 AH0 | P AA0 R TH EH1 N IY0 AH0	read-through	second reader, Moby, Wiktionary	stressed vowel is long e
 particular	P ER0 T IH1 K Y AH0 L ER0 | P AA2 R T IH1 K Y AH0 L ER0	read-through	second reader, Misaki, Moby, Wiktionary	missing R
+particularly	P ER0 T IH1 K Y AH0 L ER0 L IY0 | P AA2 R T IH1 K Y AH0 L ER0 L IY0	hand	hand	same start as "particular"
 pas	P AA1 | P AA1 Z	review	review	silent S, as in faux pas
 pasadena	P AE2 S AH0 D IY1 N AH0	read-through	second reader, Misaki, Moby, Wiktionary	no R at the end
 paschal	P AE1 S K AH0 L | P AE1 SH AH0 L	read-through	second reader, Misaki, Moby	SCH is S K
@@ -4411,6 +4565,7 @@ pequeno	P EY0 K EY1 N Y OW0	read-through	second reader	Spanish pequeño, no W
 pera	P EH1 R AH0 | P ER1 AH0	read-through	second reader, Moby	surname, first vowel as in pear
 perceval	P ER1 S AH0 V AH0 L	read-through	second reader, Misaki, Moby	name, same as Percival
 pere	P EH1 R	read-through	second reader	French père, rhymes with pear
+perfectly	P ER1 F EH1 K T L IY0 | P ER1 F AH0 K T L IY0 | P ER1 F AH0 K L IY0	hand	hand	"perfect" and its ending
 perfusion	P ER0 F Y UW1 ZH AH0 N	read-through	second reader, Misaki, Wiktionary	ZH, not Z
 perignon	P ER0 IH1 N Y AA0 N | P EH2 R IH0 N Y AA1 N	read-through	second reader	gn is N Y, no hard G
 perineural	P EH2 R AH0 N UH1 R AH0 L	read-through	second reader, Misaki	wrong vowels and main stress
@@ -4521,6 +4676,7 @@ plouffe	P L AH1 F | P L OW1 F	read-through	second reader, Say How	David Plouffe,
 plough	P L AW1	read-through	second reader, Misaki, Moby, Wiktionary	never rhymes with "go"
 pneumocystis	N UW2 M OW0 S IH1 S T IH0 S	read-through	second reader	main stress on third syllable
 poarch	P AO1 R CH	read-through	second reader	ends in CH, like porch
+pocketful	P AA1 K IH0 T F UH2 L | P AA1 K AH0 T F UH2 L	hand	hand	"pocket" and its ending
 podcast	P AA1 D K AE2 S T	hand	hand	vowel of "cot"
 podell	P OW0 D EH1 L	read-through	second reader, Say How	-ell has short E
 podgorski	P AA0 D G AO1 R S K IY0	read-through	second reader	D and hard G, not J
@@ -4566,8 +4722,10 @@ prasad	P R AH0 S AA1 D	read-through	second reader, Moby	Indian surname; stress o
 pravda	P R AA1 V D AH0	read-through	second reader, Misaki, Moby, Wiktionary	Russian newspaper; PRAHV
 pravda's	P R AA1 V D AH0 Z	read-through	second reader	Russian newspaper; PRAHV
 preadolescence	P R IY2 AE0 D AH0 L EH1 S IH0 N S	read-through	second reader, Moby	missing N
+precarious	P R IH0 K EH1 R IY0 AH0 S | P R IY0 K EH1 R IY0 AH0 S	hand	hand	same start as "precariously"
 preciado	P R EH0 S IY0 AA1 D OW0	read-through	second reader	Spanish surname; c is S
 precip	P R IY1 S IH0 P | P R EH1 S IH0 P	review	review	short for precipitation, "PREE-sip"
+precipitously	P R IH0 S IH1 P IH0 T AH0 S L IY0 | P R IY2 S IH1 P IH0 T AH0 S L IY0	hand	hand	same start as "precipitous"
 predicating	P R EH1 D AH0 K EY2 T IH0 NG	read-through	second reader, Misaki	verb only, -ating has long a
 predominately	P R IH2 D AA1 M AH0 N AH0 T L IY2	read-through	second reader, Misaki, Moby	that is predominantly; extra N
 preempt	P R IY0 EH1 M P T | P R IY1 EH2 M P T	read-through	second reader, Misaki, Moby, Wiktionary	stress on second syllable
@@ -4608,6 +4766,7 @@ proctologist	P R AO2 K T AA1 L AH0 JH IH2 S T	read-through	second reader, Misaki
 prody	P R OW1 D IY0	read-through	second reader	R missing
 profligacy	P R AO1 F L IH0 G AH0 S IY0	read-through	second reader, Misaki, Wiktionary	third vowel is weak
 programmatic	P R OW2 G R AH0 M AE1 T IH0 K	read-through	second reader, Misaki, Wiktionary	first vowel is OW
+progressively	P R AH0 G R EH1 S IH0 V L IY0 | P R AA0 G R EH1 S IH0 V L IY0	hand	hand	"progressive" and its ending
 prokofiev	P R AH0 K OW1 F IY0 EH0 F	read-through	second reader, Moby	composer; stress on second syllable, missing vowel
 proleukin	P R OW0 L UW1 K IH0 N	read-through	second reader	drug; stress on second syllable
 prolog	P R OW1 L AA0 G	read-through	second reader, Misaki	stress on first syllable
@@ -4762,9 +4921,14 @@ realmuto	R IY0 AE0 L M UW1 T OW0	read-through	second reader	J.T. Realmuto, four 
 realpolitik	R EY0 AA1 L P OW0 L IH0 T IY2 K	read-through	second reader, Misaki, Wiktionary	German real, ray-AHL; ends in TEEK
 realty	R IY1 AH0 L T IY2 | R IY1 L T IY0	read-through	second reader, Misaki, Moby, Wiktionary	REAL-i-tee is a mispronunciation
 reapply	R IY2 AH0 P L AY1	read-through	second reader, Misaki, Moby	no main stress
+reassuringly	R IY2 AH0 SH UH1 R IH0 NG L IY0 | R IY0 AH0 SH ER1 IH0 NG L IY0	hand	hand	"reassuring" and its ending
 rebbe	R EH1 B AH0	read-through	second reader, Misaki, Moby, Wiktionary	Yiddish title; short E
 rebbe's	R EH1 B AH0 Z	read-through	second reader	Yiddish title; short E
 rebeka	R IH0 B EH1 K AH0	read-through	second reader	same as Rebecca
+recall	R IH0 K AO1 L | R IY1 K AO2 L	hand	hand	the verb stresses "call"
+recalled	R IH0 K AO1 L D	hand	hand	the verb stresses "call"
+recalling	R IH0 K AO1 L IH0 NG	hand	hand	the verb stresses "call"
+recalls	R IH0 K AO1 L Z | R IY1 K AO2 L Z	hand	hand	the verb stresses "call"
 recio	R EH1 S IY0 OW0	read-through	second reader	Spanish surname; c is S
 recktenwald	R EH1 K T AH0 N W AO2 L D	read-through	second reader	surname stressed on first syllable
 recommit	R IY2 K AH0 M IH1 T	read-through	second reader, Misaki, Moby	stress is on -mit
@@ -4817,13 +4981,17 @@ repackaged	R IY0 P AE1 K IH0 JH D	read-through	second reader	main stress on pack
 repackaging	R IY0 P AE1 K IH0 JH IH0 NG	read-through	second reader, Misaki	main stress on pack
 repercussion	R IY2 P ER0 K AH1 SH AH0 N	second look	second reader, Misaki, Moby, Wiktionary	R and vowel swapped; no dictionary has it
 reperfusion	R IY2 P ER0 F Y UW1 ZH AH0 N	read-through	second reader, Misaki	prefix re- is REE
-replace	R IY2 P L EY1 S	read-through	second reader, Misaki, Moby, Wiktionary	starts with R, not ER
+replace	R IH0 P L EY1 S | R IY2 P L EY1 S	hand	hand	same start as "replaces"
+replaced	R IH0 P L EY1 S T | R IY2 P L EY1 S T	hand	hand	same start as "replaces"
 replicators	R EH1 P L IH0 K EY2 T ER0 Z	read-through	second reader	plural ends in Z
 repligen	R EH1 P L IH0 JH IH0 N	read-through	second reader	biotech company, REP-li-jen
 repligen's	R EH1 P L IH0 JH IH0 N Z	read-through	second reader	biotech company, REP-li-jen
+reported	R IH0 P AO1 R T IH0 D | R IY2 P AO1 R T IH0 D	hand	hand	same start as "report"
+representations	R EH2 P R AH0 Z EH0 N T EY1 SH AH0 N Z | R EH2 P R AH0 Z AH0 N T EY1 SH AH0 N Z	hand	hand	"representation" and "-s"
 representatives'	R EH2 P R AH0 Z EH1 N T AH0 T IH0 V Z | R EH2 P R AH0 Z EH1 N AH0 T IH0 V Z	read-through	second reader	Z, not S, in the middle
 reprobate	R EH1 P R AH0 B EY2 T	read-through	second reader, Misaki, Moby, Wiktionary	middle vowel is weak
 reprogenetics	R IY2 P R OW0 JH AH0 N EH1 T IH0 K S	read-through	second reader	main stress on NET
+require	R IH0 K W AY1 ER0 | R IY2 K W AY1 ER0 | R IY0 K W AY1 R	hand	hand	same start as "requires"
 reschedulings	R IY0 S K EH1 JH UW0 L IH0 NG Z	hand	hand	SK, not SHK
 reseda	R IH0 S IY1 D AH0 | R EH0 S EY1 D AH0	read-through	second reader, Misaki, Moby, Wiktionary	Los Angeles neighborhood, "ruh-SEE-duh"
 resend	R IY0 S EH1 N D	read-through	second reader, Misaki, Moby, Wiktionary	re- plus send; S, not Z
@@ -4837,6 +5005,7 @@ retablos	R IY0 T AA1 B L OW0 S	read-through	second reader	Spanish word; AA
 retherford	R EH1 TH ER0 F ER0 D	read-through	second reader	surname stressed on first syllable
 reto	R EH1 T OW0	read-through	second reader	Swiss given name; ends in OW
 retort	R IH0 T AO1 R T | R IY1 T AO2 R T	read-through	second reader, Misaki, Moby, Wiktionary	main stress on second syllable
+retrospectively	R EH2 T R AH0 S P EH1 K T IH0 V L IY0 | R EH2 T R OW0 S P EH1 K T IH0 V L IY0	hand	hand	"retrospective" and its ending
 reunification	R IY0 Y UW2 N AH0 F AH0 K EY1 SH AH0 N	read-through	second reader, Misaki	Y missing
 reunified	R IY0 Y UW1 N AH0 F AY2 D	read-through	second reader	Y missing
 reunify	R IY0 Y UW1 N AH0 F AY2	read-through	second reader, Misaki, Moby	Y missing
@@ -5136,6 +5305,7 @@ self-destruction	S EH2 L F D IH0 S T R AH1 K SH AH0 N	read-through	second reader
 self-organising	S EH2 L F AO1 R G AH0 N AY2 Z IH0 NG	read-through	second reader	wrong vowel before Z, no main stress
 selinda	S AH0 L IH1 N D AH0	read-through	second reader	first name, "lin" as in Linda
 selva	S EH1 L V AH0 | S EY1 L V AH0	read-through	second reader, Misaki, Wiktionary	first vowel is EH
+semiannually	S EH2 M IY0 AE1 N Y UW0 AH0 L IY0 | S EH2 M AY0 AE1 N UW0 AH0 L IY0 | S EH2 M IY0 AE1 N UW0 L IY0 | S EH2 M AY0 AE1 N UW0 L IY0	hand	hand	"semiannual" and "-ly"
 senor	S EY2 N Y AO1 R	read-through	second reader	first vowel is "ay"
 senora	S EY2 N Y AO1 R AH0	read-through	second reader, Moby	first vowel is "ay"
 sensationalize	S EH0 N S EY1 SH AH0 N AH0 L AY2 Z	read-through	second reader, Misaki	main stress on -sa-
@@ -5401,10 +5571,14 @@ superficially	S UW2 P ER0 F IH1 SH AH0 L IY0	read-through	second reader, Misaki,
 superfluous	S UW0 P ER1 F L UW0 AH0 S	review	review	stressed on the second syllable
 superfund	S UW1 P ER0 F AH2 N D	read-through	second reader, Misaki	main stress on first syllable
 superhero	S UW1 P ER0 HH IY2 R OW0	second look	second reader, Misaki, Wiktionary	main stress is on "su"
+superimpose	S UW2 P ER0 IH2 M P OW1 Z | S UW2 P ER0 AH0 M P OW1 Z	hand	hand	ends like "impose"
+superimposed	S UW2 P ER0 IH2 M P OW1 Z D | S UW2 P ER0 AH0 M P OW1 Z D	hand	hand	ends like "imposed"
 superpower	S UW1 P ER0 P AW2 ER0	second look	second reader, Misaki, Moby	main stress is on "su"
 superpowers	S UW1 P ER0 P AW2 ER0 Z	second look	second reader, Misaki	main stress is on "su"
 superstar	S UW1 P ER0 S T AA2 R	second look	second reader, Misaki, Wiktionary	main stress is on "su"
 superstation	S UW1 P ER0 S T EY2 SH AH0 N	second look	second reader, Misaki	main stress is on "su"
+superwomen	S UW1 P ER0 W IH2 M AH0 N | S UW1 P ER0 W IH2 M IH0 N	hand	hand	ends like "women"
+supremely	S AH0 P R IY1 M L IY0	hand	hand	"supreme" and "-ly"
 suprisingly	S ER2 P R AY1 Z IH0 NG L IY0	read-through	second reader	misspelling of surprisingly
 surratt	S ER0 AE1 T	read-through	second reader	stress on second syllable, Mary Surratt
 surrebuttal	S ER2 IH0 B AH1 T AH0 L | S ER2 IY0 B AH1 T AH0 L	review	review	main stress is on "but"
@@ -5717,16 +5891,28 @@ ultrasound	AH1 L T R AH0 S AW2 N D	second look	second reader, Misaki, Wiktionary
 ulva	AH1 L V AH0	review	review	starts "ul"
 umetsu	UW0 M EH1 T S UW0	read-through	second reader	Japanese name; no Y sound
 unalloyed	AH2 N AH0 L OY1 D	read-through	second reader, Misaki, Moby	main stress is on "loyed"
+unambiguous	AH2 N AE0 M B IH1 G Y UW0 AH0 S | AH2 N AE0 M B IH1 G Y AH0 W AH0 S	hand	hand	"un-" and "ambiguous"
+unangst	AO1 N AA1 NG K S T | AO1 N AH0 NG S T	hand	hand	ends like "angst"
+unauthentic	AH2 N AH0 TH EH1 N T IH0 K | AH2 N AO0 TH EH1 N T IH0 K	hand	hand	ends like "authentic"
 unbolt	AH0 N B OW1 L T | AH1 N B OW2 L T	read-through	second reader, Misaki, Moby	main stress on bolt
 unbolted	AH0 N B OW1 L T IH0 D | AH1 N B OW2 L T IH0 D	read-through	second reader, Misaki, Moby	main stress on bolt
 unbowed	AH0 N B AW1 D | AH0 N B OW1 D	read-through	second reader, Misaki, Moby	bowed as in bow down
+unbox	AH2 N B AA1 K S	hand	hand	"un-" and "box"
+unboxing	AH2 N B AA1 K S IH2 NG	hand	hand	ends like "boxing"
+uncontradicted	AH2 N K AA2 N T R AH0 D IH1 K T IH0 D | AH2 N K AO0 N T R AH0 D IH1 K T IH0 D	hand	hand	ends like "contradicted"
 uncouth	AH0 N K UW1 TH	review	review	the only main stress is on the second syllable
+uncured	AH2 N K Y UH1 R D | AH2 N K Y ER1 D	hand	hand	ends like "cured"
 underage	AH2 N D ER0 EY1 JH | AH1 N D ER0 IH0 JH	review	review	"too young", which ends in "age", is the usual sense
 underarm	AH1 N D ER0 AA2 R M	read-through	second reader, Misaki, Moby, Wiktionary	main stress on first syllable
+underemploy	AH1 N D ER0 EH0 M P L OY1 | AH1 N D ER0 IH0 M P L OY1	hand	hand	ends like "employ"
+underemployed	AH1 N D ER0 EH0 M P L OY1 D | AH1 N D ER0 IH0 M P L OY1 D	hand	hand	ends like "employed"
+underemployment	AH1 N D ER0 EH0 M P L OY1 M AH0 N T | AH2 N D ER0 IH0 M P L OY1 M AH0 N T	hand	hand	ends like "employment"
 underfund	AH2 N D ER0 F AH1 N D | AH1 N D ER0 F AH2 N D	second look	second reader, Misaki	main stress on FUND
 underfunded	AH2 N D ER0 F AH1 N D IH0 D | AH1 N D ER0 F AH2 N D IH0 D	second look	second reader, Misaki	main stress on FUND
 underfunding	AH2 N D ER0 F AH1 N D IH0 NG | AH1 N D ER0 F AH2 N D IH0 NG	second look	second reader, Misaki	main stress on FUND
 undergoes	AH2 N D ER0 G OW1 Z	read-through	second reader, Misaki	main stress is on "goes"
+underinsure	AH2 N D ER0 IH0 N SH UH1 R | AH2 N D ER0 IH0 N SH AO1 R	hand	hand	ends like "insure"
+underinsured	AH2 N D ER0 IH0 N SH UH1 R D | AH2 N D ER0 IH0 N SH AO1 R D	hand	hand	ends like "insured"
 underkoffler	AH1 N D ER0 K AO2 F L ER0	read-through	second reader	surname, "koff-ler"
 undermanned	AH2 N D ER0 M AE1 N D | AH1 N D ER0 M AE2 N D	second look	second reader, Misaki, Moby	main stress on MANNED
 underpaying	AH2 N D ER0 P EY1 IH0 NG | AH1 N D ER0 P EY2 IH0 NG	second look	second reader, Misaki	main stress on PAY
@@ -5740,6 +5926,7 @@ underpinned	AH2 N D ER0 P IH1 N D	read-through	second reader, Misaki	main stress
 underprice	AH2 N D ER0 P R AY1 S | AH1 N D ER0 P R AY2 S	second look	second reader, Misaki	main stress on PRICE
 underpriced	AH2 N D ER0 P R AY1 S T | AH1 N D ER0 P R AY2 S T	second look	second reader, Misaki	main stress on PRICED
 underpricing	AH2 N D ER0 P R AY1 S IH0 NG | AH1 N D ER0 P R AY2 S IH0 NG	second look	second reader, Misaki	main stress on PRI
+underprivileged	AH1 N D ER0 P R IH1 V L IH0 JH D | AH1 N D ER0 P R IH1 V L AH0 JH D	hand	hand	ends like "privileged"
 undersell	AH2 N D ER0 S EH1 L	read-through	second reader, Misaki, Moby	main stress is on "sell"
 underselling	AH2 N D ER0 S EH1 L IH0 NG	read-through	second reader, Misaki	main stress is on "sell"
 understaff	AH2 N D ER0 S T AE1 F | AH1 N D ER0 S T AE2 F	second look	second reader, Misaki	main stress on STAFF
@@ -5759,19 +5946,53 @@ undervalues	AH2 N D ER0 V AE1 L Y UW0 Z | AH1 N D ER0 V AE2 L Y UW0 Z	read-throu
 underwithheld	AH2 N D ER0 W IH2 TH HH EH1 L D	review	review	the only main stress is on "held"
 underwithhold	AH2 N D ER0 W IH2 TH HH OW1 L D	review	review	main stress is on "hold"
 underwithholding	AH2 N D ER0 W IH2 TH HH OW1 L D IH0 NG	review	review	main stress is on "hold"
+undiagnosed	AH2 N D AY1 AH0 G N OW0 S T | AH0 N D AY1 AE0 G N OW0 S T	hand	hand	ends like "diagnosed"
+undilute	AH2 N D AY0 L UW1 T | AH2 N D AH0 L UW1 T	hand	hand	ends like "dilute"
+undiluted	AH2 N D AY0 L UW1 T IH0 D | AH2 N D AH0 L UW1 T IH0 D	hand	hand	ends like "diluted"
+undistributed	AH2 N D IH0 S T R IH1 B Y AH0 T IH0 D | AH2 N D IH0 S T R IH1 B Y UW0 T IH0 D	hand	hand	ends like "distributed"
+undiversified	AH2 N D AY0 V ER1 S AH0 F AY2 D | AH2 N D IH0 V ER1 S IH0 F AY2 D	hand	hand	ends like "diversified"
+unemotional	AH2 N IH0 M OW1 SH AH0 N AH0 L | AH2 N IY0 M OW1 SH AH0 N AH0 L | AH2 N AH0 M OW1 SH AH0 N AH0 L	hand	hand	ends like "emotional"
+unemploy	AH2 N EH0 M P L OY1 | AH0 N IH0 M P L OY1	hand	hand	ends like "employ"
+unemployable	AH2 N EH0 M P L OY1 AH0 B AH0 L | AH0 N IH0 M P L OY1 AH0 B AH0 L	hand	hand	ends like "employable"
+unemployment	AH2 N EH0 M P L OY1 M AH0 N T | AH2 N IH0 M P L OY1 M AH0 N T	hand	hand	ends like "employment"
+unequivocally	AH2 N IH0 K W IH1 V AH0 K AH0 L IY0 | AH2 N IY0 K W IH1 V AH0 K AH0 L IY0 | AH2 N IY0 K W IH1 V AH0 K L IY0	hand	hand	"unequivocal" and "-ly"
+uneventful	AH2 N IH0 V EH1 N T F AH0 L | AH2 N IY0 V EH1 N T F AH0 L	hand	hand	ends like "eventful"
 unfair	AH0 N F EH1 R | AH1 N F EH1 R	read-through	second reader, Misaki, Moby, Wiktionary	un- is not "awn"
+unforgivable	AH2 N F ER0 G IH1 V AH0 B AH0 L | AH2 N F AO0 R G IH1 V AH0 B AH0 L	hand	hand	same start as "forgive"
+unforgiven	AH2 N F ER0 G IH1 V AH0 N | AH2 N F AO0 R G IH1 V AH0 N	hand	hand	ends like "forgiven"
 ungermann	AH1 NG G ER0 M AH0 N	read-through	second reader	hard G, stress on first; as in Unger
 ungo	UW1 NG G OW0	read-through	second reader	Salvadoran politician Guillermo Ungo, not "un-go"
+unimaginative	AH2 N IH0 M AE1 JH AH0 N AH0 T IH0 V | AH0 N IH0 M AE1 JH IH2 N AH0 T IH0 V	hand	hand	ends like "imaginative"
+uninterruptible	AH2 N IH2 N T ER0 R AH1 P T IH0 B AH0 L | AH0 N IH0 N T ER0 AH1 P T AH0 B AH0 L | AH0 N IH0 N ER0 AH1 P T AH0 B AH0 L	hand	hand	ends like "interruptible"
+uninvolved	AH2 N IH0 N V AA1 L V D | AH0 N IH0 N V AO1 L V D	hand	hand	ends like "involved"
 unite	Y UW0 N AY1 T	read-through	second reader, Misaki, Moby, Wiktionary	main stress on second syllable
 uno	UW1 N OW2	read-through	second reader, Misaki, Say How, Wiktionary	usual pronunciation is second
 unpaved	AH0 N P EY1 V D	read-through	second reader, Misaki, Moby	missing N and main stress
+unprocessed	AH2 N P R AA1 S EH2 S T | AH0 N P R AO1 S EH2 S T	hand	hand	ends like "processed"
 unprofor	AH1 N P R OW0 F AO2 R	read-through	second reader	UN Protection Force; missing N
 unprofor's	AH1 N P R OW0 F AO2 R Z	read-through	second reader	UN Protection Force; missing N
-unrehearsed	AH2 N R IY0 HH ER1 S T	read-through	second reader, Misaki, Moby	main stress is on HEARSED
+unpromising	AH2 N P R AA1 M AH0 S IH0 NG | AH0 N P R AO1 M IH0 S IH0 NG	hand	hand	ends like "promising"
+unrealistic	AH2 N R IY2 AH0 L IH1 S T IH0 K | AH0 N R IY2 L IH1 S T IH0 K	hand	hand	ends like "realistic"
+unreasonable	AH2 N R IY1 Z AH0 N AH0 B AH0 L | AH0 N R IY1 Z N AH0 B AH0 L	hand	hand	ends like "reasonable"
+unreasoning	AH2 N R IY1 Z AH0 N IH0 NG | AH0 N R IY1 Z N IH0 NG	hand	hand	ends like "reasoning"
+unredeemed	AH2 N R IH0 D IY1 M D | AH2 N R IY0 D IY1 M D	hand	hand	ends like "redeemed"
+unrefined	AH2 N R IH0 F AY1 N D | AH2 N R IY0 F AY1 N D	hand	hand	ends like "refined"
+unrefuted	AH2 N R IH0 F Y UW1 T IH0 D | AH2 N R IY0 F Y UW1 T IH0 D	hand	hand	ends like "refuted"
+unrehearsed	AH2 N R IH0 HH ER1 S T | AH2 N R IY0 HH ER1 S T	hand	hand	ends like "rehearsed"
 unreimbursed	AH0 N R IY2 IH0 M B ER1 S T	read-through	second reader	main stress is on BURSED
+unrelenting	AH2 N R IH0 L EH1 N T IH0 NG | AH2 N R IY0 L EH1 N T IH0 NG	hand	hand	ends like "relenting"
+unreliability	AH2 N R IH0 L AY2 AH0 B IH1 L AH0 T IY0 | AH2 N R IY0 L AY2 AH0 B IH1 L AH0 T IY0	hand	hand	ends like "reliability"
+unrelieved	AH2 N R IH0 L IY1 V D | AH2 N R IY0 L IY1 V D	hand	hand	ends like "relieved"
+unreported	AH2 N R IH0 P AO1 R T IH0 D | AH2 N R IY0 P AO1 R T IH0 D	hand	hand	ends like "reported"
+unresponsive	AH2 N R IH0 S P AA1 N S IH0 V | AH2 N R IY0 S P AA1 N S IH0 V	hand	hand	ends like "responsive"
+unrestrained	AH2 N R IH0 S T R EY1 N D | AH2 N R IY0 S T R EY1 N D	hand	hand	ends like "restrained"
+unrestricted	AH2 N R IH0 S T R IH1 K T IH0 D | AH2 N R IY0 S T R IH1 K T IH0 D	hand	hand	ends like "restricted"
+unrevised	AH2 N R IH0 V AY1 Z D | AH0 N R IY0 V AY1 Z D	hand	hand	ends like "revised"
+unsatisfactory	AH2 N S AE2 T AH0 S F AE1 K T R IY0 | AH2 N S AH0 T IH0 S F AE1 K T ER0 IY0	hand	hand	ends like "satisfactory"
 unstructured	AH0 N S T R AH1 K CH ER0 D | AH0 N S T R AH1 K SH ER0 D	read-through	second reader, Misaki	CH, as in structured
 untangling	AH0 N T AE1 NG G L IH0 NG	read-through	second reader, Misaki	G missing
 untoward	AH0 N T AH0 W AO1 R D | AH0 N T AO1 R D	review	review	W missing in the first one
+unwanted	AH2 N W AA1 N T IH0 D | AH0 N W AO1 N T IH0 D	hand	hand	ends like "wanted"
 unwin	AH1 N W IH0 N	read-through	second reader	surname, first vowel as in un-
 unzicker	AH1 N Z IH0 K ER0	read-through	second reader	surname, first vowel as in un-
 upbraid	AH0 P B R EY1 D	read-through	second reader, Misaki, Moby, Wiktionary	stress on second syllable
@@ -5918,6 +6139,7 @@ vives	V IY1 V EH0 S | V AY1 V Z	review	review	Spanish surname, two syllables
 vivyan	V IH1 V IY0 AH0 N	read-through	second reader	spelling of Vivian
 vlach	V L AA1 K | V L AE1 CH	read-through	second reader, Misaki, Wiktionary	Balkan people; K, not CH
 vlachos	V L AA1 K OW0 S	read-through	second reader	Greek surname; AH vowel
+vociferously	V OW0 S IH1 F ER0 AH0 S L IY0 | V AH0 S IH1 F ER0 AH0 S L IY0	hand	hand	"vociferous" and its ending
 vogtle	V OW1 G AH0 L	read-through	second reader	Plant Vogtle, VOH-gul
 volentine	V AA1 L AH0 N T AY2 N	read-through	second reader	surname like Valentine
 volpe	V OW1 L P IY0 | V OW1 L P	read-through	second reader, Say How	John Volpe, two syllables
@@ -6089,6 +6311,7 @@ xiong	SH Y AO1 NG	review	review	X is SH
 xu	SH UW1 | Z UW1	read-through	second reader, Wiktionary	Chinese surname, x is SH
 xuemei	SH W EH2 M EY1	read-through	second reader	Chinese name, "shweh-may"
 xus	SH UW1 Z	review	review	X is SH, as in xu
+ya	Y AH0	hand	hand	as in "see ya"
 yacoub	Y AH0 K UW1 B	read-through	second reader, Moby	Arabic name, "ya-KOOB"
 yaeger	Y EY1 G ER0	read-through	second reader	surname, "YAY-ger"
 yager	Y EY1 G ER0 | Y EY1 JH ER0	review	review	usually hard G
