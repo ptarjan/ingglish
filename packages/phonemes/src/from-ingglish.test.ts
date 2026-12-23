@@ -87,6 +87,20 @@ describe('phoneme alternative expansion in reverse', () => {
     }
   );
 
+  // A word and its family are spelled alike.
+  it.each([
+    ['ticket', 'tickets'],
+    ['interest', 'interesting'],
+    ['office', 'officer'],
+    ['america', 'american'],
+    ['your', 'yours'],
+    ['door', 'doorknob'],
+    ['rain', 'raincoat'],
+  ])('keeps the spelling of "%s" inside "%s"', (stem, word) => {
+    const shared = translateSync(stem);
+    expect(translateSync(word).startsWith(shared)).toBe(true);
+  });
+
   it.each(['chair', 'care', 'there'])('leaves genuine EH+R word "%s" intact', (word) => {
     expect(reverseTranslateSync(translateSync(word))).toBe(word);
   });

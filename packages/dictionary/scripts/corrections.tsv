@@ -1685,6 +1685,8 @@ doolen	D UW1 L AH0 N	read-through	second reader	starts with D, not JH
 doomsayer	D UW1 M S EY2 ER0	read-through	second reader, Misaki, Wiktionary	main stress on doom
 doomsayers	D UW1 M S EY2 ER0 Z	read-through	second reader	main stress on doom
 doomsaying	D UW1 M S EY2 IH0 NG	read-through	second reader	main stress on doom
+doorknob	D AO1 R N AA2 B	hand	hand	"door", not "doo"
+doorknobs	D AO1 R N AA2 B Z	hand	hand	"door", not "doo"
 dopamine	D OW1 P AH0 M IY2 N	read-through	second reader, Misaki, Wiktionary	"dope-a-meen"
 dorinda	D AO0 R IH1 N D AH0	read-through	second reader, Moby, Wiktionary	short i, as in Linda
 dorine	D AO0 R IY1 N	read-through	second reader, Moby	variant of Doreen; no final vowel
@@ -3733,6 +3735,7 @@ mendes	M EH1 N D EH0 Z | M EY1 N D EH0 S	read-through	second reader, Say How	Eva
 menkes	M EH1 NG K IH0 S	review	review	Menkes disease, two syllables
 menopausal	M EH2 N AH0 P AO1 Z AH0 L	read-through	second reader, Misaki, Wiktionary	vowel as in pause
 menopause	M EH1 N AH0 P AO2 Z	read-through	second reader, Misaki, Moby, Wiktionary	vowel as in pause
+menswear	M EH1 N Z W EH2 R	hand	hand	ends like "wear"
 menu's	M EH1 N Y UW0 Z	read-through	second reader	missing Y
 menuhin	M EH1 N Y UW0 IH0 N | M AH0 N UW1 HH IH0 N | M IH0 N Y UW1 IH0 N	read-through	second reader, Say How	Yehudi Menuhin, MEN-yoo-in
 mequon	M EH1 K W AA2 N | M EH1 K W AH0 N	read-through	second reader, Moby	Wisconsin city, MEK-wahn
@@ -4555,6 +4558,7 @@ pottinger	P AA1 T IH0 N JH ER0 | P AA1 T IH0 NG ER0	read-through	second reader, 
 pouncy	P AW1 N S IY0	read-through	second reader	surname, like Pouncey
 poussin	P UW0 S AE1 N	review	review	French painter and dish, stressed on the last syllable
 pows	P AW1 Z	read-through	second reader, Misaki	plural of pow; AW not OW
+prairies	P R EH1 R IY0 Z	hand	hand	plural of "prairie"
 prasad	P R AH0 S AA1 D	read-through	second reader, Moby	Indian surname; stress on SAD
 pravda	P R AA1 V D AH0	read-through	second reader, Misaki, Moby, Wiktionary	Russian newspaper; PRAHV
 pravda's	P R AA1 V D AH0 Z	read-through	second reader	Russian newspaper; PRAHV
@@ -4749,6 +4753,7 @@ reaganite	R EY1 G AH0 N AY2 T	read-through	second reader, Misaki, Wiktionary	pre
 reagans'	R EY1 G AH0 N Z	read-through	second reader	president is RAY-gan
 reagent	R IY0 EY1 JH AH0 N T	read-through	second reader, Misaki, Moby, Wiktionary	three syllables, stress on the second
 reagents	R IY0 EY1 JH AH0 N T S	read-through	second reader	three syllables, stress on the second
+really	R IY1 L IY0 | R IH1 L IY0	hand	hand	starts like "real"
 realmuto	R IY0 AE0 L M UW1 T OW0	read-through	second reader	J.T. Realmuto, four syllables
 realpolitik	R EY0 AA1 L P OW0 L IH0 T IY2 K	read-through	second reader, Misaki, Wiktionary	German real, ray-AHL; ends in TEEK
 realty	R IY1 AH0 L T IY2 | R IY1 L T IY0	read-through	second reader, Misaki, Moby, Wiktionary	REAL-i-tee is a mispronunciation
@@ -6110,8 +6115,9 @@ younan	Y UW1 N AH0 N	read-through	second reader	Arabic surname; "yoo"
 younes	Y UW1 N IH0 S	read-through	second reader	Arabic name; two syllables
 younge	Y AH1 NG	read-through	second reader	surname; same as Young
 younis	Y UW1 N IH0 S	read-through	second reader	Arabic name; "yoo"
-yourself	Y ER0 S EH1 L F | Y UH0 R S EH1 L F | Y AO0 R S EH1 L F	read-through	second reader, Misaki, Moby, Wiktionary	main stress on "self"
-yourselves	Y UH0 R S EH1 L V Z | Y AO0 R S EH1 L V Z	read-through	second reader, Misaki, Wiktionary	main stress on "selves"
+yours	Y AO1 R Z | Y UH1 R Z	hand	hand	starts like "your"
+yourself	Y AO0 R S EH1 L F | Y UH0 R S EH1 L F | Y ER0 S EH1 L F	hand	hand	starts like "your"
+yourselves	Y AO0 R S EH1 L V Z | Y UH0 R S EH1 L V Z	hand	hand	starts like "your"
 yous	Y UW1 Z	read-through	second reader, Moby	plural "you"; ends in Z
 youse	Y UW1 Z	read-through	second reader, Misaki, Moby	not "yowss"
 yousif	Y UW1 S IH0 F	read-through	second reader	Arabic name; "yoo"

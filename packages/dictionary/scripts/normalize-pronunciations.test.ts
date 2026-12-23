@@ -92,6 +92,11 @@ describe('normalizeEnding', () => {
     ['ability', 'AH0 B IH1 L IH0 T IY0', 'AH0 B IH1 L AH0 T IY0'],
     ['kindness', 'K AY1 N D N IH0 S', 'K AY1 N D N AH0 S'],
     ['useless', 'Y UW1 S L IH0 S', 'Y UW1 S L AH0 S'],
+    ['republic', 'R IY0 P AH1 B L AH0 K', 'R IY0 P AH1 B L IH0 K'],
+    ['olive', 'AA1 L AH0 V', 'AA1 L IH0 V'],
+    ['america', 'AH0 M EH1 R AH0 K AH0', 'AH0 M EH1 R IH0 K AH0'],
+    ['identity', 'AY0 D EH1 N T IH0 T IY2', 'AY0 D EH1 N T AH0 T IY2'],
+    ['identities', 'AY0 D EH1 N T IH0 T IY2 Z', 'AY0 D EH1 N T AH0 T IY2 Z'],
     // untouched: vowel before the ending, wrong spelling, short, other vowel
     ['played', 'P L EY1 D', 'P L EY1 D'],
     ['bed', 'B EH1 D', 'B EH1 D'],
@@ -169,6 +174,47 @@ describe('normalizeWeekday', () => {
 });
 
 describe('normalizeVelarNasals', () => {
+  // The N of one word meeting the K or G of the next stays N.
+  it.each([
+    ['raincoat', { rain: 'R EY1 N', coat: 'K OW1 T' }, 'R EY1 N K OW2 T'],
+    ['painkillers', { pain: 'P EY1 N', killers: 'K IH1 L ER0 Z' }, 'P EY1 N K IH2 L ER0 Z'],
+    ['rain-coat', { rain: 'R EY1 N', coat: 'K OW1 T' }, 'R EY1 N K OW2 T'],
+  ])('keeps the N of "%s"', (word, parts, phonemes) => {
+    const variants: PronunciationVariants = new Map([
+      ...Object.entries(parts).map(([w, ph]): [string, string[][]] => [w, [p(ph)]]),
+      [word, [p(phonemes)]],
+    ]);
+    expect(normalizeDictionary(variants)[word]).toEqual(p(phonemes));
+  });
+
+  it('makes NG before G, where "ng" would lose the G', () => {
+    const variants: PronunciationVariants = new Map([
+      ['sun', [p('S AH1 N')]],
+      ['glass', [p('G L AE1 S')]],
+      ['sunglass', [p('S AH1 N G L AE2 S')]],
+    ]);
+    expect(normalizeDictionary(variants)['sunglass']).toEqual(p('S AH1 NG G L AE2 S'));
+  });
+
+  it('makes NG where the second half carries no stress', () => {
+    const variants: PronunciationVariants = new Map([
+      ['ban', [p('B AE1 N')]],
+      ['key', [p('K IY1')]],
+      ['bankey', [p('B AE1 N K IY0')]],
+    ]);
+    expect(normalizeDictionary(variants)['bankey']).toEqual(p('B AE1 NG K IY0'));
+  });
+
+  // Not a seam: the parts are not said the way they are in the whole.
+  it('makes NG where the halves only look like words', () => {
+    const variants: PronunciationVariants = new Map([
+      ['ban', [p('B AE1 N')]],
+      ['ker', [p('K ER1')]],
+      ['banker', [p('B AE1 N K AH0 R')]],
+    ]);
+    expect(normalizeDictionary(variants)['banker']).toEqual(p('B AE1 NG K AH0 R'));
+  });
+
   it.each([
     ['TH IH1 N K', 'TH IH1 NG K'],
     ['F IH1 N G ER0', 'F IH1 NG G ER0'],
@@ -219,6 +265,61 @@ describe('inheritFromStems', () => {
       'hospitalized',
       'HH AA1 S P IH2 T AH0 L AY2 Z D',
     ],
+    // unstressed schwa vs IH is noise too
+    [{ ticket: 'T IH1 K IH0 T', tickets: 'T IH1 K AH0 T S' }, 'tickets', 'T IH1 K IH0 T S'],
+    [
+      { determine: 'D IH0 T ER1 M AH0 N', determined: 'D AH0 T ER1 M IH0 N D' },
+      'determined',
+      'D IH0 T ER1 M AH0 N D',
+    ],
+    [{ office: 'AO1 F IH0 S', "office's": 'AO1 F AH0 S IH0 Z' }, "office's", 'AO1 F IH0 S IH0 Z'],
+    // -er, -ers, -est, -ment(s), -ful, -less, -ness
+    [{ office: 'AO1 F IH0 S', officer: 'AO1 F AH0 S ER0' }, 'officer', 'AO1 F IH0 S ER0'],
+    [{ office: 'AO1 F IH0 S', officers: 'AO1 F AH0 S ER0 Z' }, 'officers', 'AO1 F IH0 S ER0 Z'],
+    [{ big: 'B IH1 G', bigger: 'B IH1 G ER0' }, 'bigger', 'B IH1 G ER0'],
+    [{ happy: 'HH AE1 P IY0', happiest: 'HH AE1 P IY0 AH0 S T' }, 'happiest', 'HH AE1 P IY0 AH0 S T'],
+    [{ solid: 'S AA1 L IH0 D', solidest: 'S AA1 L AH0 D AH0 S T' }, 'solidest', 'S AA1 L IH0 D AH0 S T'],
+    [{ equip: 'IH0 K W IH1 P', equipment: 'AH0 K W IH1 P M AH0 N T' }, 'equipment', 'IH0 K W IH1 P M AH0 N T'],
+    [
+      { equip: 'IH0 K W IH1 P', equipments: 'AH0 K W IH1 P M AH0 N T S' },
+      'equipments',
+      'IH0 K W IH1 P M AH0 N T S',
+    ],
+    [{ respect: 'R IH0 S P EH1 K T', respectful: 'R AH0 S P EH1 K T F AH0 L' }, 'respectful', 'R IH0 S P EH1 K T F AH0 L'],
+    [{ limit: 'L IH1 M IH0 T', limitless: 'L IH1 M AH0 T L AH0 S' }, 'limitless', 'L IH1 M IH0 T L AH0 S'],
+    [{ wicked: 'W IH1 K IH0 D', wickedness: 'W IH1 K AH0 D N AH0 S' }, 'wickedness', 'W IH1 K IH0 D N AH0 S'],
+    [{ cove: 'K OW1 V', cover: 'K AH1 V ER0' }, 'cover', 'K AH1 V ER0'],
+    [{ lat: 'L AE1 T', later: 'L EY1 T ER0' }, 'later', 'L EY1 T ER0'],
+    [
+      { personal: 'P ER1 S IH0 N AH0 L', personally: 'P ER1 S AH0 N AH0 L IY0' },
+      'personally',
+      'P ER1 S IH0 N AH0 L IY0',
+    ],
+    // the "-n" and "-ns" of a word ending in "a"
+    [
+      { africa: 'AE1 F R IH0 K AH0', african: 'AE1 F R AH0 K AH0 N' },
+      'african',
+      'AE1 F R IH0 K AH0 N',
+    ],
+    [
+      { africa: 'AE1 F R IH0 K AH0', africans: 'AE1 F R AH0 K AH0 N Z' },
+      'africans',
+      'AE1 F R IH0 K AH0 N Z',
+    ],
+    // inheriting never puts IH next to another vowel ("kwaiit")
+    [
+      { quit: 'K W AY1 IH0 T', quits: 'K W AY1 AH0 T S' },
+      'quits',
+      'K W AY1 AH0 T S',
+    ],
+    [
+      { terrorist: 'T EH1 R ER0 IH0 S T', terrorists: 'T EH1 R ER0 AH0 S T S' },
+      'terrorists',
+      'T EH1 R ER0 IH0 S T S',
+    ],
+    [{ pol: 'P AO1 L', polly: 'P AA1 L IY0' }, 'polly', 'P AA1 L IY0'],
+    [{ mod: 'M AO1 D', modest: 'M AA1 D AH0 S T' }, 'modest', 'M AA1 D AH0 S T'],
+    [{ alt: 'AA1 L T', alter: 'AO1 L T ER0' }, 'alter', 'AO1 L T ER0'],
     // real differences are left alone
     [{ say: 'S EY1', says: 'S EH1 Z' }, 'says', 'S EH1 Z'],
     [{ dream: 'D R IY1 M', dreamt: 'D R EH1 M T' }, 'dreamt', 'D R EH1 M T'],

@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Word families are spelled alike: "tickets" matches "ticket", "interesting"
+  matches "interest", "officer" matches "office". Weak endings settle on one
+  vowel in "-ic", "-ive", "-ica" and "-ity" words ("america", "republic").
+- The N of a compound stays N before K ("raincoat" is "raynkoht"), and
+  "doorknob", "yours", "yourself", "really", "prairies" and "menswear" are
+  said like the words they come from.
 - Rhyming words with an "-ire" or "-our" sound now share one spelling: "dire"
   is "daier" like "fire", and "hourly" is "ouerlee" like "hour". This covers
   "admire", "retire", "firing", "virus", "pirate" and the rest; only words

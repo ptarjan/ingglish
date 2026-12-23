@@ -175,8 +175,9 @@ const isConsonant = (phoneme: string): boolean => !isVowel(phoneme);
 
 /**
  * One vowel per ending, chosen as standard American dictionaries transcribe it:
- * /ɪ/ in -ed, -es, -est, -ist, -age, -ice, -it, -et, -ical; /ə/ in -ity,
- * -ness, -less (where CMU is already near-unanimous).
+ * /ɪ/ in -ed, -es, -est, -ist, -age, -ice, -it, -et, -ical, -ic, -ive, -ica;
+ * /ə/ in -ity, -ness, -less (where CMU is already near-unanimous). -in, -is,
+ * -il, -ate and -ine are truly mixed and have no rule.
  */
 const ENDING_RULES: readonly EndingRule[] = [
   // Not after "a": "subpoenaed" is "subpoena" plus /d/.
@@ -195,7 +196,13 @@ const ENDING_RULES: readonly EndingRule[] = [
   { spelling: /it$/, pattern: ['W', 'T'], after: isConsonant, vowel: 'IH0' },
   { spelling: /et$/, pattern: ['W', 'T'], after: isConsonant, vowel: 'IH0' },
   { spelling: /ical$/, pattern: ['W', 'K', 'AH0', 'L'], vowel: 'IH0' },
+  { spelling: /ic$/, pattern: ['W', 'K'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ive$/, pattern: ['W', 'V'], after: isConsonant, vowel: 'IH0' },
+  { spelling: /ica$/, pattern: ['W', 'K', 'AH0'], after: isConsonant, vowel: 'IH0' },
   { spelling: /ity$/, pattern: ['W', 'T', 'IY0'], vowel: 'AH0' },
+  // CMU marks some of these final vowels as stressed ("identity").
+  { spelling: /ity$/, pattern: ['W', 'T', 'IY2'], vowel: 'AH0' },
+  { spelling: /ities$/, pattern: ['W', 'T', 'IY2', 'Z'], vowel: 'AH0' },
   { spelling: /ness$/, pattern: ['W', 'S'], after: isConsonant, vowel: 'AH0' },
   { spelling: /less$/, pattern: ['W', 'S'], after: isConsonant, vowel: 'AH0' },
 ];
@@ -309,13 +316,18 @@ export function normalizeWeekday(word: string, phonemes: string[]): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// Pass 4: regular inflections inherit their stem
+// Pass 4: inflections and suffixed forms inherit their stem
 // ---------------------------------------------------------------------------
 
 interface StemCandidate {
   stem: string;
   /** Phoneme tails the inflection may add after the stem. */
   tails: readonly (readonly string[])[];
+  /**
+   * Whether AA/AO counts as noise here. Not for the suffixes that also end
+   * unrelated words ("modest" is not "mod" + "-est", nor "alter" "alt" + "-er").
+   */
+  inflection: boolean;
 }
 
 const S_TAILS = [['S'], ['Z'], ['IH0', 'Z'], ['AH0', 'Z']] as const;
@@ -326,6 +338,20 @@ const ING_TAILS = [
   ['AH0', 'NG'],
 ] as const;
 const LY_TAILS = [['L', 'IY0']] as const;
+const ER_TAILS = [['ER0']] as const;
+const ERS_TAILS = [['ER0', 'Z']] as const;
+const EST_TAILS = [
+  ['IH0', 'S', 'T'],
+  ['AH0', 'S', 'T'],
+] as const;
+/** Suffixes that follow the whole stem, and the phonemes each adds. */
+const WHOLE_STEM_SUFFIXES: readonly (readonly [string, StemCandidate['tails']])[] = [
+  ['ment', [['M', 'AH0', 'N', 'T']]],
+  ['ments', [['M', 'AH0', 'N', 'T', 'S']]],
+  ['ful', [['F', 'AH0', 'L']]],
+  ['less', [['L', 'AH0', 'S']]],
+  ['ness', [['N', 'AH0', 'S']]],
+];
 const IZE_TAILS = [
   ['AY2', 'Z'],
   ['AY1', 'Z'],
@@ -333,13 +359,42 @@ const IZE_TAILS = [
 
 function stemCandidates(word: string): StemCandidate[] {
   const out: StemCandidate[] = [];
-  const add = (stem: string, tails: StemCandidate['tails']): void => {
+  const add = (stem: string, tails: StemCandidate['tails'], inflection = true): void => {
     if (stem.length >= 2) {
-      out.push({ stem, tails });
+      out.push({ inflection, stem, tails });
     }
   };
   const undoubled = (stem: string): string | undefined =>
     stem.length > 2 && stem.at(-1) === stem.at(-2) ? stem.slice(0, -1) : undefined;
+  // "-ed", "-ing", "-er" and "-est" may drop an "e", double a consonant or turn
+  // a "y" into "i".
+  const addInflected = (
+    suffix: string,
+    tails: StemCandidate['tails'],
+    inflection = true
+  ): void => {
+    if (!word.endsWith(suffix)) {
+      return;
+    }
+    const stem = word.slice(0, -suffix.length);
+    add(stem, tails, inflection);
+    add(stem + 'e', tails, inflection);
+    const single = undoubled(stem);
+    if (single !== undefined) {
+      add(single, tails, inflection);
+    }
+    if (stem.endsWith('i')) {
+      add(stem.slice(0, -1) + 'y', tails, inflection);
+    }
+  };
+  // "african" and "americans" are "africa" and "america" plus a sound.
+  if (/ans?$/.test(word)) {
+    const stem = word.slice(0, word.lastIndexOf('n'));
+    add(stem, word.endsWith('s') ? [['N', 'Z']] : [['N']], false);
+  }
+  if (word.endsWith("'s")) {
+    add(word.slice(0, -2), S_TAILS);
+  }
   if (word.endsWith('ies')) {
     add(word.slice(0, -3) + 'y', S_TAILS);
   } else if (word.endsWith('es')) {
@@ -348,37 +403,38 @@ function stemCandidates(word: string): StemCandidate[] {
   } else if (word.endsWith('s') && !word.endsWith('ss')) {
     add(word.slice(0, -1), S_TAILS);
   }
-  if (word.endsWith('ied')) {
-    add(word.slice(0, -3) + 'y', D_TAILS);
-  } else if (word.endsWith('ed')) {
-    const stem = word.slice(0, -2);
-    add(stem, D_TAILS);
-    add(stem + 'e', D_TAILS);
-    const single = undoubled(stem);
-    if (single !== undefined) {
-      add(single, D_TAILS);
-    }
-  }
-  if (word.endsWith('ing')) {
-    const stem = word.slice(0, -3);
-    add(stem, ING_TAILS);
-    add(stem + 'e', ING_TAILS);
-    const single = undoubled(stem);
-    if (single !== undefined) {
-      add(single, ING_TAILS);
+  addInflected('ed', D_TAILS);
+  addInflected('ing', ING_TAILS);
+  addInflected('er', ER_TAILS, false);
+  addInflected('ers', ERS_TAILS, false);
+  addInflected('est', EST_TAILS, false);
+  for (const [suffix, tails] of WHOLE_STEM_SUFFIXES) {
+    if (word.endsWith(suffix)) {
+      const stem = word.slice(0, -suffix.length);
+      add(stem.endsWith('i') ? stem.slice(0, -1) + 'y' : stem, tails, false);
     }
   }
   if (word.endsWith('ize') || word.endsWith('ise')) {
     add(word.slice(0, -3), IZE_TAILS);
   }
   if (word.endsWith('ly')) {
-    add(word.slice(0, -2), LY_TAILS);
+    const stem = word.slice(0, -2);
+    // "personally" says the L of "personal" once.
+    add(stem, LY_TAILS);
+    if (stem.endsWith('l')) {
+      add(stem, [['IY0']], false);
+    }
   }
   return out;
 }
 
+/** Vowels whose spelling ends in "i" or "ee": AY, OY, IY, IH. */
+const I_SPELLED = /^(AY|OY|IY|IH)/;
+
+const isWeakVowel = (phoneme: string): boolean => phoneme === 'AH0' || phoneme === 'IH0';
+
 /** Whether two phonemes differ only in ways CMU spells inconsistently. */
-function isNoise(a: string, b: string): boolean {
+function isNoise(a: string, b: string, inflection: boolean): boolean {
   if (a === b) {
     return true;
   }
@@ -387,7 +443,10 @@ function isNoise(a: string, b: string): boolean {
   if (baseA === baseB) {
     return isVowel(a); // stress digit only
   }
-  return (baseA === 'AA' && baseB === 'AO') || (baseA === 'AO' && baseB === 'AA');
+  if (isWeakVowel(a) && isWeakVowel(b)) {
+    return true;
+  }
+  return inflection && ((baseA === 'AA' && baseB === 'AO') || (baseA === 'AO' && baseB === 'AA'));
 }
 
 /**
@@ -398,18 +457,24 @@ function isNoise(a: string, b: string): boolean {
 function inheritHead(
   phonemes: readonly string[],
   stemPhonemes: readonly string[],
-  tails: StemCandidate['tails']
+  { inflection, tails }: StemCandidate
 ): string[] | undefined {
   for (const tail of tails) {
     const headLength = phonemes.length - tail.length;
     if (
       headLength !== stemPhonemes.length ||
       !tail.every((p, j) => phonemes[headLength + j] === p) ||
-      !stemPhonemes.every((p, j) => isNoise(phonemes[j]!, p))
+      !stemPhonemes.every((p, j) => isNoise(phonemes[j]!, p, inflection))
     ) {
       continue;
     }
-    return [...stemPhonemes.map((p, j) => keepStress(phonemes[j]!, p)), ...tail];
+    // "ii" and "eei" are hard to read: inheriting never puts IH after them.
+    const head = stemPhonemes.map((p, j) =>
+      p === 'IH0' && phonemes[j] === 'AH0' && I_SPELLED.test(stemPhonemes[j - 1] ?? '')
+        ? phonemes[j]
+        : keepStress(phonemes[j]!, p)
+    );
+    return [...head, ...tail];
   }
   return undefined;
 }
@@ -424,20 +489,22 @@ function keepStress(own: string, stem: string): string {
 }
 
 /**
- * -s, -ed, -ing and -ly forms take their stem's pronunciation ("wanted" and
- * "want", "sometimes" and "sometime", "falling" and "fall"), but only where
- * the two differ by CMU's inconsistencies (AA/AO, schwa/STRUT, stress).
+ * Inflections and suffixed forms take their stem's pronunciation ("wanted" and
+ * "want", "officer" and "office", "falling" and "fall"), but only where the
+ * two differ by CMU's inconsistencies (AA/AO, schwa/STRUT, unstressed
+ * schwa/IH, stress).
  * Mutates `dict`; stems are settled before the forms built on them.
  */
 export function inheritFromStems(dict: Record<string, string[]>): void {
   const words = Object.keys(dict).sort((a, b) => a.length - b.length);
   for (const word of words) {
-    for (const { stem, tails } of stemCandidates(word)) {
+    for (const candidate of stemCandidates(word)) {
+      const { stem } = candidate;
       const stemPhonemes = Object.hasOwn(dict, stem) ? dict[stem] : undefined;
       if (stemPhonemes === undefined) {
         continue;
       }
-      const inherited = inheritHead(dict[word]!, stemPhonemes, tails);
+      const inherited = inheritHead(dict[word]!, stemPhonemes, candidate);
       if (inherited !== undefined) {
         dict[word] = inherited;
         break;
@@ -492,17 +559,46 @@ const followsSpokenG = (next: string | undefined): boolean =>
  * N before K/G is the velar nasal NG ("think", "finger"). Before another
  * consonant or at the end, the G is only the letter of "ng" ("songbook", "sing").
  */
-export function normalizeVelarNasals(phonemes: string[]): string[] {
+export function normalizeVelarNasals(phonemes: string[], seam = -1): string[] {
   const result: string[] = [];
   for (const [i, phoneme] of phonemes.entries()) {
     const next = phonemes[i + 1];
-    if (phoneme === 'N' && (next === 'K' || next === 'G')) {
+    if (phoneme === 'N' && i !== seam && (next === 'K' || next === 'G')) {
       result.push('NG');
     } else if (phoneme !== 'G' || phonemes[i - 1] !== 'N' || followsSpokenG(next)) {
       result.push(phoneme);
     }
   }
   return result;
+}
+
+/**
+ * Index of the N that ends the first half of a compound whose second half
+ * starts with K ("rain|coat", "pain|killer"), or -1. Both halves must be words
+ * that are said the way they are in the whole, and the second keeps a stress
+ * ("ban|key" is one name, not two words). Before G ("sun|glasses") the N still
+ * becomes NG: "ng" would read as the one sound, losing the G.
+ */
+function compoundSeam(word: string, variants: PronunciationVariants): number {
+  const whole = variants.get(word)![0]!.map(base).join(' ');
+  for (let k = 2; k < word.length - 1; k++) {
+    const first = word.slice(0, k);
+    const second = word.slice(word[k] === '-' ? k + 1 : k);
+    if (!first.endsWith('n') || !/^[ckq]/.test(second)) {
+      continue;
+    }
+    for (const a of variants.get(first) ?? []) {
+      for (const b of variants.get(second) ?? []) {
+        const joined = [...a, ...b].map(base).join(' ');
+        const rest = variants.get(word)![0]!.slice(a.length);
+        const stressed = /[12]$/.test(rest.find((phoneme) => isVowel(phoneme)) ?? '');
+        if (a.at(-1) === 'N' && b[0] === 'K' && joined === whole && stressed) {
+          return a.length - 1;
+        }
+      }
+    }
+  }
+  return -1;
 }
 
 /**
@@ -513,7 +609,8 @@ export function normalizeDictionary(variants: PronunciationVariants): Record<str
   const dict: Record<string, string[]> = {};
   const isWord = (candidate: string): boolean => variants.has(candidate);
   for (const [word, list] of variants) {
-    const all = list.map(normalizeVelarNasals);
+    const seam = compoundSeam(word, variants);
+    const all = list.map((v) => normalizeVelarNasals(v, seam));
     let phonemes = all[0]!;
     phonemes = normalizeLotThought(word, phonemes, all);
     phonemes = normalizeInitialO(word, phonemes);

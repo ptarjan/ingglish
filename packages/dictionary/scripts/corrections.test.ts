@@ -63,6 +63,19 @@ describe('corrections.tsv', () => {
     expect(corrections.get('triage')?.pronunciations[0]).toEqual(['T', 'R', 'IY1', 'AA2', 'ZH']);
   });
 
+  it.each([
+    ['doorknob', 'D AO1 R N AA2 B'],
+    ['doorknobs', 'D AO1 R N AA2 B Z'],
+    ['menswear', 'M EH1 N Z W EH2 R'],
+    ['prairies', 'P R EH1 R IY0 Z'],
+    ['really', 'R IY1 L IY0'],
+    ['yours', 'Y AO1 R Z'],
+    ['yourself', 'Y AO0 R S EH1 L F'],
+    ['yourselves', 'Y AO0 R S EH1 L V Z'],
+  ])('says "%s" like its family', (word, expected) => {
+    expect(corrections.get(word)?.pronunciations[0]?.join(' ')).toBe(expected);
+  });
+
   it('has legal pronunciations and a reason for every word', () => {
     const bad = [...corrections].filter(
       ([, { confirmedBy, foundBy, pronunciations, why }]) =>
