@@ -51,8 +51,7 @@ A vowel followed by r is said as one sound, and has its own spelling:
 |----------|---------|----------|
 | ar | star | star |
 | or | store | stor |
-| air | air | air |
-| arr | arrow | arroh |
+| air | air, arrow | air, airoh |
 | eer | beer | beer |
 | er | bird | berd |
 | ur | tour | tur |

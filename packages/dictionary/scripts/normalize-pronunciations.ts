@@ -368,11 +368,7 @@ function stemCandidates(word: string): StemCandidate[] {
     stem.length > 2 && stem.at(-1) === stem.at(-2) ? stem.slice(0, -1) : undefined;
   // "-ed", "-ing", "-er" and "-est" may drop an "e", double a consonant or turn
   // a "y" into "i".
-  const addInflected = (
-    suffix: string,
-    tails: StemCandidate['tails'],
-    inflection = true
-  ): void => {
+  const addInflected = (suffix: string, tails: StemCandidate['tails'], inflection = true): void => {
     if (!word.endsWith(suffix)) {
       return;
     }
@@ -548,6 +544,20 @@ export function normalizeGlideR(word: string, phonemes: string[]): string[] {
 }
 
 // ---------------------------------------------------------------------------
+// Pass 6: AE before R
+// ---------------------------------------------------------------------------
+
+/**
+ * "carry" and "marry" rhyme in General American, but CMU writes one with AE
+ * and the other with EH. Both get EH, spelled "air".
+ */
+export function normalizeAeR(phonemes: string[]): string[] {
+  return phonemes.map((phoneme, i) =>
+    base(phoneme) === 'AE' && phonemes[i + 1] === 'R' ? 'EH' + phoneme.slice(-1) : phoneme
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------
 
@@ -624,7 +634,7 @@ export function normalizeDictionary(variants: PronunciationVariants): Record<str
   inheritFromStems(dict);
   // Last, so stems and inflections are compared as CMU wrote them.
   for (const [word, phonemes] of Object.entries(dict)) {
-    dict[word] = normalizeGlideR(word, phonemes);
+    dict[word] = normalizeAeR(normalizeGlideR(word, phonemes));
   }
   return dict;
 }

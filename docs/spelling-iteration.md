@@ -77,10 +77,7 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 11 January 2026, commit 0cd69063. "Aaroh" (arrow) looked strange. English already doubles the consonant after a short vowel (carrot, barrel).
 
-**Examples:**
-- arrow → arroh
-- carrot → karruht
-- barrel → barruhl
+Replaced in December 2026: "arr" did not read as "carry", and AE before R now takes the spelling of "air".
 
 ### /aɪ/ (my): ie → ai
 

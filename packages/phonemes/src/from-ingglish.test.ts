@@ -101,6 +101,22 @@ describe('phoneme alternative expansion in reverse', () => {
     expect(translateSync(word).startsWith(shared)).toBe(true);
   });
 
+  // AE before R is said, and spelled, like EH before R.
+  it.each([
+    ['carry', 'kairee'],
+    ['arrow', 'airoh'],
+    ['carrot', 'kairuht'],
+  ])('spells "%s" as "%s"', (word, spelling) => {
+    expect(translateSync(word)).toBe(spelling);
+  });
+
+  it.each(['carry', 'arrow', 'carrot', 'parrot', 'narrative', 'baron'])(
+    'round-trips AE+R word "%s"',
+    (word) => {
+      expect(reverseTranslateSync(translateSync(word))).toBe(word);
+    }
+  );
+
   it.each(['chair', 'care', 'there'])('leaves genuine EH+R word "%s" intact', (word) => {
     expect(reverseTranslateSync(translateSync(word))).toBe(word);
   });

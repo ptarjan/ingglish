@@ -367,7 +367,7 @@ export const readingTestWords: [string, null | string][] = [
   ['dhuh', 'the'],
   ['slingz', 'slings'],
   ['and', null],
-  ['arrohz', 'arrows'],
+  ['airohz', 'arrows'],
   ['uhv', 'of'],
   ['outrayjuhs', 'outrageous'],
   ['forchuhn,', 'fortune,'],

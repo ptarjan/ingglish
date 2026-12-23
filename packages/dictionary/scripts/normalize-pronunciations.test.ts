@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   inheritFromStems,
   normalizeDictionary,
+  normalizeAeR,
   normalizeEnding,
   normalizeGlideR,
   normalizeInitialO,
@@ -277,17 +278,41 @@ describe('inheritFromStems', () => {
     [{ office: 'AO1 F IH0 S', officer: 'AO1 F AH0 S ER0' }, 'officer', 'AO1 F IH0 S ER0'],
     [{ office: 'AO1 F IH0 S', officers: 'AO1 F AH0 S ER0 Z' }, 'officers', 'AO1 F IH0 S ER0 Z'],
     [{ big: 'B IH1 G', bigger: 'B IH1 G ER0' }, 'bigger', 'B IH1 G ER0'],
-    [{ happy: 'HH AE1 P IY0', happiest: 'HH AE1 P IY0 AH0 S T' }, 'happiest', 'HH AE1 P IY0 AH0 S T'],
-    [{ solid: 'S AA1 L IH0 D', solidest: 'S AA1 L AH0 D AH0 S T' }, 'solidest', 'S AA1 L IH0 D AH0 S T'],
-    [{ equip: 'IH0 K W IH1 P', equipment: 'AH0 K W IH1 P M AH0 N T' }, 'equipment', 'IH0 K W IH1 P M AH0 N T'],
+    [
+      { happy: 'HH AE1 P IY0', happiest: 'HH AE1 P IY0 AH0 S T' },
+      'happiest',
+      'HH AE1 P IY0 AH0 S T',
+    ],
+    [
+      { solid: 'S AA1 L IH0 D', solidest: 'S AA1 L AH0 D AH0 S T' },
+      'solidest',
+      'S AA1 L IH0 D AH0 S T',
+    ],
+    [
+      { equip: 'IH0 K W IH1 P', equipment: 'AH0 K W IH1 P M AH0 N T' },
+      'equipment',
+      'IH0 K W IH1 P M AH0 N T',
+    ],
     [
       { equip: 'IH0 K W IH1 P', equipments: 'AH0 K W IH1 P M AH0 N T S' },
       'equipments',
       'IH0 K W IH1 P M AH0 N T S',
     ],
-    [{ respect: 'R IH0 S P EH1 K T', respectful: 'R AH0 S P EH1 K T F AH0 L' }, 'respectful', 'R IH0 S P EH1 K T F AH0 L'],
-    [{ limit: 'L IH1 M IH0 T', limitless: 'L IH1 M AH0 T L AH0 S' }, 'limitless', 'L IH1 M IH0 T L AH0 S'],
-    [{ wicked: 'W IH1 K IH0 D', wickedness: 'W IH1 K AH0 D N AH0 S' }, 'wickedness', 'W IH1 K IH0 D N AH0 S'],
+    [
+      { respect: 'R IH0 S P EH1 K T', respectful: 'R AH0 S P EH1 K T F AH0 L' },
+      'respectful',
+      'R IH0 S P EH1 K T F AH0 L',
+    ],
+    [
+      { limit: 'L IH1 M IH0 T', limitless: 'L IH1 M AH0 T L AH0 S' },
+      'limitless',
+      'L IH1 M IH0 T L AH0 S',
+    ],
+    [
+      { wicked: 'W IH1 K IH0 D', wickedness: 'W IH1 K AH0 D N AH0 S' },
+      'wickedness',
+      'W IH1 K IH0 D N AH0 S',
+    ],
     [{ cove: 'K OW1 V', cover: 'K AH1 V ER0' }, 'cover', 'K AH1 V ER0'],
     [{ lat: 'L AE1 T', later: 'L EY1 T ER0' }, 'later', 'L EY1 T ER0'],
     [
@@ -307,11 +332,7 @@ describe('inheritFromStems', () => {
       'AE1 F R IH0 K AH0 N Z',
     ],
     // inheriting never puts IH next to another vowel ("kwaiit")
-    [
-      { quit: 'K W AY1 IH0 T', quits: 'K W AY1 AH0 T S' },
-      'quits',
-      'K W AY1 AH0 T S',
-    ],
+    [{ quit: 'K W AY1 IH0 T', quits: 'K W AY1 AH0 T S' }, 'quits', 'K W AY1 AH0 T S'],
     [
       { terrorist: 'T EH1 R ER0 IH0 S T', terrorists: 'T EH1 R ER0 AH0 S T S' },
       'terrorists',
@@ -366,6 +387,18 @@ describe('normalizeGlideR', () => {
   });
 });
 
+describe('normalizeAeR', () => {
+  it.each([
+    ['K AE1 R IY0', 'K EH1 R IY0'],
+    ['AE1 R OW2', 'EH1 R OW2'],
+    ['K EH1 R IH0 K T ER0 Z', 'K EH1 R IH0 K T ER0 Z'],
+    ['K AE1 T', 'K AE1 T'],
+    ['K AA1 R', 'K AA1 R'],
+  ])('%s -> %s', (phonemes, expected) => {
+    expect(normalizeAeR(p(phonemes))).toEqual(p(expected));
+  });
+});
+
 describe('normalizeDictionary', () => {
   it('uses the first variant and applies every pass', () => {
     const variants: PronunciationVariants = new Map([
@@ -377,6 +410,7 @@ describe('normalizeDictionary', () => {
       ['unhappy', [p('AH0 N HH AE1 P IY0')]],
       ['around', [p('ER0 AW1 N D')]],
       ['dire', [p('D AY1 R')]],
+      ['carry', [p('K AE1 R IY0')]],
     ]);
     const dict = normalizeDictionary(variants);
     expect(dict['read']).toEqual(p('R IY1 D'));
@@ -385,5 +419,6 @@ describe('normalizeDictionary', () => {
     expect(dict['around']).toEqual(p('AH0 R AW1 N D'));
     expect(dict['unhappy']).toEqual(p('AH2 N HH AE1 P IY0'));
     expect(dict['dire']).toEqual(p('D AY1 ER0'));
+    expect(dict['carry']).toEqual(p('K EH1 R IY0'));
   });
 });

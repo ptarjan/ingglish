@@ -1,4 +1,9 @@
-import { getDictionary, getWordFrequency, loadDictionary, loadFrequencies } from '@ingglish/dictionary';
+import {
+  getDictionary,
+  getWordFrequency,
+  loadDictionary,
+  loadFrequencies,
+} from '@ingglish/dictionary';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { pickTopWords } from './build-word-pages';
 import { KEPT_RHYME_PAGES } from './kept-rhyme-pages';

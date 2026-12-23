@@ -128,9 +128,9 @@ describe('R-colored vowels', () => {
     ['bore', 'bor', 'NORTH (AO+R → or)'],
     ['care', 'kair', 'SQUARE (EH+R → air)'],
     ['there', 'dhair', 'SQUARE (EH+R → air)'],
-    ['arrow', 'arroh', 'TRAP+R (AE+R → arr)'],
-    ['barrow', 'barroh', 'TRAP+R (AE+R → arr)'],
-    ['carrot', 'karruht', 'TRAP+R (AE+R → arr)'],
+    ['arrow', 'airoh', 'TRAP+R is said like DRESS+R'],
+    ['barrow', 'bairoh', 'TRAP+R is said like DRESS+R'],
+    ['carrot', 'kairuht', 'TRAP+R is said like DRESS+R'],
   ])('translates "%s" → "%s" (%s)', (word, expected) => {
     expect(translateSync(word)).toBe(expected);
   });

@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- "carry" rhymes with "marry": the "a" of "cat" before R is spelled "air" like
+  the "e" of "care", so "carry" is "kairee" and "arrow" is "airoh".
 - Word families are spelled alike: "tickets" matches "ticket", "interesting"
   matches "interest", "officer" matches "office". Weak endings settle on one
   vowel in "-ic", "-ive", "-ica" and "-ity" words ("america", "republic").

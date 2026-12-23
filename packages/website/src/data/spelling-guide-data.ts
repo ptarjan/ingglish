@@ -93,14 +93,8 @@ export const vowelGroups: SoundGroup[] = [
     name: 'R-Colored Vowels',
     sounds: [
       {
-        examples: '**arr**ow (arroh)',
-        ingglishOverride: 'arr',
-        ipaOverride: 'æɹ',
-        phoneme: 'AE+R',
-      },
-      {
         examples:
-          'th**ere** (dhair), th**eir** (dhair), c**are** (kair), **air** (air), w**ear** (wair), t**err**ible (tairuhbuhl)',
+          'th**ere** (dhair), th**eir** (dhair), c**are** (kair), **air** (air), w**ear** (wair), t**err**ible (tairuhbuhl), **arr**ow (airoh)',
         ingglishOverride: 'air',
         ipaOverride: 'ɛɹ',
         phoneme: 'EH+R',
@@ -229,7 +223,7 @@ export const consonantGroups: SoundGroup[] = [
     sounds: [
       { examples: 'we**ll** (wel), **l**et (let), wa**l**k (wawk)', phoneme: 'L' },
       {
-        examples: '**r**ight (rait), **wr**ong (rawng), ca**rr**y (karree), **rh**yme (raim)',
+        examples: '**r**ight (rait), **wr**ong (rawng), ca**rr**y (kairee), **rh**yme (raim)',
         phoneme: 'R',
       },
       {

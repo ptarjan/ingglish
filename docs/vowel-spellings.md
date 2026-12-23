@@ -278,14 +278,14 @@ The chain removed uu, which English never uses; gave FOOT the letter most langua
 
 When a vowel comes before R, the two often blend into one sound, an [r-colored vowel](https://en.wikipedia.org/wiki/R-colored_vowel), as in "star", "air" and "beer". Ingglish gives each vowel-plus-R combination its own spelling. The rule applies whenever R follows the vowel in the dictionary's pronunciation; otherwise the vowel keeps its usual spelling.
 
-The table names each vowel by its sound name; NURSE is the vowel of "her". More examples: car → kar, there → dhair, carrot → karruht, fear → feer, turn → tern, cure → kyur.
+The table names each vowel by its sound name; NURSE is the vowel of "her". More examples: car → kar, there → dhair, carrot → kairuht, fear → feer, turn → tern, cure → kyur.
 
 | Vowel + R | Spelling | English | Ingglish | Without the rule |
 |-----------|----------|---------|----------|------------------|
 | LOT + R | ar | star | star | "or", the same as store: 390 more collisions ("far" and "for", "farmer" and "former") |
 | THOUGHT + R | or | store | stor | "awr" (stawr): no new collisions, but −10.8K /M, because for, or and morning would stop matching English |
 | DRESS + R | air | care | kair | "er", the same as her: 151 more collisions ("hair" and "her", "where" and "were") |
-| TRAP + R | arr | arrow | arroh | "ar", the same as star: 31 more collisions ("barrow" and "borrow") |
+| TRAP + R | air | arrow | airoh | said as DRESS + R, so "carry" rhymes with "marry" |
 | KIT + R | eer | beard | beerd | "ir": 28 fewer collisions, but "beard" would be spelled bird and "beer" bir |
 | NURSE | er | bird | berd | not a rule: one sound with its own spelling |
 | FOOT + R | ur | tour | tur | no change: u + r is already ur |
