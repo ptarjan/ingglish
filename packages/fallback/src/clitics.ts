@@ -11,6 +11,13 @@ export type Clitic = 'd' | 'll' | 'm' | 're' | 's' | 've';
 
 const VOWEL = /^(?:AA|AE|AH|AO|AW|AY|EH|EY|IH|IY|OW|OY|UH|UW)/;
 
+/** `phonemes` followed by the clitic's sounds, when there is one. */
+export function withClitic(phonemes: string[], clitic: Clitic | undefined): string[] {
+  return clitic === undefined
+    ? phonemes
+    : [...phonemes, ...cliticPhonemes(clitic, phonemes.at(-1)!)];
+}
+
 /** The sounds `clitic` adds after a word ending in `lastPhoneme`. */
 function cliticPhonemes(clitic: Clitic, lastPhoneme: string): string[] {
   if (clitic === 's') {
@@ -25,11 +32,4 @@ function cliticPhonemes(clitic: Clitic, lastPhoneme: string): string[] {
   const last = stripStress(lastPhoneme);
   const joins = VOWEL.test(last) || (clitic === 'd' && last === 'ER');
   return joins ? [consonant] : ['AH0', consonant];
-}
-
-/** `phonemes` followed by the clitic's sounds, when there is one. */
-export function withClitic(phonemes: string[], clitic: Clitic | undefined): string[] {
-  return clitic === undefined
-    ? phonemes
-    : [...phonemes, ...cliticPhonemes(clitic, phonemes.at(-1)!)];
 }

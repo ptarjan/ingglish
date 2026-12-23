@@ -17,23 +17,6 @@ const VOICELESS = new Set(['CH', 'F', 'HH', 'K', 'P', 'S', 'SH', 'T', 'TH']);
 const SIBILANTS = new Set(['CH', 'JH', 'S', 'SH', 'Z', 'ZH']);
 
 /**
- * Select the correct -ed allomorph based on the last phoneme of the stem.
- * - /T/ after voiceless consonants (walked, kissed)
- * - /IH0 D/ after /T/ or /D/ (wanted, needed)
- * - /D/ after voiced consonants and vowels (played, called)
- */
-function selectEdPhonemes(lastPhoneme: string): string[] {
-  const base = stripStress(lastPhoneme);
-  if (base === 'T' || base === 'D') {
-    return ['IH0', 'D'];
-  }
-  if (VOICELESS.has(base)) {
-    return ['T'];
-  }
-  return ['D'];
-}
-
-/**
  * Select the correct -s allomorph based on the last phoneme of the stem.
  * - /IH0 Z/ after sibilants (dishes, judges)
  * - /S/ after voiceless consonants (cats, walks)
@@ -48,6 +31,23 @@ export function selectSPhonemes(lastPhoneme: string): string[] {
     return ['S'];
   }
   return ['Z'];
+}
+
+/**
+ * Select the correct -ed allomorph based on the last phoneme of the stem.
+ * - /T/ after voiceless consonants (walked, kissed)
+ * - /IH0 D/ after /T/ or /D/ (wanted, needed)
+ * - /D/ after voiced consonants and vowels (played, called)
+ */
+function selectEdPhonemes(lastPhoneme: string): string[] {
+  const base = stripStress(lastPhoneme);
+  if (base === 'T' || base === 'D') {
+    return ['IH0', 'D'];
+  }
+  if (VOICELESS.has(base)) {
+    return ['T'];
+  }
+  return ['D'];
 }
 
 /**

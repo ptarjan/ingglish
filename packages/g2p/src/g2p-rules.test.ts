@@ -1,5 +1,7 @@
 import { translateSync } from 'ingglish';
 import { describe, expect, it } from 'vitest';
+import { wordToArpabet, wordToPhonetic } from './index';
+import { arpabetToFormat } from '@ingglish/phonemes';
 
 // All words below are NOT in the CMU dictionary, so translateSync
 // exercises the G2P pipeline. Strip the not-found marker to get just
@@ -47,5 +49,15 @@ describe('G2P format output', () => {
 
   it('produces stable output for the same word', () => {
     expect(g2p('blonk')).toBe(g2p('blonk'));
+  });
+});
+
+describe('wordToPhonetic', () => {
+  it.each(['ingglish', 'ipa'])('spells the letter-rule sounds in %s', (format) => {
+    expect(wordToPhonetic('blonk', format)).toBe(arpabetToFormat(wordToArpabet('blonk'), format));
+  });
+
+  it('spells in Ingglish by default', () => {
+    expect(wordToPhonetic('gub')).toBe('guhb');
   });
 });
