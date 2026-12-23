@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { getDictionary, getWordFrequency, loadDictionary, loadFrequencies } from '@ingglish/dictionary';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { pickTopWords } from './build-word-pages';
+import { KEPT_RHYME_PAGES } from './kept-rhyme-pages';
 import {
   buildStrictRhymeMap,
   countSyllables,
@@ -200,5 +203,36 @@ describe('rhymePageFor', () => {
     ['nothing when the group has no page', 'colonel', ['cat'], undefined],
   ])('gives %s', (_what, word, pages, expected) => {
     expect(rhymePageFor(word, map, new Set(pages), deps([]))).toBe(expected);
+  });
+});
+
+describe('kept rhyme pages', () => {
+  let pages: Set<string>;
+  let map: Map<string, string[]>;
+  let deps: RhymeDeps;
+
+  beforeAll(async () => {
+    await Promise.all([loadDictionary(), loadFrequencies()]);
+    const dictionary = getDictionary();
+    const entries = Object.keys(dictionary).map((word) => ({
+      word,
+      count: getWordFrequency(word) ?? 0,
+    }));
+    const words = pickTopWords(
+      entries.filter((e) => e.count > 0),
+      50_000
+    );
+    const rank = new Map(words.map((w, i) => [w, i]));
+    deps = {
+      lookupPronunciation: (w) => dictionary[w],
+      rankOf: (w) => rank.get(w) ?? Number.POSITIVE_INFINITY,
+    };
+    map = buildStrictRhymeMap(words, deps.lookupPronunciation);
+    pages = new Set(selectRhymePages(words, map, deps.rankOf));
+  }, 60_000);
+
+  it.each([...KEPT_RHYME_PAGES])('"%s" has a page with rhymes on it', (word) => {
+    expect(pages.has(word)).toBe(true);
+    expect(rhymesFor(word, map, deps).length).toBeGreaterThan(0);
   });
 });

@@ -11,6 +11,7 @@
  * holding 4,074. The strict key gives 22,487 keys, 17,130 of them singletons,
  * the largest 639.
  */
+import { KEPT_RHYME_PAGES } from './kept-rhyme-pages';
 import { isUnpromoted } from './unpromoted-words';
 
 /** ARPAbet vowels are exactly the phonemes carrying a stress digit. */
@@ -156,7 +157,8 @@ export function rhymesFor(word: string, map: Map<string, string[]>, deps: RhymeD
 /**
  * The words that get a /rhymes/<word>/ page. A common word needs a handful of
  * rhymes; a rarer one needs enough to fill a list, and a place among the
- * RHYME_MAX_PER_GROUP commonest of its group. Returned in `words` order, so the
+ * RHYME_MAX_PER_GROUP commonest of its group; KEPT_RHYME_PAGES get one
+ * regardless. Returned in `words` order, so the
  * caller keeps its own ranking.
  */
 export function selectRhymePages(
@@ -172,7 +174,7 @@ export function selectRhymePages(
       const common = rankOf(w) < RHYME_COMMON_RANK && rhymes >= RHYME_COMMON_MIN_RHYMES;
       const listed =
         rankOf(w) < RHYME_MAX_RANK && rhymes >= RHYME_MIN_RHYMES && i < RHYME_MAX_PER_GROUP;
-      if (common || listed) {
+      if (common || listed || (rhymes > 0 && KEPT_RHYME_PAGES.has(w))) {
         chosen.add(w);
       }
     }
