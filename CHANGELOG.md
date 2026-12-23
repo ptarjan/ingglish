@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Rhyming words with an "-ire" or "-our" sound now share one spelling: "dire"
+  is "daier" like "fire", and "hourly" is "ouerlee" like "hour". This covers
+  "admire", "retire", "firing", "virus", "pirate" and the rest; only words
+  whose R starts the next part ("biracial", "skyrocket") keep "air".
 - The weak vowel (the "a" of "about") is spelled "uh" in every word, like the
   vowel of "cup": "about" is "uhbout", "the" is "dhuh", "a" is "uh". "a" now
   always means the vowel of "cat". "and" is stored in its full form, so it

@@ -34,8 +34,9 @@ const ARPABET_ALTERNATIVES: Record<string, string[][]> = {
 /**
  * Contextual (multi-phoneme) alternatives, tried only when the primary parse
  * fails (so genuine EH+R / IH+R words are unaffected):
- * - EH+R → AY+R: the spelling "air" covers both EH+R (chair) and AY+R
- *   (admire, expire, esquire); the parser defaults to EH+R.
+ * - EH+R → AY+R: the spelling "air" covers both EH+R (chair) and AY+R where
+ *   the R starts the next part of a word (biracial, skyrocket); the parser
+ *   defaults to EH+R. "admire" and "virus" are AY+ER, spelled "aier".
  * - IH+R → IY+R: the spelling "eer" covers both IH+R (beer) and IY+R
  *   (here, ear, period — CMU is inconsistent before R); the parser
  *   defaults to IH+R.

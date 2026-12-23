@@ -53,8 +53,34 @@ describe('phoneme alternative expansion in reverse', () => {
     }
   );
 
-  // The "air" spelling covers AY+R (admire) as well as EH+R (chair).
-  it.each(['admire', 'expire', 'inquire', 'esquire', 'umpire'])(
+  // Rhyming words share a spelling however CMU wrote the glide + R.
+  it.each([
+    ['fire', 'faier'],
+    ['dire', 'daier'],
+    ['admire', 'admaier'],
+    ['retire', 'ritaier'],
+    ['vampire', 'vampaier'],
+    ['firing', 'faiering'],
+    ['fireman', 'faiermuhn'],
+    ['fireworks', 'faierwerks'],
+    ['virus', 'vaieruhs'],
+    ['pirate', 'paieruht'],
+    ['hourly', 'ouerlee'],
+    ['wildflowers', 'waildflouerz'],
+  ])('spells "%s" as "%s"', (word, spelling) => {
+    expect(translateSync(word)).toBe(spelling);
+  });
+
+  it.each(['admire', 'retire', 'vampire', 'firing', 'virus', 'pirate', 'hourly', 'admiral'])(
+    'round-trips glide+R word "%s"',
+    (word) => {
+      expect(reverseTranslateSync(translateSync(word))).toBe(word);
+    }
+  );
+
+  // Where the R starts the next part of the word it keeps "ai" + R, spelled
+  // "air", which also covers EH+R (chair).
+  it.each(['biracial', 'skyrocket', 'highrise', 'directives'])(
     'round-trips AY+R "air"-spelled word "%s"',
     (word) => {
       expect(reverseTranslateSync(translateSync(word))).toBe(word);
@@ -81,11 +107,6 @@ describe('phoneme alternative expansion in reverse', () => {
       expect(reverseTranslateSync(translateSync(word))).toBe(word);
     }
   );
-
-  // "virus" (V AY1 R AH0 S) renders "vairuhs": recovering it needs EH+R → AY+R.
-  it.each(['virus', 'admiral', 'desirable'])('round-trips AY+R word "%s"', (word) => {
-    expect(reverseTranslateSync(translateSync(word))).toBe(word);
-  });
 
   // CMU is inconsistent about IY+R vs IH+R before R ("here" HH IY1 R, "beer"
   // B IH1 R); both spell "eer", so the reverse parser must try both.

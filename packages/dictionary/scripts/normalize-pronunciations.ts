@@ -447,6 +447,40 @@ export function inheritFromStems(dict: Record<string, string[]>): void {
 }
 
 // ---------------------------------------------------------------------------
+// Pass 5: R after the I and OW glides
+// ---------------------------------------------------------------------------
+
+/**
+ * Words whose R starts the next part of a compound ("high-rise", "sky-rocket",
+ * "Huai-rou") or follows a prefix ("bi-racial", "di-rectives"): the glide and
+ * the R belong to different parts, so there is no "-ire" sound to spell.
+ */
+const R_STARTS_NEXT_PART = new Set(
+  [
+    'bayreuth biracial bireme biremes trireme triremes multiracial',
+    "chiropractic chiropractor chiropractor's chiropractors",
+    "directives director's directories fryrear highrise highrises huairou plowright",
+    'skyrocket skyrocketed skyrocketing skyrockets skywriter skywriters skywriting',
+  ]
+    .join(' ')
+    .split(' ')
+);
+
+/**
+ * AY or AW before R is one sound that CMU writes two ways: "fire" and "hour"
+ * with ER0, "dire", "firing" and "hourly" with R. Rhymes need one spelling, so
+ * the R becomes ER0.
+ */
+export function normalizeGlideR(word: string, phonemes: string[]): string[] {
+  if (R_STARTS_NEXT_PART.has(word)) {
+    return phonemes;
+  }
+  return phonemes.map((phoneme, i) =>
+    phoneme === 'R' && /^A[WY]/.test(phonemes[i - 1] ?? '') ? 'ER0' : phoneme
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Orchestration
 // ---------------------------------------------------------------------------
 
@@ -491,5 +525,9 @@ export function normalizeDictionary(variants: PronunciationVariants): Record<str
     dict[word] = phonemes;
   }
   inheritFromStems(dict);
+  // Last, so stems and inflections are compared as CMU wrote them.
+  for (const [word, phonemes] of Object.entries(dict)) {
+    dict[word] = normalizeGlideR(word, phonemes);
+  }
   return dict;
 }

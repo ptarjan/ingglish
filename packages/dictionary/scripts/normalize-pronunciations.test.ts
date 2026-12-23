@@ -3,6 +3,7 @@ import {
   inheritFromStems,
   normalizeDictionary,
   normalizeEnding,
+  normalizeGlideR,
   normalizeInitialO,
   normalizeLotThought,
   normalizeInitialSchwaR,
@@ -237,6 +238,33 @@ describe('inheritFromStems', () => {
   });
 });
 
+describe('normalizeGlideR', () => {
+  it.each([
+    // [word, phonemes, expected]
+    ['dire', 'D AY1 R', 'D AY1 ER0'],
+    ['admired', 'AH0 D M AY1 R D', 'AH0 D M AY1 ER0 D'],
+    ['firing', 'F AY1 R IH0 NG', 'F AY1 ER0 IH0 NG'],
+    ['virus', 'V AY1 R AH0 S', 'V AY1 ER0 AH0 S'],
+    ['ironic', 'AY0 R AA1 N IH0 K', 'AY0 ER0 AA1 N IH0 K'],
+    ['hourly', 'AW1 R L IY0', 'AW1 ER0 L IY0'],
+    ['dowry', 'D AW1 R IY0', 'D AW1 ER0 IY0'],
+    ['fire', 'F AY1 ER0', 'F AY1 ER0'],
+    ['star', 'S T AA1 R', 'S T AA1 R'],
+  ])('%s: %s -> %s', (word, phonemes, expected) => {
+    expect(normalizeGlideR(word, p(phonemes))).toEqual(p(expected));
+  });
+
+  // The R begins the next part of a compound, or follows a prefix.
+  it.each([
+    ['biracial', 'B AY0 R EY1 SH AH0 L'],
+    ['chiropractor', 'K AY1 R OW0 P R AE2 K T ER0'],
+    ['highrise', 'HH AY1 R AY2 Z'],
+    ['skyrocket', 'S K AY1 R AA2 K AH0 T'],
+  ])('leaves %s alone', (word, phonemes) => {
+    expect(normalizeGlideR(word, p(phonemes))).toEqual(p(phonemes));
+  });
+});
+
 describe('normalizeDictionary', () => {
   it('uses the first variant and applies every pass', () => {
     const variants: PronunciationVariants = new Map([
@@ -247,6 +275,7 @@ describe('normalizeDictionary', () => {
       ['happy', [p('HH AE1 P IY0')]],
       ['unhappy', [p('AH0 N HH AE1 P IY0')]],
       ['around', [p('ER0 AW1 N D')]],
+      ['dire', [p('D AY1 R')]],
     ]);
     const dict = normalizeDictionary(variants);
     expect(dict['read']).toEqual(p('R IY1 D'));
@@ -254,5 +283,6 @@ describe('normalizeDictionary', () => {
     expect(dict['wanted']).toEqual(p('W AO1 N T IH0 D'));
     expect(dict['around']).toEqual(p('AH0 R AW1 N D'));
     expect(dict['unhappy']).toEqual(p('AH2 N HH AE1 P IY0'));
+    expect(dict['dire']).toEqual(p('D AY1 ER0'));
   });
 });
