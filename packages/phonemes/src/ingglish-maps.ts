@@ -18,7 +18,7 @@ import { stripStress } from './arpabet';
 export const INGGLISH_VOWEL_MAP: Record<string, string> = {
   // Monophthongs
   AA: 'o', // father, hot, rock (but AA+R → 'ar' in star, car)
-  AE: 'a', // cat, bat, had (but AE+R → 'arr' in arrow, barrow)
+  AE: 'a', // cat, bat, had (but AE+R → 'arr', which no English dictionary word has: the build turns it into EH+R)
   AH: 'uh', // but, cup, son, and the weak vowel /ə/ of about
   AO: 'aw', // thought, caught, law (but AO+R → 'or' in store, more)
   // Diphthongs
@@ -111,7 +111,7 @@ export const R_COLORED_VOWELS: { arpabet: string; prefix: string }[] = [
   { arpabet: 'AA', prefix: 'a' }, // star, car, far → 'ar'
   { arpabet: 'AO', prefix: 'o' }, // store, more, for → 'or'
   { arpabet: 'EH', prefix: 'ai' }, // air, care, there → 'air'
-  { arpabet: 'AE', prefix: 'ar' }, // arrow, barrow, carrot → 'arr'
+  { arpabet: 'AE', prefix: 'ar' }, // words outside the English dictionary, other languages → 'arr'
   { arpabet: 'IH', prefix: 'ee' }, // beer, beard, fear → 'eer'
   { arpabet: 'UH', prefix: 'u' }, // tour, cure, pure → 'ur' (CURE vowel, experimentable)
   { arpabet: 'AH', prefix: 'uh' }, // curry, around, arrive → 'uhr'

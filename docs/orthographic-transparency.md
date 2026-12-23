@@ -74,7 +74,7 @@ Ingglish spells each of these sounds one way: ee, sh, k and oo.
 
 In the spelling direction Ingglish is exact. It spells the 39 sounds of the CMU Pronouncing Dictionary (15 vowels and 24 consonants; see the [Phoneme Chart](phoneme-mapping.md)) with 24 of the 26 letters and no accent marks, and the translator turns each sequence of sounds into exactly one spelling.
 
-Five vowels have a second spelling, and a fixed rule picks it: they change before R. The vowel of "hot" is o, but before R it is ar, as in "star". Stress makes no difference. The strong vowel of "but" and schwa, the weak vowel that begins "about", are both uh ([Schwa and STRUT](vowel-spellings.md#schwa-and-strut)).
+Four vowels have a second spelling, and a fixed rule picks it: they change before R. The vowel of "hot" is o, but before R it is ar, as in "star". Stress makes no difference. The strong vowel of "but" and schwa, the weak vowel that begins "about", are both uh ([Schwa and STRUT](vowel-spellings.md#schwa-and-strut)).
 
 So knowing how a word sounds always gives one Ingglish spelling. The feedback consistency is 1, and the uncertainty, in the bits of [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)), is 0.
 
@@ -103,14 +103,14 @@ These are rare, and mostly in compounds and names. English has the same problem 
 
 Two of the vowel-plus-R spellings cover two sounds each:
 
-- air is the vowel of "chair", and also of "admire" → **admair**. In running text it is the "chair" vowel 98% of the time.
+- air is the vowel of "chair". In 25 dictionary words it is instead the vowel of "my" followed by the R that starts the next part of the word, as in "skyrocket" → **skairokit** and "biracial" → **bairayshuhl**. These are rare: in running text air is the "chair" vowel more than 99.9% of the time. Where that vowel and an R are said together, as in "fire" and "admire", the spelling is aier (faier, admaier), which has one reading.
 - eer covers the vowels of both "beer" and "here". The CMU dictionary gives some words of this kind one vowel and some the other, though most American speakers say them the same.
 
 ### How Much It Adds Up To
 
-Measured over every dictionary word made only of letters, Ingglish's reading consistency is **0.999**, whether each word counts once or is weighted by how often it is used. The uncertainty left about a sound once you see its grapheme is 0.004 bits, against 0 in the spelling direction. All of what is missing is air and eer. The ratio takes each word as already divided into graphemes, so the split pairs of kind 1 are counted in the next figures.
+Measured over every dictionary word made only of letters, Ingglish's reading consistency is **0.999** when each word is weighted by how often it is used, and higher still, 0.9997, when each word counts once. The uncertainty left about a sound once you see its grapheme is 0.003 bits in running text, against 0 in the spelling direction. All of what is missing is air and eer. The ratio takes each word as already divided into graphemes, so the split pairs of kind 1 are counted in the next figures.
 
-A second measure reads every word by rule, with no dictionary: each spelling gets one fixed sound, and a word counts as read correctly only if every sound matches the dictionary's, ignoring stress. The rules get 99.1% of dictionary words and 99.4% of running text right. Most of the rest is eer in "here" and "hear", where the two vowels sound alike to most Americans.
+A second measure reads every word by rule, with no dictionary: each spelling gets one fixed sound, and a word counts as read correctly only if every sound matches the dictionary's, ignoring stress. The rules get 99.5% of dictionary words and 99.4% of running text right. Most of the rest is eer in "here" and "hear", where the two vowels sound alike to most Americans.
 
 Counting air and eer as right for either of their two sounds leaves only kind 1: 414 dictionary words, or about 1 word in every 4,000 of running text.
 

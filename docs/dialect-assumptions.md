@@ -91,6 +91,9 @@ The CMU dictionary gives some words more than one pronunciation, and for a few, 
 | Mary | Mairee | /mɛɹi/ | /meəɹi/ (SQUARE) |
 | marry | mairee | /mɛɹi/ | /mæɹi/ (TRAP) |
 | merry | mairee | /mɛɹi/ | /mɛɹi/ (DRESS) |
+| carry | kairee | /kɛɹi/ | /kæɹi/ (TRAP) |
+
+The CMU dictionary applies the merger to some words and not to others: it lists "marry" with the DRESS vowel but "carry", "arrow" and "carrot" with the TRAP vowel. The dictionary build gives them all the DRESS vowel, so words that rhyme in General American are spelled alike.
 
 **Who this affects:** RP pronounces all three differently, and New York City and Philadelphia speakers may keep two or all three apart. To them, one spelling for all three looks wrong.
 

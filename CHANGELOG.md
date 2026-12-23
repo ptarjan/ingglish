@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check now correctly handles bracketed IPv6 literals, IPv4-mapped, and
   link-local addresses.
 
+#### @ingglish/website
+- The homophones quiz shows the spellings the translator gives ("one" is "wuhn",
+  not "wun"), and no longer offers a homophone as a wrong answer or counts words
+  that sound different as homophones.
+
 ### Changed
 
 - "carry" rhymes with "marry": the "a" of "cat" before R is spelled "air" like

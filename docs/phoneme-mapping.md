@@ -24,7 +24,7 @@ American English has 39 phonemes, 15 vowels and 24 consonants, in the count used
 | UH | ʊ | u | b**oo**k, p**u**t | |
 | UW | u | oo | t**oo**, bl**ue** | Also written /uː/ |
 
-Five of these vowels change spelling when an R follows them; see [Vowels Before R](#vowels-before-r). Why each vowel got its spelling is in [Vowels, Sound by Sound](vowel-spellings.md).
+Four of these vowels change spelling when an R follows them; see [Vowels Before R](#vowels-before-r). Why each vowel got its spelling is in [Vowels, Sound by Sound](vowel-spellings.md).
 
 ## Consonants
 
@@ -72,19 +72,23 @@ The two line up almost one to one. The differences:
 
 ## Vowels Before R
 
-Five vowels change spelling when an R comes right after them in the pronunciation: AA, AO, EH, AE and IH. The table lists every vowel + R pair, including UH and AH, whose spellings do not change. ER, the vowel of "bird", is a single phoneme; every other row is a vowel followed by a separate R.
+Four vowels change spelling when an R comes right after them in the pronunciation: AA, AO, EH and IH. The table lists the common vowel + R pairs, including UH and AH, whose spellings do not change. ER, the vowel of "bird", is a single phoneme; every other row is a vowel followed by a separate R.
 
 | ARPAbet | IPA | Ingglish | Example Words | English → Ingglish |
 |---------|-----|----------|---------------|--------------------|
 | AA + R | ɑɹ | ar | st**ar**, c**ar**, f**ar** | car → kar |
 | AO + R | ɔɹ | or | st**ore**, m**ore**, f**or** | more → mor |
-| EH + R | ɛɹ | air | **air**, c**are**, th**ere** | care → kair |
-| AE + R | æɹ | arr | **arr**ow, b**arr**ow, c**arr**ot | carrot → karruht |
+| EH + R | ɛɹ | air | **air**, c**are**, th**ere**, c**arr**ot | care → kair, carrot → kairuht |
 | IH + R | ɪɹ | eer | b**eer**, b**ear**d, f**ear** | fear → feer |
 | UH + R | ʊɹ | ur | t**our**, c**ure**, p**ure** | tour → tur |
 | AH1 or AH2 + R | ʌɹ | uhr | c**urr**y | curry → kuhree |
 | AH0 + R | əɹ | uhr | **ar**ound, **arr**ive, h**urr**ay | arrive → uhraiv |
 | ER | ɝ | er | b**ir**d, h**er**, t**ur**n | bird → berd |
+
+Two sounds that the CMU dictionary writes more than one way have one form in Ingglish's corrected copy of it, so words that rhyme are spelled alike:
+
+- **AE + R becomes EH + R.** CMU writes "carry" with AE and "marry" with EH, but General American says them alike: kairee and mairee. The converter does have a spelling for AE + R, arr, but no English dictionary word uses it. It appears only when the translator has to guess the sounds of a word the dictionary lacks, and in translations from other languages.
+- **AY or AW + R becomes AY or AW + ER0.** CMU writes "fire" as `F AY1 ER0` and "dire" as `D AY1 R`. Both end in ER0 here, so they are faier and daier, and "hourly" is ouerlee like "hour" (ouer). The R stays a separate R only where it starts the next part of a word, as in "skyrocket" (skairokit).
 
 Why each R spelling exists is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
 

@@ -19,7 +19,7 @@ Sounds are named two ways below. Capitalized names such as PRICE and GOAT are th
 | too, blue (GOOSE) | /uː/ | **oo** | oo → uu → oo |
 | but, cup (STRUT) | /ʌ/ | **uh** | u → uh |
 | about, sofa (schwa) | /ə/ | **uh** | u → a → uh |
-| vowel + R | | **ar, or, air, arr, eer, ur, uhr** | added one at a time; the spelling for the vowel of "arrow" went aar → arr |
+| vowel + R | | **ar, or, air, eer, ur, uhr** | added one at a time; the vowel of "arrow" went aar → arr → air |
 
 The other vowels (sit, bed, cat, see, say, boy, and the er of "her") have kept their first spelling.
 
@@ -77,7 +77,7 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 11 January 2026, commit 0cd69063. "Aaroh" (arrow) looked strange. English already doubles the consonant after a short vowel (carrot, barrel).
 
-Replaced in December 2026: "arr" did not read as "carry", and AE before R now takes the spelling of "air".
+Replaced by air in December 2026; see the last entry in this log.
 
 ### /aɪ/ (my): ie → ai
 
@@ -110,13 +110,13 @@ Replaced in December 2026: "arr" did not read as "carry", and AE before R now ta
 
 ### /ə/ (about, sofa): u → a
 
-16 February 2026, commit eac63596. Ingglish's pronunciations come from the CMU Pronouncing Dictionary, which writes the weak vowel of "about" (schwa) and the stressed vowel of "but" with one symbol, AH, followed by a digit for stress: AH0 is unstressed, AH1 and AH2 are stressed. Ingglish split them: unstressed AH0 became a, and stressed AH stayed u. The words it made the same as in English (a, and, about) are far more common than the ones that stopped matching (until, upset), and no other change in this log gained as much: it was worth 41.8K words in every million words of text ("/M" below). The same commit spelled AH before R as ur. Reversed ten months later, in the last entry of this log.
+16 February 2026, commit eac63596. Ingglish's pronunciations come from the CMU Pronouncing Dictionary, which writes the weak vowel of "about" (schwa) and the stressed vowel of "but" with one symbol, AH, followed by a digit for stress: AH0 is unstressed, AH1 and AH2 are stressed. Ingglish split them: unstressed AH0 became a, and stressed AH stayed u. The words it made the same as in English (a, and, about) are far more common than the ones that stopped matching (until, upset), and no other change in this log gained as much: it was worth 41.8K words in every million words of text ("/M" below). The same commit spelled AH before R as ur. Reversed ten months later; see the first entry for 22 December 2026.
 
 **Before:** "the" was "dhu", "about" was "ubout", and "nation" was "nayshun". The change made them "dha", "about" and "nayshan".
 
 ### /ʌ/, /ʊ/, /uː/: the chain shift, u/oo/uu → uh/u/oo
 
-20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. Only the last change in this log cost more: the three old spellings would make 22.5K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-three-vowel-chain-shift).
+20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. Only spelling schwa uh, in December 2026, cost more: the three old spellings would make 22.5K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-three-vowel-chain-shift).
 
 **Examples:**
 - but → buht
@@ -169,12 +169,44 @@ The first row counts air and eer, which each cover two sounds, as read correctly
 - uh only before w, and a elsewhere: a special rule.
 - u for both vowels, with "book" spelled "buuk": as unambiguous as uh and shorter (3.83 letters a word), with 19.8% of text matching English. It was offered as the alternative and not picked. The pronunciation model gets 35% of the schwa words right with it.
 
+### /aɪ/ and /aʊ/ + R, and word families: one pronunciation each
+
+22 December 2026, commits ea18e48e and 4944ee66. No sound changed its spelling here. The CMU dictionary writes some sounds two ways, so words that rhyme or belong together were spelled differently. The dictionary build now settles each on one:
+
+| Problem | Before | After |
+|---------|--------|-------|
+| "dire" did not match "fire" (faier) | dire → dair | dire → daier |
+| "hourly" did not match "hour" (ouer) | hourly → ourlee | hourly → ouerlee |
+| "tickets" did not match "ticket" (tikit) | tickets → tikuhts | tickets → tikits |
+| "officer" did not match "office" (awfis) | officer → awfuhser | officer → awfiser |
+| the n of "rain" became ng before the k of "coat" | raincoat → rayngkoht | raincoat → raynkoht |
+
+It also separated words that sound different: "pirate" and "parrot" had both been pairuht, and "tyre" had been spelled like "tear" (tair).
+
+**Rejected:** haiist for "highest". The ending -est is spelled ist after a consonant (cheapest → cheepist), but a double i is hard to read, so "highest" stays haiuhst.
+
+### /æ/ + R (carry): arr → air
+
+22 December 2026, commit dc363aa5. "Carry" was karree while "marry" was mairee, though General American says them as a rhyme. The CMU dictionary gives one the vowel of "cat" and the other the vowel of "bed". The dictionary build now gives both the vowel of "bed". See [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+
+**Examples:**
+- carry → kairee
+- arrow → airoh
+- carrot → kairuht
+
+**Rejected:**
+- marree for "marry", to match karree: it reads as "mar-ee".
+- dhayr for "there" (dhair): the y feels foreign.
+- dher for "there": it does not read as "there". It was the spelling until air was added on 11 January 2026.
+
+With both changes the collision count went from 19,350 to 19,486, because more words that sound alike now share a spelling, such as "parish" and "perish" (pairish) or "carrot" and "carat" (kairuht). Words spelled exactly as in English stayed at 7,178.
+
 ## What the History Shows
 
 The principles each spelling is judged by are on [How It Was Designed](design-decisions.md) and [How Spellings Were Scored and Tested](metrics.md). Four things came out of the changes themselves:
 
 1. **Collisions get fixed, even at the cost of simple rules.** Without the R rules, "air" and "her", which sound different, would share a spelling, so each vowel before R got a spelling of its own.
-2. **A total can hide a collision.** A candidate spelling passes the collision test if the total count of collisions doesn't rise. Spelling /aɪ/ as y passes, because it removes more collisions than it adds. But it still spells "iron" and "yearn" the same (yern), since y also spells the consonant at the start of "yearn".
+2. **A total can hide a collision.** A candidate spelling passes the collision test if the total count of collisions doesn't rise. Spelling the unstressed vowel at the end of "happy" as y passes, because it removes more collisions than it adds. But it would still spell the name "Gillian" and "jillion" the same (jilyuhn), since y also spells the consonant in the middle of "jillion".
 3. **Reverting is fine.** THOUGHT went aw → o → aw, and GOAT oh → o → oh. The goal is the best final system, not loyalty to earlier decisions.
 4. **A score sees only what it counts.** Spelling schwa a was the biggest single gain in words that match English, and it added few collisions. Neither measure showed that readers could no longer tell which sound an a stood for. Counting misreadings did, and the split was undone. Whether any other vowel should have its own unstressed spelling is [still open](vowel-spellings.md#still-open-unstressed-vowels).
 
@@ -183,6 +215,7 @@ The principles each spelling is judged by are on [How It Was Designed](design-de
 Each of these was measured or argued and rejected. The linked section gives the reasoning.
 
 - a, e or u for /ə/ (about), and hyphens or special rules to rescue a: [Schwa and STRUT](vowel-spellings.md#schwa-and-strut)
+- arr for both "carry" and "marry", and ayr or er for the vowel of "there": see the last entry in the log above
 - ow for /aʊ/ (cow): [MOUTH](vowel-spellings.md#mouth-cow-out-ou)
 - y or ei for /aɪ/ (my): [PRICE](vowel-spellings.md#price-my-time-ai)
 - oy for /ɔɪ/ (boy): [CHOICE](vowel-spellings.md#choice-boy-coin-oi)

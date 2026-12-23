@@ -144,7 +144,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 | think, bank, uncle | thingk, bangk, uhngkuhl | /ŋ/ + /k/ |
 | finger, longer, English | fingger, lawngger, Ingglish | /ŋ/ + /g/ |
 
-**Chosen:** ng for /ŋ/, the sound at the end of "sing". It is already the English spelling in most words that have the sound (82.8% familiarity).
+**Chosen:** ng for /ŋ/, the sound at the end of "sing". It is already the English spelling in most words that have the sound (83.1% familiarity).
 
 Two consequences look unusual at first:
 
@@ -193,7 +193,7 @@ English doubles a consonant to show that the vowel before it is short (hopping, 
 
 The letter pairs sh, th, dh and zh can arise the same way, as two separate sounds where one word part ends in s, t, d or z and the next begins with h (mishap → mishap, adhere → uhdheer). Ingglish accepts this, as English does in "hothouse"; see [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
 
-One side effect of single consonants: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md). The one exception to "a double consonant is two sounds" is the vowel+R spelling "arr" (carrot → karruht), covered in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+One side effect of single consonants: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md).
 
 ## How Familiar the Consonants Look
 
@@ -209,7 +209,7 @@ One side effect of single consonants: "hopping" in Ingglish is spelled like the 
 | /s/ | s | 91.2% |
 | /w/ | w | 91.1% |
 | /j/ ("yes") | y | 90.8% |
-| /ŋ/ ("sing") | ng | 82.8% |
+| /ŋ/ ("sing") | ng | 83.1% |
 | /tʃ/ ("chat") | ch | 80.9% |
 | /v/ | v | 73.0% |
 | /ʃ/ ("she") | sh | 63.3% |
@@ -219,4 +219,4 @@ One side effect of single consonants: "hopping" in Ingglish is spelled like the 
 | /ð/ ("this") | dh | 0.0% |
 | /ʒ/ ("measure") | zh | 0.0% |
 
-The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 61.12%.
+The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 61.11%.

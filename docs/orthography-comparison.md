@@ -279,14 +279,13 @@ An [r-colored vowel](https://en.wikipedia.org/wiki/R-colored_vowel) is a vowel b
 |-------|----------|-----------------|
 | /ɑɹ/ as in "star" | ar | English: ar |
 | /ɔɹ/ as in "store" | or | English: ore, or, our, oar |
-| /ɛɹ/ as in "care" | air | English: air, are, ear, ere |
-| /æɹ/ as in "carrot" | arr | English: arr, ar |
+| /ɛɹ/ as in "care" and "carrot" | air | English: air, are, ear, ere, arr |
 | /ɪɹ/ as in "beer" | eer | English: eer, ear, ere, ier |
 | /ɝ/ as in "her" | er | English: ir, er, ur, ear, or. [Mandarin](https://en.wikipedia.org/wiki/Erhua): er, as in 二 èr (two) and 儿 ér (son) |
 | /ʊɹ/ as in "tour" | ur | English: our, ure, oor |
 | /ʌɹ/ as in "curry" | uhr | English: urr, ur |
 
-**Rating: Rare** for ar, or, air, eer, ur and uhr, which only English shares, and **Regional** for arr and er. Adding r-coloring to a Mandarin syllable is called erhua (儿化), and Pinyin writes it er, as Ingglish does.
+**Rating: Rare** for ar, or, air, eer, ur and uhr, which only English shares, and **Regional** for er. Adding r-coloring to a Mandarin syllable is called erhua (儿化), and Pinyin writes it er, as Ingglish does.
 
 ## Consonants
 
@@ -467,7 +466,6 @@ The ratings were assigned by hand, with those counts as a guide. Where a rating 
 | oi | /ɔɪ/ | **Common** |
 | aw | /ɔ/ | **Regional** |
 | er | /ɝ/ | **Regional** |
-| arr | /æɹ/ | **Regional** |
 | ar, or, air, eer, ur, uhr | vowel + /ɹ/ | **Rare** |
 | p, b, t, d, k, g | /p b t d k g/ | **Universal** |
 | f, v, s, z, h | /f v s z h/ | **Universal** |
