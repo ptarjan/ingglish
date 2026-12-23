@@ -327,7 +327,7 @@ describe('dom-translator', () => {
   describe('restoreDOM', () => {
     it('should restore text content from word spans', () => {
       document.body.innerHTML =
-        '<p><span class="ingglish-word" data-ingglish-orig="Hello">Haloh</span> <span class="ingglish-word" data-ingglish-orig="world">werld</span></p>';
+        '<p><span class="ingglish-word" data-ingglish-orig="Hello">Huhloh</span> <span class="ingglish-word" data-ingglish-orig="world">werld</span></p>';
 
       restoreDOM(document.body);
 
@@ -337,7 +337,7 @@ describe('dom-translator', () => {
 
     it('should restore attributes from data-ingglish-original-* attributes', () => {
       document.body.innerHTML =
-        '<img alt="Haloh" data-ingglish-original-alt="Hello" title="Klik" data-ingglish-original-title="Click">' +
+        '<img alt="Huhloh" data-ingglish-original-alt="Hello" title="Klik" data-ingglish-original-title="Click">' +
         '<input placeholder="Tiep" data-ingglish-original-placeholder="Type">';
 
       restoreDOM(document.body);
@@ -357,7 +357,7 @@ describe('dom-translator', () => {
     it('should preserve nested DOM structure when restoring', () => {
       document.body.innerHTML = `
         <p>
-          <span class="ingglish-word" data-ingglish-orig="Hello">Haloh</span>
+          <span class="ingglish-word" data-ingglish-orig="Hello">Huhloh</span>
           <strong>important</strong>
           <span class="ingglish-word" data-ingglish-orig="world">werld</span>
         </p>
@@ -399,7 +399,7 @@ describe('dom-translator', () => {
       // First cycle
       await applyTranslationsMap(
         document.body,
-        { hello: 'haloh', world: 'werld' },
+        { hello: 'huhloh', world: 'werld' },
         { showTooltips: true }
       );
       expect(document.body.textContent).not.toBe(originalText);
@@ -574,7 +574,7 @@ describe('dom-translator', () => {
 
       await applyTranslationsMap(
         document.body,
-        { hello: 'haloh', test: 'tust', world: 'werld' },
+        { hello: 'huhloh', test: 'tust', world: 'werld' },
         { showTooltips: true }
       );
 
@@ -600,7 +600,7 @@ describe('dom-translator', () => {
       document.body.innerHTML = '<p>Hello, world</p>';
       const p = document.querySelector('p')!;
 
-      await applyTranslationsMap(p, { hello: 'haloh', world: 'werld' }, { showTooltips: true });
+      await applyTranslationsMap(p, { hello: 'huhloh', world: 'werld' }, { showTooltips: true });
 
       expect(p.hasAttribute(ATTR_ORIGINAL_CONTENT)).toBe(true);
 
@@ -620,7 +620,7 @@ describe('dom-translator', () => {
 
       await applyTranslationsMap(
         document.body,
-        { are: 'ar', hello: 'haloh', how: 'how', world: 'werld', you: 'yoo' },
+        { are: 'ar', hello: 'huhloh', how: 'how', world: 'werld', you: 'yoo' },
         { showTooltips: true }
       );
 
@@ -681,7 +681,7 @@ describe('dom-translator', () => {
 
       await applyTranslationsMap(
         document.body,
-        { hello: 'haloh', world: 'werld' },
+        { hello: 'huhloh', world: 'werld' },
         { showTooltips: true }
       );
 
@@ -708,11 +708,15 @@ describe('dom-translator', () => {
 
   describe('applyTranslationsMap without tooltips', () => {
     it.each([
-      ['<p>Hello world</p>', { hello: 'haloh', world: 'werld' }, 'Haloh werld'],
-      ['<p>HELLO World hello</p>', { hello: 'haloh', world: 'werld' }, 'HALOH Werld haloh'],
-      ['<p>Hello, world!</p>', { hello: 'haloh', world: 'werld' }, 'Haloh, werld!'],
-      ['<p>Hello beautiful world</p>', { hello: 'haloh', world: 'werld' }, 'Haloh beautiful werld'],
-      ['<p>123 456</p>', { hello: 'haloh' }, '123 456'],
+      ['<p>Hello world</p>', { hello: 'huhloh', world: 'werld' }, 'Huhloh werld'],
+      ['<p>HELLO World hello</p>', { hello: 'huhloh', world: 'werld' }, 'HUHLOH Werld huhloh'],
+      ['<p>Hello, world!</p>', { hello: 'huhloh', world: 'werld' }, 'Huhloh, werld!'],
+      [
+        '<p>Hello beautiful world</p>',
+        { hello: 'huhloh', world: 'werld' },
+        'Huhloh beautiful werld',
+      ],
+      ['<p>123 456</p>', { hello: 'huhloh' }, '123 456'],
     ])('%s → %s', async (html, map, expected) => {
       document.body.innerHTML = html;
       await applyTranslationsMap(document.body, map);
@@ -721,16 +725,16 @@ describe('dom-translator', () => {
 
     it.each([false, true])('keeps dotted tokens verbatim (showTooltips: %s)', async (tips) => {
       document.body.innerHTML = '<p>hello inoti.fyi node.js e.g. f-droid.org</p>';
-      const map = { droid: 'droyd', e: 'ee', fyi: 'faiwai', g: 'jee', hello: 'haloh', js: 'jz' };
+      const map = { droid: 'droyd', e: 'ee', fyi: 'faiwai', g: 'jee', hello: 'huhloh', js: 'jz' };
       await applyTranslationsMap(document.body, map, { showTooltips: tips });
       expect(document.querySelector('p')?.textContent).toBe(
-        'haloh inoti.fyi node.js e.g. f-droid.org'
+        'huhloh inoti.fyi node.js e.g. f-droid.org'
       );
     });
 
     it('should store original content on parent element', async () => {
       document.body.innerHTML = '<p>Hello world</p>';
-      await applyTranslationsMap(document.body, { hello: 'haloh' });
+      await applyTranslationsMap(document.body, { hello: 'huhloh' });
       expect(document.querySelector('p')?.dataset.ingglishOriginal).toBe('Hello world');
     });
   });
@@ -738,8 +742,8 @@ describe('dom-translator', () => {
   describe('restoreDOM round-trips', () => {
     it('restores non-tooltip translations applied via applyTranslationsMap', async () => {
       document.body.innerHTML = '<p>Hello world</p>';
-      await applyTranslationsMap(document.body, { hello: 'haloh', world: 'werld' });
-      expect(document.querySelector('p')?.textContent).toBe('Haloh werld');
+      await applyTranslationsMap(document.body, { hello: 'huhloh', world: 'werld' });
+      expect(document.querySelector('p')?.textContent).toBe('Huhloh werld');
       restoreDOM(document.body);
       expect(document.querySelector('p')?.textContent).toBe('Hello world');
       expect(document.querySelector('p')?.hasAttribute(ATTR_ORIGINAL_CONTENT)).toBe(false);
@@ -749,10 +753,10 @@ describe('dom-translator', () => {
       document.body.innerHTML = '<p>Hello <b>bold</b> world</p>';
       await applyTranslationsMap(document.body, {
         bold: 'bohld',
-        hello: 'haloh',
+        hello: 'huhloh',
         world: 'werld',
       });
-      expect(document.querySelector('p')?.textContent).toBe('Haloh bohld werld');
+      expect(document.querySelector('p')?.textContent).toBe('Huhloh bohld werld');
       restoreDOM(document.body);
       expect(document.querySelector('p')?.textContent).toBe('Hello bold world');
     });
@@ -867,7 +871,7 @@ describe('dom-translator', () => {
     });
 
     it('should skip elements with ATTR_ORIGINAL_WORD', () => {
-      document.body.innerHTML = '<span data-ingglish-orig="Hello">Haloh</span>';
+      document.body.innerHTML = '<span data-ingglish-orig="Hello">Huhloh</span>';
       const span = document.querySelector('span')!;
       expect(shouldSkipElement(span, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES)).toBe(true);
     });

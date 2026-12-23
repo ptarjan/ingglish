@@ -102,7 +102,7 @@ The unstressed version of this vowel, at the end of "happy", is still an open qu
 **Examples:**
 - see → see
 - tree → tree
-- machine → masheen
+- machine → muhsheen
 
 ### GOOSE (too, food): oo
 
@@ -153,7 +153,7 @@ The unstressed version of this vowel, at the end of "happy", is still an open qu
 - show → shoh
 - home → hohm
 - oh → oh
-- hello → haloh
+- hello → huhloh
 
 ### THOUGHT (law, taught): aw
 
@@ -246,14 +246,14 @@ Schwa is spelled a because English already spells it that way in its most common
 **Precedent:** languages disagree. Romanian and Albanian have special letters (ă, ë), and French, German, Dutch and Portuguese use an unstressed e. No other language uses a, so here Ingglish follows English's own most common words. Most of the other spelling reforms surveyed in [Reforms Proposed Today](community-landscape.md) don't address schwa at all.
 
 **Examples:**
-- about → about
+- about → uhbout
 - and → and
-- the → dha
-- sofa → sohfa
-- again → agen
-- nation → nayshan
-- beautiful → byootafal
-- difficult → difakalt
+- the → dhuh
+- sofa → sohfuh
+- again → uhgen
+- nation → nayshuhn
+- beautiful → byootuhfuhl
+- difficult → difuhkuhlt
 
 ### The three-vowel chain shift
 
@@ -283,7 +283,7 @@ The table names each vowel by its sound name; NURSE is the vowel of "her". More 
 | NURSE | er | bird | berd | not a rule: one sound with its own spelling |
 | FOOT + R | ur | tour | tur | no change: u + r is already ur |
 | STRUT + R | uhr | curry | kuhree | no change: uh + r is already uhr |
-| schwa + R | ar | around | around | no change: a + r is already ar, the spelling of star |
+| schwa + R | uhr | around | uhround | no change: uh + r is already uhr |
 
 The last column is each rule removed on its own. Removing them all at once raises the collision count from 19,512 to 19,647 and costs 14.9K /M. The eer rule is the one kept for reading and not for the count: it adds collisions, because ee followed by r also gives eer, but without it "beard" would be spelled like a real English word with a different sound. The FOOT and STRUT rows are listed so that the R spellings stay in place if either vowel's spelling changes.
 

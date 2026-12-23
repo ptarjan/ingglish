@@ -21,7 +21,7 @@ export const LESSONS: Lesson[] = [
       { english: 'and', ingglish: 'and' },
       { english: 'in', ingglish: 'in' },
       { english: 'not', ingglish: 'not' },
-      { english: 'run', ingglish: 'run' },
+      { english: 'red', ingglish: 'red' },
       { english: 'big', ingglish: 'big' },
     ],
     explanation:
@@ -30,7 +30,7 @@ export const LESSONS: Lesson[] = [
     quiz: [
       { english: 'and', ingglish: 'and' },
       { english: 'not', ingglish: 'not' },
-      { english: 'run', ingglish: 'run' },
+      { english: 'red', ingglish: 'red' },
       { english: 'hot', ingglish: 'hot' },
       { english: 'big', ingglish: 'big' },
     ],
@@ -83,9 +83,9 @@ export const LESSONS: Lesson[] = [
     examples: [
       { english: 'phone', ingglish: 'fohn' },
       { english: 'photo', ingglish: 'fohtoh' },
-      { english: 'pharmacy', ingglish: 'farmasee' },
-      { english: 'alphabet', ingglish: 'alfabet' },
-      { english: 'elephant', ingglish: 'elafant' },
+      { english: 'pharmacy', ingglish: 'farmuhsee' },
+      { english: 'alphabet', ingglish: 'alfuhbet' },
+      { english: 'elephant', ingglish: 'eluhfuhnt' },
     ],
     explanation:
       'The "ph" digraph came from Greek. It always makes the /f/ sound, so Ingglish just writes "f".',
@@ -93,8 +93,8 @@ export const LESSONS: Lesson[] = [
     quiz: [
       { english: 'phone', ingglish: 'fohn' },
       { english: 'photo', ingglish: 'fohtoh' },
-      { english: 'alphabet', ingglish: 'alfabet' },
-      { english: 'elephant', ingglish: 'elafant' },
+      { english: 'alphabet', ingglish: 'alfuhbet' },
+      { english: 'elephant', ingglish: 'eluhfuhnt' },
       { english: 'graph', ingglish: 'graf' },
     ],
     title: 'ph becomes f',
@@ -121,23 +121,23 @@ export const LESSONS: Lesson[] = [
     title: 'c becomes k or s',
   },
   {
-    description: '-ight becomes -ait, -tion becomes -shan.',
+    description: '-ight becomes -ait, -tion becomes -shuhn.',
     examples: [
       { english: 'night', ingglish: 'nait' },
       { english: 'light', ingglish: 'lait' },
       { english: 'fight', ingglish: 'fait' },
-      { english: 'nation', ingglish: 'nayshan' },
-      { english: 'action', ingglish: 'akshan' },
+      { english: 'nation', ingglish: 'nayshuhn' },
+      { english: 'action', ingglish: 'akshuhn' },
     ],
     explanation:
-      'English has many spelling patterns that hide their pronunciation. Ingglish rewrites them phonetically: "-ight" becomes "-ait" and "-tion" becomes "-shan".',
+      'English has many spelling patterns that hide their pronunciation. Ingglish rewrites them phonetically: "-ight" becomes "-ait" and "-tion" becomes "-shuhn".',
     id: 6,
     quiz: [
       { english: 'night', ingglish: 'nait' },
       { english: 'flight', ingglish: 'flait' },
-      { english: 'nation', ingglish: 'nayshan' },
+      { english: 'nation', ingglish: 'nayshuhn' },
       { english: 'right', ingglish: 'rait' },
-      { english: 'station', ingglish: 'stayshan' },
+      { english: 'station', ingglish: 'stayshuhn' },
     ],
     title: 'Common Patterns',
   },
@@ -146,7 +146,7 @@ export const LESSONS: Lesson[] = [
     examples: [
       { english: 'think', ingglish: 'thingk' },
       { english: 'thought', ingglish: 'thawt' },
-      { english: 'the', ingglish: 'dha' },
+      { english: 'the', ingglish: 'dhuh' },
       { english: 'this', ingglish: 'dhis' },
       { english: 'mother', ingglish: 'muhdher' },
     ],
@@ -155,7 +155,7 @@ export const LESSONS: Lesson[] = [
     id: 7,
     quiz: [
       { english: 'think', ingglish: 'thingk' },
-      { english: 'the', ingglish: 'dha' },
+      { english: 'the', ingglish: 'dhuh' },
       { english: 'that', ingglish: 'dhat' },
       { english: 'both', ingglish: 'bohth' },
       { english: 'other', ingglish: 'uhdher' },
@@ -165,9 +165,9 @@ export const LESSONS: Lesson[] = [
   {
     description: 'Put it all together — read full Ingglish sentences.',
     examples: [
-      { english: 'The cat sat on the mat.', ingglish: 'Dha kat sat on dha mat.' },
-      { english: 'I like to run.', ingglish: 'Ai laik too run.' },
-      { english: 'She has a big red dog.', ingglish: 'Shee haz a big red dog.' },
+      { english: 'The cat sat on the mat.', ingglish: 'Dhuh kat sat on dhuh mat.' },
+      { english: 'I like to run.', ingglish: 'Ai laik too ruhn.' },
+      { english: 'She has a big red dog.', ingglish: 'Shee haz uh big red dawg.' },
     ],
     explanation:
       'Now you know all the rules! Read these Ingglish sentences and type what they say in English. Use everything you have learned.',
@@ -176,7 +176,7 @@ export const LESSONS: Lesson[] = [
       { english: 'cat', ingglish: 'kat' },
       { english: 'night', ingglish: 'nait' },
       { english: 'phone', ingglish: 'fohn' },
-      { english: 'the', ingglish: 'dha' },
+      { english: 'the', ingglish: 'dhuh' },
       { english: 'sea', ingglish: 'see' },
     ],
     title: 'Full Sentences',

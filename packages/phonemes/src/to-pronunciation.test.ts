@@ -4,13 +4,13 @@ import { arpabetToFormat } from './index';
 
 describe('pronunciation format', () => {
   it.each([
-    ['hello', 'ha-LOH'],
-    ['beautiful', 'BYOO-ta-fal'],
+    ['hello', 'huh-LOH'],
+    ['beautiful', 'BYOO-tuh-fuhl'],
     ['cat', 'KAT'],
     ['chaos', 'KAY-os'],
     ['string', 'STRING'],
     ['star', 'STAR'],
-    ['around', 'a-ROUND'],
+    ['around', 'uh-ROUND'],
   ])('translates %s → %s', (word, expected) => {
     expect(translateSync(word, { format: 'pronunciation' })).toBe(expected);
   });

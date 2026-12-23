@@ -40,7 +40,7 @@ type Changes = Record<string, string>;
 
 /** Before R, every vowel gets its usual spelling. */
 const NO_R_RULES: Changes = Object.fromEntries(
-  [...R_COLORED_FORWARD.keys()].map((v) => [`R:${v}`, ARPABET_TO_INGGLISH_MAP[v] ?? 'a'])
+  [...R_COLORED_FORWARD.keys()].map((v) => [`R:${v}`, ARPABET_TO_INGGLISH_MAP[v]!])
 );
 
 /** Each scenario is a label and its changes. A bare "AH=u" label is filled in from them. */
@@ -78,7 +78,7 @@ const SCENARIOS: [string, Changes][] = [
   ['/k/', { K: 'ck' }],
   ['/z/', { Z: 's' }],
   ['/ð/', { DH: 'th' }],
-  ['Schwa spelled like STRUT', { AH0: 'uh', 'R:AH0': 'uh' }],
+  ['Schwa spelled a', { AH0: 'a', 'R:AH0': 'a' }],
   ['Spellings before the chain shift', { AH: 'u', UH: 'oo', UW: 'uu' }],
   ['Unstressed FLEECE', { IY0: 'y' }],
   ['Unstressed FLEECE', { IY0: 'e' }],

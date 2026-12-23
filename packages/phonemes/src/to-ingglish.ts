@@ -15,13 +15,9 @@ import type { OutputFormat } from './types';
  * Converts a single ARPAbet phoneme to Ingglish spelling.
  *
  * @param phoneme ARPAbet phoneme (e.g., "AH0", "EY1", "B")
- * @returns Ingglish spelling (e.g., "a", "ay", "b")
+ * @returns Ingglish spelling (e.g., "uh", "ay", "b")
  */
 export function arpabetPhonemeToIngglish(phoneme: string): string {
-  // Unstressed schwa AH0 → 'a' (stressed /ʌ/ AH1/AH2 → 'uh' via map)
-  if (phoneme === 'AH0') {
-    return 'a';
-  }
   const base = stripStress(phoneme);
   return ARPABET_TO_INGGLISH_MAP[base] ?? phoneme.toLowerCase();
 }
@@ -31,7 +27,7 @@ export function arpabetPhonemeToIngglish(phoneme: string): string {
  *
  * Checks phonemes in this order:
  * 1. R-colored vowel prefix (if next phoneme is R)
- * 2. Exact phoneme with stress digit (AH0, EY0) via stressOverrides
+ * 2. Exact phoneme with stress digit (AH0, EY0) via stressOverrides (custom formats)
  * 3. Stress-stripped base via phonemeMap
  * 4. Lowercase phoneme as fallback
  *
@@ -108,7 +104,6 @@ for (const [base, spelling] of Object.entries(ARPABET_TO_INGGLISH_MAP)) {
   INGGLISH_FULL_MAP[base + '1'] = spelling;
   INGGLISH_FULL_MAP[base + '2'] = spelling;
 }
-INGGLISH_FULL_MAP.AH0 = 'a'; // Override: unstressed schwa
 
 /**
  * Converts an array of ARPAbet phonemes to Ingglish spelling.
@@ -117,7 +112,7 @@ INGGLISH_FULL_MAP.AH0 = 'a'; // Override: unstressed schwa
  * R-colored vowels: AA+R → 'ar', AO+R → 'or', IH+R → 'eer' (more intuitive than 'or'/'awr'/'ir')
  *
  * @param arpabet Array of ARPAbet symbols (e.g., ["HH", "AH0", "L", "OW1"])
- * @returns Ingglish spelling (e.g., "haloh")
+ * @returns Ingglish spelling (e.g., "huhloh")
  */
 export function arpabetToIngglish(arpabet: string[]): string {
   let result = '';
@@ -148,7 +143,7 @@ registerFormat('ingglish', {
 
 // Shared constants for the no-R-coloring path (foreign text)
 const EMPTY_R_COLORED = new Map<string, string>();
-const INGGLISH_STRESS_OVERRIDES = new Map<string, string>([['AH0', 'a']]);
+const NO_STRESS_OVERRIDES = new Map<string, string>();
 
 export interface FormatOptions {
   /** Disable English R-coloring rules (vowel+R fusion). Use for foreign text. */
@@ -174,12 +169,7 @@ export function arpabetToFormat(
   // Fast path: skip registry lookup for the default format (99% of calls)
   if (format === 'ingglish') {
     if (options?.disableRColoring === true) {
-      return convertArpabet(
-        arpabet,
-        ARPABET_TO_INGGLISH_MAP,
-        EMPTY_R_COLORED,
-        INGGLISH_STRESS_OVERRIDES
-      );
+      return convertArpabet(arpabet, ARPABET_TO_INGGLISH_MAP, EMPTY_R_COLORED, NO_STRESS_OVERRIDES);
     }
     return arpabetToIngglish(arpabet);
   }

@@ -1,11 +1,6 @@
 import { translateSync } from 'ingglish';
 import { useState, useCallback, useMemo } from 'react';
-import {
-  ARPABET_TO_INGGLISH_MAP,
-  R_COLORED_FORWARD,
-  isVowel,
-  stripStress,
-} from '@ingglish/phonemes';
+import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, isVowel } from '@ingglish/phonemes';
 import {
   vowelGroups,
   consonantGroups,
@@ -87,15 +82,7 @@ function findDuplicates(phonemeMap: Record<string, string>): Map<string, string[
 
 /** Get the default spelling for a phoneme */
 function getDefault(phoneme: string): string {
-  if (phoneme === 'AH0') {
-    return 'a';
-  }
-  // For stress variants (EY0, EY1, etc.), fall back to the base phoneme's spelling
-  return (
-    ARPABET_TO_INGGLISH_MAP[phoneme] ??
-    ARPABET_TO_INGGLISH_MAP[stripStress(phoneme)] ??
-    phoneme.toLowerCase()
-  );
+  return ARPABET_TO_INGGLISH_MAP[phoneme] ?? phoneme.toLowerCase();
 }
 
 function RColoredCell({ isChanged, onChangePrefix, prefix }: RColoredCellProps) {
@@ -218,7 +205,8 @@ function MappingEditor({ mapping }: MappingEditorProps) {
       const currentSpelling = mapping.phonemeMap[phoneme] ?? getDefault(phoneme);
       const defaultSpelling = getDefault(phoneme);
 
-      // AH always shows AH0 (schwa) as an editable sub-row, since it has a distinct default
+      // AH always shows AH0 (schwa) as a sub-row: it is the commonest vowel, and
+      // many orthographies spell it apart from the stressed one
       const showSchwa = phoneme === 'AH';
 
       // In advanced mode, show stress variants for vowels
@@ -248,49 +236,34 @@ function MappingEditor({ mapping }: MappingEditorProps) {
             </tr>
             {variants.map((stress) => {
               const stressedPhoneme = `${phoneme}${stress}`;
-              const stressedDefault = getDefault(stressedPhoneme);
-              const stressedValue = mapping.phonemeMap[stressedPhoneme] ?? stressedDefault;
+              const stressedValue = mapping.phonemeMap[stressedPhoneme];
               const stressLabel =
                 stress === '0'
                   ? 'unstressed'
                   : stress === '1'
                     ? 'primary stress'
                     : 'secondary stress';
-              // AH0 has a real default ('a'), other stress variants default to base
-              const hasOwnDefault = stressedDefault !== defaultSpelling;
+              const isChanged = stressedValue !== undefined && stressedValue !== currentSpelling;
               return (
                 <tr className="stress-variant-row" key={stressedPhoneme}>
                   <td className="ipa-cell stress-label">{getCleanIPA(stressedPhoneme)}</td>
-                  {hasOwnDefault ? (
-                    <EditableCell
-                      defaultValue={stressedDefault}
-                      isDuplicate={isDuplicate(stressedValue)}
-                      onChange={(v) => {
-                        mapping.setPhonemeSpelling(stressedPhoneme, v);
+                  <td className={`ingglish-cell editable-cell ${isChanged ? 'cell-changed' : ''}`}>
+                    <input
+                      className="cell-input"
+                      onChange={(e) => {
+                        mapping.setPhonemeSpelling(stressedPhoneme, e.target.value);
                       }}
-                      value={stressedValue}
+                      placeholder={currentSpelling}
+                      spellCheck={false}
+                      type="text"
+                      value={stressedValue ?? ''}
                     />
-                  ) : (
-                    <td
-                      className={`ingglish-cell editable-cell ${stressedValue !== defaultSpelling && stressedValue.length > 0 ? 'cell-changed' : ''}`}
-                    >
-                      <input
-                        className="cell-input"
-                        onChange={(e) => {
-                          mapping.setPhonemeSpelling(stressedPhoneme, e.target.value);
-                        }}
-                        placeholder={currentSpelling}
-                        spellCheck={false}
-                        type="text"
-                        value={mapping.phonemeMap[stressedPhoneme] ?? ''}
-                      />
-                    </td>
-                  )}
-                  <td className="default-cell">{hasOwnDefault ? stressedDefault : stressLabel}</td>
+                  </td>
+                  <td className="default-cell">{stressLabel}</td>
                   <td className="examples-cell">
                     {stressedPhoneme === 'AH0' &&
                       renderDynamicExamples(
-                        '**a**bout (about), **u**pon (apon), penc**i**l (pensal), lem**o**n (leman)',
+                        '**a**bout (uhbout), **u**pon (uhpon), penc**i**l (pensuhl), lem**o**n (lemuhn)',
                         translateWord
                       )}
                   </td>

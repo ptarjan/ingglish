@@ -41,7 +41,7 @@ const PRON: Record<string, string[]> = {
 const ING: Record<string, string> = {
   colonel: 'kernal',
   kernel: 'kernal',
-  hello: 'haloh',
+  hello: 'huhloh',
   cat: 'kat',
 };
 const IPA: Record<string, string> = { colonel: '/ˈkɝnəl/', hello: '/həˈloʊ/', cat: '/ˈkæt/' };
@@ -280,8 +280,8 @@ describe('alignSpelling', () => {
   });
 
   it('falls back when there is no trace at all', () => {
-    const pairs = alignSpelling('hello', 'haloh', PRON.hello!, deps);
-    expect(pairs.map((p) => p.to).join('')).toBe('haloh');
+    const pairs = alignSpelling('hello', 'huhloh', PRON.hello!, deps);
+    expect(pairs.map((p) => p.to).join('')).toBe('huhloh');
   });
 });
 

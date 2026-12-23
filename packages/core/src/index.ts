@@ -5,7 +5,7 @@
  * ```typescript
  * import { translate } from 'ingglish';
  *
- * await translate('Hello, world!'); // 'Haloh, werld!'
+ * await translate('Hello, world!'); // 'Huhloh, werld!'
  * await translate('Bonjour', { lang: 'fr' }); // French → Ingglish
  * ```
  */

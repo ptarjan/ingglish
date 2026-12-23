@@ -10,10 +10,10 @@ I've been wondering if it'd be useful for ESL students. The idea is that you pas
 
 Some examples:
 
-- colonel → kernul
-- comfortable → kumftarbal
+- colonel → kernuhl
+- comfortable → kuhmfertuhbuhl
 - Wednesday → Wenzday
-- queue → kyuu
+- queue → kyoo
 
 It's at [ingglish.com](https://ingglish.com) if you want to try it. There's also a hover mode where you only see the pronunciation when you mouse over a word, which might be less overwhelming.
 

@@ -44,7 +44,7 @@ The dictionary's set of sounds is itself American. It writes pronunciations in A
 | bath | bath | /bæθ/ | /bɑːθ/ |
 | grass | gras | /æ/ | /ɑː/ |
 | dance | dans | /æ/ | /ɑː/ |
-| castle | kasal | /æ/ | /ɑː/ |
+| castle | kasuhl | /æ/ | /ɑː/ |
 | class | klas | /æ/ | /ɑː/ |
 | ask | ask | /æ/ | /ɑː/ |
 
@@ -107,7 +107,7 @@ The CMU dictionary gives some words more than one pronunciation, and for a few, 
 | new | noo | /nuː/ | /njuː/ |
 | tune | toon | /tuːn/ | /tjuːn/ |
 | suit | soot | /suːt/ | /sjuːt/ |
-| student | stoodant | /stuːdənt/ | /stjuːdənt/ |
+| student | stooduhnt | /stuːdənt/ | /stjuːdənt/ |
 
 **Who this affects:** RP, Australian, and most non-American accents keep the /j/ here and would expect "dyoo", "nyoo", "tyoon".
 
@@ -160,10 +160,10 @@ The flap sounds much like a quick "d", but it is predictable from the sounds aro
 
 | Word | Ingglish | GenAm | British RP |
 |------|----------|-------|------------|
-| hostile | hostal | /hɑstəl/ | /hɒstaɪl/ |
-| missile | misal | /mɪsəl/ | /mɪsaɪl/ |
-| fertile | fertal | /fɝtəl/ | /fɜːtaɪl/ |
-| fragile | frajal | /fɹædʒəl/ | /fɹædʒaɪl/ |
+| hostile | hostuhl | /hɑstəl/ | /hɒstaɪl/ |
+| missile | misuhl | /mɪsəl/ | /mɪsaɪl/ |
+| fertile | fertuhl | /fɝtəl/ | /fɜːtaɪl/ |
+| fragile | frajuhl | /fɹædʒəl/ | /fɹædʒaɪl/ |
 
 **Who this affects:** RP speakers say -ile as /aɪl/ (like "aisle") and would expect "hostail", "misail", and so on.
 
@@ -174,11 +174,11 @@ Some individual words are well known for sounding different in America and Brita
 | Word | Ingglish | GenAm | British RP |
 |------|----------|-------|------------|
 | schedule | skejul | /skɛdʒuːl/ | /ʃɛdjuːl/ |
-| lieutenant | lootenant | /luːtɛnənt/ | /lɛftɛnənt/ |
+| lieutenant | lootenuhnt | /luːtɛnənt/ | /lɛftɛnənt/ |
 | herb | erb | /ɝb/ (silent H) | /hɜːb/ |
-| tomato | tamaytoh | /təmeɪtoʊ/ | /təmɑːtəʊ/ |
-| vitamin | vaitaman | /vaɪtəmɪn/ | /vɪtəmɪn/ |
-| privacy | praivasee | /pɹaɪvəsi/ | /pɹɪvəsi/ |
+| tomato | tuhmaytoh | /təmeɪtoʊ/ | /təmɑːtəʊ/ |
+| vitamin | vaituhmuhn | /vaɪtəmɪn/ | /vɪtəmɪn/ |
+| privacy | praivuhsee | /pɹaɪvəsi/ | /pɹɪvəsi/ |
 | vase | vays | /veɪs/ | /vɑːz/ |
 | garage | gerozh | /ɡəɹɑːʒ/ | /ɡæɹɪdʒ/ |
 | been | bin | /bɪn/ | /biːn/ |

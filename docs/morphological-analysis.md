@@ -21,12 +21,12 @@ In these word families, the shared root sounds alike enough in every form that t
 
 | Family | English | Ingglish | Shared root |
 |--------|---------|----------|-------------|
-| electric | electric / electricity / electrical | ilektrik / ilektrisatee / ilektrikal | ilektri- |
-| magic | magic / magician / magical | majik / majishan / majikal | maji- |
-| medicine | medicine / medical / medication | medasan / medikal / medakayshan | med- |
-| reduce | reduce / reduction | ridoos / riduhkshan | rid- |
+| electric | electric / electricity / electrical | ilektrik / ilektrisuhtee / ilektrikuhl | ilektri- |
+| magic | magic / magician / magical | majik / muhjishuhn / majikuhl | maji- |
+| medicine | medicine / medical / medication | meduhsuhn / medikuhl / meduhkayshuhn | med- |
+| reduce | reduce / reduction | ridoos / riduhkshuhn | rid- |
 | deep | deep / depth | deep / depth | same as English, where the vowel already changes |
-| bomb\* | bombard / bombardment | bombard / bombardmant | bombard- |
+| bomb\* | bombard / bombardment | bombard / bombardmuhnt | bombard- |
 
 \* "bombard" and "bombardment" still match, but "bomb" itself does not (see below).
 
@@ -40,15 +40,15 @@ Because of the [Great Vowel Shift](https://en.wikipedia.org/wiki/Great_Vowel_Shi
 
 | Family | English | Ingglish | What changed |
 |--------|---------|----------|-------------|
-| sane / sanity | sane / sanity | sayn / sanatee | /eɪ/ -> /æ/ |
-| serene / serenity | serene / serenity | sereen / serenatee | /iː/ -> /ɛ/ |
-| divine / divinity | divine / divinity | divain / divinatee | /aɪ/ -> /ɪ/ |
-| type / typical | type / typical / typify | taip / tipikal / tipafai | /aɪ/ -> /ɪ/ |
+| sane / sanity | sane / sanity | sayn / sanuhtee | /eɪ/ -> /æ/ |
+| serene / serenity | serene / serenity | sereen / serenuhtee | /iː/ -> /ɛ/ |
+| divine / divinity | divine / divinity | divain / divinuhtee | /aɪ/ -> /ɪ/ |
+| type / typical | type / typical / typify | taip / tipikuhl / tipuhfai | /aɪ/ -> /ɪ/ |
 | cone / conic | cone / conic | kohn / konik | /oʊ/ -> /ɑ/ |
-| please / pleasant | please / pleasant / pleasure | pleez / plezant / plezher | /iː/ -> /ɛ/ |
+| please / pleasant | please / pleasant / pleasure | pleez / plezuhnt / plezher | /iː/ -> /ɛ/ |
 | heal / health | heal / health / healthy | heel / helth / helthee | /iː/ -> /ɛ/ |
-| child / children | child / children | chaild / childran | /aɪ/ -> /ɪ/ |
-| nation / national | nation / national | nayshan / nashanal | /eɪ/ -> /æ/ |
+| child / children | child / children | chaild / childruhn | /aɪ/ -> /ɪ/ |
+| nation / national | nation / national | nayshuhn / nashuhnuhl | /eɪ/ -> /æ/ |
 
 This is the most regular way word families drift apart. In English, rules like "a_e" (sane) vs "a" (sanity) keep the root "san-" visible across the change. Ingglish has to spell what it hears: "sayn" vs "san-".
 
@@ -58,14 +58,14 @@ English keeps some consonants in the spelling even when they're silent, because 
 
 | Family | English | Ingglish | What changed |
 |--------|---------|----------|-------------|
-| sign / signal | sign / signal / signature | sain / signal / signacher | silent "g" returns |
+| sign / signal | sign / signal / signature | sain / signuhl / signuhcher | silent "g" returns |
 | bomb / bombard | bomb / bombard | bom / bombard | silent "b" returns |
-| condemn / condemnation | condemn / condemnation | kandem / kondamnayshan | silent "n" returns |
-| malign / malignant | malign / malignant | malain / malignant | silent "g" returns |
-| paradigm / paradigmatic | paradigm / paradigmatic | pairadaim / pairadigmatik | silent "g" returns |
+| condemn / condemnation | condemn / condemnation | kuhndem / konduhmnayshuhn | silent "n" returns |
+| malign / malignant | malign / malignant | muhlain / muhlignuhnt | silent "g" returns |
+| paradigm / paradigmatic | paradigm / paradigmatic | pairuhdaim / pairuhdigmatik | silent "g" returns |
 | debt / debit | debt / debit | det / debit | silent "b" returns |
-| resign / resignation | resign / resignation | rizain / rezagnayshan | silent "g" returns |
-| autumn / autumnal | autumn / autumnal | awtam / awtuhmnal | silent "n" returns |
+| resign / resignation | resign / resignation | rizain / rezuhgnayshuhn | silent "g" returns |
+| autumn / autumnal | autumn / autumnal | awtuhm / awtuhmnuhl | silent "n" returns |
 
 ### Stress-Induced Vowel Reduction
 
@@ -73,8 +73,8 @@ When the stress moves to a different syllable, the vowels that lose it weaken to
 
 | Family | English | Ingglish | What changed |
 |--------|---------|----------|-------------|
-| photograph / photography | photograph / photography | fohtagraf / fatografee | stress shift changes /oʊ/ -> /ə/ |
-| condemn / condemnation | condemn / condemnation | kandem / kondamnayshan | multiple vowels shift |
+| photograph / photography | photograph / photography | fohtuhgraf / fuhtogruhfee | stress shift changes /oʊ/ -> /ə/ |
+| condemn / condemnation | condemn / condemnation | kuhndem / konduhmnayshuhn | multiple vowels shift |
 
 ### Multiple Effects Combined
 
@@ -82,8 +82,8 @@ Some word families show several of these changes at once:
 
 | Family | English | Ingglish | Effects |
 |--------|---------|----------|---------|
-| receipt / receive / reception | receipt / receive / reception | riseet / riseev / risepshan | vowel shift + stress + silent "p" returns |
-| muscle / muscular | muscle / muscular | muhsal / muhskyaler | vowel change + a "y" sound added |
+| receipt / receive / reception | receipt / receive / reception | riseet / riseev / risepshuhn | vowel shift + stress + silent "p" returns |
+| muscle / muscular | muscle / muscular | muhsuhl / muhskyuhler | vowel change + a "y" sound added |
 | know / knowledge | know / knowledge | noh / nolij | silent "k" + vowel shift (/oʊ/ -> /ɑ/) |
 
 ## Improved Relationships

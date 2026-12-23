@@ -47,7 +47,7 @@ describe('translate CLI', () => {
   });
 
   it('translates a word in reverse mode', async () => {
-    const { stdout } = await run('./translate.js', ['-r', 'haloh']);
+    const { stdout } = await run('./translate.js', ['-r', 'huhloh']);
     expect(stdout).toContain('Ingglish:');
     expect(stdout).toContain('English:');
   });

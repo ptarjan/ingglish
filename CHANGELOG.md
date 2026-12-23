@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The weak vowel (the "a" of "about") is spelled "uh" in every word, like the
+  vowel of "cup": "about" is "uhbout", "the" is "dhuh", "a" is "uh". "a" now
+  always means the vowel of "cat". "and" is stored in its full form, so it
+  stays "and".
+
 - The `translate`/`debug:roundtrip`/`analyze-collisions` CLI scripts (and all
   vite-node analysis scripts) now pass their arguments through correctly under
   vite-node 5 via the `--script` flag; foreign-language mode outputs Ingglish

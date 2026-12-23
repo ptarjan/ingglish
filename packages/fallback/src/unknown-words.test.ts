@@ -96,7 +96,7 @@ describe('unknown-words', () => {
       ['taig', 'tayg', 'AI → EY'],
       ['soat', 'soht', 'OA → OW'],
       ['spreed', 'spreed', 'EE → IY'],
-      ['fleeble', 'fleebal', 'EE in context'],
+      ['fleeble', 'fleebuhl', 'EE in context'],
       // R-controlled vowels
       ['birg', 'berg', 'IR → ER'],
       ['slurk', 'slerk', 'UR → ER'],
@@ -111,10 +111,10 @@ describe('unknown-words', () => {
       ['spleigh', 'splay', 'EIGH → long A'],
       ['splaugh', 'splaw', 'AUGH → AO'],
       // SSION/TION/SION
-      ['blossion', 'bloshan', 'SSION → SH'],
-      ['cession', 'seshan', 'SSION → SH'],
-      ['blation', 'blayshan', 'TION → SH'],
-      ['gresion', 'grayzhan', 'SION → ZH'],
+      ['blossion', 'bloshuhn', 'SSION → SH'],
+      ['cession', 'seshuhn', 'SSION → SH'],
+      ['blation', 'blayshuhn', 'TION → SH'],
+      ['gresion', 'grayzhuhn', 'SION → ZH'],
       // silent consonant pairs
       ['wrib', 'rib', 'WR → R'],
       ['knib', 'nib', 'KN → N'],
@@ -153,8 +153,8 @@ describe('unknown-words', () => {
       // -ture
       ['blicture', 'blikcher', '-ture → CH ER'],
       // consonant+le
-      ['spiffle', 'spifal', 'consonant+le ending'],
-      ['snortle', 'snortal', 'consonant+le ending'],
+      ['spiffle', 'spifuhl', 'consonant+le ending'],
+      ['snortle', 'snortuhl', 'consonant+le ending'],
       // OUGH
       ['snough', 'snuhf', 'OUGH tough pattern'],
       ['blought', 'blawt', 'OUGH thought pattern'],
@@ -188,11 +188,11 @@ describe('unknown-words', () => {
       ['spalk', 'spawk', 'ALK silent L'],
       // suffixes
       ['clunkage', 'kluhngkij', '-AGE suffix'],
-      ['blondence', 'blondans', '-ENCE suffix'],
-      ['sprunkance', 'spruhngkans', '-ANCE suffix'],
-      ['bunkism', 'buhngkizam', '-ISM suffix'],
-      ['blartial', 'blarshal', 'TIAL → SH'],
-      ['spruncial', 'spruhnshal', 'CIAL → SH'],
+      ['blondence', 'blonduhns', '-ENCE suffix'],
+      ['sprunkance', 'spruhngkuhns', '-ANCE suffix'],
+      ['bunkism', 'buhngkizuhm', '-ISM suffix'],
+      ['blartial', 'blarshuhl', 'TIAL → SH'],
+      ['spruncial', 'spruhnshuhl', 'CIAL → SH'],
       // EIGN/IGN
       ['spleign', 'splayn', 'EIGN silent G'],
       ['bleign', 'blayn', 'EIGN silent G'],
@@ -205,10 +205,10 @@ describe('unknown-words', () => {
       ['spungo', 'spuhnggoh', 'word-final O → OW'],
       ['blimbo', 'blimboh', 'word-final O → OW'],
       // misc
-      ['xylem', 'zailam', 'word-initial X → Z'],
-      ['gladness', 'gladnas', '-NESS suffix'],
-      ['oddment', 'odmant', '-MENT suffix'],
-      ['artless', 'artlas', '-LESS suffix'],
+      ['xylem', 'zailuhm', 'word-initial X → Z'],
+      ['gladness', 'gladnuhs', '-NESS suffix'],
+      ['oddment', 'odmuhnt', '-MENT suffix'],
+      ['artless', 'artluhs', '-LESS suffix'],
     ])('G2P: %s → %s (%s)', (word, expected) => {
       expect(g2p(word)).toBe(expected);
     });
@@ -222,7 +222,7 @@ describe('unknown-words', () => {
   describe('stemming fallback', () => {
     it.each([
       ['xyzzy', 'zizee'],
-      ['una', 'oona'],
+      ['una', 'oonuh'],
     ])('translates "%s" → "%s" via G2P fallback', (word, expected) => {
       expect(translateSync(word)).toBe(expected);
     });
@@ -254,13 +254,16 @@ describe('unknown-words', () => {
   });
 
   describe('unknown word translation', () => {
-    it.each([['blargification', 'blarjifikayshan']])('translates "%s" → "%s"', (word, expected) => {
-      expect(translateSync(word)).toBe(expected);
-    });
+    it.each([['blargification', 'blarjifikayshuhn']])(
+      'translates "%s" → "%s"',
+      (word, expected) => {
+        expect(translateSync(word)).toBe(expected);
+      }
+    );
   });
 
   describe('compound word handling', () => {
-    it.each([['abacus', 'abakas']])('translates "%s" → "%s"', (word, expected) => {
+    it.each([['abacus', 'abuhkuhs']])('translates "%s" → "%s"', (word, expected) => {
       expect(translateSync(word)).toBe(expected);
     });
   });

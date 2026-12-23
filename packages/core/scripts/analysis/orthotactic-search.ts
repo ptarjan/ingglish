@@ -45,7 +45,7 @@ export async function main() {
   }
 
   // Baseline stress overrides reflecting what arpabetToIngglish() actually does
-  const baselineStressOverrides: Record<string, string> = { AH0: 'a' };
+  const baselineStressOverrides: Record<string, string> = {};
 
   // ============================================================
   // Bigram model (trained on English words from CMU dictionary)

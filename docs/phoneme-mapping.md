@@ -112,12 +112,12 @@ A mark goes at the start of its syllable, not directly before the vowel. The tra
 
 | English | ARPAbet | IPA | Ingglish |
 |---------|---------|-----|----------|
-| hello | HH AH0 L OW1 | /həˈloʊ/ | haloh |
+| hello | HH AH0 L OW1 | /həˈloʊ/ | huhloh |
 | world | W ER1 L D | /ˈwɝld/ | werld |
-| beautiful | B Y UW1 T AH0 F AH0 L | /ˈbjutəfəl/ | byootafal |
+| beautiful | B Y UW1 T AH0 F AH0 L | /ˈbjutəfəl/ | byootuhfuhl |
 | think | TH IH1 NG K | /ˈθɪŋk/ | thingk |
-| the | DH AH0 | /ðə/ | dha |
-| around | AH0 R AW1 N D | /əˈɹaʊnd/ | around |
+| the | DH AH0 | /ðə/ | dhuh |
+| around | AH0 R AW1 N D | /əˈɹaʊnd/ | uhround |
 | curry | K AH1 R IY0 | /ˈkʌɹi/ | kuhree |
 | English | IH1 NG G L IH0 SH | /ˈɪŋɡlɪʃ/ | Ingglish |
 

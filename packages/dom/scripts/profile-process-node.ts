@@ -30,7 +30,7 @@ export async function main() {
   const testText =
     'The quick brown fox jumps over the lazy dog. This is a test sentence with words.';
   const translations: Record<string, string> = {
-    the: 'dha',
+    the: 'dhuh',
     quick: 'kwik',
     brown: 'brown',
     fox: 'foks',
@@ -40,9 +40,9 @@ export async function main() {
     dog: 'dog',
     this: 'dhis',
     is: 'iz',
-    a: 'a',
+    a: 'uh',
     test: 'test',
-    sentence: 'sentans',
+    sentence: 'sentuhns',
     with: 'with',
     words: 'werdz',
   };

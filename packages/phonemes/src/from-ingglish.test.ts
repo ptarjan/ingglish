@@ -20,8 +20,7 @@ describe('phoneme alternative expansion in reverse', () => {
     expect(english).toBe(word);
   });
 
-  // Schwa+glide junctions ("-awal") render such that "awa" greedily parses as
-  // AO + AE; the AO+AE → AH+W+AH sequence alternative fixes the round-trip.
+  // The weak vowel before a glide is "uhw", which parses as AH + W.
   it.each(['usual', 'casual', 'visual', 'actual', 'sensual'])(
     'round-trips schwa+glide word "%s"',
     (word) => {
@@ -75,24 +74,18 @@ describe('phoneme alternative expansion in reverse', () => {
     expect(reverseTranslateSync(translateSync(word))).toBe(word);
   });
 
-  // Words with 3+ ambiguous 'a' vowels where only a strict subset is schwa
-  // (e.g. "capital" K AE1 P AH0 T AH0 L) need mixed AE/AH combinations, not
-  // just single-position or all-replaced variants.
-  it.each(['capital', 'animal', 'canada', 'academy', 'national', 'management'])(
-    'round-trips mixed AE/AH word "%s"',
+  // "a" is the cat vowel and "uh" the weak one, so neither needs a second guess.
+  it.each(['capital', 'animal', 'canada', 'academy', 'national', 'management', 'around'])(
+    'round-trips "%s"',
     (word) => {
       expect(reverseTranslateSync(translateSync(word))).toBe(word);
     }
   );
 
-  // "virus" (V AY1 R AH0 S) renders "vairas": recovering it needs EH+R → AY+R
-  // and AE → AH applied together, so alternatives must compose.
-  it.each(['virus', 'admiral', 'desirable'])(
-    'round-trips composed-alternative word "%s"',
-    (word) => {
-      expect(reverseTranslateSync(translateSync(word))).toBe(word);
-    }
-  );
+  // "virus" (V AY1 R AH0 S) renders "vairuhs": recovering it needs EH+R → AY+R.
+  it.each(['virus', 'admiral', 'desirable'])('round-trips AY+R word "%s"', (word) => {
+    expect(reverseTranslateSync(translateSync(word))).toBe(word);
+  });
 
   // CMU is inconsistent about IY+R vs IH+R before R ("here" HH IY1 R, "beer"
   // B IH1 R); both spell "eer", so the reverse parser must try both.
@@ -109,31 +102,25 @@ describe('phoneme alternative expansion in reverse', () => {
 });
 
 describe('expandArpabetAlternatives', () => {
-  it('generates all-replaced variant when multiple same-length ambiguous phonemes', () => {
-    // Two AE phonemes should produce the all-replaced AH variant (line 73)
-    const arpabet = ['AE', 'K', 'AE', 'T'];
-    const results = expandArpabetAlternatives(arpabet);
-    // Should include original, two single-position AH substitutions, and the all-replaced variant
-    expect(results).toContainEqual(['AH', 'K', 'AH', 'T']);
+  it('composes substitutions at several positions', () => {
+    const results = expandArpabetAlternatives(['SH', 'IH', 'SH']);
+    expect(results[0]).toEqual(['SH', 'IH', 'SH']);
+    expect(results).toContainEqual(['S', 'HH', 'IH', 'S', 'HH']);
   });
 
-  it('expands an AO+AE junction to AH+W+AH', () => {
-    // "yoozhawal" (usual) parses as Y UW ZH AO AE L; the sequence alternative
-    // must offer Y UW ZH AH W AH L.
-    const results = expandArpabetAlternatives(['Y', 'UW', 'ZH', 'AO', 'AE', 'L']);
-    expect(results).toContainEqual(['Y', 'UW', 'ZH', 'AH', 'W', 'AH', 'L']);
+  it.each([['AE'], ['AO', 'AE'], ['AA', 'R']])('offers no alternative for %s', (...arpabet) => {
+    expect(expandArpabetAlternatives(arpabet)).toEqual([arpabet]);
   });
 });
 
-describe('"ar" is AA+R or schwa+R', () => {
-  it('parses ar as AA+R first', () => {
-    expect(ingglishToArpabet('star')).toEqual(['S', 'T', 'AA', 'R']);
-  });
-
-  it('offers AH+R as an alternative, after AA+R', () => {
-    const results = expandArpabetAlternatives(['AA', 'R', 'AW', 'N', 'D']);
-    expect(results[0]).toEqual(['AA', 'R', 'AW', 'N', 'D']);
-    expect(results).toContainEqual(['AH', 'R', 'AW', 'N', 'D']);
+describe('vowels with one reading', () => {
+  it.each([
+    ['star', ['S', 'T', 'AA', 'R']],
+    ['uhround', ['AH', 'R', 'AW', 'N', 'D']],
+    ['kat', ['K', 'AE', 'T']],
+    ['uhbout', ['AH', 'B', 'AW', 'T']],
+  ])('parses %s', (ingglish, arpabet) => {
+    expect(ingglishToArpabet(ingglish)).toEqual(arpabet);
   });
 });
 

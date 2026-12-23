@@ -74,19 +74,19 @@ export async function main() {
     await loadReverseDictionary();
   });
 
-  profile('reverseTranslateWord("haloh") - first call (builds cache)', () => {
-    reverseTranslateWord('haloh');
+  profile('reverseTranslateWord("huhloh") - first call (builds cache)', () => {
+    reverseTranslateWord('huhloh');
   });
 
-  profile('reverseTranslateWord("haloh") - cached', () => {
-    reverseTranslateWord('haloh');
+  profile('reverseTranslateWord("huhloh") - cached', () => {
+    reverseTranslateWord('huhloh');
   });
 
   profile('reverseTranslateWord("werld")', () => {
     reverseTranslateWord('werld');
   });
 
-  const inglishText = 'Dha kwik brown foks jumps over dha layzee dawg.';
+  const inglishText = 'Dhuh kwik brown foks juhmps ohver dhuh layzee dawg.';
   profile(`reverseTranslateText (${inglishText.length} chars)`, () => {
     reverseTranslateText(inglishText);
   });

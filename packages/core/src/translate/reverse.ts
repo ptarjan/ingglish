@@ -42,7 +42,7 @@ import type { TranslateResult } from './pipeline';
 import { extractTokens, HAS_LETTER, mapTokens } from './pipeline';
 
 // Alternative phoneme interpretation must be this many times more common
-// than the primary to override it (prevents "kat" → "cut" while allowing "haloh" → "hello")
+// than the primary to override it
 const ALT_FREQUENCY_THRESHOLD = 5;
 
 /** Strips leading/trailing IPA notation brackets (/, [, ]) */
@@ -127,9 +127,8 @@ function isFarMoreCommon(word: string, rival: string | undefined): boolean {
 /**
  * Looks up English words matching an ARPAbet sequence.
  * Tries primary interpretation first. Only considers alternatives (e.g.,
- * AE↔AH ambiguity from schwa='a') when the alternative's best match is
+ * "eer" as IY+R rather than IH+R) when the alternative's best match is
  * overwhelmingly more common than the primary's best match (>5x frequency).
- * This prevents "kat" → "cut" (3.5x) while allowing "haloh" → "hello" (3000x).
  */
 function lookupByArpabet(variants: string[][]): string[] {
   const [primary, ...alternatives] = variants;
@@ -192,7 +191,7 @@ function lookupByArpabet(variants: string[][]): string[] {
  * Returns the candidate words (across every parse variant) whose forward
  * translation is exactly `spelling`, most common first. The phoneme lookup
  * alone can't tell them apart: the reverse dictionary is stress-stripped and
- * holds every CMU variant, and the parse alternatives (AE→AH, ER→EH+R) cover
+ * holds every CMU variant, and the parse alternatives (SH→S+HH, ER→EH+R) cover
  * spellings the forward translator never writes for those phonemes.
  *
  * A heteronym's other reading counts too, if the word is far more common than

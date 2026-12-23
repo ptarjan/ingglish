@@ -31,7 +31,7 @@ export async function main() {
 
   /**
    * Convert phonemes to Ingglish using a custom mapping.
-   * Includes R-colored vowel rules and AH0→'a' schwa split
+   * Includes the R-colored vowel rules
    * to match the actual arpabetToIngglish() translation.
    */
   function phonemesToIngglish(phonemes: string[], customMap: Record<string, string>): string {
@@ -48,12 +48,6 @@ export async function main() {
           result += rPrefix;
           continue;
         }
-      }
-
-      // Unstressed schwa AH0 → 'a'
-      if (p === 'AH0') {
-        result += 'a';
-        continue;
       }
 
       result += customMap[base] || ARPABET_TO_INGGLISH_MAP[base] || base.toLowerCase();

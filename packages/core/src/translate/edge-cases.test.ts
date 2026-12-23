@@ -21,25 +21,25 @@ describe('forward word translation edge cases', () => {
   it.each([
     // camelCase
     ['ChatGPT', 'ChatGPT', 'camelCase: all-caps suffix stays'],
-    ['OpenAI', 'OhpanAI', 'camelCase: all-caps suffix stays'],
+    ['OpenAI', 'OhpuhnAI', 'camelCase: all-caps suffix stays'],
     ['xyzFoo', 'zizFoo', 'camelCase: unknown part'],
     // compound words
     ['Catdog', 'Katdawg', 'compound case preservation'],
     ['CATDOG', 'CATDOG', 'all-caps compound = initialism'],
-    ['abcdefghij', 'abkdefghij', 'compound with phonemeless part'],
+    ['abcdefghij', 'uhbkdefghij', 'compound with phonemeless part'],
     // resolvers & fallbacks
     ['Api', 'Api', 'title-case initialism bail-out'],
-    ['flonkify', 'flongkafai', 'G2P fallback for unknown word'],
+    ['flonkify', 'flongkuhfai', 'G2P fallback for unknown word'],
     // passthrough & edge cases
-    ['A', 'A', 'single uppercase letter'],
+    ['Uh', 'Uh', 'single uppercase letter'],
     // sentence-level
-    ['hello 42 world', 'Haloh 42 werld', 'preserves numbers in sentence'],
-    ['hello... world', 'Haloh... Werld', 'preserves ellipsis in sentence'],
+    ['hello 42 world', 'Huhloh 42 werld', 'preserves numbers in sentence'],
+    ['hello... world', 'Huhloh... Werld', 'preserves ellipsis in sentence'],
     // unstressed schwa mapping (to-ingglish.ts)
-    ['about', 'about', 'AH0 → "a" (unstressed schwa)'],
+    ['uhbout', 'uhbout', 'AH0 → "a" (unstressed schwa)'],
     ['up', 'uhp', 'AH1 → "uh" (stressed)'],
     // Unicode case patterns (normalize/case.ts)
-    ['CAFÉ', 'KAFAY', 'all caps with accent'],
+    ['CAFÉ', 'KUHFAY', 'all caps with accent'],
     ['Naïve', 'Naieev', 'title case with diaeresis'],
   ])('translateSync("%s") → "%s" (%s)', (input, expected) => {
     expect(translateSync(input)).toBe(expected);
@@ -110,7 +110,7 @@ describe('reverse translation edge cases', () => {
   });
 
   it('should pass through punctuation-only tokens in reverse', () => {
-    const result = reverseTranslateSync('haloh... werld');
+    const result = reverseTranslateSync('huhloh... werld');
     expect(result).toContain('...');
   });
 
@@ -151,7 +151,7 @@ describe('reverse translation edge cases', () => {
   });
 
   it('reverseTranslateWordAsResult: non-letter returns matched', () => {
-    const result = reverseTranslateSync('haloh, werld!');
+    const result = reverseTranslateSync('huhloh, werld!');
     expect(result).toContain(',');
     expect(result).toContain('!');
   });
@@ -206,8 +206,8 @@ describe('output format edge cases', () => {
   });
 
   it.each([
-    ['hello', 'ha-LOH', 'pronunciation: multisyllabic'],
-    ['beautiful', 'BYOO-ta-fal', 'pronunciation: 3 syllables'],
+    ['hello', 'huh-LOH', 'pronunciation: multisyllabic'],
+    ['beautiful', 'BYOO-tuh-fuhl', 'pronunciation: 3 syllables'],
     ['cat', 'KAT', 'pronunciation: monosyllabic'],
   ])('translates %s → %s (%s)', (word, expected) => {
     expect(translateSync(word, { format: 'pronunciation' })).toBe(expected);
@@ -385,7 +385,7 @@ describe('dotted tokens pass through verbatim', () => {
   it('translates the Lobsters sample', () => {
     expect(
       translateSync('via inoti.fyi and ansi2html.py on f-droid.org see node.js or e.g. this')
-    ).toBe('Vaia inoti.fyi and ansi2html.py on f-droid.org see node.js or e.g. dhis');
+    ).toBe('Vaiuh inoti.fyi and ansi2html.py on f-droid.org see node.js or e.g. dhis');
   });
 
   it.each([

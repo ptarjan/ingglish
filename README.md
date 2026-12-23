@@ -14,13 +14,13 @@ My 5-year-old is learning to read, and I keep saying "sorry, that letter is sile
 
 | English | Ingglish | IPA |
 |---------|---------|-----|
-| hello | haloh | /həˈloʊ/ |
+| hello | huhloh | /həˈloʊ/ |
 | world | werld | /ˈwɝld/ |
-| beautiful | byootafal | /ˈbjutəfəl/ |
+| beautiful | byootuhfuhl | /ˈbjutəfəl/ |
 | through | throo | /ˈθɹu/ |
 | though | dhoh | /ˈðoʊ/ |
 | thought | thawt | /ˈθɔt/ |
-| the | dha | /ðə/ |
+| the | dhuh | /ðə/ |
 | English | Ingglish | /ˈɪŋɡlɪʃ/ |
 
 > **About the name:** "Ingglish" is how you spell "English" in Ingglish. To tell them apart out loud, stress the first syllable and pause briefly between the two g's: **ING·glish** vs. English.
@@ -39,10 +39,10 @@ import { translate, reverseTranslate } from 'ingglish';
 
 // English → Ingglish (loads the dictionary on first use)
 const ingglish = await translate('Hello, world!');
-console.log(ingglish); // "Haloh, werld!"
+console.log(ingglish); // "Huhloh, werld!"
 
 // Ingglish → English
-const english = await reverseTranslate('haloh, werld!');
+const english = await reverseTranslate('huhloh, werld!');
 console.log(english); // "hello, world!"
 ```
 

@@ -77,9 +77,9 @@ describe('phoneme-map', () => {
 
   describe('schwa + R', () => {
     it.each([
-      [['AH0', 'R', 'AW1', 'N', 'D'], 'around'],
-      [['AH0', 'R', 'AY1', 'V'], 'araiv'],
-      [['K', 'AH1', 'R', 'IY0'], 'kuhree'], // stressed AH + R stays uhr
+      [['AH0', 'R', 'AW1', 'N', 'D'], 'uhround'],
+      [['AH0', 'R', 'AY1', 'V'], 'uhraiv'],
+      [['K', 'AH1', 'R', 'IY0'], 'kuhree'], // stressed AH + R is uhr too
       [['B', 'AH2', 'R', 'OW0'], 'buhroh'],
       [['S', 'T', 'AA1', 'R'], 'star'],
     ])('%j → %s', (arpabet, expected) => {
@@ -93,7 +93,7 @@ describe('phoneme-map', () => {
       expect(arpabetToIngglish(['K', 'IY1', 'EH'])).toBe('kee-e');
       // Full word: Romanian "copilărie" /ko.pi.ləˈri.e/
       expect(arpabetToIngglish(['K', 'OW', 'P', 'IY', 'L', 'AH0', 'R', 'IY1', 'EH'])).toBe(
-        'kohpeelaree-e'
+        'kohpeeluhree-e'
       );
       // UW+UH = "oo"+"u" is fine (no triple), should not get a hyphen
       expect(arpabetToIngglish(['K', 'UW1', 'UH'])).toBe('koou');
@@ -130,7 +130,7 @@ describe('R-colored vowels', () => {
     ['there', 'dhair', 'SQUARE (EH+R → air)'],
     ['arrow', 'arroh', 'TRAP+R (AE+R → arr)'],
     ['barrow', 'barroh', 'TRAP+R (AE+R → arr)'],
-    ['carrot', 'karrat', 'TRAP+R (AE+R → arr)'],
+    ['carrot', 'karruht', 'TRAP+R (AE+R → arr)'],
   ])('translates "%s" → "%s" (%s)', (word, expected) => {
     expect(translateSync(word)).toBe(expected);
   });
@@ -139,7 +139,7 @@ describe('R-colored vowels', () => {
 describe('common word translations', () => {
   it.each([
     ['think', 'thingk', 'NG cluster'],
-    ['beautiful', 'byootafal', 'multi-syllable'],
+    ['beautiful', 'byootuhfuhl', 'multi-syllable'],
     // vowel sounds
     ['hot', 'hot', 'AA'],
     ['dog', 'dawg', 'AO'],
@@ -178,7 +178,8 @@ describe('common word translations', () => {
 
 describe('arpabetPhonemeToIngglish', () => {
   it.each([
-    ['AH0', 'a', 'unstressed schwa'],
+    ['AH0', 'uh', 'weak vowel'],
+    ['AH1', 'uh', 'stressed vowel of cup'],
     ['XX', 'xx', 'unknown phoneme'],
   ])('arpabetPhonemeToIngglish(%s) → %s (%s)', (input, expected) => {
     expect(arpabetPhonemeToIngglish(input)).toBe(expected);
@@ -224,11 +225,10 @@ describe('arpabetToFormat with disableRColoring', () => {
     expect(arpabetToFormat(phonemes, 'ingglish', { disableRColoring: true })).toBe(expected);
   });
 
-  it('preserves unstressed schwa handling', () => {
-    // AH0 → 'a' even without R-coloring
-    expect(arpabetToFormat(['AH0'], 'ingglish', { disableRColoring: true })).toBe('a');
+  it('spells the weak vowel "uh" without R-coloring too', () => {
+    expect(arpabetToFormat(['AH0'], 'ingglish', { disableRColoring: true })).toBe('uh');
     expect(arpabetToFormat(['HH', 'AH0', 'L', 'OW'], 'ingglish', { disableRColoring: true })).toBe(
-      'haloh'
+      'huhloh'
     );
   });
 });

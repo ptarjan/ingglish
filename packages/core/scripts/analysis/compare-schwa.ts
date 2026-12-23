@@ -1,13 +1,9 @@
 #!/usr/bin/env -S npx vite-node --script
 /**
- * Compare schwa mapping: AH0 -> 'u' (old) vs AH0 -> 'a' (adopted).
+ * Compare schwa mapping: AH0 spelled 'a' vs 'uh', the live spelling.
  *
- * This is the comparison that justified spelling unstressed schwa (AH0) as 'a'.
- * The "old" side reproduces the spelling from before that change; Ingglish
- * now uses the "adopted" side. Only AH0 differs between the two: every other
- * phoneme, including stressed AH1/AH2, uses the live ARPABET_TO_INGGLISH_MAP
- * (AH is 'uh' there now, not the 'u' it was when this was first measured), so
- * a rerun today will not reproduce the numbers quoted in the docs.
+ * The 'a' side overrides AH0 alone, before R too ('ar'); every other phoneme
+ * matches the translator.
  *
  * Usage: npx vite-node --script packages/core/scripts/analysis/compare-schwa.ts
  */
@@ -17,8 +13,7 @@ import {
   loadFrequencies,
   getWordFrequency,
 } from '@ingglish/dictionary';
-import { stripStress } from '@ingglish/phonemes';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from '@ingglish/phonemes';
+import { arpabetToIngglish, createCustomConverter } from '@ingglish/phonemes';
 
 export async function main() {
   /** Pad/truncate string to fixed width (left-aligned). */
@@ -26,46 +21,16 @@ export async function main() {
     return s.length >= width ? s : s + ' '.repeat(width - s.length);
   }
 
-  /**
-   * Translate a phoneme array to Ingglish, but with AH0 mapped to a custom value.
-   * This duplicates the logic of arpabetToIngglish() but intercepts AH0 specifically.
-   */
-  function arpabetToIngglishWithSchwa(arpabet: string[], schwaMapping: string): string {
-    let result = '';
-    const len = arpabet.length;
-
-    for (let i = 0; i < len; i++) {
-      const phoneme = arpabet[i];
-      const base = stripStress(phoneme);
-
-      // R-colored vowel check (same as original)
-      if (i + 1 < len) {
-        const next = arpabet[i + 1];
-        if (next === 'R') {
-          const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
-          if (rPrefix !== undefined) {
-            result += rPrefix;
-            continue;
-          }
-        }
-      }
-
-      // Intercept AH0 specifically
-      if (phoneme === 'AH0') {
-        result += schwaMapping;
-        continue;
-      }
-
-      result += ARPABET_TO_INGGLISH_MAP[base] ?? phoneme.toLowerCase();
-    }
-    return result;
-  }
+  const spellWithSchwaA = createCustomConverter({
+    phonemeMap: { AH0: 'a' },
+    rColoredPrefixes: {},
+  });
 
   interface WordComparison {
     english: string;
     phonemes: string[];
-    current: string; // old: AH0 -> 'u'
-    proposed: string; // adopted: AH0 -> 'a'
+    current: string; // AH0 -> 'a'
+    proposed: string; // live: AH0 -> 'uh'
     frequency: number;
   }
 
@@ -92,10 +57,8 @@ export async function main() {
 
     const hasAH0 = phonemes.includes('AH0');
 
-    // Old translation (AH0 -> 'u')
-    const current = arpabetToIngglishWithSchwa(phonemes, 'u');
-    // Adopted translation (AH0 -> 'a')
-    const proposed = hasAH0 ? arpabetToIngglishWithSchwa(phonemes, 'a') : current;
+    const current = spellWithSchwaA(phonemes);
+    const proposed = arpabetToIngglish(phonemes);
 
     // Build collision maps for ALL words (not just affected ones)
     {
@@ -144,9 +107,8 @@ export async function main() {
   for (const word of allWords) {
     const phonemes = dict[word];
     if (!phonemes) continue;
-    const hasAH0 = phonemes.includes('AH0');
-    const current = arpabetToIngglishWithSchwa(phonemes, 'u');
-    const proposed = hasAH0 ? arpabetToIngglishWithSchwa(phonemes, 'a') : current;
+    const current = spellWithSchwaA(phonemes);
+    const proposed = arpabetToIngglish(phonemes);
     if (current === word) totalCurrentIdentical++;
     if (proposed === word) totalProposedIdentical++;
   }
@@ -223,7 +185,7 @@ export async function main() {
   const netCollisions = proposedCollisions.count - currentCollisions.count;
   const netCollisionsStr = netCollisions >= 0 ? `+${netCollisions}` : `${netCollisions}`;
 
-  console.log(`# Schwa Mapping Comparison: AH0 -> 'u' (old) vs AH0 -> 'a' (adopted)\n`);
+  console.log(`# Schwa Mapping Comparison: AH0 -> 'a' vs AH0 -> 'uh' (live)\n`);
 
   console.log('## Summary\n');
   console.log(`- Total dictionary words: ${totalWords}`);
@@ -231,19 +193,19 @@ export async function main() {
   console.log('');
 
   console.log('## Identical Words (Ingglish === English)\n');
-  console.log(`- Total identical (old AH0->u): ${totalCurrentIdentical}`);
-  console.log(`- Total identical (adopted AH0->a): ${totalProposedIdentical}`);
+  console.log(`- Total identical (AH0->a): ${totalCurrentIdentical}`);
+  console.log(`- Total identical (live AH0->uh): ${totalProposedIdentical}`);
   console.log(`- Net change: ${netIdenticalStr}`);
   console.log('- Among AH0 words:');
-  console.log(`  - Identical under old: ${currentIdentical}`);
-  console.log(`  - Identical under adopted: ${proposedIdentical}`);
+  console.log(`  - Identical with a: ${currentIdentical}`);
+  console.log(`  - Identical live: ${proposedIdentical}`);
   console.log(`  - Would LOSE identity (was identical, no longer): ${lostIdentical.length}`);
   console.log(`  - Would GAIN identity (wasn't identical, now is): ${gainedIdentical.length}`);
   console.log('');
 
   console.log('## Collisions (2+ English words -> same Ingglish)\n');
-  console.log(`- Old collision groups: ${currentCollisions.count}`);
-  console.log(`- Adopted collision groups: ${proposedCollisions.count}`);
+  console.log(`- Collision groups with a: ${currentCollisions.count}`);
+  console.log(`- Live collision groups: ${proposedCollisions.count}`);
   console.log(`- Net change: ${netCollisionsStr}`);
   console.log(`- New collisions introduced: ${newCollisions.length}`);
   console.log(`- Collisions resolved: ${lostCollisions.length}`);
@@ -291,7 +253,7 @@ export async function main() {
   console.log('');
 
   console.log('## Top 20 Collisions Resolved\n');
-  console.log('Words that collide under old but not under adopted:\n');
+  console.log('Words that collide with a but not live:\n');
   for (const [ingglish, sources] of lostCollisions.slice(0, 20)) {
     const freqs = sources.map((w) => {
       const f = getWordFrequency(w);
@@ -514,13 +476,8 @@ export async function main() {
   for (const w of sampleWords) {
     const phonemes = dict[w];
     if (phonemes) {
-      const hasAH0 = phonemes.includes('AH0');
-      currentSentence.push(arpabetToIngglishWithSchwa(phonemes, 'u'));
-      proposedSentence.push(
-        hasAH0
-          ? arpabetToIngglishWithSchwa(phonemes, 'a')
-          : arpabetToIngglishWithSchwa(phonemes, 'u')
-      );
+      currentSentence.push(spellWithSchwaA(phonemes));
+      proposedSentence.push(arpabetToIngglish(phonemes));
     } else {
       currentSentence.push(w);
       proposedSentence.push(w);
@@ -529,9 +486,9 @@ export async function main() {
 
   console.log('English:');
   console.log(`  ${sampleWords.join(' ')}\n`);
-  console.log('Old (schwa=u):');
+  console.log('Schwa=a:');
   console.log(`  ${currentSentence.join(' ')}\n`);
-  console.log('Adopted (schwa=a):');
+  console.log('Live (schwa=uh):');
   console.log(`  ${proposedSentence.join(' ')}\n`);
 
   // 5. All words that lose identity, sorted by frequency

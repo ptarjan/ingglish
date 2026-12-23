@@ -28,7 +28,7 @@ describe('async API loads only required dictionaries', () => {
     const loadDictSpy = vi.spyOn(dictModule, 'loadDictionary');
     loadDictSpy.mockClear();
 
-    await reverseTranslate('haloh werld');
+    await reverseTranslate('huhloh werld');
 
     expect(loadDictSpy).not.toHaveBeenCalled();
     loadDictSpy.mockRestore();
@@ -43,7 +43,7 @@ describe('async API loads only required dictionaries', () => {
 
   it('translate() with lang="en" translates English', async () => {
     const result = await translate('hello', { lang: 'en' });
-    expect(result).toBe('haloh');
+    expect(result).toBe('huhloh');
   });
 
   it('translate() rejects when no loader registered for foreign lang', async () => {
@@ -82,9 +82,9 @@ describe('async API loads only required dictionaries', () => {
 describe('translator', () => {
   describe('translateSync (single words)', () => {
     it.each([
-      ['hello', 'haloh', 'common word'],
+      ['hello', 'huhloh', 'common word'],
       ['world', 'werld', 'common word'],
-      ['Hello', 'Haloh', 'preserves capitalization'],
+      ['Hello', 'Huhloh', 'preserves capitalization'],
       ['splonk', 'splongk', 'unknown word G2P fallback'],
       ['url', 'url', 'dictionary word'],
     ])('translates %s → %s (%s)', (word, expected) => {
@@ -94,19 +94,19 @@ describe('translator', () => {
 
   describe('translateSync', () => {
     it.each([
-      ['hello world', 'Haloh werld', 'multiple words with sentence-start cap'],
-      ['hello   world', 'Haloh   werld', 'preserves whitespace'],
-      ['hello 123 world', 'Haloh 123 werld', 'preserves numbers'],
+      ['hello world', 'Huhloh werld', 'multiple words with sentence-start cap'],
+      ['hello   world', 'Huhloh   werld', 'preserves whitespace'],
+      ['hello 123 world', 'Huhloh 123 werld', 'preserves numbers'],
       ['', '', 'empty string'],
-      ['Hello, World! How are you?', 'Haloh, Werld! Hou ar yoo?', 'mixed content'],
-      ['hello. world', 'Haloh. Werld', 'sentence capitalization after period'],
+      ['Hello, World! How are you?', 'Huhloh, Werld! Hou ar yoo?', 'mixed content'],
+      ['hello. world', 'Huhloh. Werld', 'sentence capitalization after period'],
       ['stop! go now.', 'Stop! Goh nou.', 'sentence capitalization after !'],
-      ['résumé', 'rezamay', 'diacritics as pronunciation signal'],
+      ['résumé', 'rezuhmay', 'diacritics as pronunciation signal'],
       ['resume', 'rizoom', 'unaccented homograph'],
-      ['China\u2019s economy', 'Chainaz ikonamee', 'curly apostrophe possessive'],
+      ['China\u2019s economy', 'Chainuhz ikonuhmee', 'curly apostrophe possessive'],
       ['I went home.', 'Ai went hohm.', 'I at sentence start'],
       ['Then I left.', 'Dhen ai left.', 'I mid-sentence'],
-      ['Hello. I am here.', 'Haloh. Ai am heer.', 'I after period'],
+      ['Hello. I am here.', 'Huhloh. Ai am heer.', 'I after period'],
       ['Really? I think so.', 'Rilee? Ai thingk soh.', 'I after question mark'],
     ])('translates "%s" → "%s" (%s)', (input, expected) => {
       expect(translateSync(input)).toBe(expected);
@@ -265,7 +265,7 @@ describe('translator', () => {
 
     it('should translate surrounding text while preserving URLs', () => {
       const result = translateSync('Visit https://example.com today');
-      expect(result).toBe('Vizit https://example.com taday');
+      expect(result).toBe('Vizit https://example.com tuhday');
     });
 
     it('should preserve multiple URLs and emails in same text', () => {
@@ -299,7 +299,7 @@ describe('translator', () => {
     });
 
     it('translateSync defaults to ingglish format with empty options', () => {
-      expect(translateSync('hello', {})).toBe('haloh');
+      expect(translateSync('hello', {})).toBe('huhloh');
     });
 
     it('translateSync throws for unknown foreign lang without loaded dict', () => {
@@ -315,11 +315,11 @@ describe('translator', () => {
     });
 
     it('translateSync ignores lang="en" (treats as English)', () => {
-      expect(translateSync('hello', { lang: 'en' })).toBe('haloh');
+      expect(translateSync('hello', { lang: 'en' })).toBe('huhloh');
     });
 
     it('translateSync ignores empty lang', () => {
-      expect(translateSync('hello', { lang: '' })).toBe('haloh');
+      expect(translateSync('hello', { lang: '' })).toBe('huhloh');
     });
   });
 

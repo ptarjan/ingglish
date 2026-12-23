@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 describe('British spelling translation', () => {
   it.each([
     ['vapour', 'vayper', '-our → -or'],
-    ['organise', 'organaiz', '-ise → -ize'],
+    ['organise', 'orguhnaiz', '-ise → -ize'],
     ['meagre', 'meeger', '-re → -er'],
-    ['modernisation', 'modernazayshan', '-isation → -ization'],
-    ['offence', 'afens', '-ence → -ense'],
+    ['modernisation', 'modernuhzayshuhn', '-isation → -ization'],
+    ['offence', 'uhfens', '-ence → -ense'],
     ['favoured', 'fayverd', '-oured suffix'],
     ['curtsey', 'kertsee', '-ey → -y'],
     ['greyer', 'grayer', 'grey → gray'],
-    ['modelled', 'modald', '-lled → -led'],
+    ['modelled', 'moduhld', '-lled → -led'],
   ])('converts %s → %s (%s)', (input, expected) => {
     expect(translateSync(input)).toBe(expected);
   });
@@ -33,7 +33,7 @@ describe('compound word translation', () => {
   });
 
   it('translates non-compound words via G2P', () => {
-    expect(translateSync('xyzabc')).toBe('zaizabk');
+    expect(translateSync('xyzabc')).toBe('zaizuhbk');
   });
 });
 
@@ -46,7 +46,7 @@ describe('stemming translation', () => {
     ['unsorted', 'uhnsortid', 'un- prefix'],
     ['rebooting', 'ribooting', 're- prefix (re + boot + ing)'],
     ['uglify', 'uhgleeifai', '-ify suffix'],
-    ['uglification', 'uhgleeifikayshan', '-ification suffix'],
+    ['uglification', 'uhgleeifikayshuhn', '-ification suffix'],
     ['uglifying', 'uhgleeifaiing', '-ifying suffix'],
     ['transposing', 'transpohzing', 'e-reinsertion (transpose + ing)'],
   ])('handles %s → %s (%s)', (input, expected) => {
@@ -76,12 +76,12 @@ describe('acronym spelling', () => {
 
 describe('unknown word integration', () => {
   it('translates words not in dictionary', () => {
-    expect(translateSync('blorgify')).toBe('blorjafai');
+    expect(translateSync('blorgify')).toBe('blorjuhfai');
   });
 
   it('translates very long words', () => {
     expect(translateSync('supercalifragilisticexpialidocious')).toBe(
-      'sooperkalifrajilistisekspeealidohshas'
+      'sooperkuhlifruhjilistisekspeeuhlidohshuhs'
     );
   });
 

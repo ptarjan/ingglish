@@ -7,7 +7,7 @@ describe('createCustomConverter', () => {
       'empty overrides → default output',
       { phonemeMap: {}, rColoredPrefixes: {} },
       [
-        [['HH', 'AH0', 'L', 'OW1'], 'haloh'],
+        [['HH', 'AH0', 'L', 'OW1'], 'huhloh'],
         [['K', 'AE1', 'T'], 'kat'],
       ],
     ],
@@ -17,9 +17,23 @@ describe('createCustomConverter', () => {
       [[['HH', 'AA1', 'T'], 'haht']],
     ],
     [
-      'AH0 override',
-      { phonemeMap: { AH0: 'uh' }, rColoredPrefixes: {} },
-      [[['HH', 'AH0', 'L', 'OW1'], 'huhloh']],
+      'AH0 override, before R too',
+      { phonemeMap: { AH0: 'a' }, rColoredPrefixes: {} },
+      [
+        [['HH', 'AH0', 'L', 'OW1'], 'haloh'],
+        [['AH0', 'R', 'AW1', 'N', 'D'], 'around'],
+        [['K', 'AH1', 'R', 'IY0'], 'kuhree'],
+      ],
+    ],
+    [
+      'AH override applies to AH0',
+      { phonemeMap: { AH: 'u' }, rColoredPrefixes: {} },
+      [[['AH0', 'B', 'AH1', 'V'], 'ubuv']],
+    ],
+    [
+      'explicit AH0 r-colored prefix wins over the AH0 spelling',
+      { phonemeMap: { AH0: 'a' }, rColoredPrefixes: { AH0: 'e' } },
+      [[['AH0', 'R', 'AW1', 'N', 'D'], 'eround']],
     ],
     [
       'stress-specific: EY→ay, EY0→eh',
@@ -48,10 +62,10 @@ describe('createCustomConverter', () => {
       [[['AH1', 'R'], 'ar']],
     ],
     [
-      'schwa + R is ar, stressed AH + R is uhr',
+      'schwa + R and stressed AH + R are both uhr',
       { phonemeMap: {}, rColoredPrefixes: {} },
       [
-        [['AH0', 'R', 'AW1', 'N', 'D'], 'around'],
+        [['AH0', 'R', 'AW1', 'N', 'D'], 'uhround'],
         [['K', 'AH1', 'R', 'IY0'], 'kuhree'],
       ],
     ],

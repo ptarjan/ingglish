@@ -214,17 +214,17 @@ describe('text utilities', () => {
 
   describe('tokenizePhonetic', () => {
     it('tokenizes phonetic text into words with indices', () => {
-      const tokens = tokenizePhonetic('haloh werld');
+      const tokens = tokenizePhonetic('huhloh werld');
       const words = tokens.filter((t) => t.isWord);
       expect(words.length).toBe(2);
-      expect(words[0]!.text).toBe('haloh');
+      expect(words[0]!.text).toBe('huhloh');
       expect(words[0]!.wordIndex).toBe(0);
       expect(words[1]!.text).toBe('werld');
       expect(words[1]!.wordIndex).toBe(1);
     });
 
     it('includes non-word tokens with null wordIndex', () => {
-      const tokens = tokenizePhonetic('haloh, werld!');
+      const tokens = tokenizePhonetic('huhloh, werld!');
       const nonWords = tokens.filter((t) => !t.isWord);
       expect(nonWords.length).toBeGreaterThan(0);
       expect(nonWords.every((t) => t.wordIndex === null)).toBe(true);

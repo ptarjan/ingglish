@@ -43,7 +43,7 @@ export async function main() {
   const mediumText = 'The quick brown fox jumps over the lazy dog';
   const longText = mediumText.repeat(10);
   const commonWords = ['the', 'hello', 'world', 'computer', 'language'];
-  const ingglishWords = ['haloh', 'werld', 'kumpyooter', 'langwij'];
+  const ingglishWords = ['huhloh', 'werld', 'kumpyooter', 'langwij'];
 
   console.log('--- Forward Translation ---');
 
@@ -70,7 +70,7 @@ export async function main() {
 
   results.push(
     benchmark('reverseTranslateWord(single)', () => {
-      reverseTranslateWord('haloh');
+      reverseTranslateWord('huhloh');
     })
   );
 
@@ -84,7 +84,7 @@ export async function main() {
 
   results.push(
     benchmark('reverseTranslateSync(medium text)', () => {
-      reverseTranslateSync('Dha kwik brown foks jumps ohver dha layzee dog');
+      reverseTranslateSync('Dhuh kwik brown foks juhmps ohver dhuh layzee dawg');
     })
   );
 
@@ -93,7 +93,7 @@ export async function main() {
 
   results.push(
     benchmark('ingglishToArpabet(single word)', () => {
-      ingglishToArpabet('haloh');
+      ingglishToArpabet('huhloh');
     })
   );
 

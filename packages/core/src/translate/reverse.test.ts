@@ -23,6 +23,7 @@ describe('reverse-translator', () => {
       ['Kat', 'Cat', 'title case'],
       ['KAT', 'CAT', 'ALL CAPS'],
       ['too', 'to', 'homophone picks most common'],
+      ['uh', 'a', 'the article beats the interjection "uh"'],
       ['welfer', 'welfare', 'ambiguous "er" resolves to EH+R'],
       ['her', 'her', 'ER phoneme stays as-is'],
     ])('reverses %s → %s (%s)', (input, expected) => {
@@ -50,7 +51,7 @@ describe('reverse-translator', () => {
 
     // A spelling the forward translator produces for exactly one word must
     // reverse to that word, even when a stress-stripped or alternative parse
-    // (AE→AH, ER→EH+R) or a secondary CMU variant finds a more common one.
+    // (SH→S+HH, ER→EH+R) or a secondary CMU variant finds a more common one.
     it.each([
       ['fer', 'fur'],
       ['as', 'ass'],
@@ -60,7 +61,6 @@ describe('reverse-translator', () => {
       ['staf', 'staff'],
       ['mach', 'match'],
       ['its', 'its'],
-      ['uh', 'uh'],
       ['uhs', 'us'],
       ['kat', 'cat'],
     ])('reverses the forward spelling %s to the word that produces it: %s', (input, expected) => {
@@ -170,7 +170,7 @@ describe('reverse-translator', () => {
     });
 
     it.each([
-      ['Dha kat.', 'The cat.', 'mixed text'],
+      ['Dhuh kat.', 'The cat.', 'mixed text'],
       ['', '', 'empty input'],
     ])('reverses "%s" → "%s" (%s)', (input, expected) => {
       expect(reverseTranslateSync(input)).toBe(expected);
@@ -236,10 +236,10 @@ describe('reverse-translator', () => {
     });
 
     it('should handle mixed matched and unmatched words', () => {
-      const tokens = reverseTranslateSyncWithMapping('dha zzxq kat');
+      const tokens = reverseTranslateSyncWithMapping('dhuh zzxq kat');
       const words = tokens.filter((t) => t.isWord);
       expect(words.length).toBe(3);
-      // "dha" should match (-> "the")
+      // "dhuh" should match (-> "the")
       expect(words[0]!.matched).toBe(true);
       // "zzxq" should not match
       expect(words[1]!.matched).toBe(false);
@@ -248,7 +248,7 @@ describe('reverse-translator', () => {
     });
 
     it('should preserve URLs unchanged', () => {
-      const tokens = reverseTranslateSyncWithMapping('Vizit https://example.com tuday');
+      const tokens = reverseTranslateSyncWithMapping('Vizit https://example.com tuhday');
       const urlToken = tokens.find((t) => t.translated.includes('https://'));
       expect(urlToken).toBeDefined();
       expect(urlToken?.isWord).toBe(false);
@@ -287,7 +287,7 @@ describe('reverse-translator', () => {
     });
 
     it('should translate surrounding text while preserving URLs', () => {
-      const result = reverseTranslateSync('Vizit https://example.com taday');
+      const result = reverseTranslateSync('Vizit https://example.com tuhday');
       expect(result).toBe('Visit https://example.com today');
     });
 
@@ -327,13 +327,13 @@ describe('reverse-translator', () => {
     });
 
     it('falls back to alternative arpabet variant when primary key misses', () => {
-      // "kat" → arpabet ['K', 'AE', 'T'] → primary key "K AE T"
-      // Alternative: AE→AH → key "K AH T"
-      // Put word under AH key so primary misses but alternative hits
-      const reverseMap = new Map<string, string[]>([['K AH T', ['chat']]]);
+      // "ker" → arpabet ['K', 'ER'] → primary key "K ER"
+      // Alternative: ER→EH+R → key "K EH R"
+      // Put word under that key so primary misses but alternative hits
+      const reverseMap = new Map<string, string[]>([['K EH R', ['chat']]]);
       setDictReverseMap('test-alt', reverseMap);
 
-      const result = reverseTranslateSync('kat', { lang: 'test-alt' });
+      const result = reverseTranslateSync('ker', { lang: 'test-alt' });
       expect(result).toBe('chat');
     });
   });

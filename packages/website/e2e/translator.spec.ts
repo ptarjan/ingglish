@@ -549,7 +549,7 @@ test.describe('Text Translator', () => {
     const ingglishInput = page.locator('textarea.text-input').last();
 
     await englishInput.fill('hello');
-    await expect(ingglishInput).toHaveValue('haloh');
+    await expect(ingglishInput).toHaveValue('huhloh');
   });
 
   test('format toggle cycles through all registered formats', async () => {
@@ -558,12 +558,12 @@ test.describe('Text Translator', () => {
     const formatBtn = page.locator('.format-toggle');
 
     await englishInput.fill('hello');
-    await expect(outputInput).toHaveValue('haloh');
+    await expect(outputInput).toHaveValue('huhloh');
 
     // Ingglish → Guide
     await formatBtn.click();
     await expect(formatBtn).toContainText('Guide');
-    await expect(outputInput).not.toHaveValue('haloh');
+    await expect(outputInput).not.toHaveValue('huhloh');
 
     // Guide → IPA (must be registered, not lowercase "ipa")
     await formatBtn.click();
@@ -582,7 +582,7 @@ test.describe('Text Translator', () => {
     // Deseret → back to Ingglish
     await formatBtn.click();
     await expect(formatBtn).toContainText('Ingglish');
-    await expect(outputInput).toHaveValue('haloh');
+    await expect(outputInput).toHaveValue('huhloh');
   });
 
   test('preserves capitalization', async () => {
@@ -590,7 +590,7 @@ test.describe('Text Translator', () => {
     const ingglishInput = page.locator('textarea.text-input').last();
 
     await englishInput.fill('Hello');
-    await expect(ingglishInput).toHaveValue('Haloh');
+    await expect(ingglishInput).toHaveValue('Huhloh');
   });
 
   test('handles sample text button', async () => {
@@ -744,7 +744,7 @@ test.describe('Text Translator', () => {
 
     // Focus Ingglish input and type a known word
     await ingglishInput.focus();
-    await ingglishInput.fill('haloh');
+    await ingglishInput.fill('huhloh');
 
     // Wait for reverse translation to complete
     await expect(englishInput).toHaveValue('hello');

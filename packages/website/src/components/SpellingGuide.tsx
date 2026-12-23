@@ -143,7 +143,7 @@ function SpellingGuide(): React.JSX.Element {
             <tr>
               <td className="ingglish-cell">x</td>
               <td className="examples-cell">ks or z</td>
-              <td className="examples-cell">box → boks, xylophone → zailafohn</td>
+              <td className="examples-cell">box → boks, xylophone → zailuhfohn</td>
             </tr>
           </tbody>
         </table>

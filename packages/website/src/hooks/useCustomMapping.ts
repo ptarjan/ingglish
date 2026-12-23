@@ -8,11 +8,8 @@ import {
 } from '@ingglish/phonemes';
 import { trackExperimentCustomize } from '../analytics';
 
-/** Default phoneme map including AH0 */
-const DEFAULT_PHONEME_MAP: Record<string, string> = {
-  ...ARPABET_TO_INGGLISH_MAP,
-  AH0: 'a',
-};
+/** Default phoneme map. Stress variants (AH0, EY1, ...) have no entry: they follow the base. */
+const DEFAULT_PHONEME_MAP: Record<string, string> = ARPABET_TO_INGGLISH_MAP;
 
 /** Default R-colored prefixes as a plain object */
 const DEFAULT_R_COLORED: Record<string, string> = Object.fromEntries(R_COLORED_FORWARD);
@@ -23,7 +20,6 @@ const STORAGE_KEY = 'experimentMapping';
 /** Valid phoneme keys for URL hash decoding (built once at module load) */
 const VALID_PHONEME_KEYS: ReadonlySet<string> = (() => {
   const keys = new Set(Object.keys(ARPABET_TO_INGGLISH_MAP));
-  keys.add('AH0');
   for (const base of Object.keys(ARPABET_TO_INGGLISH_MAP)) {
     for (let d = 0; d <= 2; d++) {
       keys.add(`${base}${d}`);
@@ -197,10 +193,10 @@ function buildFullRColoredMap(diffs: Record<string, string>): Record<string, str
   return { ...DEFAULT_R_COLORED, ...diffs };
 }
 
-/** Compute diffs from default for phonemeMap. Iterates default keys to avoid tainted property writes. */
+/** Compute diffs from default for phonemeMap. Iterates known keys to avoid tainted property writes. */
 function computePhonemeMapDiffs(fullMap: Record<string, string>): Record<string, string> {
   const diffs: Record<string, string> = {};
-  for (const key of Object.keys(DEFAULT_PHONEME_MAP)) {
+  for (const key of VALID_PHONEME_KEYS) {
     if (key in fullMap && fullMap[key] !== DEFAULT_PHONEME_MAP[key]) {
       diffs[key] = fullMap[key]!;
     }

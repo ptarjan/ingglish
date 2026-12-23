@@ -12,10 +12,7 @@ beforeAll(() => {
   (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 });
 
-const DEFAULT_PHONEME_MAP: Record<string, string> = {
-  ...ARPABET_TO_INGGLISH_MAP,
-  AH0: 'a',
-};
+const DEFAULT_PHONEME_MAP: Record<string, string> = ARPABET_TO_INGGLISH_MAP;
 const DEFAULT_R_COLORED: Record<string, string> = Object.fromEntries(R_COLORED_FORWARD);
 
 const STORAGE_KEY = 'experimentMapping';
@@ -66,6 +63,19 @@ describe('useCustomMapping', () => {
   });
 
   describe('setPhonemeSpelling', () => {
+    it.each(['AH0', 'EY1'])('keeps a %s override through later edits', (phoneme) => {
+      const { result } = renderHook(() => useCustomMapping());
+
+      act(() => {
+        result.current.setPhonemeSpelling(phoneme, 'x');
+      });
+      act(() => {
+        result.current.setPhonemeSpelling('AA', 'ah');
+      });
+
+      expect(result.current.phonemeMap[phoneme]).toBe('x');
+    });
+
     it('updates phonemeMap and increments version', () => {
       const { result } = renderHook(() => useCustomMapping());
 

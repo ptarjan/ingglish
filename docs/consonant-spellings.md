@@ -71,7 +71,7 @@ Three letters never appear on their own in Ingglish: c, q and x. Each stands for
 |--------|---------------------------|---------|----------|
 | c | k, s or ch | cat, city, cello | kat, sitee, cheloh |
 | q | k (usually kw) | queen, quick, liquor | kween, kwik, liker |
-| x | ks, gz or z | box, exam, xylophone | boks, igzam, zailafohn |
+| x | ks, gz or z | box, exam, xylophone | boks, igzam, zailuhfohn |
 
 The letter c survives only inside the pair "ch" (see [CH and J](#ch-and-j)). A q is always a /k/, usually followed by /w/, so it adds nothing that "kw" doesn't already say. An x is worse: it hides a pair of sounds, and which pair depends on how the word is said ("box" has /ks/, "exam" has /gz/, and at the start of a word it is usually just /z/).
 
@@ -108,8 +108,8 @@ The two sounds differ the way s and z do: the tongue is in the same place, but f
 
 | Sound | Spelling | English | Ingglish |
 |-------|----------|---------|----------|
-| /ʃ/ (as in "she") | sh | she, nation, sure, ocean | shee, nayshan, shur, ohshan |
-| /ʒ/ (as in "measure") | zh | measure, vision, beige, genre | mezher, vizhan, bayzh, zhonra |
+| /ʃ/ (as in "she") | sh | she, nation, sure, ocean | shee, nayshan, shur, ohshuhn |
+| /ʒ/ (as in "measure") | zh | measure, vision, beige, genre | mezher, vizhan, bayzh, zhonruh |
 
 **Chosen:** sh for /ʃ/ and zh for /ʒ/. The pair works like s and z: sh is to zh as s is to z, so a reader who knows sh can guess zh.
 
@@ -126,7 +126,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 | Sound | Spelling | English | Ingglish |
 |-------|----------|---------|----------|
 | /tʃ/ (as in "chat") | ch | chat, church, batch, nature | chat, cherch, bach, naycher |
-| /dʒ/ (as in "just") | j | just, edge, gem, giant | juhst, ej, jem, jaiant |
+| /dʒ/ (as in "just") | j | just, edge, gem, giant | juhst, ej, jem, jaiuhnt |
 
 **Chosen:** ch for /tʃ/ and j for /dʒ/, the spellings English readers already know best. In Ingglish, ch never means /k/ or /ʃ/ as it can in English (character → kairikter, chef → shef), and g is never soft: gem and giant take j, while give → giv and gift → gift keep a hard g.
 
@@ -141,7 +141,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 | English | Ingglish | Sounds |
 |---------|----------|--------|
 | sing, thing, singer | sing, thing, singer | /ŋ/ |
-| think, bank, uncle | thingk, bangk, uhngkal | /ŋ/ + /k/ |
+| think, bank, uncle | thingk, bangk, uhngkuhl | /ŋ/ + /k/ |
 | finger, longer, English | fingger, lawngger, Ingglish | /ŋ/ + /g/ |
 
 **Chosen:** ng for /ŋ/, the sound at the end of "sing". It is already the English spelling in most words that have the sound (82.8% familiarity).
@@ -162,9 +162,9 @@ The dictionary never has an /n/ followed directly by /g/. Words such as "engage"
 | English | Ingglish |
 |---------|----------|
 | yes, you, yellow | yes, yoo, yeloh |
-| million, onion | milyan, uhnyan |
+| million, onion | milyan, uhnyuhn |
 | cute, music, few | kyoot, myoozik, fyoo |
-| wet, away | wet, away |
+| wet, away | wet, uhway |
 | which, where | wich, wair |
 | what, who, whole | wuht, hoo, hohl |
 

@@ -48,9 +48,14 @@ export function createCustomConverter(
     mergedRColored.set(key, value);
   }
 
+  // A separate schwa spelling also applies before R.
+  const { AH0: schwa } = config.phonemeMap;
+  if (schwa !== undefined && !('AH0' in config.rColoredPrefixes)) {
+    mergedRColored.set('AH0', schwa);
+  }
+
   // Build stress-specific overrides (entries where key ends with 0/1/2)
-  // Include AH0 → 'a' as default (matching arpabetToIngglish behavior)
-  const stressOverrides = new Map<string, string>([['AH0', 'a']]);
+  const stressOverrides = new Map<string, string>();
   for (const [key, value] of Object.entries(config.phonemeMap)) {
     const lastChar = key.codePointAt(key.length - 1)!;
     if (lastChar >= 48 && lastChar <= 50) {

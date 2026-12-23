@@ -10,7 +10,7 @@ It's a Chrome extension that walks the DOM of any page and swaps every word for 
 
 The fun engineering problems:
 
-- Casing across digraphs is tricky. "THE" → "DHA" — is that "Dha" or "DHa"? It needs to know "DH" is a single sound
+- Casing across digraphs is tricky. "THE" → "DHUH" — is that "Dhuh" or "DHuh"? It needs to know "DH" is a single sound
 - Contractions: "don't" has to split into "do" + "n't" before translation, then rejoin
 - For words not in the dictionary (134k from CMU), there's a fallback engine with 975 pattern-matching rules that guesses pronunciation from spelling. The letter O alone needs 171 rules. English is wild
 - SPAs need a MutationObserver to catch dynamically loaded content

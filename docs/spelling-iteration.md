@@ -79,8 +79,8 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 **Examples:**
 - arrow → arroh
-- carrot → karrat
-- barrel → barral
+- carrot → karruht
+- barrel → barruhl
 
 ### /aɪ/ (my): ie → ai
 
@@ -118,9 +118,9 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 **Before:** "the" was "dhu", "about" was "ubout", and "nation" was "nayshun".
 
 **After:**
-- the → dha
-- about → about
-- nation → nayshan
+- the → dhuh
+- about → uhbout
+- nation → nayshuhn
 
 ### /ʌ/, /ʊ/, /uː/: the chain shift, u/oo/uu → uh/u/oo
 

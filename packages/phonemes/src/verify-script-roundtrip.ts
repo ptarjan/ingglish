@@ -12,8 +12,8 @@ import { ARPABET_CONSONANTS, ARPABET_VOWELS, stripStress } from './arpabet';
  *   omitted, stress 1 is used for vowels.
  * @param knownDivergences - Phoneme inputs (comma-joined) whose round-trip
  *   produces a known, acceptable different result. Value is the expected
- *   stress-stripped output. E.g., `{ AH0: ['AE'] }` for Ingglish's
- *   intentional schwa→short-a ambiguity.
+ *   stress-stripped output. E.g., `{ 'AH0,R': ['AA', 'R'] }` for a format
+ *   that spells both the same way.
  */
 export function verifyScriptRoundTrip(
   forward: (arpabet: string[]) => string,

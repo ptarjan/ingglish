@@ -23,7 +23,7 @@ export const vowelGroups: SoundGroup[] = [
     name: 'Short Vowels',
     sounds: [
       {
-        examples: 'b**a**d (bad), l**au**gh (laf), s**al**mon (saman), pl**ai**d (plad)',
+        examples: 'b**a**d (bad), l**au**gh (laf), s**al**mon (samuhn), pl**ai**d (plad)',
         phoneme: 'AE',
       },
       {
@@ -33,7 +33,7 @@ export const vowelGroups: SoundGroup[] = [
       },
       {
         examples:
-          'pr**e**tty (pritee), b**i**t (bit), b**u**sy (bizee), s**y**stem (sistam), b**ui**ld (bild)',
+          'pr**e**tty (pritee), b**i**t (bit), b**u**sy (bizee), s**y**stem (sistuhm), b**ui**ld (bild)',
         phoneme: 'IH',
       },
       { examples: 'w**a**tch (woch), h**o**t (hot)', phoneme: 'AA' },
@@ -52,7 +52,7 @@ export const vowelGroups: SoundGroup[] = [
       },
       {
         examples:
-          '**a**bout (about), fam**i**ly (famalee), op**e**n (ohpan), **u**ntil (uhntil), sec**o**nd (sekand), cert**ai**n (sertan), nerv**ou**s (nervas)',
+          '**a**bout (uhbout), fam**i**ly (famuhlee), op**e**n (ohpuhn), **u**ntil (uhntil), sec**o**nd (sekuhnd), cert**ai**n (sertuhn), nerv**ou**s (nervuhs)',
         phoneme: 'AH0',
       },
     ],
@@ -62,12 +62,12 @@ export const vowelGroups: SoundGroup[] = [
     sounds: [
       {
         examples:
-          'm**e** (mee), s**ee** (see), m**ea**n (meen), p**eo**ple (peepal), bel**ie**ve (bileev), happ**y** (hapee), k**ey** (kee), c**ei**ling (seeling), sk**i** (skee)',
+          'm**e** (mee), s**ee** (see), m**ea**n (meen), p**eo**ple (peepuhl), bel**ie**ve (bileev), happ**y** (hapee), k**ey** (kee), c**ei**ling (seeling), sk**i** (skee)',
         phoneme: 'IY',
       },
       {
         examples:
-          'y**ou** (yoo), d**o** (doo), t**oo** (too), n**ew** (noo), thr**ough** (throo), tr**u**th (trooth), bl**ue** (bloo), sh**oe** (shoo), fr**ui**t (froot), n**eu**tral (nootral)',
+          'y**ou** (yoo), d**o** (doo), t**oo** (too), n**ew** (noo), thr**ough** (throo), tr**u**th (trooth), bl**ue** (bloo), sh**oe** (shoo), fr**ui**t (froot), n**eu**tral (nootruhl)',
         phoneme: 'UW',
       },
       {
@@ -100,7 +100,7 @@ export const vowelGroups: SoundGroup[] = [
       },
       {
         examples:
-          'th**ere** (dhair), th**eir** (dhair), c**are** (kair), **air** (air), w**ear** (wair), t**err**ible (tairabal)',
+          'th**ere** (dhair), th**eir** (dhair), c**are** (kair), **air** (air), w**ear** (wair), t**err**ible (tairuhbuhl)',
         ingglishOverride: 'air',
         ipaOverride: 'ɛɹ',
         phoneme: 'EH+R',
@@ -119,7 +119,7 @@ export const vowelGroups: SoundGroup[] = [
         phoneme: 'AA+R',
       },
       {
-        examples: 'd**ur**ing (during), l**ure** (lur), n**eur**al (nural)',
+        examples: 'd**ur**ing (during), l**ure** (lur), n**eur**al (nuruhl)',
         ingglishOverride: 'ur',
         ipaOverride: 'ʊɹ',
         note: 'same as u + r',
@@ -133,22 +133,16 @@ export const vowelGroups: SoundGroup[] = [
         phoneme: 'AO+R',
       },
       {
-        examples: 'c**urr**y (kuhree)',
+        examples:
+          'c**urr**y (kuhree), **ar**ound (uhround), **ar**rive (uhraiv), h**urr**ay (huhray)',
         ingglishOverride: 'uhr',
         ipaOverride: 'ʌɹ',
         note: 'same as uh + r',
         phoneme: 'AH+R',
       },
       {
-        examples: '**ar**ound (around), **ar**rive (araiv), h**urr**ay (haray)',
-        ingglishOverride: 'ar',
-        ipaOverride: 'əɹ',
-        note: 'same as a + r, and the same spelling as star',
-        phoneme: 'AH0+R',
-      },
-      {
         examples:
-          'h**er** (her), s**ir** (ser), h**ear**d (herd), t**ur**n (tern), doct**or** (dokter), b**ir**d (berd), popul**ar** (popyaler)',
+          'h**er** (her), s**ir** (ser), h**ear**d (herd), t**ur**n (tern), doct**or** (dokter), b**ir**d (berd), popul**ar** (popyuhler)',
         phoneme: 'ER',
       },
     ],
@@ -169,7 +163,7 @@ export const consonantGroups: SoundGroup[] = [
       { examples: 'be**d** (bed), da**dd**y (dadee), play**ed** (playd)', phoneme: 'D' },
       {
         examples:
-          'ba**ck** (bak), s**ch**ool (skool), **k**ing (king), **c**at (kat), uni**que** (yooneek), o**cc**ur (aker)',
+          'ba**ck** (bak), s**ch**ool (skool), **k**ing (king), **c**at (kat), uni**que** (yooneek), o**cc**ur (uhker)',
         phoneme: 'K',
       },
       {
@@ -187,7 +181,7 @@ export const consonantGroups: SoundGroup[] = [
       },
       { examples: '**v**an (van)', phoneme: 'V' },
       { examples: '**th**ink (thingk)', phoneme: 'TH' },
-      { examples: '**th**e (dha)', phoneme: 'DH' },
+      { examples: '**th**e (dhuh)', phoneme: 'DH' },
       {
         examples: 'mi**ss** (mis), **s**ame (saym), **c**ity (sitee), **sc**ene (seen)',
         phoneme: 'S',
@@ -195,10 +189,10 @@ export const consonantGroups: SoundGroup[] = [
       { examples: 'i**s** (iz), bu**zz** (buhz), **z**oo (zoo)', phoneme: 'Z' },
       {
         examples:
-          '**sh**e (shee), spe**ci**al (speshal), atten**ti**on (atenshan), mi**ssi**on (mishan), **su**gar (shuger), o**ce**an (ohshan)',
+          '**sh**e (shee), spe**ci**al (speshuhl), atten**ti**on (uhtenshuhn), mi**ssi**on (mishuhn), **su**gar (shuger), o**ce**an (ohshuhn)',
         phoneme: 'SH',
       },
-      { examples: 'vi**s**ion (vizhan), mea**s**ure (mezher), bei**ge** (bayzh)', phoneme: 'ZH' },
+      { examples: 'vi**s**ion (vizhuhn), mea**s**ure (mezher), bei**ge** (bayzh)', phoneme: 'ZH' },
       { examples: '**h**ave (hav), w**h**o (hoo)', phoneme: 'HH' },
     ],
   },
@@ -207,11 +201,11 @@ export const consonantGroups: SoundGroup[] = [
     sounds: [
       {
         examples:
-          'mu**ch** (muhch), wa**tch** (woch), ques**ti**on (kweschan), na**t**ure (naycher)',
+          'mu**ch** (muhch), wa**tch** (woch), ques**ti**on (kweschuhn), na**t**ure (naycher)',
         phoneme: 'CH',
       },
       {
-        examples: '**j**ust (juhst), a**g**ent (ayjant), e**dge** (ej), a**dj**ust (ajuhst)',
+        examples: '**j**ust (juhst), a**g**ent (ayjuhnt), e**dge** (ej), a**dj**ust (uhjuhst)',
         phoneme: 'JH',
       },
     ],
@@ -239,10 +233,10 @@ export const consonantGroups: SoundGroup[] = [
         phoneme: 'R',
       },
       {
-        examples: '**wh**at (wuht), **o**ne (wuhn), **w**et (wet), lang**u**age (langgwaj)',
+        examples: '**wh**at (wuht), **o**ne (wuhn), **w**et (wet), lang**u**age (langgwij)',
         phoneme: 'W',
       },
-      { examples: '**y**es (yes), mill**i**on (milyan), c**u**te (kyoot)', phoneme: 'Y' },
+      { examples: '**y**es (yes), mill**i**on (milyuhn), c**u**te (kyoot)', phoneme: 'Y' },
     ],
   },
 ];

@@ -3,7 +3,7 @@
  *
  * Converts phonemes to a dictionary/travel-guide style output:
  * hyphens between syllables, stressed syllables in ALL CAPS.
- * e.g. "hello" → "ha-LOH", "beautiful" → "BYOO-ta-fal"
+ * e.g. "hello" → "huh-LOH", "beautiful" → "BYOO-tuh-fuhl"
  */
 
 import { getStress, isVowel, stripStress } from './arpabet';
@@ -22,8 +22,8 @@ export interface Syllable {
  * Syllables separated by hyphens, stressed syllables in ALL CAPS.
  *
  * @example
- * arpabetToPronunciation(['HH', 'AH0', 'L', 'OW1']) // "ha-LOH"
- * arpabetToPronunciation(['B', 'Y', 'UW1', 'T', 'AH0', 'F', 'AH0', 'L']) // "BYOO-ta-fal"
+ * arpabetToPronunciation(['HH', 'AH0', 'L', 'OW1']) // "huh-LOH"
+ * arpabetToPronunciation(['B', 'Y', 'UW1', 'T', 'AH0', 'F', 'AH0', 'L']) // "BYOO-tuh-fuhl"
  */
 export function arpabetToPronunciation(arpabet: string[]): string {
   const syllables = syllabify(arpabet);

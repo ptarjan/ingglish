@@ -63,7 +63,7 @@ Each row links to the section that argues for that spelling. The "English" colum
 | [my, time](vowel-spellings.md#price-my-time-ai) | time | taim | ai | Used in Pinyin, Italian and Vietnamese; "y" already spells the first sound of "yes" |
 | [cow, out](vowel-spellings.md#mouth-cow-out-ou) | out | out | ou | Keeps out, loud and sound unchanged |
 | [boy, coin](vowel-spellings.md#choice-boy-coin-oi) | coin | koin | oi | English coin, oil; "oy" would gain "boy" but lose "point" |
-| [about (schwa, the weak unstressed vowel)](vowel-spellings.md#schwa-and-strut) | about | about | a | Keeps about, away and a unchanged |
+| [about (schwa, the weak unstressed vowel)](vowel-spellings.md#schwa-and-strut) | uhbout | uhbout | a | Keeps uhbout, away and a unchanged |
 | [vowel + R: star, store, air, beer](vowel-spellings.md#r-colored-vowels) | star store | star stor | ar, or, air, arr, eer, er, ur, uhr | Each vowel said together with R gets its own spelling, so "star" and "store" stay apart |
 | [think](consonant-spellings.md#th-and-dh) | think | thingk | th | The English spelling, used only for the "th" of "think" |
 | [this](consonant-spellings.md#th-and-dh) | this | dhis | dh | The second "th" sound needs its own spelling; Albanian uses "dh" |

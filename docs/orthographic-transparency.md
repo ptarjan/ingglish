@@ -101,7 +101,7 @@ The pairs sh, th, dh, zh and oh each spell one sound. The same two letters also 
 | household | houshohld | s + h | the sh of "she" |
 | courthouse | korthous | t + h | the th of "think" |
 | sweetheart | sweethart | t + h | the th of "think" |
-| adhere | adheer | d + h | the dh of "this" |
+| adhere | uhdheer | d + h | the dh of "this" |
 | childhood | chaildhud | d + h | the dh of "this" |
 | clotheshorse | klohzhors | z + h | the zh of "measure" |
 | aha | oho | o + h | the oh of "go" |

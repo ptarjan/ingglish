@@ -14,13 +14,13 @@ In Ingglish those six words are dhoh, throo, ruhf, kawf, thawt and bou. Each sou
 
 | English | Ingglish | IPA |
 |---------|----------|-----|
-| hello | haloh | /həˈloʊ/ |
+| hello | huhloh | /həˈloʊ/ |
 | world | werld | /ˈwɝld/ |
-| beautiful | byootafal | /ˈbjutəfəl/ |
+| beautiful | byootuhfuhl | /ˈbjutəfəl/ |
 | through | throo | /ˈθɹu/ |
 | though | dhoh | /ˈðoʊ/ |
 | thought | thawt | /ˈθɔt/ |
-| the | dha | /ðə/ |
+| the | dhuh | /ðə/ |
 | English | Ingglish | /ˈɪŋɡlɪʃ/ |
 
 ## The Whole System
@@ -32,7 +32,7 @@ Every vowel spelling, with a word that has the sound:
 | i | sit | sit |
 | e | bed | bed |
 | a | cat | kat |
-| a (weak) | sofa | sohfa |
+| uh (weak) | sofa | sohfuh |
 | o | hot | hot |
 | uh | cup | kuhp |
 | u | put | put |
@@ -67,7 +67,7 @@ These consonants each get one spelling, where English has several or uses one sp
 | sh | sure | shur |
 | zh | measure | mezher |
 | ch | cheese | cheez |
-| j | giant | jaiant |
+| j | giant | jaiuhnt |
 | k | cat | kat |
 | ks | box | boks |
 | kw | quick | kwik |

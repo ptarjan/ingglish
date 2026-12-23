@@ -2,7 +2,7 @@
 /**
  * Exhaustively search for ALL safe mapping improvements.
  * Optimized: only recompute words affected by a phoneme change.
- * Supports stress-conditioned overrides (e.g. AH0→'a' vs AH1/2→'u').
+ * Supports stress-conditioned overrides (e.g. AH0→'a' vs AH1/2→'uh').
  */
 
 import {
@@ -40,7 +40,7 @@ export async function main() {
   }
 
   // Baseline stress overrides reflecting what arpabetToIngglish() actually does
-  const baselineStressOverrides: Record<string, string> = { AH0: 'a' };
+  const baselineStressOverrides: Record<string, string> = {};
 
   function phonemesToSpelling(
     rawPhonemes: string[],
