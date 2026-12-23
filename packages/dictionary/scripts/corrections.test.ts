@@ -76,6 +76,17 @@ describe('corrections.tsv', () => {
     expect(corrections.get(word)?.pronunciations[0]?.join(' ')).toBe(expected);
   });
 
+  it.each([
+    ['chiropractic', 'K AY2 R AH0 P R AE1 K T IH0 K'],
+    ["chiropractor's", 'K AY1 R AH0 P R AE2 K T ER0 Z'],
+    ['hustler', 'HH AH1 S L ER0'],
+    ['rattler', 'R AE1 T L ER0'],
+    ['settler', 'S EH1 T L ER0'],
+    ['wrestler', 'R EH1 S L ER0'],
+  ])('puts the usual reading of "%s" first', (word, expected) => {
+    expect(corrections.get(word)?.pronunciations[0]?.join(' ')).toBe(expected);
+  });
+
   it('has legal pronunciations and a reason for every word', () => {
     const bad = [...corrections].filter(
       ([, { confirmedBy, foundBy, pronunciations, why }]) =>

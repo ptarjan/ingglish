@@ -379,7 +379,7 @@ describe('normalizeGlideR', () => {
   // The R begins the next part of a compound, or follows a prefix.
   it.each([
     ['biracial', 'B AY0 R EY1 SH AH0 L'],
-    ['chiropractor', 'K AY1 R OW0 P R AE2 K T ER0'],
+    ['chiropractic', 'K AY2 R AH0 P R AE1 K T IH0 K'],
     ['highrise', 'HH AY1 R AY2 Z'],
     ['skyrocket', 'S K AY1 R AA2 K AH0 T'],
   ])('leaves %s alone', (word, phonemes) => {
@@ -439,6 +439,25 @@ describe('plurals and possessives start like their base word', () => {
       [word, list],
     ]);
     expect(normalizeDictionary(variants)[word]).toEqual(expected);
+  });
+
+  // A plural that voices the base's last consonant is speech, not list order.
+  it.each([
+    ['paths', 'path', 'P AE1 TH', 'P AE1 DH Z', 'P AE1 TH S'],
+    ['roofs', 'roof', 'R UW1 F', 'R UW1 V Z', 'R UW1 F S'],
+    [
+      'warehouses',
+      'warehouse',
+      'W EH1 R HH AW2 S',
+      'W EH1 R HH AW2 Z IH0 Z',
+      'W EH1 R HH AW2 S IH0 Z',
+    ],
+  ])('keeps the voiced plural %s', (word, stem, stemPhonemes, voiced, unvoiced) => {
+    const variants: PronunciationVariants = new Map([
+      [stem, [p(stemPhonemes)]],
+      [word, [p(voiced), p(unvoiced)]],
+    ]);
+    expect(normalizeDictionary(variants)[word]).toEqual(p(voiced));
   });
 
   // "subject" is a custom word: its own choice counts, not the listed order.

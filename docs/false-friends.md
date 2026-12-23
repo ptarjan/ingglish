@@ -10,7 +10,7 @@ If words are spelled by how they sound, won't different words start to look the 
 
 ## Homophones: The Cost of Spelling by Sound
 
-Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 25,945 share their spelling with at least one other word. They fall into 10,492 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
+Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 25,945 share their spelling with at least one other word. They fall into 10,491 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
 
 | English | Ingglish |
 |---------|----------|
@@ -35,7 +35,7 @@ Readers already handle these words in speech, where they sound identical and con
 
 ## Collisions the Design Refused
 
-Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,486 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 21 of the 2,693 spelling changes tested, and 14 of the 1,037 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 20.5K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.0K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
+Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,493 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 21 of the 2,693 spelling changes tested, and 14 of the 1,037 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 20.5K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.0K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
 
 ## False Friends
 

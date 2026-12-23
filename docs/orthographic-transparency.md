@@ -103,7 +103,7 @@ These are rare, and mostly in compounds and names. English has the same problem 
 
 Two of the vowel-plus-R spellings cover two sounds each:
 
-- air is the vowel of "chair". In 25 dictionary words it is instead the vowel of "my" followed by the R that starts the next part of the word, as in "skyrocket" → **skairokit** and "biracial" → **bairayshuhl**. These are rare: in running text air is the "chair" vowel more than 99.9% of the time. Where that vowel and an R are said together, as in "fire" and "admire", the spelling is aier (faier, admaier), which has one reading.
+- air is the vowel of "chair". In 21 dictionary words it is instead the vowel of "my" followed by the R that starts the next part of the word, as in "skyrocket" → **skairokit** and "biracial" → **bairayshuhl**. These are rare: in running text air is the "chair" vowel more than 99.9% of the time. Where that vowel and an R are said together, as in "fire" and "admire", the spelling is aier (faier, admaier), which has one reading.
 - eer covers the vowels of both "beer" and "here". The CMU dictionary gives some words of this kind one vowel and some the other, though most American speakers say them the same.
 
 ### How Much It Adds Up To

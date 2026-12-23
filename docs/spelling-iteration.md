@@ -155,7 +155,7 @@ The two spellings had been compared before, in September 2026 (commit b0a1a3e6).
 | Running text misread by a reader who gives each spelling its most common sound | 1 word in 12 | 1 word in 4,000 |
 | Words with a schwa (leaving out the, a, and) in which a pronunciation model gets every sound right | 44% | 65% |
 | Running text spelled exactly as in English | 20.6% | 17.8% |
-| Dictionary words spelled exactly as in English | 9,427 | 7,178 |
+| Dictionary words spelled exactly as in English | 9,411 | 7,176 |
 | Letters per running word (English: 3.70) | 3.90 | 4.03 |
 | Collisions | 19,514 | 19,350 |
 

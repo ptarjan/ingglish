@@ -13,7 +13,7 @@ For the goals the measures serve, see [How It Was Designed](design-decisions.md)
 - **/M (per million):** how often a word occurs per million words of SUBTLEX. "My" occurs about 6,900 times per million, written 6.9K /M.
 - **Identical word:** a word Ingglish spells exactly as English does, like "bit". "Boat" is spelled boht, so it is not identical.
 - **Net /M:** what a change of spelling is worth. It is the frequency of the words the change makes identical minus the frequency of the identical words it breaks.
-- **Collision:** two English words that end up with the same Ingglish spelling. Some are unavoidable: "right" and "write" sound the same, so a spelling built from sound must merge them. The ones to avoid are between words that sound different. Three words sharing one spelling count as two collisions. The current spellings have 19,486; [Homophones & False Friends](false-friends.md) goes through them.
+- **Collision:** two English words that end up with the same Ingglish spelling. Some are unavoidable: "right" and "write" sound the same, so a spelling built from sound must merge them. The ones to avoid are between words that sound different. Three words sharing one spelling count as two collisions. The current spellings have 19,493; [Homophones & False Friends](false-friends.md) goes through them.
 - **Sound notation:** sounds are written in IPA between slashes with an example word: /aɪ/ is the vowel in "my". Tables add the dictionary's own code for the sound, in a plain-letter alphabet called ARPAbet (AY for /aɪ/). A 0 after a vowel code means the vowel is unstressed, so IY0 is the weak "ee" at the end of "happy". The [Phoneme Chart](phoneme-mapping.md) lists every code.
 
 Every measure counts each word by its frequency. Most dictionary entries are rare: surnames, place names, borrowed words. A raw count treats "einstein" the same as "my", so a change that gained 200 surnames and lost "say", "day" and "way" would look like a win. Weighting by frequency measures what a reader actually sees.
@@ -52,7 +52,7 @@ These three appear as the large numbers at the top of the experiment page's resu
 | /j/→"c" | "coo" (for "you") | /ku/ | /ju/ | low (bad) |
 | /z/→"ck" | "ick" (for "is") | /ɪk/ | /ɪz/ | low (bad) |
 
-**Limitation:** the model knows only the habits of English spelling, so it marks down any spelling English does not already read that way, including ones Ingglish chose on purpose. The current spellings score 83.14%. The words "oh" and "eye" (spelled oh and ai) score 0%. A search that maximized this score put "uy", "ei" and "ie" ahead of "ai" for the vowel of "my" (88.1% to 89.0% overall), and it also ranked "ck" for the first sound of "the" as an improvement over "dh". The score measures how a reader who knows only English will fare on first sight. It says nothing about how quickly a new spelling is learned.
+**Limitation:** the model knows only the habits of English spelling, so it marks down any spelling English does not already read that way, including ones Ingglish chose on purpose. The current spellings score 83.13%. The words "oh" and "eye" (spelled oh and ai) score 0%. A search that maximized this score put "uy", "ei" and "ie" ahead of "ai" for the vowel of "my" (88.1% to 89.0% overall), and it also ranked "ck" for the first sound of "the" as an improvement over "dh". The score measures how a reader who knows only English will fare on first sight. It says nothing about how quickly a new spelling is learned.
 
 **Range:** 0–100%. Higher is better.
 
@@ -118,7 +118,7 @@ Spellings that can be read two ways, such as the "air" of "chair" (chair) and of
 
 ## What the Search Found
 
-The current spellings leave **7,178 words identical** to English, 5.69% of the dictionary. Two scripts asked whether a different spelling for any one sound would do better. In short: the changes that would keep the most text identical nearly all merge words that sound different; five changes pass the search's filters, and none of them gains text; and the one direction still open is a separate spelling for some unstressed vowels.
+The current spellings leave **7,176 words identical** to English, 5.69% of the dictionary. Two scripts asked whether a different spelling for any one sound would do better. In short: the changes that would keep the most text identical nearly all merge words that sound different; five changes pass the search's filters, and none of them gains text; and the one direction still open is a separate spelling for some unstressed vowels.
 
 ### Changes That Win Only by Colliding
 
@@ -141,7 +141,7 @@ The table spells the stressed vowel of "cup" (/ʌ/) and the weak one of "sofa" (
 
 Three more changes add almost no collisions but fail on reading. English "c" reads as /s/ before e, i and y, so /k/ → "c" (+5.4K /M) would turn "kid" and "keep" into "cid" and "ceep". /aʊ/ → "ow" (+3.3K /M) would keep "now" and "how", but "ow" also spells the vowel of "snow" ([MOUTH](vowel-spellings.md#mouth-cow-out-ou)). /k/ → "ck" (+1.1K /M) would put "ck" at the start of words, where English never uses it.
 
-Five changes applied at once (/oʊ/ → o, /ʌ, ə/ → a, /z/ → s and /ɔ/ → o from the table, plus /ɑ/ → a, which loses text on its own at −23.7K /M) would raise identical words to 12,201 (9.68%). The price is merging many pairs of common words, so all five were rejected.
+Five changes applied at once (/oʊ/ → o, /ʌ, ə/ → a, /z/ → s and /ɔ/ → o from the table, plus /ɑ/ → a, which loses text on its own at −23.7K /M) would raise identical words to 12,200 (9.68%). The price is merging many pairs of common words, so all five were rejected.
 
 ### The Five Survivors
 
@@ -165,7 +165,7 @@ All five gain words by raw count and still lose in everyday text. "ei" gains the
 ### The Search's Two Blind Spots
 
 - **The first test counts dictionary words, not text.** A change that helps everyday text but breaks more (mostly rare) dictionary words than it fixes is dropped before frequency is considered, as /aʊ/ → "ow" (+3.3K /M) and /aɪ/ → "ie" (+892 /M) are. The table of colliding changes above comes from two other scripts, which measure a change whether or not it passes the filters.
-- **The second test compares totals.** A change passes if it removes at least as many collisions as it adds. Spelling only the unstressed "ee" of "happy" as "y" removes 198 and adds 25, so it passes, yet the name "Gillian" and "jillion" would both become "jilyuhn".
+- **The second test compares totals.** A change passes if it removes at least as many collisions as it adds. Spelling only the unstressed "ee" of "happy" as "y" removes 199 and adds 25, so it passes, yet the name "Gillian" and "jillion" would both become "jilyuhn".
 
 Neither test says anything about reading. A change can keep words identical and add no collisions and still lead readers to the wrong sound, which is why /aʊ/ → "ow", /oʊ/ → "ow" and /k/ → "c" fail.
 
@@ -183,7 +183,7 @@ It tested the 15 unstressed vowels against the same 70 options: 1,037 combinatio
 | OW0 (the "o" in "hotel") | oh | o | **+228** | hotel (106), noel (19), motel (19), november (9) | none |
 | IY0 | ee | ie | **+199** | charlie (114), sweetie (55) | godspeed (1), chimpanzee (1) |
 
-The other 22 are worth +131 /M or less each. AH0 as "a" is not among them: it gains the most text of all (+28.0K /M) but fails the second test, with 166 more collisions.
+The other 22 are worth +131 /M or less each. AH0 as "a" is not among them: it gains the most text of all (+28.0K /M) but fails the second test, with 165 more collisions.
 
 "u" for schwa fails because "u" is the vowel of "book". Two candidates stand out, and both match how English already spells the sound. English writes the unstressed "ee" as "y" in "every", "party" and "body", and the unstressed /oʊ/ as "o" in "hotel". Many phoneticians treat the "happy" vowel as a sound of its own ([happy tensing](https://en.wikipedia.org/wiki/Happy-tensing)).
 
@@ -191,7 +191,7 @@ Neither has been adopted. A split by stress is a rule a reader cannot see on the
 
 ### The Combined Upper Bound
 
-When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 7,178 (5.69%) to 9,022 (7.16%), and collisions fall from 19,486 to 19,160. That set includes the rejected /aɪ/ → "ei", /ɔ/ → "au" and /oʊ/ → "ow", which lose everyday text, so it is an upper bound on what the search could offer, not a proposal.
+When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 7,176 (5.69%) to 9,019 (7.15%), and collisions fall from 19,493 to 19,166. That set includes the rejected /aɪ/ → "ei", /ɔ/ → "au" and /oʊ/ → "ow", which lose everyday text, so it is an upper bound on what the search could offer, not a proposal.
 
 ## Per-Sound Familiarity
 

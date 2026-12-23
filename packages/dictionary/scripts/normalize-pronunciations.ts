@@ -573,6 +573,20 @@ const POOR_BASES = new Set(
   'affiliate aren chalet confine detractor holme lao monument ramo recount'.split(' ')
 );
 
+const VOICED: Readonly<Record<string, string>> = { F: 'V', S: 'Z', TH: 'DH' };
+const VOICED_TAILS = [['Z'], ['IH0', 'Z'], ['AH0', 'Z']] as const;
+
+/**
+ * `head` plus a plural ending that voices its last consonant ("path" → "paðz",
+ * "house" → "houziz").
+ */
+function voicedPlurals(head: readonly string[]): string[][] {
+  const voiced = VOICED[head.at(-1) ?? ''];
+  return voiced === undefined
+    ? []
+    : VOICED_TAILS.map((tail) => [...head.slice(0, -1), voiced, ...tail]);
+}
+
 /** The words `word` may be a plural or possessive of, likeliest first. */
 function singularCandidates(word: string): string[] {
   if (word.endsWith("'s") || word.endsWith("s'")) {
@@ -613,7 +627,8 @@ function baseFormVariant(word: string, variants: PronunciationVariants): string[
       : listed;
     const wanted = S_TAILS.map((tail) => [...head, ...tail]);
     // Weak vowels and stress marks are evened out later, by the other passes.
-    const alike = wanted.some(
+    // A voiced plural is how people say it, not an accident of list order.
+    const alike = [...wanted, ...voicedPlurals(head)].some(
       (w) => w.length === list[0]!.length && w.every((p, i) => isNoise(list[0]![i]!, p, false))
     );
     if (alike) {
