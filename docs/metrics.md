@@ -193,6 +193,32 @@ Neither has been adopted. A split by stress is a rule a reader cannot see on the
 
 When the search applies every survivor from both phases that doesn't clash with one already applied, identical words rise from 7,175 (5.69%) to 9,018 (7.15%), and collisions fall from 19,481 to 19,153. That set includes the rejected /aɪ/ → "ei", /ɔ/ → "au" and /oʊ/ → "ow", which lose everyday text, so it is an upper bound on what the search could offer, not a proposal.
 
+## Reading It Cold
+
+The measures above compare spellings with English. This test asks a different question: does someone who has never seen a word in Ingglish say it correctly on sight?
+
+Four readers, each a language model that was not shown the English, read 2,800 common words. They guessed 82 wrong, many of them homophones no spelling could separate, and either hesitated over or missed 898 in all. Language models are a stand-in for people, so the results show where to look, not how often a person would stumble.
+
+| What slowed readers | Example | Why |
+|---|---|---|
+| ai for the vowel of "my" | taim (time) | English "rain". It slowed readers on 247 of the 249 words that have it |
+| One consonant after a short vowel | diner (dinner) | English doubles the consonant, and "diner" is another word |
+| u for the vowel of "book" | buk (book) | English "buck" |
+| dh | dhis (this) | Not an English spelling |
+| air | dhair (there) | It slowed readers on 60 of 90 words |
+| Vowel letters side by side | dooing (doing) | Hard to see where one sound ends |
+
+Because ai slowed readers most, it was tested against the three nearest alternatives on 117 words, each reader seeing only one spelling. Readers guessed real words, then sounded out made-up ones, where there is no familiar word to guess from.
+
+| Spelling | Real words right | Right and sure | Made-up words said with the vowel of "my" |
+|---|---|---|---|
+| **ai** | 100% | 98% | 0% |
+| **y** | 99% | 96% | 85% |
+| **ii** | 99% | 90% | 0% |
+| **ie** | 99% | 82% | 4% |
+
+An untaught reader recognizes real words spelled with ai but does not sound the letters out: the spelling has to be learned. ii and ie have the same weakness and do no better on real words. y is the only one readers sound out, but in a list that also had words like "you" and "music", where y is a consonant, they got 10 of 30 right. Its other costs are under [PRICE](vowel-spellings.md#price-my-time-ai).
+
 ## Per-Sound Familiarity
 
 This table scores each current spelling on [Spelling Familiarity](#spelling-familiarity) alone: the share of words containing the sound, weighted by frequency, whose English spelling contains the Ingglish grapheme. It shows the lowest and highest scores, with a few in between:
@@ -220,7 +246,7 @@ The low scores are the price of one sound, one spelling. English spreads most vo
 
 ## Rerunning the Figures
 
-Every figure on this page is printed by a script in `packages/core/scripts/analysis/`. Each one rebuilds every spelling from the dictionary with the translator's own rules. Run them from `packages/core`:
+Every figure on this page except those in [Reading It Cold](#reading-it-cold), a one-time test, is printed by a script in `packages/core/scripts/analysis/`. Each one rebuilds every spelling from the dictionary with the translator's own rules. Run them from `packages/core`:
 
 ```bash
 npx vite-node --script scripts/analysis/exhaustive-search.ts        # counts, the five survivors, unstressed vowels, upper bound
