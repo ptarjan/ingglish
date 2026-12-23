@@ -30,17 +30,17 @@ Words that sound the same are spelled the same, so "write" and "right" are both 
 
 ## What about words said two ways, like "read"?
 
-English spells some different-sounding words alike: "read" rhymes with "need" in "I will read it" and with "bed" in "I have read it". Ingglish spells what is said, so the two are spelled differently, reed and red, and the translator has to work out which one a sentence means. It decides from the neighbouring words: "Close the door" becomes Klohz dha dor, and "a close friend" becomes a klohs frend.
+English spells some different-sounding words alike: "read" rhymes with "need" in "I will read it" and with "bed" in "I have read it". Ingglish spells what is said, so the two are spelled differently, reed and red, and the translator has to work out which one a sentence means. It decides from the neighbouring words: "Close the door" becomes Klohz dhuh dor, and "a close friend" becomes uh klohs frend.
 
 The translator does this for 63 such words, among them "live", "lead", "wind", "use" and "record". On test sentences it had not seen, it chose the right reading in about 96% of those from Wikipedia and 98% of those from blogs, reviews and forums, so check these words in anything that matters. A word given to the translator alone, with no sentence around it, gets its usual reading. The browser extension works that way for now: it always uses the usual reading.
 
-## Why is "the" spelled "dha"?
+## Why is "the" spelled "dhuh"?
 
-It has two sounds, and each takes its usual Ingglish spelling. English writes "th" for two different sounds, the one in "think" and the one in "this". Ingglish keeps "th" for the first and uses "dh" for the second, so "this" is dhis. The vowel is the weak vowel that ends "sofa", spelled "a". Because "the" is in almost every sentence, dha is the first thing most readers notice. [TH and DH](consonant-spellings.md#th-and-dh) gives the reasoning.
+It has two sounds, and each takes its usual Ingglish spelling. English writes "th" for two different sounds, the one in "think" and the one in "this". Ingglish keeps "th" for the first and uses "dh" for the second, so "this" is dhis. The vowel is the weak vowel that ends "sofa", spelled "uh" like the vowel of "cup". A shorter "dha" would look closer to English, but "a" always means the vowel of "cat". Because "the" is in almost every sentence, dhuh is the first thing most readers notice. [TH and DH](consonant-spellings.md#th-and-dh) gives the reasoning.
 
 ## Doesn't it hide where words come from?
 
-Sometimes. English spells "sign" and "signature" alike although they sound different; Ingglish spells them sain and signacher, and the visible link is gone. Other families keep their link, and some gain one. Some traditional spellings also record a history the word never had: "debt" was given its b to match Latin, though it came into English through French without one, and "island" got its s from a mistaken link to Latin "insula" ([Crystal 2012](https://books.google.com/books?id=jkYmhKwRALkC), *Spell It Out*). [Word Families](morphological-analysis.md) shows what is kept and what is lost.
+Sometimes. English spells "sign" and "signature" alike although they sound different; Ingglish spells them sain and signuhcher, and the visible link is gone. Other families keep their link, and some gain one. Some traditional spellings also record a history the word never had: "debt" was given its b to match Latin, though it came into English through French without one, and "island" got its s from a mistaken link to Latin "insula" ([Crystal 2012](https://books.google.com/books?id=jkYmhKwRALkC), *Spell It Out*). [Word Families](morphological-analysis.md) shows what is kept and what is lost.
 
 ## Why not a new alphabet, or accents on letters?
 

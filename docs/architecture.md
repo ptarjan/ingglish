@@ -88,7 +88,7 @@ English text
     ┌────┴─────────┬───────────────┐
     ▼              ▼               ▼
  Ingglish         IPA        Shavian, Deseret
- "haloh"       "həˈloʊ"
+ "huhloh"      "həˈloʊ"
          │
          ▼
   restore the word's capitals, rejoin words and gaps
@@ -177,7 +177,7 @@ The digit on a vowel is its stress: 1 for the main stress, 0 for none.
 // ARPAbet → Ingglish spelling
 {
   "HH": "h",
-  "AH": "uh",   // stressed; unstressed AH0 → "a"
+  "AH": "uh",   // at any stress
   "L": "l",
   "OW": "oh",
   ...

@@ -5,8 +5,8 @@
  * - Round trip: English -> Ingglish -> English gives the same word. A homophone
  *   ("write" coming back as "right") counts as a failure.
  * - Reading by rule: the sounds the reverse parser gets from the spelling alone are
- *   the word's own sounds, ignoring stress. The parser always reads "a" as in "cat",
- *   so every schwa fails; the second figure counts "a" as right either way.
+ *   the word's own sounds, ignoring stress. The second figure counts "air" (chair,
+ *   admire) and "eer" (beer, here) as right for either of the two sounds each covers.
  * - Reading consistency: the feedforward ratio used for other spelling systems. For
  *   each grapheme, how often it has its commonest sound, divided by how often it
  *   appears. A vowel before R counts as one grapheme with the R ("air"). Entropy is
@@ -29,7 +29,8 @@ import { arpabetToIngglish, ingglishToArpabet, stripStress } from '@ingglish/pho
 import { loadLangDict, reverseTranslateSync, translateSync } from '../../src/index.js';
 
 const pct = (n: number, d: number) => `${((n / d) * 100).toFixed(2)}%`;
-const spellingA = (sounds: string | undefined) => sounds?.replaceAll(/\b(AE|AH)\b/g, 'A');
+const mergeAirEer = (sounds: string | undefined) =>
+  sounds?.replaceAll(/\bAY R\b/g, 'EH R').replaceAll(/\bIY R\b/g, 'IH R');
 const isVowel = (phoneme: string) => /\d$/.test(phoneme);
 
 /** Split a word's phonemes into the units that get one grapheme each. */
@@ -98,7 +99,7 @@ export async function main() {
   let totalFreq = 0;
   const notBack: [string, number][] = [];
   const misread: [string, number][] = [];
-  const misreadBeyondA: [string, number][] = [];
+  const misreadBeyondAirEer: [string, number][] = [];
   const byWord = new Consistency();
   const byText = new Consistency();
 
@@ -114,7 +115,7 @@ export async function main() {
     const sounds = phonemes.map(stripStress).join(' ');
     const line = `${word} -> ${arpabetToIngglish(phonemes)} -> ${read}`;
     if (read !== sounds) misread.push([line, freq]);
-    if (spellingA(read) !== spellingA(sounds)) misreadBeyondA.push([line, freq]);
+    if (mergeAirEer(read) !== mergeAirEer(sounds)) misreadBeyondAirEer.push([line, freq]);
 
     for (const unit of units(phonemes)) {
       const grapheme = arpabetToIngglish(unit);
@@ -129,7 +130,8 @@ export async function main() {
     console.log(
       `\n${label}: ${words.length - failures.length} of ${words.length} words ` +
         `(${pct(words.length - failures.length, words.length)}), ` +
-        `${pct(totalFreq - failedFreq, totalFreq)} of text`
+        `${pct(totalFreq - failedFreq, totalFreq)} of text, ` +
+        `${((failedFreq / corpusTotal) * 1_000_000).toFixed(0)} failures per million words`
     );
     console.log('Commonest failures (per million words of text):');
     failures.sort((a, b) => b[1] - a[1]);
@@ -139,7 +141,7 @@ export async function main() {
   };
   report('Round trip', notBack);
   report('Reading by rule', misread);
-  report('Reading by rule, "a" counted as right either way', misreadBeyondA);
+  report('Reading by rule, "air" and "eer" right either way', misreadBeyondAirEer);
   byWord.report('counting dictionary words');
   byText.report('weighted by frequency');
 }

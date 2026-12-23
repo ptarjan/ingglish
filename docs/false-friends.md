@@ -10,7 +10,7 @@ If words are spelled by how they sound, won't different words start to look the 
 
 ## Homophones: The Cost of Spelling by Sound
 
-Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 26,116 share their spelling with at least one other word. They fall into 10,570 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
+Of the 117,493 dictionary words checked (every entry made only of letters, with no apostrophes, digits or other symbols), 25,838 share their spelling with at least one other word. They fall into 10,461 groups. Many of these words are rare: names, letters of the alphabet and abbreviations ("c", "sea" and "see" are all see). The groups that matter in everyday text look like this:
 
 | English | Ingglish |
 |---------|----------|
@@ -35,15 +35,15 @@ Readers already handle these words in speech, where they sound identical and con
 
 ## Collisions the Design Refused
 
-Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,512 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 15 of the 2,693 spelling changes tested, and 2 of the 1,036 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 21.0K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.2K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
+Every candidate spelling was tested against the whole dictionary before it was adopted; [How Spellings Were Scored and Tested](metrics.md) describes the test. It counts the entries that reuse a spelling another entry already has. Homophones share spellings on purpose, so the count is never zero: it is 19,350 of the dictionary's 126,052 entries. A candidate can only raise it by merging words that sound different, and any candidate that raised it was rejected: 20 of the 2,693 spelling changes tested, and 14 of the 1,037 that apply only to unstressed vowels. This is why the vowel of "go" is oh and not o, though o would leave 20.5K more words in every million spelled as in English ([GOAT](vowel-spellings.md#goat-go-show-oh)): note and not would share a spelling. It is why the sound of "zip" is z and not s, at a cost of 19.0K per million ([Letters Kept As They Are](consonant-spellings.md#letters-kept-as-they-are)): zip and sip would. And it is why vowels before R have their own spellings ([R-Colored Vowels](vowel-spellings.md#r-colored-vowels)): hair and her would.
 
 ## False Friends
 
 | Metric | Count |
 |--------|-------|
 | Words checked | 117,493 |
-| Ingglish spellings that are also a different English word | 1,328 |
-| ...where at least one of the words is common (20 or more per million words of text) | 171 |
+| Ingglish spellings that are also a different English word | 972 |
+| ...where at least one of the words is common (20 or more per million words of text) | 156 |
 | ...where both words are common | 17 |
 
 Most false friends turn a common word into a rare one. "want" becomes wont (an old word for a habit), and "fine" becomes fain (archaic for "gladly"). Rare words like these seldom appear in text a reader would confuse them with.
@@ -83,15 +83,15 @@ The other seven pairs involve interjections and letters: "nah" is spelled no, "h
 
 Grammar settles most of these, because the two words are usually different parts of speech.
 
-**white → wait**: an adjective against a verb. "A wait hors" (a white horse) cannot be read as the verb. And "wait" itself is spelled wayt, so the two never meet inside Ingglish.
+**white → wait**: an adjective against a verb. "Uh wait hors" (a white horse) cannot be read as the verb. And "wait" itself is spelled wayt, so the two never meet inside Ingglish.
 
 **ass → as**: a noun against a preposition. "as" never stands where a noun would.
 
-**place → plays**: both can be nouns, but the noun "plays" means works of theater, so "In dha ferst plays" (in the first place) reads wrongly as English.
+**place → plays**: both can be nouns, but the noun "plays" means works of theater, so "In dhuh ferst plays" (in the first place) reads wrongly as English.
 
 **side → said**: a noun against a verb in the past tense. "said" itself is spelled sed.
 
-**mine → main**: the hardest case. The pronoun is easy. "main" almost never stands alone after a verb, so "Dhat wuhn iz main" can only mean "that one is mine". The noun is harder. In Ingglish, "Dha main rohd" can only be "the mine road". But a reader who takes main as the English word also gets a correct phrase, "the main road", so nothing warns them. Only the context does. "main" itself is spelled mayn.
+**mine → main**: the hardest case. The pronoun is easy. "main" almost never stands alone after a verb, so "Dhat wuhn iz main" can only mean "that one is mine". The noun is harder. In Ingglish, "Dhuh main rohd" can only be "the mine road". But a reader who takes main as the English word also gets a correct phrase, "the main road", so nothing warns them. Only the context does. "main" itself is spelled mayn.
 
 ## Running the Analysis
 

@@ -4,7 +4,7 @@ Do related words still look related in Ingglish? Often, but not always: "sign" a
 
 English spelling tries to show two things at once: how a word sounds, and which words it belongs with. Silent letters and loose vowel spellings often keep a family looking alike. "sign" and "signal" share the visible root "sign-", even though the "g" is silent in "sign". Ingglish spells by sound alone, so it gives up some of these visual links. In return, the spelling tells you how to say the word.
 
-Sounds are written in IPA between slashes (/eɪ/ is the vowel in "say"); the [Phoneme Chart](phoneme-mapping.md) gives an example word for each. Two vowel spellings appear in almost every table. Ingglish usually writes schwa, the weak vowel at the start of "about", as a, so "sanity" is sanatee (its second a is the schwa) and the ending "-tion" is -shan. It writes the stressed vowel of "cup" as uh, so "reduction" is riduhkshan.
+Sounds are written in IPA between slashes (/eɪ/ is the vowel in "say"); the [Phoneme Chart](phoneme-mapping.md) gives an example word for each. One vowel spelling, uh, appears in almost every table. It is schwa, the weak vowel at the start of "about", so "sanity" is sanuhtee and the ending "-tion" is -shuhn. It is also the stressed vowel of "cup", so "reduction" has it twice: riduhkshuhn.
 
 ## The Fundamental Tradeoff
 
@@ -69,7 +69,7 @@ English keeps some consonants in the spelling even when they're silent, because 
 
 ### Stress-Induced Vowel Reduction
 
-When the stress moves to a different syllable, the vowels that lose it weaken to schwa, which Ingglish writes as a (see [Schwa and STRUT](vowel-spellings.md#schwa-and-strut)). So the spelling of the root changes:
+When the stress moves to a different syllable, the vowels that lose it weaken to schwa, which Ingglish writes as uh (see [Schwa and STRUT](vowel-spellings.md#schwa-and-strut)). So the spelling of the root changes:
 
 | Family | English | Ingglish | What changed |
 |--------|---------|----------|-------------|

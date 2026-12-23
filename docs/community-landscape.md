@@ -29,7 +29,7 @@ The capitalized names below (FLEECE, FACE, PRICE...) are the standard way lingui
 | STRUT /ʌ/ | u | uh | Strong |
 | GOOSE /uː/ | uu, oo (tied) | oo | Split |
 | FOOT /ʊ/ | oo, u (tied) | u | Split |
-| Schwa /ə/ | most avoid choosing | a | None |
+| Schwa /ə/ | most avoid choosing | uh | None |
 
 GOAT is the hardest vowel. Every system needs a way to tell "go" from "got": some use accent marks (ō, ô), some use letter pairs (oa, ow, oh), and some give an existing letter a new sound. Schwa, the weak "uh" in unstressed syllables like the "a" in "about", is the second hardest; most systems don't address it at all.
 
@@ -84,7 +84,7 @@ Three choices are unusual or unique:
 
 **["oh" for GOAT](vowel-spellings.md#goat-go-show-oh).** No other system in the survey uses it, and Ingglish's own [comparison with other languages](orthography-comparison.md) rates it "Rare". The usual alternatives are ō (o with a macron), ou, ow and oe. Ingglish needs a letter pair because plain 'o' already spells the vowel of "hot", and it avoids "ow" because English also uses "ow" for the MOUTH vowel (cow). The cost is that "goh" (go) and "shoh" (show) look unfamiliar.
 
-**[Schwa spelled "a"](vowel-spellings.md#schwa-and-strut).** Most systems either skip the schwa question or spell it according to each word's history. Ingglish spells it "a" in most words, which keeps many familiar spellings unchanged ("about", "banana"). Words where English spells schwa with another letter do change: "problem" becomes "problam" and "computer" becomes "kampyooter". Giving schwa one fixed spelling at all is unusual, whatever the letter.
+**[Schwa spelled "uh"](vowel-spellings.md#schwa-and-strut).** Most systems either skip the schwa question or spell it according to each word's history. Ingglish spells it "uh" in every word, the same as the vowel of "but", so no letter is left standing for two vowels. The cost is that very common words change: "a" becomes "uh", "about" becomes "uhbout" and "problem" becomes "probluhm". Giving schwa one fixed spelling at all is unusual, whatever the letter.
 
 **["uh" for STRUT](vowel-spellings.md#strut-but-cup-uh).** Most systems keep English's plain u for the vowel of "but". Ingglish writes "uh" and gives plain u to [the vowel of "book"](vowel-spellings.md#foot-book-put-u), where it ties with 'oo' as the most common choice in the survey; several systems independently arrived at plain `u` for FOOT with a letter pair for GOOSE. The trade-off: "but" and "cup" change (to "buht" and "kuhp"), and so do "book", "good" and "look" (to "buk", "gud" and "luk"), while "too", "food" and "moon" stay as they are.
 
@@ -120,7 +120,7 @@ The uncanny valley is the unease people feel at something that is almost, but no
 
 > "the linguistic equivalent of the uncanny valley, as is Scots" (u/Rutiniya)
 
-The more consistently a system spells by sound, the stronger the reaction; the ["(Not so) Basic English Spelling Reform"](https://www.reddit.com/r/conorthography/comments/1qsb2tk/not_so_basic_english_spelling_reform/) drew plain bafflement. Adaptations into Shavian (an alphabet invented for English) or Cyrillic escape it, because they are obviously a different script. Ingglish does not escape it: "problam" and "goh" look wrong precisely because the text around them looks almost normal.
+The more consistently a system spells by sound, the stronger the reaction; the ["(Not so) Basic English Spelling Reform"](https://www.reddit.com/r/conorthography/comments/1qsb2tk/not_so_basic_english_spelling_reform/) drew plain bafflement. Adaptations into Shavian (an alphabet invented for English) or Cyrillic escape it, because they are obviously a different script. Ingglish does not escape it: "probluhm" and "goh" look wrong precisely because the text around them looks almost normal.
 
 ### 5. Overcomplexity
 

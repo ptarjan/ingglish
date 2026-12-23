@@ -27,8 +27,8 @@ What does change is everything around them. Each sound gets exactly one letter, 
 
 | Sound | Current | Alternative | Effect on identical text |
 |-------|---------|-------------|--------------------------|
-| /s/ | s | c | −20.5K /M |
-| /s/ | s | ss | −19.0K /M |
+| /s/ | s | c | −20.2K /M |
+| /s/ | s | ss | −18.6K /M |
 | /f/ | f | ph | −16.5K /M |
 | /f/ | f | ff | −16.4K /M |
 
@@ -38,7 +38,7 @@ Two of these letters were real decisions, because English has a second letter th
 
 **Chosen:** k for /k/: cat → kat, come → kuhm, back → bak.
 
-**Considered:** c. It would have kept far more text identical: **+5.8K /M** for c and **+1.0K /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead.
+**Considered:** c. It would have kept far more text identical: **+5.4K /M** for c and **+1.1K /M** for ck (as in "back"). It lost because English reads c two ways. Before e, i and y it is /s/ (cent, city, cycle), and anywhere else it is /k/. If /k/ were spelled c, "keep" would become "ceep" and "kid" would become "cid", which an English reader says as "seep" and "sid". One of Ingglish's yardsticks is that readers say a word right on first sight; the [Pronounceability](metrics.md#pronounceability) score measures it. The letter k has only one reading in English, so it cannot mislead.
 
 **Precedent:** [How Other Languages Spell It](orthography-comparison.md#commonality-ratings-summary) rates each spelling by how many of 37 languages use it for the same sound: Universal (most of them), Common (five or more, from several language families), Regional (two to four) or Rare (one language, or only Ingglish). k for /k/ is Universal.
 
@@ -46,7 +46,7 @@ Two of these letters were real decisions, because English has a second letter th
 
 **Chosen:** s is always /s/ and z is always /z/: rose → rohz, is → iz, was → woz.
 
-**Considered:** s for both sounds, as English often does. This is the second-largest consonant gain Ingglish gives up, after [th for both of its sounds](#th-and-dh): **+19.2K /M**, because "is", "as" and "his" would stay identical. It lost because /s/ and /z/ tell apart many pairs of English words. One letter for both would add 995 collisions, among them:
+**Considered:** s for both sounds, as English often does. This is the second-largest consonant gain Ingglish gives up, after [th for both of its sounds](#th-and-dh): **+19.0K /M**, because "is", "as" and "his" would stay identical. It lost because /s/ and /z/ tell apart many pairs of English words. One letter for both would add 955 collisions, among them:
 
 | English | Ingglish |
 |---------|----------|
@@ -82,7 +82,7 @@ English uses "th" for two different sounds. Ingglish gives each its own spelling
 | Sound | Spelling | English | Ingglish |
 |-------|----------|---------|----------|
 | /θ/ (voiceless, as in "think") | th | think, bath, thin | thingk, bath, thin |
-| /ð/ (voiced, as in "this") | dh | the, this, then | dha, dhis, dhen |
+| /ð/ (voiced, as in "this") | dh | the, this, then | dhuh, dhis, dhen |
 
 The two sounds differ the way s and z do: the tongue is in the same place, but for /ð/ the voice is on.
 
@@ -96,7 +96,7 @@ The two sounds differ the way s and z do: the tongue is in the same place, but f
 
 **Considered:**
 
-- **th for both sounds.** This is the largest consonant gain Ingglish gives up: **+32.3K /M**, because "that", "this", "with", "them" and "then" would stay identical. It is the choice of conservative reform proposals, the ones that change as little of English spelling as they can, and the survey on [Reforms Proposed Today](community-landscape.md#consonants) records the split as the most debated consonant question. One designer argues that "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Ingglish splits them anyway, because one letter for two sounds is exactly the ambiguity its first goal rules out, and because it would add 38 collisions, such as thigh and thy. The price is the most visible change in Ingglish, "the" → "dha". English never spells this sound "dh", so its familiarity score is 0%.
+- **th for both sounds.** This is the largest consonant gain Ingglish gives up: **+32.3K /M**, because "that", "this", "with", "them" and "then" would stay identical. It is the choice of conservative reform proposals, the ones that change as little of English spelling as they can, and the survey on [Reforms Proposed Today](community-landscape.md#consonants) records the split as the most debated consonant question. One designer argues that "the distinction between /θ/ and /ð/ is too rarely important in English to justify using two letters." Ingglish splits them anyway, because one letter for two sounds is exactly the ambiguity its first goal rules out, and because it would add 30 collisions, such as thigh and thy. The price is the most visible change in Ingglish, "the" → "dhuh". English never spells this sound "dh", so its familiarity score is 0%.
 - **dd**, as Welsh writes /ð/. Rejected because English readers see "dd" as a doubled d (ladder, add), while "dh" follows the pattern of "th" and "sh".
 - **ð (eth)**, as Icelandic writes it. Rejected because it cannot be typed on a standard keyboard (see [ASCII vs. Diacritics](community-landscape.md#ascii-vs-diacritics-vs-new-characters)).
 
@@ -108,8 +108,8 @@ The two sounds differ the way s and z do: the tongue is in the same place, but f
 
 | Sound | Spelling | English | Ingglish |
 |-------|----------|---------|----------|
-| /ʃ/ (as in "she") | sh | she, nation, sure, ocean | shee, nayshan, shur, ohshuhn |
-| /ʒ/ (as in "measure") | zh | measure, vision, beige, genre | mezher, vizhan, bayzh, zhonruh |
+| /ʃ/ (as in "she") | sh | she, nation, sure, ocean | shee, nayshuhn, shur, ohshuhn |
+| /ʒ/ (as in "measure") | zh | measure, vision, beige, genre | mezher, vizhuhn, bayzh, zhonruh |
 
 **Chosen:** sh for /ʃ/ and zh for /ʒ/. The pair works like s and z: sh is to zh as s is to z, so a reader who knows sh can guess zh.
 
@@ -130,7 +130,7 @@ The sound /ʒ/ is rare in English and has no spelling of its own. It hides in s 
 
 **Chosen:** ch for /tʃ/ and j for /dʒ/, the spellings English readers already know best. In Ingglish, ch never means /k/ or /ʃ/ as it can in English (character → kairikter, chef → shef), and g is never soft: gem and giant take j, while give → giv and gift → gift keep a hard g.
 
-**Considered:** English's other spellings of /dʒ/. Both measure as losses: **−491 /M** for g and **−737 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
+**Considered:** English's other spellings of /dʒ/. Both measure as losses: **−640 /M** for g and **−683 /M** for dge. Some reform proposals write /dʒ/ as two letters (dj, dž) to show that it is a d followed by a zh sound. Ingglish keeps the single j that English readers already say correctly.
 
 **History:** both unchanged since the first version.
 
@@ -151,7 +151,7 @@ Two consequences look unusual at first:
 - **ngk.** English writes /ŋk/ as "nk" (think, bank). In Ingglish, n is always /n/, so the /ŋ/ has to be written: think → thingk.
 - **ngg.** English spells "singer" and "finger" with the same "ng", but only "finger" has a /g/ after the /ŋ/. Ingglish writes what is said: singer → singer, finger → fingger. That is where the double g in "Ingglish" comes from.
 
-The dictionary never has an /n/ followed directly by /g/. Words such as "engage" and "congress" are transcribed with /ŋ/ + /g/ (engage → enggayj, congress → konggras). So in Ingglish, "ng" always means /ŋ/.
+The dictionary never has an /n/ followed directly by /g/. Words such as "engage" and "congress" are transcribed with /ŋ/ + /g/ (engage → enggayj, congress → konggruhs). So in Ingglish, "ng" always means /ŋ/.
 
 **History:** unchanged since the first version.
 
@@ -162,7 +162,7 @@ The dictionary never has an /n/ followed directly by /g/. Words such as "engage"
 | English | Ingglish |
 |---------|----------|
 | yes, you, yellow | yes, yoo, yeloh |
-| million, onion | milyan, uhnyuhn |
+| million, onion | milyuhn, uhnyuhn |
 | cute, music, few | kyoot, myoozik, fyoo |
 | wet, away | wet, uhway |
 | which, where | wich, wair |
@@ -191,9 +191,9 @@ English doubles a consonant to show that the vowel before it is short (hopping, 
 | hopping | hoping |
 | hoping | hohping |
 
-The letter pairs sh, th, dh and zh can arise the same way, as two separate sounds where one word part ends in s, t, d or z and the next begins with h (mishap → mishap, adhere → adheer). Ingglish accepts this, as English does in "hothouse"; see [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
+The letter pairs sh, th, dh and zh can arise the same way, as two separate sounds where one word part ends in s, t, d or z and the next begins with h (mishap → mishap, adhere → uhdheer). Ingglish accepts this, as English does in "hothouse"; see [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities).
 
-One side effect of single consonants: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md). The one exception to "a double consonant is two sounds" is the vowel+R spelling "arr" (carrot → karrat), covered in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+One side effect of single consonants: "hopping" in Ingglish is spelled like the English word "hoping". Words like this are covered in [Homophones & False Friends](false-friends.md). The one exception to "a double consonant is two sounds" is the vowel+R spelling "arr" (carrot → karruht), covered in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
 
 ## How Familiar the Consonants Look
 
@@ -204,19 +204,19 @@ One side effect of single consonants: "hopping" in Ingglish is spelled like the 
 | /b/, /d/, /h/, /l/, /m/, /n/, /p/, /r/ | b, d, h, l, m, n, p, r | 100% |
 | /θ/ ("think") | th | 100% |
 | /g/ | g | 98.7% |
-| /t/ | t | 98.3% |
+| /t/ | t | 98.1% |
 | /f/ | f | 95.8% |
 | /s/ | s | 91.2% |
 | /w/ | w | 91.1% |
 | /j/ ("yes") | y | 90.8% |
 | /ŋ/ ("sing") | ng | 82.8% |
 | /tʃ/ ("chat") | ch | 80.9% |
-| /v/ | v | 72.5% |
+| /v/ | v | 73.0% |
 | /ʃ/ ("she") | sh | 63.3% |
-| /dʒ/ ("just") | j | 61.5% |
-| /k/ | k | 47.3% |
+| /dʒ/ ("just") | j | 61.4% |
+| /k/ | k | 47.1% |
 | /z/ | z | 3.0% |
 | /ð/ ("this") | dh | 0.0% |
 | /ʒ/ ("measure") | zh | 0.0% |
 
-The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 64.18%.
+The low scores are the decisions argued above. Choosing k over c, z over s and dh over th each keeps a sound on a single spelling, and each costs familiarity. The /v/ score is lower than the letter's reputation suggests because one very common word, "of" → "uhv", spells its /v/ with an f. Across all 39 sounds, vowels included, the current spellings score 61.12%.

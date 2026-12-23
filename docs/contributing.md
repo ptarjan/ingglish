@@ -58,7 +58,7 @@ Run these in `packages/core`:
 
 ```bash
 npm run translate -- "white wait hello"     # each word, its Ingglish, and the word it comes back as
-npm run translate -- -r "haloh werld"       # Ingglish to English
+npm run translate -- -r "huhloh werld"      # Ingglish to English
 npm run translate -- -l fr "bonjour monde"  # another language; no arguments lists the codes
 npm run debug:roundtrip -- "exhumed"        # every step of one word's round trip
 ```
@@ -194,7 +194,7 @@ It prints the dictionary's pronunciation, the Ingglish spelling, the sounds that
 | Letters | One sound         | Two sounds                           |
 | ------- | ----------------- | ------------------------------------ |
 | `sh`    | as in `ship`      | s then h, in `exhumed` (`ekshyoomd`) |
-| `dh`    | as in `the`       | d then h, in `adhere` (`adheer`)     |
+| `dh`    | as in `the`       | d then h, in `adhere` (`uhdheer`)    |
 
 The second reading is listed in `ARPABET_ALTERNATIVES` in `packages/phonemes/src/from-ingglish.ts`; a pair of letters that is missing there needs an entry. [Reading ambiguities](orthographic-transparency.md#reading-ambiguities) covers how often this happens.
 

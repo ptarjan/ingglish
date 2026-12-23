@@ -250,13 +250,13 @@ Symbols between slashes are IPA, the International Phonetic Alphabet. The [Phone
 
 **Rating: Regional.** It is the English spelling of "law", "saw" and "jaw"; most other languages write /ɔ/ with a plain o.
 
-### a: schwa /ə/ as in "about"
+### uh: schwa /ə/ as in "about"
 
-Schwa is the weak, unstressed vowel in the first syllable of "about". It is the most common vowel sound in English.
+Schwa is the weak, unstressed vowel in the first syllable of "about". It is the most common vowel sound in English. Ingglish spells it like the vowel of "but".
 
 | Spelling | Languages |
 |----------|-----------|
-| **a** (Ingglish) | — |
+| **uh** (Ingglish) | English (the interjection "uh") |
 | a, e, i, o, u | English |
 | e (unstressed) | Indonesian, Portuguese, German, French, Dutch, Catalan |
 | ă | Romanian |
@@ -265,7 +265,7 @@ Schwa is the weak, unstressed vowel in the first syllable of "about". It is the 
 | y (in some positions) | Welsh |
 | unstressed vowel reduction | Russian, Ukrainian |
 
-**Rating: none given.** No compared language sets aside a plain a for schwa. English writes it with any vowel letter, a among them (about, banana, panda), and Ingglish keeps those words as they are.
+**Rating: Rare.** No other compared language writes schwa uh. English writes it with any vowel letter (about, problem, animal, second, support), and in the interjection "uh".
 
 - Romanian ă and Albanian ë are letters reserved for /ə/. Indonesian e is /ə/ in many common words.
 - Portuguese and Catalan weaken unstressed vowels to schwa. Russian and Ukrainian weaken unstressed o and a to /ɐ/, which is close to schwa, without marking it.
@@ -457,7 +457,7 @@ The ratings were assigned by hand, with those counts as a guide. Where a rating 
 | i | /ɪ/ | **Universal** |
 | o | /ɑ/ | **Universal** |
 | u | /ʊ/ | **Universal** |
-| uh | /ʌ/ | **Rare** |
+| uh | /ʌ/, /ə/ | **Rare** |
 | ay | /eɪ/ | **Regional** |
 | ee | /iː/ | **Common** |
 | ai | /aɪ/ | **Common** |
@@ -466,7 +466,6 @@ The ratings were assigned by hand, with those counts as a guide. Where a rating 
 | ou | /aʊ/ | **Common** |
 | oi | /ɔɪ/ | **Common** |
 | aw | /ɔ/ | **Regional** |
-| a | /ə/ | not rated |
 | er | /ɝ/ | **Regional** |
 | arr | /æɹ/ | **Regional** |
 | ar, or, air, eer, ur, uhr | vowel + /ɹ/ | **Rare** |

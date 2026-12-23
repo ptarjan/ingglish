@@ -20,7 +20,7 @@ Four limits shaped every choice:
 
 - **One accent has to be chosen.** A spelling based on sound must follow a particular accent. Ingglish follows [General American](https://en.wikipedia.org/wiki/General_American_English) as recorded in the [CMU Pronouncing Dictionary](metrics.md#terms), the free pronunciation dictionary it is built on. [Which Accent](dialect-assumptions.md) explains what this means for speakers of other accents.
 - **Words that sound alike must be spelled alike, and other words must not be.** "Write" and "right" sound the same, so both are spelled rait. But a spelling rule must not merge words that sound *different*: "star" and "store" must stay apart. [Homophones & False Friends](false-friends.md) covers both cases.
-- **Readers must say it right.** A spelling that looks like English but leads an English reader to the wrong sound fails, even if it matches more English words.
+- **Readers must say it right.** A spelling should be clear on sight. One that looks like English but leads an English reader to the wrong sound fails, even if it matches more English words. A plain rule also beats one with special cases.
 - **Word families lose some of their visual link.** English often spells related words alike even when they sound different: "sign" and "signal". Spelling by sound gives that up (sain, signal). [Word Families](morphological-analysis.md) shows where family links survive and where they break.
 
 ## How a Candidate Spelling Was Judged
@@ -35,11 +35,11 @@ Every candidate spelling for a sound was put through five tests. [How Spellings 
 
 ## What the Search Found
 
-A script then tried every alternative: each of the 39 sounds with each of 70 candidate spellings, and each unstressed (weakly said) vowel with the same 70. Against the spellings below, which keep 9,431 of the dictionary's 126,052 words (7.48%) exactly as English spells them, it found three things. [What the Search Found](metrics.md#what-the-search-found) has every candidate and its numbers.
+A script then tried every alternative: each of the 39 sounds with each of 70 candidate spellings, and each unstressed (weakly said) vowel with the same 70. Against the spellings below, which keep 7,178 of the dictionary's 126,052 words (5.69%) exactly as English spells them, it found three things. [What the Search Found](metrics.md#what-the-search-found) has every candidate and its numbers.
 
-- **The changes that would keep the most text unchanged all merge words.** Frequencies are per million words of everyday text, written /M. Keeping "th" for the sound in "this" would gain 32.3K /M, but "either" and "ether" would be spelled the same. "o" for the vowel of "go" would gain 21.0K /M and merge "own" with "on". "s" for the "z" sound would gain 19.2K /M and merge "eyes" with "ice".
-- **Only one change gains text without adding collisions, and it was rejected.** "y" for the vowel in "my" would gain 10.1K /M (my, by, try), but "y" already spells another sound. "oy" for the vowel in "boy" would gain 235 /M but adds a collision, and it gains "boy" and "enjoy" but gives up "point", "join" and "oil", too small a difference to justify a change.
-- **One kind of change is still open: a separate spelling for some unstressed vowels.** "y" for the last sound of "every" and "party" would gain 2.5K /M and add no collisions. It has not been adopted, because it would give "y" a second sound; see [Unstressed Vowels](metrics.md#unstressed-vowels).
+- **The changes that would keep the most text unchanged nearly all merge words.** Frequencies are per million words of everyday text, written /M. Keeping "th" for the sound in "this" would gain 32.3K /M, but "either" and "ether" would be spelled the same. "o" for the vowel of "go" would gain 20.5K /M and merge "own" with "on". "s" for the "z" sound would gain 19.0K /M and merge "eyes" with "ice". "a" for the weak vowel of "about" would gain 28.0K /M, but "a" is already the vowel of "cat", and readers could not tell which was meant.
+- **A few changes gain text without adding collisions, and they fail on reading.** "y" for the vowel in "my" would gain 10.1K /M (my, by, try), but "y" already spells another sound. "ow" for the vowel in "out" would gain 3.3K /M (now, how), but it also reads as in "snow". "oy" for the vowel in "boy" would gain 227 /M but adds a collision, and it gains "boy" and "enjoy" but gives up "point", "join" and "oil", too small a difference to justify a change.
+- **One kind of change is still open: a separate spelling for some unstressed vowels.** "y" for the last sound of "every" and "party" would gain 2.5K /M and add no collisions. It has not been adopted, because it would give "y" a second sound and add a rule based on stress; see [Unstressed Vowels](metrics.md#unstressed-vowels).
 
 The spellings did not arrive in one step: some were changed and later changed back. [Spelling History](spelling-iteration.md) records every change.
 
@@ -63,7 +63,7 @@ Each row links to the section that argues for that spelling. The "English" colum
 | [my, time](vowel-spellings.md#price-my-time-ai) | time | taim | ai | Used in Pinyin, Italian and Vietnamese; "y" already spells the first sound of "yes" |
 | [cow, out](vowel-spellings.md#mouth-cow-out-ou) | out | out | ou | Keeps out, loud and sound unchanged |
 | [boy, coin](vowel-spellings.md#choice-boy-coin-oi) | coin | koin | oi | English coin, oil; "oy" would gain "boy" but lose "point" |
-| [about (schwa, the weak unstressed vowel)](vowel-spellings.md#schwa-and-strut) | uhbout | uhbout | a | Keeps uhbout, away and a unchanged |
+| [about (schwa, the weak unstressed vowel)](vowel-spellings.md#schwa-and-strut) | about | uhbout | uh | Spelled like "cup" everywhere, so "a" always means the vowel of "cat" |
 | [vowel + R: star, store, air, beer](vowel-spellings.md#r-colored-vowels) | star store | star stor | ar, or, air, arr, eer, er, ur, uhr | Each vowel said together with R gets its own spelling, so "star" and "store" stay apart |
 | [think](consonant-spellings.md#th-and-dh) | think | thingk | th | The English spelling, used only for the "th" of "think" |
 | [this](consonant-spellings.md#th-and-dh) | this | dhis | dh | The second "th" sound needs its own spelling; Albanian uses "dh" |
@@ -75,4 +75,4 @@ Each row links to the section that argues for that spelling. The "English" colum
 
 The other consonants (b, ch, d, f, g, h, j, l, m, n, p, r, s, t, v, w, z) keep their usual English sound.
 
-In a few places a spelling can be read two ways. The main one is "a", which spells both the vowel in "cat" and the weak vowel in "about". The eight vowel-plus-R spellings are also exceptions: each spells a vowel and an R said together as one sound. For example, star, store, air, arrow, beer, bird, tour and curry become star, stor, air, arroh, beer, berd, tur and kuhree. [R-Colored Vowels](vowel-spellings.md#r-colored-vowels) covers all eight, and the [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) section of How Transparent Is It? lists every spelling that can be read two ways.
+In a few places a spelling can be read two ways: "air" and "eer" each cover two sounds, and a pair such as "sh" can turn up by accident where two word parts meet (mishap). The vowel-plus-R spellings are the other exception: each spells a vowel and an R said together as one sound. For example, star, store, air, arrow, beer, bird, tour and curry become star, stor, air, arroh, beer, berd, tur and kuhree. [R-Colored Vowels](vowel-spellings.md#r-colored-vowels) covers all eight, and the [Reading Ambiguities](orthographic-transparency.md#reading-ambiguities) section of How Transparent Is It? lists every spelling that can be read two ways.

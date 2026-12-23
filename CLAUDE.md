@@ -25,7 +25,7 @@ In packages/core:
 
 ```bash
 npm run translate -- "white wait hello"     # ✓ "white" -> "wait" -> "white"
-npm run translate -- -r "haloh werld"       # Ingglish → English
+npm run translate -- -r "huhloh werld"      # Ingglish → English
 npm run translate -- -l fr "bonjour monde"  # other languages; no args lists codes
 ```
 

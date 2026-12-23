@@ -32,9 +32,9 @@ Every vowel spelling, with a word that has the sound:
 | i | sit | sit |
 | e | bed | bed |
 | a | cat | kat |
-| uh (weak) | sofa | sohfuh |
 | o | hot | hot |
 | uh | cup | kuhp |
+| uh | sofa | sohfuh |
 | u | put | put |
 | ee | see | see |
 | oo | food | food |
@@ -76,7 +76,7 @@ These consonants each get one spelling, where English has several or uses one sp
 
 The other consonants (b, d, f, g, h, l, m, n, p, r, s, t, v, w, z) keep their usual sound, and only that sound: "g" is always the g of "go", and "s" never sounds like z, so "his" is spelled hiz. The letters q and x are never used, and c appears only in "ch".
 
-The main exception is "a", which spells both the vowel of "cat" and the weak vowel at the end of "sofa". A few other spellings can be read two ways in particular positions; How Transparent Is It?, [listed below](#why-it-is-spelled-this-way), covers every case.
+The strong vowel of "cup" and the weak one at the end of "sofa" are both "uh", so "a" is always the vowel of "cat". A few spellings can still be read two ways in particular positions; How Transparent Is It?, [listed below](#why-it-is-spelled-this-way), covers every case.
 
 ## A Longer Sample
 
@@ -88,9 +88,9 @@ This is The North Wind and the Sun, the standard passage for comparing writing s
 
 **Ingglish:**
 
-> Dha North Wind and dha Suhn wer dispyooting wich woz dha strawnger, wen a travaler kaym alawng rapt in a worm klohk. Dhay agreed dhat dha wuhn hoo ferst sakseedid in mayking dha travaler tayk awf hiz klohk shud bee kansiderd strawnger dhan dha uhdher. Dhen dha North Wind bloo az hard az hee kud, buht dha mor hee bloo dha mor klohslee did dha travaler rap hiz klohk around him; and at last dha North Wind gayv uhp dha atempt. Dhen dha Suhn shohn out wormlee, and imeedeeatlee dha travaler tuk awf hiz klohk. And soh dha North Wind woz ablaijd too kanfes dhat dha Suhn woz dha strawnger uhv dha too.
+> Dhuh North Wind and dhuh Suhn wer dispyooting wich woz dhuh strawngger, wen uh travuhler kaym uhlawng rapt in uh worm klohk. Dhay uhgreed dhat dhuh wuhn hoo ferst suhkseedid in mayking dhuh travuhler tayk awf hiz klohk shud bee kuhnsiderd strawngger dhan dhuh uhdher. Dhen dhuh North Wind bloo az hard az hee kud, buht dhuh mor hee bloo dhuh mor klohslee did dhuh travuhler rap hiz klohk uhround him; and at last dhuh North Wind gayv uhp dhuh uhtempt. Dhen dhuh Suhn shohn out wormlee, and imeedeeuhtlee dhuh travuhler tuk awf hiz klohk. And soh dhuh North Wind woz uhblaijd too kuhnfes dhat dhuh Suhn woz dhuh strawngger uhv dhuh too.
 
-Many words do not change at all: North, Wind, and, in, a, agreed, hard, him, at, last, out. The change you meet most often is "the", spelled dha.
+Many words do not change at all: North, Wind, and, in, hard, him, at, last, out. The changes you meet most often are "the", spelled dhuh, and "a", spelled uh.
 
 ## What It Is Not
 

@@ -16,8 +16,8 @@ Both packages ship ES modules and CommonJS, with TypeScript types. `ingglish` ru
 ```typescript
 import { translate, reverseTranslate } from 'ingglish';
 
-await translate('Hello, world!'); // 'Haloh, werld!'
-await reverseTranslate('Haloh, werld!'); // 'Hello, world!'
+await translate('Hello, world!'); // 'Huhloh, werld!'
+await reverseTranslate('Huhloh, werld!'); // 'Hello, world!'
 ```
 
 Both functions return a promise, because the first call loads the pronunciation dictionary. Later calls reuse it.
@@ -54,7 +54,7 @@ await translate('Hello, world!', { format: 'shavian' }); // '𐑣𐑩𐑤𐑴, �
 import { translate, translateSync } from 'ingglish';
 
 await translate(''); // loads the dictionary
-translateSync('Hello, world!'); // 'Haloh, werld!'
+translateSync('Hello, world!'); // 'Huhloh, werld!'
 ```
 
 `reverseTranslateSync` needs more data (the reverse dictionary and word frequencies), which `await reverseTranslate('')` loads.
@@ -108,7 +108,7 @@ There is no installed command. From a clone of the repository (set up as in [Wor
 
 ```bash
 npm run translate -- "Hello, world!"     # English to Ingglish, word by word
-npm run translate -- -r "Haloh, werld!"  # Ingglish to English
+npm run translate -- -r "Huhloh, werld!" # Ingglish to English
 ```
 
 ## Packages

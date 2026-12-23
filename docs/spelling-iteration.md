@@ -18,7 +18,7 @@ Sounds are named two ways below. Capitalized names such as PRICE and GOAT are th
 | book, put (FOOT) | /ʊ/ | **u** | uu → oo → u |
 | too, blue (GOOSE) | /uː/ | **oo** | oo → uu → oo |
 | but, cup (STRUT) | /ʌ/ | **uh** | u → uh |
-| about, sofa (schwa) | /ə/ | **a** | u → a (unstressed only) |
+| about, sofa (schwa) | /ə/ | **uh** | u → a → uh |
 | vowel + R | | **ar, or, air, arr, eer, ur, uhr** | added one at a time; the spelling for the vowel of "arrow" went aar → arr |
 
 The other vowels (sit, bed, cat, see, say, boy, and the er of "her") have kept their first spelling.
@@ -93,7 +93,7 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 ### /aʊ/ (cow, out): ow → ou
 
-12 January 2026, commit c08cb52e. ou keeps out, about, loud, sound and found spelled as in English, and Dutch uses it too. The trade-off: "cow" becomes "kou". See [MOUTH](vowel-spellings.md#mouth-cow-out-ou).
+12 January 2026, commit c08cb52e. ou keeps out, loud, sound and found spelled as in English, and Dutch uses it too. The trade-off: "cow" becomes "kou". See [MOUTH](vowel-spellings.md#mouth-cow-out-ou).
 
 **Examples:**
 - out → out
@@ -113,18 +113,13 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 
 ### /ə/ (about, sofa): u → a
 
-16 February 2026, commit eac63596. Ingglish's pronunciations come from the CMU Pronouncing Dictionary, which writes the weak vowel of "about" (schwa) and the stressed vowel of "but" with one symbol, AH, followed by a digit for stress: AH0 is unstressed, AH1 and AH2 are stressed. Ingglish split them: unstressed AH0 became a, and stressed AH stayed u. The words it made the same as in English (a, and, about) are far more common than the ones that stopped matching (until, upset), and no other change in this log is worth as much: spelling schwa like the vowel of "but" again would leave 41.8K fewer words in every million words of text ("/M" below) spelled as in English. The same commit spelled AH before R as ur. See [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
+16 February 2026, commit eac63596. Ingglish's pronunciations come from the CMU Pronouncing Dictionary, which writes the weak vowel of "about" (schwa) and the stressed vowel of "but" with one symbol, AH, followed by a digit for stress: AH0 is unstressed, AH1 and AH2 are stressed. Ingglish split them: unstressed AH0 became a, and stressed AH stayed u. The words it made the same as in English (a, and, about) are far more common than the ones that stopped matching (until, upset), and no other change in this log gained as much: it was worth 41.8K words in every million words of text ("/M" below). The same commit spelled AH before R as ur. Reversed ten months later, in the last entry of this log.
 
-**Before:** "the" was "dhu", "about" was "ubout", and "nation" was "nayshun".
-
-**After:**
-- the → dhuh
-- about → uhbout
-- nation → nayshuhn
+**Before:** "the" was "dhu", "about" was "ubout", and "nation" was "nayshun". The change made them "dha", "about" and "nayshan".
 
 ### /ʌ/, /ʊ/, /uː/: the chain shift, u/oo/uu → uh/u/oo
 
-20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. No other change in this log cost as much: the three old spellings would make 22.3K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-three-vowel-chain-shift).
+20 February 2026, commit 7602382b. STRUT (but) took uh, the English interjection for that sound. That freed u for FOOT (book), the letter most languages use, which freed oo for GOOSE (too), its usual English spelling. uu, which English never uses, was retired. Only the last change in this log cost more: the three old spellings would make 22.5K /M more text match English, because just, but, up, good and look would be unchanged. It was made for readability and precedent. See [the chain shift](vowel-spellings.md#the-three-vowel-chain-shift).
 
 **Examples:**
 - but → buht
@@ -141,6 +136,42 @@ Commit ea62835b. The first version spelled the vowels ah (father), a (cat), u (b
 - tour → tur
 - cure → kyur
 
+### /ə/ (about, sofa): a → uh
+
+22 December 2026, commit 616d3dcb. The weak vowel took the spelling of the vowel of "but", in every word and at any stress, and before R it became uhr. The trigger was "awhile", then spelled "awail", which reads as the aw of "law" followed by "ail". The fault was general: a was also the vowel of "cat", so any a could be either sound. Two judgments decided it. A spelling that is clear on sight outranks one that matches English, and a plain rule outranks one with special cases. See [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
+
+The two spellings had been compared before, in September 2026 (commit b0a1a3e6). That comparison measured only matching words and collisions, and a won it.
+
+**Before:** "the" was "dha", "about" was "about", "around" was "around", and "problem" was "problam".
+
+**After:**
+- the → dhuh
+- about → uhbout
+- around → uhround
+- awhile → uhwail
+- problem → probluhm
+
+**Evidence:**
+
+| Measure | a | uh |
+|---------|---|----|
+| Running text misread by a reader who gives each spelling its most common sound | 1 word in 12 | 1 word in 4,000 |
+| Words with a schwa (leaving out the, a, and) in which a pronunciation model gets every sound right | 44% | 65% |
+| Running text spelled exactly as in English | 20.6% | 17.8% |
+| Dictionary words spelled exactly as in English | 9,427 | 7,178 |
+| Letters per running word (English: 3.70) | 3.90 | 4.03 |
+| Collisions | 19,514 | 19,350 |
+
+The first row counts air and eer, which each cover two sounds, as read correctly either way. A reader who can guess which syllables are weak, and knows the commonest short words by sight, would misread far less with a, about 1 word in 60. But Ingglish does not mark stress, so that reader is guessing. The first two rows are a rule and a program, not people: no human reader has tested either spelling.
+
+**What it cost:** 28.0K /M fewer words match English, the largest loss of any change here. Nearly all of it is "a", "about", "around" and "away". "And" would have been lost too, but the same commit stores it with its full vowel, as "an", "at" and "than" already were, so it stays and.
+
+**Rejected:**
+- A hyphen where two spellings run together, as in "a-way": a special rule, and a would still have two sounds everywhere else.
+- Reading aw before a vowel as a + w, and hyphenating "draw-ing" to stop it: two special rules.
+- uh only before w, and a elsewhere: a special rule.
+- u for both vowels, with "book" spelled "buuk": as unambiguous as uh and shorter (3.83 letters a word), with 19.8% of text matching English. It was offered as the alternative and not picked. The pronunciation model gets 35% of the schwa words right with it.
+
 ## What the History Shows
 
 The principles each spelling is judged by are on [How It Was Designed](design-decisions.md) and [How Spellings Were Scored and Tested](metrics.md). Four things came out of the changes themselves:
@@ -148,12 +179,14 @@ The principles each spelling is judged by are on [How It Was Designed](design-de
 1. **Collisions get fixed, even at the cost of simple rules.** Without the R rules, "air" and "her", which sound different, would share a spelling, so each vowel before R got a spelling of its own.
 2. **A total can hide a collision.** A candidate spelling passes the collision test if the total count of collisions doesn't rise. Spelling /aɪ/ as y passes, because it removes more collisions than it adds. But it still spells "iron" and "yearn" the same (yern), since y also spells the consonant at the start of "yearn".
 3. **Reverting is fine.** THOUGHT went aw → o → aw, and GOAT oh → o → oh. The goal is the best final system, not loyalty to earlier decisions.
-4. **Splitting a sound by stress can pay off.** The schwa split needed a rule in the translator (the software that converts English to Ingglish), not just a new row in the table of spellings, and it was the biggest single gain. Other vowels may benefit too; see [Still Open: Unstressed Vowels](vowel-spellings.md#still-open-unstressed-vowels).
+4. **A score sees only what it counts.** Spelling schwa a was the biggest single gain in words that match English, and it added few collisions. Neither measure showed that readers could no longer tell which sound an a stood for. Counting misreadings did, and the split was undone. Whether any other vowel should have its own unstressed spelling is [still open](vowel-spellings.md#still-open-unstressed-vowels).
 
 ## Changes Not Made
 
 Each of these was measured or argued and rejected. The linked section gives the reasoning.
 
+- a, e or u for /ə/ (about), and hyphens or special rules to rescue a: [Schwa and STRUT](vowel-spellings.md#schwa-and-strut)
+- ow for /aʊ/ (cow): [MOUTH](vowel-spellings.md#mouth-cow-out-ou)
 - y or ei for /aɪ/ (my): [PRICE](vowel-spellings.md#price-my-time-ai)
 - oy for /ɔɪ/ (boy): [CHOICE](vowel-spellings.md#choice-boy-coin-oi)
 - o or ow for /oʊ/ (go): [GOAT](vowel-spellings.md#goat-go-show-oh)

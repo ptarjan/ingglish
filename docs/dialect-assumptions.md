@@ -8,7 +8,7 @@ A spelling that follows sound has to follow someone's sound, and English accents
 2. Thanks to American media, GenAm is the most widely recognized English accent worldwide.
 3. A spelling needs one accent to start from, and this one comes with the dictionary.
 
-The dictionary's set of sounds is itself American. It writes pronunciations in ARPAbet, a plain-text notation with 39 phonemes (distinct sounds): 15 vowels and 24 consonants (see the [Phoneme Chart](phoneme-mapping.md)). It has no /ɒ/ (the British vowel in "lot"), no /ʍ/ (a breathy "hw" sound), and no separate symbol for schwa, the weak vowel in "about", which it writes as the "but" vowel without stress. A difference the dictionary cannot record is one Ingglish cannot spell.
+The dictionary's set of sounds is itself American. It writes pronunciations in ARPAbet, a plain-text notation with 39 phonemes (distinct sounds): 15 vowels and 24 consonants (see the [Phoneme Chart](phoneme-mapping.md)). It has no /ɒ/ (the British vowel in "lot"), no /ʍ/ (a breathy "hw" sound), and no separate symbol for schwa, the weak vowel in "about", which it writes as the "but" vowel without stress. Ingglish spells the two alike, "uh". A difference the dictionary cannot record is one Ingglish cannot spell.
 
 ## How to Read the Tables
 
@@ -156,7 +156,7 @@ The flap sounds much like a quick "d", but it is predictable from the sounds aro
 
 ### The -ile Suffix
 
-**Ingglish uses the American pronunciation, with a weak "-al" ending.**
+**Ingglish uses the American pronunciation, with a weak "-uhl" ending.**
 
 | Word | Ingglish | GenAm | British RP |
 |------|----------|-------|------------|

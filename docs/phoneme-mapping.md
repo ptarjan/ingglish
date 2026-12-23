@@ -10,7 +10,7 @@ American English has 39 phonemes, 15 vowels and 24 consonants, in the count used
 |---------|-----|----------|---------------|-------|
 | AA | ɑ | o | f**a**ther, h**o**t, r**o**ck | |
 | AE | æ | a | c**a**t, b**a**t | |
-| AH | ʌ, ə | uh, a | b**u**t, c**u**p; **a**bout, sof**a** | Stressed /ʌ/ is "uh"; unstressed /ə/ (schwa) is "a". See [Stress](#stress) |
+| AH | ʌ, ə | uh | b**u**t, c**u**p; **a**bout, sof**a** | Stressed /ʌ/ and unstressed /ə/ (schwa) are spelled alike |
 | AO | ɔ | aw | th**ou**ght, l**aw** | |
 | AW | aʊ | ou | c**ow**, h**ow** | Diphthong |
 | AY | aɪ | ai | m**y**, t**i**me | Diphthong |
@@ -66,7 +66,7 @@ A stop blocks the air and releases it, a fricative forces it through a narrow ga
 The two line up almost one to one. The differences:
 
 - **Stress.** ARPAbet puts a digit after each vowel: 0 for no stress, 1 for primary stress, 2 for secondary. IPA puts a mark before the stressed syllable: ˈ for primary, ˌ for secondary. So "hello" is `HH AH0 L OW1` and /həˈloʊ/.
-- **AH is two IPA symbols.** The CMU dictionary writes both the vowel of "cup" (/ʌ/) and schwa, the weak vowel of "about" (/ə/), as AH, and only the stress digit tells them apart: AH1 or AH2 is /ʌ/, AH0 is /ə/. Full ARPAbet has a separate code for schwa, AX, which the dictionary does not use.
+- **AH is two IPA symbols.** The CMU dictionary writes both the vowel of "cup" (/ʌ/) and schwa, the weak vowel of "about" (/ə/), as AH, and only the stress digit tells them apart: AH1 or AH2 is /ʌ/, AH0 is /ə/. Ingglish spells both "uh". Full ARPAbet has a separate code for schwa, AX, which the dictionary does not use.
 - **ER is one or two IPA symbols.** Many transcriptions write the stressed vowel of "bird" as /ɝ/ and the unstressed one at the end of "father" as /ɚ/. The dictionary writes ER1 and ER0. This chart, and the translator's IPA output, use /ɝ/ for both.
 - **Diphthongs.** A diphthong is a vowel that glides from one position to another. English has five, AW, AY, EY, OW and OY, and IPA writes each with two symbols (/aʊ/, /aɪ/, /eɪ/, /oʊ/, /ɔɪ/). Each is still one phoneme and one ARPAbet code. The same goes for the affricates CH (/tʃ/) and JH (/dʒ/).
 
@@ -79,25 +79,20 @@ Five vowels change spelling when an R comes right after them in the pronunciatio
 | AA + R | ɑɹ | ar | st**ar**, c**ar**, f**ar** | car → kar |
 | AO + R | ɔɹ | or | st**ore**, m**ore**, f**or** | more → mor |
 | EH + R | ɛɹ | air | **air**, c**are**, th**ere** | care → kair |
-| AE + R | æɹ | arr | **arr**ow, b**arr**ow, c**arr**ot | carrot → karrat |
+| AE + R | æɹ | arr | **arr**ow, b**arr**ow, c**arr**ot | carrot → karruht |
 | IH + R | ɪɹ | eer | b**eer**, b**ear**d, f**ear** | fear → feer |
 | UH + R | ʊɹ | ur | t**our**, c**ure**, p**ure** | tour → tur |
 | AH1 or AH2 + R | ʌɹ | uhr | c**urr**y | curry → kuhree |
-| AH0 + R | əɹ | ar | **ar**ound, **arr**ive, h**urr**ay | arrive → araiv |
+| AH0 + R | əɹ | uhr | **ar**ound, **arr**ive, h**urr**ay | arrive → uhraiv |
 | ER | ɝ | er | b**ir**d, h**er**, t**ur**n | bird → berd |
 
-Unstressed AH0 + R shares the spelling "ar" with AA + R, as in "around" and "star"; the reverse translator reads "ar" either way. Why each R spelling exists is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
+Why each R spelling exists is in [R-Colored Vowels](vowel-spellings.md#r-colored-vowels).
 
 ## Stress
 
 ### In Ingglish
 
-Ingglish spellings carry no stress marks, and stress changes the spelling of only one vowel, AH:
-
-- **AH1, AH2** (stressed /ʌ/) → **uh**: but, cup, run, son
-- **AH0** (unstressed /ə/, schwa) → **a**: about, sofa, the, and
-
-The split holds before R too ("uhr" and "ar"). Every other phoneme is spelled the same at any stress. Why the split is safe is in [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
+Ingglish spellings carry no stress marks, and stress never changes a spelling. Each phoneme is written the same whether its syllable is stressed or not. That includes AH, where IPA has two symbols: the strong vowel of "cup" (/ʌ/) and the weak one of "sofa" (/ə/, schwa) are both "uh". Why they share a spelling is in [Schwa and STRUT](vowel-spellings.md#schwa-and-strut).
 
 ### In IPA output
 

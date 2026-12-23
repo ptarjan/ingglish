@@ -2,7 +2,7 @@
 
 A spelling system is transparent when you can tell how a word sounds from how it is written, and how it is written from how it sounds. Linguists call this orthographic transparency: a transparent system is *shallow*, an unpredictable one is *deep*. Finnish and Italian are shallow. English is the deepest spelling system in Europe.
 
-This page explains how transparency is measured, where languages fall, and where Ingglish sits: exact in one direction, and 97% consistent in the other.
+This page explains how transparency is measured, where languages fall, and where Ingglish sits: exact in one direction, and 99.9% consistent in the other.
 
 ## Two Directions
 
@@ -23,7 +23,7 @@ In the ranking used by [Seymour, Aro & Erskine (2003)](https://doi.org/10.1348/0
 | Italian | Very consistent | Consistent, with some sounds spelled more than one way |
 | German | Mostly consistent | Less consistent |
 | French | Fairly consistent (rule-governed) | Inconsistent |
-| **Ingglish** | **Almost fully consistent** (0.97; see [Reading Ambiguities](#reading-ambiguities)) | **Fully consistent**, by design |
+| **Ingglish** | **Almost fully consistent** (0.999; see [Reading Ambiguities](#reading-ambiguities)) | **Fully consistent**, by design |
 | English | Inconsistent ("ough" has six pronunciations) | Very inconsistent (/iː/ can be ee, ea, e, ie, ei, ey, ...) |
 
 The entries for the natural languages are a ranking, not measurements. The Ingglish entries are measured below.
@@ -74,24 +74,15 @@ Ingglish spells each of these sounds one way: ee, sh, k and oo.
 
 In the spelling direction Ingglish is exact. It spells the 39 sounds of the CMU Pronouncing Dictionary (15 vowels and 24 consonants; see the [Phoneme Chart](phoneme-mapping.md)) with 24 of the 26 letters and no accent marks, and the translator turns each sequence of sounds into exactly one spelling.
 
-A few sounds do have two spellings, but a fixed rule always picks one:
+Five vowels have a second spelling, and a fixed rule picks it: they change before R. The vowel of "hot" is o, but before R it is ar, as in "star". Stress makes no difference. The strong vowel of "but" and schwa, the weak vowel that begins "about", are both uh ([Schwa and STRUT](vowel-spellings.md#schwa-and-strut)).
 
-- The vowel of "but" is spelled uh when stressed and a when unstressed (schwa, the weak vowel that begins "about").
-- Some vowels get a different spelling before R: the vowel of "hot" is o, but before R it is ar, as in "star".
-
-So knowing how a word sounds, including its stress, always gives one Ingglish spelling. The feedback consistency is 1, and the uncertainty, in the bits of [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)), is 0.
+So knowing how a word sounds always gives one Ingglish spelling. The feedback consistency is 1, and the uncertainty, in the bits of [Shannon entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)), is 0.
 
 ## Reading Ambiguities
 
-In the reading direction Ingglish is close to exact, not exact. Four kinds of spelling can stand for more than one sequence of sounds. The translator's reverse direction, from Ingglish back to English, keeps a list of them and tries both readings.
+In the reading direction Ingglish is close to exact, not exact. Two kinds of spelling can stand for more than one sequence of sounds. The translator's reverse direction, from Ingglish back to English, keeps a list of them and tries both readings.
 
-### 1. "a": the vowel in "cat" or schwa
-
-The letter a stands for both the vowel in "cat" (/æ/) and schwa (/ə/). This is the only ambiguity that comes up often: in running text, a is schwa about 65% of the time and the "cat" vowel about 35%.
-
-Which one is meant is largely predictable: in an unstressed syllable it is schwa, in a stressed syllable the "cat" vowel. [Schwa and STRUT](vowel-spellings.md#schwa-and-strut) explains why schwa is spelled a.
-
-### 2. Letter + "h" across a word part
+### 1. Letter + "h" across a word part
 
 The pairs sh, th, dh, zh and oh each spell one sound. The same two letters also turn up where one part of a word ends in s, t, d, z or the vowel of "hot" and the next part begins with h. Then they are two separate sounds:
 
@@ -108,23 +99,22 @@ The pairs sh, th, dh, zh and oh each spell one sound. The same two letters also 
 
 These are rare, and mostly in compounds and names. English has the same problem (compare "hothouse" with "nothing"), and a reader who knows the word parts sees the break.
 
-### 3. "air", "eer" and "ar" before R
+### 2. "air" and "eer"
 
-Three of the vowel-plus-R spellings cover two sounds each:
+Two of the vowel-plus-R spellings cover two sounds each:
 
-- air is the vowel of "chair", and also of "admire" → **admair**.
+- air is the vowel of "chair", and also of "admire" → **admair**. In running text it is the "chair" vowel 98% of the time.
 - eer covers the vowels of both "beer" and "here". The CMU dictionary gives some words of this kind one vowel and some the other, though most American speakers say them the same.
-- ar is the vowel of "star", and also schwa before R, as in "around" → **around**. In running text it is the "star" vowel 93% of the time.
-
-### 4. "aw" before a vowel
-
-The pair aw is the vowel in "law", but the same letters appear where schwa meets a W sound: "usual" → **yoozhawal**, "actual" → **akchawal**.
 
 ### How Much It Adds Up To
 
-Measured over every dictionary word, Ingglish's reading consistency is **0.973** (0.972 when each word is weighted by how often it is used). Almost all of the missing 3% is the letter a. The uncertainty left about a sound once you see its grapheme is 0.088 bits (0.076 weighted), against 0 in the spelling direction. The ratio counts a, air, eer and ar; the split pairs of kinds 2 and 4 are counted in the next figure.
+Measured over every dictionary word made only of letters, Ingglish's reading consistency is **0.999**, whether each word counts once or is weighted by how often it is used. The uncertainty left about a sound once you see its grapheme is 0.004 bits, against 0 in the spelling direction. All of what is missing is air and eer. The ratio takes each word as already divided into graphemes, so the split pairs of kind 1 are counted in the next figures.
 
-A second measure reads every word by rule, with no dictionary. Counting either sound of a as right, the rules give the word's own sounds for 98.7% of dictionary words and 99.2% of running text. What is left is kinds 2, 3 and 4.
+A second measure reads every word by rule, with no dictionary: each spelling gets one fixed sound, and a word counts as read correctly only if every sound matches the dictionary's, ignoring stress. The rules get 99.1% of dictionary words and 99.4% of running text right. Most of the rest is eer in "here" and "hear", where the two vowels sound alike to most Americans.
+
+Counting air and eer as right for either of their two sounds leaves only kind 1: 414 dictionary words, or about 1 word in every 4,000 of running text.
+
+These are readings by rule, not by people. They say the spelling holds enough information to be read, not how quickly anyone learns to read it.
 
 These figures come from `npx vite-node --script scripts/analysis/round-trip-rate.ts`, run from `packages/core`. Word frequencies are from SUBTLEX-US (see [How Spellings Were Scored and Tested](metrics.md#terms)).
 
