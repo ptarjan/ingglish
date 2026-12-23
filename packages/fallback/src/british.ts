@@ -7,8 +7,6 @@
  */
 
 import { lookupPronunciation } from '@ingglish/dictionary';
-import type { OutputFormat } from '@ingglish/phonemes';
-import { arpabetToFormat } from '@ingglish/phonemes';
 
 export type LookupFn = (word: string) => null | string[] | undefined;
 
@@ -80,24 +78,4 @@ export function matchBritish(word: string, lookup?: LookupFn): BritishMatch | nu
   }
 
   return null;
-}
-
-/**
- * Attempts to translate a word by converting British spelling to American
- * and looking up the American form in the dictionary.
- *
- * @param word The unknown word (possibly British spelling)
- * @param format The output format
- * @returns The translated word, or null if no American variant was found
- */
-export function translateAsBritish(
-  word: string,
-  format: OutputFormat = 'ingglish',
-  lookup?: LookupFn
-): null | string {
-  const match = matchBritish(word, lookup);
-  if (match === null) {
-    return null;
-  }
-  return arpabetToFormat(match.phonemes, format);
 }

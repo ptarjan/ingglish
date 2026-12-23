@@ -1,6 +1,11 @@
 import { translateSync } from 'ingglish';
 import { describe, it, expect, vi } from 'vitest';
-import { isInitialism, KNOWN_INITIALISMS, letterSpellingPhonemes } from './index';
+import {
+  KNOWN_INITIALISMS,
+  isInitialism,
+  letterSpellingPhonemes,
+  translateAsAcronym,
+} from './index';
 
 describe('initialisms', () => {
   describe('isInitialism performance', () => {
@@ -139,5 +144,15 @@ describe('initialisms', () => {
       const result = translateSync('the US and UK');
       expect(result).toBe('Dhuh US and UK');
     });
+  });
+});
+
+describe('translateAsAcronym', () => {
+  it.each([
+    ['URL', 'yooarel'],
+    ['u.r.l', 'yooarel'],
+    ['7', ''],
+  ])('spells %s out as "%s", skipping what is not a letter', (word, expected) => {
+    expect(translateAsAcronym(word)).toBe(expected);
   });
 });

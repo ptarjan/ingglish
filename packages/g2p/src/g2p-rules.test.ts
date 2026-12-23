@@ -1,7 +1,7 @@
 import { translateSync } from 'ingglish';
 import { describe, expect, it } from 'vitest';
-import { wordToArpabet, wordToPhonetic } from './index';
 import { arpabetToFormat } from '@ingglish/phonemes';
+import { wordToArpabet, wordToPhonetic } from './index';
 
 // All words below are NOT in the CMU dictionary, so translateSync
 // exercises the G2P pipeline. Strip the not-found marker to get just

@@ -9,9 +9,9 @@ import { wordToArpabet } from '@ingglish/g2p';
 import { stripStress, registerFormat } from '@ingglish/phonemes';
 import { parseWordLimit } from './g2p/eval-g2p.js';
 import {
-  translateAsBritish,
+  matchBritish,
   translateAsCompound,
-  translateWithStemming,
+  matchStemming,
   isInitialism,
   translateAsAcronym,
 } from '@ingglish/fallback';
@@ -53,7 +53,7 @@ export async function main() {
       strategy = 'initialism';
       result = translateAsAcronym(word, 'arpabet' as 'ingglish');
     } else {
-      const britishResult = translateAsBritish(word, 'arpabet' as 'ingglish');
+      const britishResult = matchBritish(word)?.phonemes.join(' ') ?? null;
       if (britishResult !== null && britishResult.length > 0) {
         strategy = 'british';
         result = britishResult;
@@ -63,7 +63,7 @@ export async function main() {
           strategy = 'compound';
           result = compoundResult;
         } else {
-          const stemmedResult = translateWithStemming(word, 'arpabet' as 'ingglish');
+          const stemmedResult = matchStemming(word)?.phonemes.join(' ') ?? null;
           if (stemmedResult !== null && stemmedResult.length > 0) {
             strategy = 'stemming';
             result = stemmedResult;

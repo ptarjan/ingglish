@@ -6,8 +6,7 @@
  */
 
 import { lookupPronunciation } from '@ingglish/dictionary';
-import type { OutputFormat } from '@ingglish/phonemes';
-import { arpabetToFormat, stripStress } from '@ingglish/phonemes';
+import { stripStress } from '@ingglish/phonemes';
 import type { LookupFn } from './british';
 
 /** Voiceless consonants for -ed allomorph selection */
@@ -178,26 +177,6 @@ export function matchStemming(word: string, lookup?: LookupFn): null | StemmingM
   }
 
   return null;
-}
-
-/**
- * Attempts to translate an unknown word using stemming.
- * Tries to find a known base word and apply suffix rules.
- *
- * @param word The unknown word
- * @param format The output format
- * @returns The translated word, or null if stemming didn't help
- */
-export function translateWithStemming(
-  word: string,
-  format: OutputFormat = 'ingglish',
-  lookup?: LookupFn
-): null | string {
-  const match = matchStemming(word, lookup);
-  if (match === null) {
-    return null;
-  }
-  return arpabetToFormat(match.phonemes, format);
 }
 
 /**

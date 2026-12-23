@@ -48,10 +48,10 @@ export {
   parseInitialismWithSuffix,
   translateAsAcronym,
 } from './acronyms';
-export { matchBritish, translateAsBritish } from './british';
+export { matchBritish } from './british';
 export { type Clitic, withClitic } from './clitics';
 export { dpDecompose, translateAsCompound } from './compounds';
-export { matchStemming, translateWithStemming } from './stemming';
+export { matchStemming } from './stemming';
 
 type FallbackStrategy = 'british' | 'compound' | 'custom' | 'g2p' | 'initialism' | 'stemming';
 
