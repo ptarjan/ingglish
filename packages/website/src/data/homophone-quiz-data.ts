@@ -24,8 +24,6 @@ const GROUPS: HomophoneGroup[] = [
     ingglish: 'dhair',
     tier: 1,
   },
-  { answers: ["it's", 'its'], distractors: ['oats', 'outs', 'eats'], ingglish: 'its', tier: 1 },
-  { answers: ['your', "you're"], distractors: ['yore', 'year', 'our'], ingglish: 'yoor', tier: 1 },
   {
     answers: ['no', 'know'],
     distractors: ['now', 'new', 'knew', 'knee'],
@@ -33,11 +31,11 @@ const GROUPS: HomophoneGroup[] = [
     tier: 1,
   },
   { answers: ['see', 'sea'], distractors: ['sue', 'say', 'so'], ingglish: 'see', tier: 1 },
-  { answers: ['one', 'won'], distractors: ['on', 'win', 'own', 'wan'], ingglish: 'wun', tier: 1 },
-  { answers: ['son', 'sun'], distractors: ['soon', 'sin', 'sane'], ingglish: 'son', tier: 1 },
+  { answers: ['one', 'won'], distractors: ['on', 'win', 'own', 'wan'], ingglish: 'wuhn', tier: 1 },
+  { answers: ['son', 'sun'], distractors: ['soon', 'sin', 'sane'], ingglish: 'suhn', tier: 1 },
   {
     answers: ['for', 'four'],
-    distractors: ['far', 'fur', 'fore', 'fir', 'fair'],
+    distractors: ['far', 'fur', 'fir', 'fair'],
     ingglish: 'for',
     tier: 1,
   },
@@ -73,15 +71,9 @@ const GROUPS: HomophoneGroup[] = [
     tier: 1,
   },
   {
-    answers: ['news', "gnu's"],
-    distractors: ['nose', 'noise', 'noose', 'nous'],
-    ingglish: 'nooz',
-    tier: 1,
-  },
-  {
     answers: ['flow', 'floe'],
     distractors: ['flew', 'flaw', 'flee', 'flue'],
-    ingglish: 'flou',
+    ingglish: 'floh',
     tier: 1,
   },
 
@@ -173,19 +165,19 @@ const GROUPS: HomophoneGroup[] = [
   {
     answers: ['waist', 'waste'],
     distractors: ['wist', 'west', 'worst', 'wrist'],
-    ingglish: 'waist',
+    ingglish: 'wayst',
     tier: 2,
   },
   {
     answers: ['haul', 'hall'],
     distractors: ['hail', 'heal', 'heel', 'hell', 'hill', 'hull'],
-    ingglish: 'haul',
+    ingglish: 'hawl',
     tier: 2,
   },
   {
     answers: ['rain', 'reign', 'rein'],
     distractors: ['ran', 'ruin', 'run', 'roan'],
-    ingglish: 'reyn',
+    ingglish: 'rayn',
     tier: 2,
   },
   {
@@ -228,7 +220,7 @@ const GROUPS: HomophoneGroup[] = [
   // === Tier 3: Tricky ===
   {
     answers: ['so', 'sew'],
-    distractors: ['saw', 'sue', 'say', 'sow'],
+    distractors: ['saw', 'sue', 'say', 'soy'],
     ingglish: 'soh',
     tier: 3,
   },
@@ -323,15 +315,15 @@ const GROUPS: HomophoneGroup[] = [
     tier: 3,
   },
   {
-    answers: ['cents', 'scents', 'sense'],
-    distractors: ['saint', 'since', 'sons', 'suns'],
-    ingglish: 'sens',
+    answers: ['cents', 'scents'],
+    distractors: ['saints', 'sense', 'sends', 'suns'],
+    ingglish: 'sents',
     tier: 3,
   },
   {
     answers: ['earn', 'urn'],
     distractors: ['iron', 'ore', 'ire', 'inn'],
-    ingglish: 'urn',
+    ingglish: 'ern',
     tier: 3,
   },
   {
@@ -347,21 +339,15 @@ const GROUPS: HomophoneGroup[] = [
     tier: 3,
   },
   {
-    answers: ['chorus', 'cores'],
-    distractors: ['chores', 'cares', 'cures', 'course'],
-    ingglish: 'korus',
-    tier: 3,
-  },
-  {
     answers: ['cereal', 'serial'],
     distractors: ['coral', 'casual', 'several', 'surreal'],
-    ingglish: 'seeryal',
+    ingglish: 'seereeuhl',
     tier: 3,
   },
   {
     answers: ['idle', 'idol', 'idyll'],
     distractors: ['ideal', 'ogle', 'aisle', 'addle'],
-    ingglish: 'idol',
+    ingglish: 'aiduhl',
     tier: 3,
   },
   {
@@ -371,39 +357,33 @@ const GROUPS: HomophoneGroup[] = [
     tier: 3,
   },
   {
-    answers: ['wrought', 'rot'],
-    distractors: ['rat', 'root', 'rut', 'rout', 'riot'],
-    ingglish: 'rawt',
-    tier: 3,
-  },
-  {
     answers: ['principal', 'principle'],
     distractors: ['princely', 'practical', 'protocol'],
-    ingglish: 'prinsipal',
+    ingglish: 'prinsuhpuhl',
     tier: 3,
   },
   {
     answers: ['medal', 'meddle'],
     distractors: ['model', 'modal', 'middle', 'muddle'],
-    ingglish: 'medl',
+    ingglish: 'meduhl',
     tier: 3,
   },
   {
     answers: ['coarser', 'courser'],
     distractors: ['cruiser', 'closer', 'cursor', 'corset'],
-    ingglish: 'koarser',
+    ingglish: 'korser',
     tier: 3,
   },
   {
     answers: ['pause', 'paws'],
     distractors: ['pose', 'poise', 'pews', 'pies'],
-    ingglish: 'maws',
+    ingglish: 'pawz',
     tier: 3,
   },
   {
     answers: ['liquor', 'licker'],
     distractors: ['locker', 'lacquer', 'looker', 'laker'],
-    ingglish: 'likker',
+    ingglish: 'liker',
     tier: 3,
   },
 ];
