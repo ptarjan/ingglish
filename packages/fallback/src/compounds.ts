@@ -13,6 +13,7 @@ import {
   getFormatPreservesCase,
 } from '@ingglish/phonemes';
 import type { LookupFn } from './british';
+import { type Clitic, withClitic } from './clitics';
 
 export type FreqFn = (word: string) => number | undefined;
 
@@ -134,7 +135,8 @@ export function translateAsCompound(
   word: string,
   format: OutputFormat = 'ingglish',
   lookup?: LookupFn,
-  getFreq?: FreqFn
+  getFreq?: FreqFn,
+  clitic?: Clitic
 ): null | string {
   const lowerWord = word.toLowerCase();
   const lookupFn = lookup ?? lookupPronunciation;
@@ -152,14 +154,15 @@ export function translateAsCompound(
   // Look up each part and translate
   const translations: string[] = [];
   let pos = 0;
-  for (const part of parts) {
+  for (const [i, part] of parts.entries()) {
     const phonemes = lookupFn(part);
     /* v8 ignore start */
     if (!phonemes) {
       return null;
     } // shouldn't happen but be safe
     /* v8 ignore stop */
-    let translated = arpabetToFormat(phonemes, format);
+    const last = i === parts.length - 1;
+    let translated = arpabetToFormat(last ? withClitic(phonemes, clitic) : phonemes, format);
 
     // Preserve case per component for formats that support it
     if (getFormatPreservesCase(format)) {

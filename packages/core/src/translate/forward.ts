@@ -15,12 +15,14 @@
 
 import { pronounceInContext } from '@ingglish/dictionary';
 import {
+  type Clitic,
   translateUnknown,
   isInitialism,
   KNOWN_INITIALISMS,
   letterSpellingPhonemes,
   parseInitialismWithSuffix,
   translateAsAcronym,
+  withClitic,
 } from '@ingglish/fallback';
 import { G2P_CONVERTERS, lookupDict, type PhoneDict } from '@ingglish/ipa';
 import {
@@ -66,6 +68,8 @@ const ALL_UPPER = /^[A-Z]+$/;
 const TRIPLE_CHAR = /(.)\1\1/;
 const HAS_VOWEL = /[aeiouy]/i;
 const TITLE_CASE = /^[A-Z][a-z]*$/;
+/** A word with an English ending after an apostrophe: "Frodo's", "cat'll". */
+const CLITIC = /^(.*\p{L})['\u2019](s|ll|d|ve|re|m)$/iu;
 
 /** A word's place in the text, which picks the reading of words like "read". */
 interface WordContext {
@@ -271,16 +275,18 @@ function translateWithLowConfidenceG2P(
   format: OutputFormat,
   casePattern: ReturnType<typeof detectCasePattern>
 ): TranslateResult {
+  const { base, clitic } = splitClitic(word, dict);
   // Pass through obvious non-words before running G2P:
   // - 3+ consecutive identical characters (e.g., "sssss", "hellooo")
   // - no vowels (a/e/i/o/u/y) — real vowelless words (hmm, shh) are in the dictionary
-  if (TRIPLE_CHAR.test(word) || !HAS_VOWEL.test(word)) {
+  if (TRIPLE_CHAR.test(base) || !HAS_VOWEL.test(base)) {
     return { matched: false, translated: word };
   }
 
   // Use stripped form so G2P gets clean ASCII (brûlée→brulee, piñata→pinata)
-  const stripped = stripDiacritics(word);
-  const fallbackResult = translateUnknown(stripped, format, makeDictLookup(dict));
+  const stripped = stripDiacritics(base);
+  const lookup = makeDictLookup(dict);
+  const fallbackResult = translateUnknown(stripped, format, lookup, undefined, clitic);
 
   // translateUnknown always returns a non-empty string
   /* v8 ignore start */
@@ -361,6 +367,12 @@ function translateWordInternal(
     return { matched: true, translated: word };
   }
 
+  // An initialism with an ending is read like the initialism itself ("API'll")
+  const spelledOut = tryInitialismWithClitic(word, dict, format, isLatinScript);
+  if (spelledOut !== null) {
+    return { matched: true, translated: spelledOut };
+  }
+
   // 7. CamelCase words (iPhone, MacBook, ChatGPT)
   const camel = tryCamelCase(word, dict, format);
   if (camel) {
@@ -369,7 +381,7 @@ function translateWordInternal(
 
   // 8. lookupDict — unified lookup (overrides, dict, word resolvers, apostrophe splitting, confident G2P)
   const casePattern = detectCasePattern(word);
-  const phonemes = lookupDict(dict, word);
+  const phonemes = lookupWithClitic(dict, word);
   if (phonemes) {
     let translated = toFormat(phonemes, format, dict);
     if (getFormatPreservesCase(format)) {
@@ -442,13 +454,14 @@ function tryCamelCase(word: string, dict: PhoneDict, format: OutputFormat): null
       return part;
     }
     const partCase = detectCasePattern(part);
-    const phonemes = lookupDict(dict, part);
+    const phonemes = lookupWithClitic(dict, part);
     let translated: string;
     if (phonemes) {
       translated = toFormat(phonemes, format, dict);
     } else {
       allMatched = false;
-      translated = translateUnknown(part, format, makeDictLookup(dict));
+      const { base, clitic } = splitClitic(part, dict);
+      translated = translateUnknown(base, format, makeDictLookup(dict), undefined, clitic);
     }
     return getFormatPreservesCase(format)
       ? applyCasePattern(translated, partCase, part)
@@ -456,6 +469,54 @@ function tryCamelCase(word: string, dict: PhoneDict, format: OutputFormat): null
   });
 
   return { matched: allMatched, translated: translatedParts.join('') };
+}
+
+// ============================================================================
+// Apostrophe endings
+// ============================================================================
+
+interface SplitWord {
+  base: string;
+  clitic?: Clitic;
+}
+
+/** Cuts "Frodo's" into "Frodo" and "s", unless the dictionary lists it whole. */
+function splitClitic(word: string, dict: PhoneDict): SplitWord {
+  const match = dict.lang === 'en' ? CLITIC.exec(word) : null;
+  const straight = word.replaceAll('\u2019', "'");
+  const listed = dict.entries[straight] ?? dict.entries[straight.toLowerCase()];
+  if (!match || listed !== undefined) {
+    return { base: word };
+  }
+  return { base: match[1]!, clitic: match[2]!.toLowerCase() as Clitic };
+}
+
+/**
+ * A known initialism in capitals followed by an ending ("API'll", "UK'd"): the
+ * word as written in Latin scripts, else its letter names and the ending.
+ */
+function tryInitialismWithClitic(
+  word: string,
+  dict: PhoneDict,
+  format: OutputFormat,
+  isLatinScript: boolean
+): null | string {
+  const { base, clitic } = splitClitic(word, dict);
+  if (clitic === undefined || base !== base.toUpperCase() || !isInitialism(base)) {
+    return null;
+  }
+  const letters = letterSpellingPhonemes(base.toLowerCase())!;
+  return isLatinScript ? word : arpabetToFormat(withClitic(letters, clitic), format);
+}
+
+/**
+ * lookupDict, except that an unlisted ending is said after the word it is on:
+ * split up letter by letter, "zygote's" would end in the letter name "es".
+ */
+function lookupWithClitic(dict: PhoneDict, word: string): string[] | undefined {
+  const { base, clitic } = splitClitic(word, dict);
+  const phonemes = lookupDict(dict, base);
+  return phonemes && withClitic(phonemes, clitic);
 }
 
 // ============================================================================

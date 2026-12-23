@@ -39,7 +39,7 @@ function selectEdPhonemes(lastPhoneme: string): string[] {
  * - /S/ after voiceless consonants (cats, walks)
  * - /Z/ after voiced consonants and vowels (dogs, plays)
  */
-function selectSPhonemes(lastPhoneme: string): string[] {
+export function selectSPhonemes(lastPhoneme: string): string[] {
   const base = stripStress(lastPhoneme);
   if (SIBILANTS.has(base)) {
     return ['IH0', 'Z'];

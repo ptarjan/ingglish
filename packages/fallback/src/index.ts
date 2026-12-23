@@ -16,15 +16,16 @@
 
 import { getCustomPronunciation } from '@ingglish/dictionary';
 import type { G2PTrace } from '@ingglish/g2p';
-import { wordToArpabetTraced, wordToPhonetic } from '@ingglish/g2p';
+import { wordToArpabet, wordToArpabetTraced } from '@ingglish/g2p';
 import type { OutputFormat } from '@ingglish/phonemes';
 import { arpabetToFormat } from '@ingglish/phonemes';
-import { isInitialism, translateAsAcronym } from './acronyms';
+import { isInitialism, letterSpellingPhonemes } from './acronyms';
 import type { LookupFn } from './british';
-import { matchBritish, translateAsBritish } from './british';
+import { matchBritish } from './british';
+import { type Clitic, withClitic } from './clitics';
 import type { FreqFn } from './compounds';
 import { dpDecompose, translateAsCompound } from './compounds';
-import { matchStemming, translateWithStemming } from './stemming';
+import { matchStemming } from './stemming';
 
 export type WordDiagnosis =
   | { americanSpelling: string; phonemes: string[]; strategy: 'british' }
@@ -48,6 +49,7 @@ export {
   translateAsAcronym,
 } from './acronyms';
 export { matchBritish, translateAsBritish } from './british';
+export { type Clitic, withClitic } from './clitics';
 export { dpDecompose, translateAsCompound } from './compounds';
 export { matchStemming, translateWithStemming } from './stemming';
 
@@ -95,15 +97,17 @@ export function diagnoseUnknown(word: string): null | WordDiagnosis {
  * @param format The output format
  * @param lookup Optional lookup function (defaults to CMU dict lookupPronunciation)
  * @param getFreq Optional frequency function (defaults to CMU word frequencies)
+ * @param clitic An apostrophe ending cut off `word` ("s" of "Frodo's") to say after it
  * @returns The translated word
  */
 export function translateUnknown(
   word: string,
   format: OutputFormat = 'ingglish',
   lookup?: LookupFn,
-  getFreq?: FreqFn
+  getFreq?: FreqFn,
+  clitic?: Clitic
 ): string {
-  return translateUnknownCore(word, format, lookup, getFreq).translated;
+  return translateUnknownCore(word, format, lookup, getFreq, clitic).translated;
 }
 
 /**
@@ -113,37 +117,43 @@ function translateUnknownCore(
   word: string,
   format: OutputFormat,
   lookup?: LookupFn,
-  getFreq?: FreqFn
+  getFreq?: FreqFn,
+  clitic?: Clitic
 ): FallbackResult {
+  const say = (strategy: FallbackStrategy, phonemes: string[]): FallbackResult => ({
+    strategy,
+    translated: arpabetToFormat(withClitic(phonemes, clitic), format),
+  });
+
   // Check custom pronunciations first
   const customPhonemes = getCustomPronunciation(word);
   if (customPhonemes !== undefined) {
-    return { strategy: 'custom', translated: arpabetToFormat(customPhonemes, format) };
+    return say('custom', customPhonemes);
   }
 
   // Check for initialisms (URL -> yooahrel)
   if (isInitialism(word)) {
-    return { strategy: 'initialism', translated: translateAsAcronym(word, format) };
+    return say('initialism', letterSpellingPhonemes(word.toLowerCase())!);
   }
 
   // Try British spelling normalization (colour -> color)
-  const britishResult = translateAsBritish(word, format, lookup);
-  if (britishResult !== null) {
-    return { strategy: 'british', translated: britishResult };
+  const british = matchBritish(word, lookup);
+  if (british !== null) {
+    return say('british', british.phonemes);
   }
 
   // Try compound word splitting (github -> git + hub)
-  const compoundResult = translateAsCompound(word, format, lookup, getFreq);
+  const compoundResult = translateAsCompound(word, format, lookup, getFreq, clitic);
   if (compoundResult !== null) {
     return { strategy: 'compound', translated: compoundResult };
   }
 
   // Try stemming
-  const stemmedResult = translateWithStemming(word, format, lookup);
-  if (stemmedResult !== null) {
-    return { strategy: 'stemming', translated: stemmedResult };
+  const stemmed = matchStemming(word, lookup);
+  if (stemmed !== null) {
+    return say('stemming', stemmed.phonemes);
   }
 
   // Fall back to grapheme-to-phoneme rules
-  return { strategy: 'g2p', translated: wordToPhonetic(word, format) };
+  return say('g2p', wordToArpabet(word));
 }

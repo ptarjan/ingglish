@@ -96,7 +96,7 @@ English text
 
 Every path ends in an array of ARPAbet phonemes before anything is spelled. That is what lets one translator serve several output formats, and other languages too: a language is a dictionary from its words to these phonemes.
 
-Contractions ("don't", "I'm") and camelCase words are split and handled inside the same pipeline; there is no separate module for them.
+Contractions ("don't", "I'm") and camelCase words are split and handled inside the same pipeline; there is no separate module for them. A word with an apostrophe ending the dictionary doesn't list ("Frodo's", "cat'll") is translated without the ending, and the ending's sound is added after it: "Frohdohz", not the letter name "es".
 
 ### Words the Dictionary Lacks
 
