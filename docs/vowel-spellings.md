@@ -188,6 +188,7 @@ A diphthong is a vowel that glides from one sound to another, as in "my" (from "
 - **ie**, as in English "tie", "pie" and "die", which Ingglish used for one day. It scores +890 /M (die, tried, lie). But inside a word English reads ie as the vowel of "see" (field, piece, chief), and so do German and Dutch, so "tiem" (time) and "niet" (night) invite the wrong sound.
 - **ii**, the first replacement for ai: "fiit" (fight) looked like "feet". It scores −25 /M: it makes no English word identical, and it breaks a few, such as Shanghai.
 - **ei**, as German writes it (Stein, Einstein). It makes 319 more dictionary words identical, more than any other spelling tested for this vowel. Weighted by frequency it scores −2 /M: the gains are almost all rare German surnames, it breaks words such as Shanghai and Saigon, and English usually reads ei as the vowel of "vein" or "receive".
+- **igh**, as in English "high", "night" and "light". In a short English word it always says this vowel, while ai usually says the vowel of "rain", so "wait" (white) is easier to misread than "wight". It was rejected because its g and h are silent, and silent letters are what Ingglish exists to remove. Both letters of ai are heard.
 
 **History:** ai → ii → ie → ai. ii lasted a day, until "fiit" read as "feet"; ie went back to ai the same day, because other languages use ai and it shows the glide.
 
