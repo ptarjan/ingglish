@@ -54,6 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### @ingglish/dictionary
+- Plurals and possessives now start like their base word where CMU lists that
+  reading too ("director's" is "derekterz", like "director"), "you're" is
+  spelled like "your" ("yor"), and "chiropractor" starts like "chiropractic".
+
 #### ingglish
 - Bidirectional translation between English and phonetic spelling (Ingglish)
 - IPA (International Phonetic Alphabet) output format with stress markers

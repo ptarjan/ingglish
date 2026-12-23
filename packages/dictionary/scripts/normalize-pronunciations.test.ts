@@ -399,6 +399,92 @@ describe('normalizeAeR', () => {
   });
 });
 
+describe('plurals and possessives start like their base word', () => {
+  const dir = (start: string, end = ''): string[] => p(`D ${start} R EH1 K T ER0${end}`);
+
+  it.each([
+    // [word, base, base's pronunciations, the word's, expected]
+    [
+      "director's",
+      'director',
+      [dir('ER0')],
+      [dir('AY0', ' Z'), dir('ER0', ' Z')],
+      dir('ER0', ' Z'),
+    ],
+    ['directors', 'director', [dir('IH0')], [dir('ER0', ' Z'), dir('IH0', ' Z')], dir('IH0', ' Z')],
+    [
+      "directors'",
+      'director',
+      [dir('ER0')],
+      [dir('IH0', ' Z'), dir('ER0', ' Z')],
+      dir('ER0', ' Z'),
+    ],
+    [
+      'boxes',
+      'box',
+      [p('B AA1 K S')],
+      [p('B AO1 K S IH0 Z'), p('B AA1 K S IH0 Z')],
+      p('B AA1 K S IH0 Z'),
+    ],
+    [
+      'berries',
+      'berry',
+      [p('B EH1 R IY0')],
+      [p('B ER1 IY0 Z'), p('B EH1 R IY0 Z')],
+      p('B EH1 R IY0 Z'),
+    ],
+  ])('%s', (word, stem, stemList, list, expected) => {
+    const variants: PronunciationVariants = new Map([
+      [stem, stemList],
+      [word, list],
+    ]);
+    expect(normalizeDictionary(variants)[word]).toEqual(expected);
+  });
+
+  // "subject" is a custom word: its own choice counts, not the listed order.
+  it('follows the base word as Ingglish says it', () => {
+    const noun = p('S AH1 B JH IH0 K T');
+    const verb = p('S AH0 B JH EH1 K T');
+    const variants: PronunciationVariants = new Map([
+      ['subject', [verb, noun]],
+      [
+        'subjects',
+        [
+          [...noun, 'S'],
+          [...verb, 'S'],
+        ],
+      ],
+    ]);
+    expect(normalizeDictionary(variants)['subjects']).toEqual([...noun, 'S']);
+  });
+
+  it('keeps a first variant that differs only in a weak vowel', () => {
+    const variants: PronunciationVariants = new Map([
+      ['bonus', [p('B OW1 N AH0 S')]],
+      ["bonus'", [p('B OW1 N IH0 S IH0 Z'), p('B OW1 N AH0 S AH0 Z')]],
+    ]);
+    expect(normalizeDictionary(variants)["bonus'"]).toEqual(p('B OW1 N IH0 S IH0 Z'));
+  });
+
+  const usual = [p('AH0 B AW1 T'), p('AH0 B AW1 T')];
+  const plural = [p('AH0 B UW1 T S'), p('AH0 B AW1 T S')];
+
+  it.each([
+    // [why, word, base, pinned]
+    ['is corrected by hand', 'abouts', 'about', ['abouts']],
+    ['is a heteronym', 'uses', 'use', []],
+    ['has a heteronym base', 'lives', 'live', []],
+    ['is a custom word', 'roommates', 'roommate', []],
+    ['has a base that is itself odd', 'chalets', 'chalet', []],
+  ])('keeps the order of a word that %s', (_why, word, stem, pinned) => {
+    const variants: PronunciationVariants = new Map([
+      [stem, usual],
+      [word, plural],
+    ]);
+    expect(normalizeDictionary(variants, new Set(pinned))[word]).toEqual(plural[0]);
+  });
+});
+
 describe('normalizeDictionary', () => {
   it('uses the first variant and applies every pass', () => {
     const variants: PronunciationVariants = new Map([

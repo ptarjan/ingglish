@@ -97,7 +97,8 @@ export function parseVariants(text: string): PronunciationVariants {
  * time so the runtime loader doesn't have to.
  */
 export function parseDictionary(text: string, corrections: Corrections = new Map()): CMUDictionary {
-  return normalizeDictionary(applyCorrections(parseVariants(text), corrections));
+  const variants = applyCorrections(parseVariants(text), corrections);
+  return normalizeDictionary(variants, new Set(corrections.keys()));
 }
 
 /**

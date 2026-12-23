@@ -8,11 +8,15 @@
  * corrections.tsv.
  *
  * Every pass is a pure function of one word's spelling and phonemes, except
- * {@link inheritFromStems}, which also reads the stem's final pronunciation.
+ * the choice of a plural's variant, which reads the base word's, and
+ * {@link inheritFromStems}, which reads the stem's final pronunciation.
  *
  * The choices (which vowel an ending gets) follow the majority of standard
  * American dictionaries; each is documented where it is made.
  */
+
+import { CUSTOM_PRONUNCIATIONS } from '../src/custom-words';
+import { HETERONYMS } from '../src/heteronyms';
 
 /** Word → every pronunciation CMU lists for it, in file order. */
 export type PronunciationVariants = Map<string, string[][]>;
@@ -522,7 +526,7 @@ const R_STARTS_NEXT_PART = new Set(
   [
     'bayreuth biracial bireme biremes trireme triremes multiracial',
     "chiropractic chiropractor chiropractor's chiropractors",
-    "directives director's directories fryrear highrise highrises huairou plowright",
+    'fryrear highrise highrises huairou plowright',
     'skyrocket skyrocketed skyrocketing skyrockets skywriter skywriters skywriting',
   ]
     .join(' ')
@@ -555,6 +559,72 @@ export function normalizeAeR(phonemes: string[]): string[] {
   return phonemes.map((phoneme, i) =>
     base(phoneme) === 'AE' && phonemes[i + 1] === 'R' ? 'EH' + phoneme.slice(-1) : phoneme
   );
+}
+
+// ---------------------------------------------------------------------------
+// Variant order: plurals and possessives start like their base word
+// ---------------------------------------------------------------------------
+
+/**
+ * Base words whose own first pronunciation is the odd one ("chalet" as
+ * SHAL-ay), or that only look like a singular ("Holmes" is not "holme"s).
+ */
+const POOR_BASES = new Set(
+  'affiliate aren chalet confine detractor holme lao monument ramo recount'.split(' ')
+);
+
+/** The words `word` may be a plural or possessive of, likeliest first. */
+function singularCandidates(word: string): string[] {
+  if (word.endsWith("'s") || word.endsWith("s'")) {
+    return [word.slice(0, -2)];
+  }
+  if (!word.endsWith('s') || word.endsWith('ss')) {
+    return [];
+  }
+  const out = [word.slice(0, -1)];
+  if (word.endsWith('es')) {
+    out.push(word.slice(0, -2));
+    if (word.endsWith('ies')) {
+      out.push(word.slice(0, -3) + 'y');
+    }
+  }
+  return out;
+}
+
+/**
+ * CMU lists the same variants in a different order from word to word
+ * ("director" starts "der-", "director's" starts "dair-"). The listed
+ * pronunciation that is the base word's first one plus the ending's sound, or
+ * undefined if there is none. Heteronyms and custom words choose their own.
+ */
+function baseFormVariant(word: string, variants: PronunciationVariants): string[] | undefined {
+  if (Object.hasOwn(CUSTOM_PRONUNCIATIONS, word)) {
+    return undefined;
+  }
+  const list = variants.get(word)!;
+  for (const singular of singularCandidates(word)) {
+    const skip = HETERONYMS.has(singular) || POOR_BASES.has(singular);
+    const listed = skip ? undefined : variants.get(singular)?.[0];
+    if (listed === undefined) {
+      continue;
+    }
+    const head = Object.hasOwn(CUSTOM_PRONUNCIATIONS, singular)
+      ? CUSTOM_PRONUNCIATIONS[singular]!
+      : listed;
+    const wanted = S_TAILS.map((tail) => [...head, ...tail]);
+    // Weak vowels and stress marks are evened out later, by the other passes.
+    const alike = wanted.some(
+      (w) => w.length === list[0]!.length && w.every((p, i) => isNoise(list[0]![i]!, p, false))
+    );
+    if (alike) {
+      return undefined;
+    }
+    const match = list.find((v) => wanted.some((w) => w.join(' ') === v.join(' ')));
+    if (match !== undefined) {
+      return match;
+    }
+  }
+  return undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -615,13 +685,17 @@ function compoundSeam(word: string, variants: PronunciationVariants): number {
  * Picks each word's pronunciation from CMU's variants (the first by default)
  * and applies every normalisation pass.
  */
-export function normalizeDictionary(variants: PronunciationVariants): Record<string, string[]> {
+export function normalizeDictionary(
+  variants: PronunciationVariants,
+  pinned: ReadonlySet<string> = new Set()
+): Record<string, string[]> {
   const dict: Record<string, string[]> = {};
   const isWord = (candidate: string): boolean => variants.has(candidate);
   for (const [word, list] of variants) {
     const seam = compoundSeam(word, variants);
     const all = list.map((v) => normalizeVelarNasals(v, seam));
-    let phonemes = all[0]!;
+    const preferred = pinned.has(word) ? undefined : baseFormVariant(word, variants);
+    let phonemes = preferred === undefined ? all[0]! : normalizeVelarNasals(preferred, seam);
     phonemes = normalizeLotThought(word, phonemes, all);
     phonemes = normalizeInitialO(word, phonemes);
     phonemes = normalizeEnding(word, phonemes);
