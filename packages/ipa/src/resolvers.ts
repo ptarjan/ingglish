@@ -1,7 +1,6 @@
-export type WordResolver = (
-  entries: Record<string, string[]>,
-  word: string
-) => string[] | undefined;
+export type WordResolver = (entries: Entries, word: string) => string[] | undefined;
+
+type Entries = Record<string, string[]>;
 
 export const WORD_RESOLVERS: Partial<Record<string, WordResolver>> = {
   de: resolveDeEszett,
@@ -16,13 +15,62 @@ export const WORD_RESOLVERS: Partial<Record<string, WordResolver>> = {
   sw: lemmatizeSw,
 };
 
+// ---------------------------------------------------------------------------
+// Shared helpers
+// ---------------------------------------------------------------------------
+
+/** An ending, and what to try in its place to find the base word. */
+type SuffixRule = [suffix: string, replacements: string[]];
+
+/** Rules for endings that simply drop. */
+function dropped(suffixes: string[]): SuffixRule[] {
+  return suffixes.map((suffix) => [suffix, ['']]);
+}
+
+/** The entry of the first candidate the dictionary lists. */
+function firstListed(dict: Entries, candidates: string[]): string[] | undefined {
+  for (const candidate of candidates) {
+    if (dict[candidate]) {
+      return dict[candidate];
+    }
+  }
+  return undefined;
+}
+
+function replaceEnding(stem: string, replacements: string[]): string[] {
+  return replacements.map((r) => stem + r);
+}
+
 /** German ß→ss normalization (e.g. "daß" → dict["dass"], "Bewußtsein" → dict["Bewusstsein"]). */
-function resolveDeEszett(entries: Record<string, string[]>, word: string): string[] | undefined {
+function resolveDeEszett(entries: Entries, word: string): string[] | undefined {
   if (word.includes('ß')) {
     const ss = word.replaceAll('ß', 'ss');
     const title = ss.charAt(0).toUpperCase() + ss.slice(1);
     return entries[ss] ?? entries[title];
   }
+}
+
+/**
+ * Looks for the base word behind an ending: for each rule whose suffix the
+ * word has (leaving at least `minStem` letters), tries the candidates built
+ * from the stem and the rule's replacements.
+ */
+function stripSuffix(
+  dict: Entries,
+  word: string,
+  rules: SuffixRule[],
+  minStem: number,
+  candidates: (stem: string, replacements: string[]) => string[] = replaceEnding
+): string[] | undefined {
+  for (const [suffix, replacements] of rules) {
+    if (word.length >= suffix.length + minStem && word.endsWith(suffix)) {
+      const found = firstListed(dict, candidates(word.slice(0, -suffix.length), replacements));
+      if (found) {
+        return found;
+      }
+    }
+  }
+  return undefined;
 }
 
 /** Characters that are structural kana markers (not full morae). */
@@ -39,7 +87,7 @@ const JA_SKIP_CHARS = new Set([
  * (2-char first for combined kana like きゃ, then 1-char).
  * Returns undefined if any character can't be resolved (e.g. unknown kanji).
  */
-function resolveJaKana(entries: Record<string, string[]>, word: string): string[] | undefined {
+function resolveJaKana(entries: Entries, word: string): string[] | undefined {
   const result: string[] = [];
   let allSkippable = true;
   for (let i = 0; i < word.length; i++) {
@@ -77,22 +125,12 @@ function resolveJaKana(entries: Record<string, string[]>, word: string): string[
   return result.length > 0 ? result : undefined;
 }
 
-/** Try candidates in the dictionary, return first match. */
-function tryLookup(dict: Record<string, string[]>, ...candidates: string[]): string[] | undefined {
-  for (const c of candidates) {
-    if (c && dict[c]) {
-      return dict[c];
-    }
-  }
-  return undefined;
-}
-
 // ---------------------------------------------------------------------------
 // Swedish
 // ---------------------------------------------------------------------------
 
 /** Suffix → replacement candidates to try after stripping. */
-const SV_SUFFIXES: [string, string[]][] = [
+const SV_SUFFIXES: SuffixRule[] = [
   // 4+ char suffixes
   ['arna', ['', 'e']],
   ['erna', ['', 'e']],
@@ -119,34 +157,20 @@ const SV_SUFFIXES: [string, string[]][] = [
   ['n', ['']],
 ];
 
-function lemmatizeSv(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // First pass: try stripping each suffix (longest-first) and checking dict
-  for (const [suffix, replacements] of SV_SUFFIXES) {
-    if (word.length > suffix.length && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      const candidates = replacements.map((r) => stem + r);
-      const ipa = tryLookup(dict, ...candidates);
-      if (ipa) {
-        return ipa;
-      }
-    }
-  }
-
-  // Two-level for genitive chains: strip -s, then recursively lemmatize the remainder.
+function lemmatizeSv(dict: Entries, word: string): string[] | undefined {
+  const found = stripSuffix(dict, word, SV_SUFFIXES, 1);
+  // Two-level for genitive chains: strip -s, then lemmatize the remainder.
   // e.g. "barnens" → strip -s → "barnen" → strip -en → "barn"
-  // (The direct dict[inner] case is already handled by the suffix 's' pattern above.)
-  if (word.endsWith('s') && word.length > 2) {
-    return lemmatizeSv(dict, word.slice(0, -1));
-  }
-
-  return undefined;
+  return !found && word.endsWith('s') && word.length > 2
+    ? lemmatizeSv(dict, word.slice(0, -1))
+    : found;
 }
 
 // ---------------------------------------------------------------------------
 // Romanian
 // ---------------------------------------------------------------------------
 
-const RO_SUFFIXES: [string, string[]][] = [
+const RO_SUFFIXES: SuffixRule[] = [
   // 4+ char
   ['ului', ['']],
   ['ilor', ['']],
@@ -174,35 +198,72 @@ const RO_PREFIX_RESTORE: [string, string][] = [
   ['m', 'mă'],
 ];
 
-function lemmatizeRo(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Suffix stripping
-  for (const [suffix, replacements] of RO_SUFFIXES) {
-    if (word.length > suffix.length && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      const candidates = replacements.map((r) => stem + r);
-      const ipa = tryLookup(dict, ...candidates);
-      if (ipa) {
-        return ipa;
+function lemmatizeRo(dict: Entries, word: string): string[] | undefined {
+  const restored = RO_PREFIX_RESTORE.filter(([prefix]) => word.startsWith(prefix)).map(
+    ([prefix, full]) => full + word.slice(prefix.length)
+  );
+  return (
+    stripSuffix(dict, word, RO_SUFFIXES, 1) ??
+    // î + word for fragments like ntâlnesc -> întâlnesc
+    firstListed(dict, [...restored, 'î' + word])
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Esperanto
+// ---------------------------------------------------------------------------
+
+const EO_VERB_ENDINGS = 'as is os us u anta inta onta ata ita ota ante inte onte'.split(' ');
+
+/**
+ * Esperanto is perfectly regular: nouns end -o, adjectives -a, verbs -i
+ * (infinitive), adverbs -e. Inflections: -n (accusative), -j (plural),
+ * -jn (plural accusative), verb tenses -as/-is/-os/-us/-u, participles
+ * -anta/-inta/-onta/-ata/-ita/-ota.
+ */
+const EO_SUFFIXES: SuffixRule[] = [
+  ...EO_VERB_ENDINGS.map((suffix): SuffixRule => [suffix, ['i', 'o', '']]),
+  // Adverb → noun or adjective
+  ['e', ['o', 'a', 'i', '']],
+  // Derivational suffixes
+  ['isto', ['o', 'i', '']],
+  ['ejo', ['o', 'i', '']],
+  ['ilo', ['o', 'i', '']],
+  ['eco', ['o', 'a', '']],
+  ['ado', ['o', 'i', '']],
+  ['igo', ['o', 'a', '']],
+  ['iĝo', ['o', 'a', '']],
+];
+
+const EO_PREFIXES = ['mal', 'ek', 're', 'ne', 'sen'];
+
+function lemmatizeEo(dict: Entries, word: string): string[] | undefined {
+  let w = word;
+
+  // Accusative -n, then plural -j (-ojn → -oj → -o)
+  for (const ending of ['n', 'j']) {
+    if (w.endsWith(ending) && w.length > 2) {
+      w = w.slice(0, -1);
+      if (dict[w]) {
+        return dict[w];
       }
     }
   }
 
-  // Prefix restoration for contraction fragments
-  for (const [prefix, restored] of RO_PREFIX_RESTORE) {
-    if (word.startsWith(prefix)) {
-      const remainder = restored + word.slice(prefix.length);
-      if (dict[remainder]) {
-        return dict[remainder];
+  const base = stripSuffix(dict, w, EO_SUFFIXES, 2);
+  if (base) {
+    return base;
+  }
+
+  for (const prefix of EO_PREFIXES) {
+    if (w.startsWith(prefix) && w.length > prefix.length + 1) {
+      const remainder = w.slice(prefix.length);
+      const inner = dict[remainder] ?? lemmatizeEo(dict, remainder);
+      if (inner) {
+        return inner;
       }
     }
   }
-
-  // Try î + word for fragments like ntâlnesc -> întâlnesc
-  const withI = 'î' + word;
-  if (dict[withI]) {
-    return dict[withI];
-  }
-
   return undefined;
 }
 
@@ -297,184 +358,36 @@ const SW_VERB_PREFIXES: string[] = [
 ];
 
 /** Derivational suffixes to try stripping or replacing on Swahili verb stems. */
-const SW_DERIV_SUFFIXES: [string, string[]][] = [
-  ['ika', ['a']],
+const SW_DERIV_SUFFIXES: SuffixRule[] = [
+  ['ika', ['a', 'ea']],
   ['isha', ['a']],
   ['ana', ['a']],
   ['wa', ['a']],
   ['ia', ['a']],
-  ['ika', ['a', 'ea']],
 ];
 
-// ---------------------------------------------------------------------------
-// Esperanto
-// ---------------------------------------------------------------------------
-
-/**
- * Esperanto is perfectly regular: nouns end -o, adjectives -a, verbs -i
- * (infinitive), adverbs -e. Inflections: -n (accusative), -j (plural),
- * -jn (plural accusative), verb tenses -as/-is/-os/-us/-u, participles
- * -anta/-inta/-onta/-ata/-ita/-ota.
- */
-function lemmatizeEo(dict: Record<string, string[]>, word: string): string[] | undefined {
-  let w = word;
-
-  // Strip accusative -n
-  if (w.endsWith('n') && w.length > 2) {
-    const stripped = w.slice(0, -1);
-    if (dict[stripped]) {
-      return dict[stripped];
-    }
-    w = stripped;
-  }
-
-  // Strip plural -j (after accusative stripping: -ojn → -oj → -o)
-  if (w.endsWith('j') && w.length > 2) {
-    const stripped = w.slice(0, -1);
-    if (dict[stripped]) {
-      return dict[stripped];
-    }
-    w = stripped;
-  }
-
-  // Verb endings → infinitive (-i)
-  for (const ending of ['as', 'is', 'os', 'us'] as const) {
-    if (w.endsWith(ending) && w.length > ending.length + 1) {
-      const stem = w.slice(0, -ending.length);
-      const ipa = tryLookup(dict, stem + 'i', stem + 'o', stem);
-      if (ipa) {
-        return ipa;
-      }
-    }
-  }
-  // Imperative/jussive -u → -i
-  if (w.endsWith('u') && w.length > 2) {
-    const stem = w.slice(0, -1);
-    const ipa = tryLookup(dict, stem + 'i', stem + 'o', stem);
-    if (ipa) {
-      return ipa;
-    }
-  }
-
-  // Participles: -anta/-inta/-onta/-ata/-ita/-ota/-ante/-inte/-onte → verb -i
-  for (const suffix of [
-    'anta',
-    'inta',
-    'onta',
-    'ata',
-    'ita',
-    'ota',
-    'ante',
-    'inte',
-    'onte',
-  ] as const) {
-    if (w.endsWith(suffix) && w.length > suffix.length + 1) {
-      const stem = w.slice(0, -suffix.length);
-      const ipa = tryLookup(dict, stem + 'i', stem + 'o', stem);
-      if (ipa) {
-        return ipa;
-      }
-    }
-  }
-
-  // Adverb -e → noun -o or adjective -a
-  if (w.endsWith('e') && w.length > 2) {
-    const stem = w.slice(0, -1);
-    const ipa = tryLookup(dict, stem + 'o', stem + 'a', stem + 'i', stem);
-    if (ipa) {
-      return ipa;
-    }
-  }
-
-  // Try stripping common derivational suffixes
-  for (const [suffix, replacements] of [
-    ['isto', ['o', 'i', '']],
-    ['ejo', ['o', 'i', '']],
-    ['ilo', ['o', 'i', '']],
-    ['eco', ['o', 'a', '']],
-    ['ado', ['o', 'i', '']],
-    ['igo', ['o', 'a', '']],
-    ['iĝo', ['o', 'a', '']],
-  ] as [string, string[]][]) {
-    if (w.endsWith(suffix) && w.length > suffix.length + 1) {
-      const stem = w.slice(0, -suffix.length);
-      const ipa = tryLookup(dict, ...replacements.map((r) => stem + r));
-      if (ipa) {
-        return ipa;
-      }
-    }
-  }
-
-  // Esperanto prefixes: mal-, ek-, re-, ne-, sen-
-  for (const prefix of ['mal', 'ek', 're', 'ne', 'sen'] as const) {
-    if (w.startsWith(prefix) && w.length > prefix.length + 1) {
-      const remainder = w.slice(prefix.length);
-      if (dict[remainder]) {
-        return dict[remainder];
-      }
-      // Try lemmatizing the remainder recursively
-      const inner = lemmatizeEo(dict, remainder);
-      if (inner) {
-        return inner;
-      }
-    }
-  }
-
-  return undefined;
-}
-
-// ---------------------------------------------------------------------------
-// Swahili
-// ---------------------------------------------------------------------------
-
-function lemmatizeSw(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Try stripping known verb prefix combinations
+function lemmatizeSw(dict: Entries, word: string): string[] | undefined {
   for (const prefix of SW_VERB_PREFIXES) {
     if (word.length > prefix.length + 1 && word.startsWith(prefix)) {
       const remainder = word.slice(prefix.length);
-      // Try remainder directly
-      if (dict[remainder]) {
-        return dict[remainder];
-      }
-      // Try with ku- prefix (infinitive form)
-      const kuForm = 'ku' + remainder;
-      if (dict[kuForm]) {
-        return dict[kuForm];
-      }
-      // Try derivational suffix stripping on the remainder
-      for (const [suffix, replacements] of SW_DERIV_SUFFIXES) {
-        if (remainder.length > suffix.length && remainder.endsWith(suffix)) {
-          const stem = remainder.slice(0, -suffix.length);
-          for (const r of replacements) {
-            const candidate = stem + r;
-            if (dict[candidate]) {
-              return dict[candidate];
-            }
-            // Also try ku + candidate
-            if (dict['ku' + candidate]) {
-              return dict['ku' + candidate];
-            }
-          }
-        }
+      const found =
+        firstListed(dict, withInfinitive(remainder)) ??
+        stripSuffix(dict, remainder, SW_DERIV_SUFFIXES, 1, (stem, replacements) =>
+          replaceEnding(stem, replacements).flatMap((form) => withInfinitive(form))
+        );
+      if (found) {
+        return found;
       }
     }
   }
-
-  // Try just derivational suffix stripping without prefix removal
-  for (const [suffix, replacements] of SW_DERIV_SUFFIXES) {
-    if (word.length > suffix.length && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      for (const r of replacements) {
-        const candidate = stem + r;
-        if (dict[candidate]) {
-          return dict[candidate];
-        }
-      }
-    }
-  }
-
-  return undefined;
+  return stripSuffix(dict, word, SW_DERIV_SUFFIXES, 1);
 }
+
+/** A verb form, then its ku- infinitive. */
+function withInfinitive(form: string): string[] {
+  return [form, 'ku' + form];
+}
+
 // ---------------------------------------------------------------------------
 // Finnish
 // ---------------------------------------------------------------------------
@@ -484,7 +397,7 @@ function lemmatizeSw(dict: Record<string, string[]>, word: string): string[] | u
  * 15 grammatical cases, possessive suffixes, and verb conjugations.
  * Ordered longest-first for greedy matching.
  */
-const FI_SUFFIXES: [string, string[]][] = [
+const FI_SUFFIXES: SuffixRule[] = [
   // Possessive + case combinations
   ['ssani', ['', 'nen']],
   ['ssäni', ['', 'nen']],
@@ -559,7 +472,7 @@ const FI_SUFFIXES: [string, string[]][] = [
 /**
  * Finnish verb suffix patterns including archaic Kalevala forms.
  */
-const FI_VERB_SUFFIXES: [string, string[]][] = [
+const FI_VERB_SUFFIXES: SuffixRule[] = [
   // Archaic Kalevala -(tt)elevi/-(tt)avi patterns
   ['ttelevi', ['tella', 'della']],
   ['televi', ['tella', 'della']],
@@ -588,113 +501,49 @@ const FI_VERB_SUFFIXES: [string, string[]][] = [
   ['jä', ['', 'ä']],
 ];
 
-/** Apply Finnish consonant gradation (strong → weak). */
-function applyFiGradation(stem: string): string {
-  if (stem.endsWith('nt')) {
-    return stem.slice(0, -2) + 'nn';
-  }
-  if (stem.endsWith('lt')) {
-    return stem.slice(0, -2) + 'll';
-  }
-  if (stem.endsWith('rt')) {
-    return stem.slice(0, -2) + 'rr';
-  }
-  if (stem.endsWith('nk')) {
-    return stem.slice(0, -2) + 'ng';
-  }
-  if (stem.endsWith('mp')) {
-    return stem.slice(0, -2) + 'mm';
-  }
-  if (stem.endsWith('lk')) {
-    return stem.slice(0, -2) + 'l';
-  }
-  if (stem.endsWith('rk')) {
-    return stem.slice(0, -2) + 'r';
-  }
-  return stem;
+/** Finnish consonant gradation: stem endings in their strong and weak grades. */
+const FI_GRADES: [strong: string, weak: string][] = [
+  ['nt', 'nn'],
+  ['lt', 'll'],
+  ['rt', 'rr'],
+  ['nk', 'ng'],
+  ['mp', 'mm'],
+];
+
+const FI_WEAKENED = new Map<string, string>([...FI_GRADES, ['lk', 'l'], ['rk', 'r']]);
+const FI_STRENGTHENED = new Map(FI_GRADES.map(([strong, weak]) => [weak, strong]));
+
+function applyFiGrade(stem: string, grades: Map<string, string>): string {
+  const ending = grades.get(stem.slice(-2));
+  return ending === undefined ? stem : stem.slice(0, -2) + ending;
 }
 
-/** Apply Finnish consonant strengthening (weak → strong). */
-function applyFiStrengthening(stem: string): string {
-  if (stem.endsWith('nn')) {
-    return stem.slice(0, -2) + 'nt';
-  }
-  if (stem.endsWith('ll')) {
-    return stem.slice(0, -2) + 'lt';
-  }
-  if (stem.endsWith('rr')) {
-    return stem.slice(0, -2) + 'rt';
-  }
-  if (stem.endsWith('ng')) {
-    return stem.slice(0, -2) + 'nk';
-  }
-  if (stem.endsWith('mm')) {
-    return stem.slice(0, -2) + 'mp';
-  }
-  return stem;
+/** The stem as it is, then in its other consonant grades. */
+function withFiGradation(stem: string, replacements: string[]): string[] {
+  return [stem, applyFiGrade(stem, FI_WEAKENED), applyFiGrade(stem, FI_STRENGTHENED)].flatMap((s) =>
+    replaceEnding(s, replacements)
+  );
 }
 
-function lemmatizeFi(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Try verb suffixes first (longest matches)
-  for (const [suffix, replacements] of FI_VERB_SUFFIXES) {
-    if (word.length > suffix.length + 1 && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      const candidates = replacements.map((r) => stem + r);
-      const ipa = tryLookup(dict, ...candidates);
-      if (ipa) {
-        return ipa;
+const FI_POSSESSIVES = ['ni', 'si', 'nsa', 'nsä', 'mme', 'nne'];
+
+function lemmatizeFi(dict: Entries, word: string): string[] | undefined {
+  const base =
+    stripSuffix(dict, word, FI_VERB_SUFFIXES, 2) ??
+    stripSuffix(dict, word, FI_SUFFIXES, 2, withFiGradation);
+  if (base) {
+    return base;
+  }
+
+  // Two-level: strip a possessive, then a case ending from the remainder
+  for (const possessive of FI_POSSESSIVES) {
+    if (word.endsWith(possessive) && word.length > possessive.length + 2) {
+      const inner = stripSuffix(dict, word.slice(0, -possessive.length), FI_SUFFIXES, 2);
+      if (inner) {
+        return inner;
       }
     }
   }
-
-  // Try nominal case/possessive suffixes
-  for (const [suffix, replacements] of FI_SUFFIXES) {
-    if (word.length > suffix.length + 1 && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      const candidates = replacements.map((r) => stem + r);
-      const ipa = tryLookup(dict, ...candidates);
-      if (ipa) {
-        return ipa;
-      }
-      // Try consonant gradation (strong→weak and weak→strong)
-      if (stem.length >= 2) {
-        const gradated = applyFiGradation(stem);
-        if (gradated !== stem) {
-          const gradIpa = tryLookup(dict, ...replacements.map((r) => gradated + r));
-          if (gradIpa) {
-            return gradIpa;
-          }
-        }
-        const strengthened = applyFiStrengthening(stem);
-        if (strengthened !== stem) {
-          const strIpa = tryLookup(dict, ...replacements.map((r) => strengthened + r));
-          if (strIpa) {
-            return strIpa;
-          }
-        }
-      }
-    }
-  }
-
-  // Two-level: strip possessive then try suffix stripping on remainder.
-  // Note: dict[inner] is already tried by the main suffix loop above (all possessives
-  // are in FI_SUFFIXES with replacement ['']), so we only do the second-level strip here.
-  for (const poss of ['ni', 'si', 'nsa', 'nsä', 'mme', 'nne'] as const) {
-    if (word.endsWith(poss) && word.length > poss.length + 2) {
-      const inner = word.slice(0, -poss.length);
-      // Try suffix stripping on the inner form (one level only)
-      for (const [suffix, replacements] of FI_SUFFIXES) {
-        if (inner.length > suffix.length + 1 && inner.endsWith(suffix)) {
-          const stem = inner.slice(0, -suffix.length);
-          const ipa = tryLookup(dict, ...replacements.map((r) => stem + r));
-          if (ipa) {
-            return ipa;
-          }
-        }
-      }
-    }
-  }
-
   return undefined;
 }
 
@@ -719,7 +568,7 @@ function modernizeNb(word: string): string[] {
   return variants;
 }
 
-const NB_SUFFIXES: [string, string[]][] = [
+const NB_SUFFIXES: SuffixRule[] = [
   // 4+ char
   ['erne', ['', 'e']],
   ['enes', ['', 'e']],
@@ -753,44 +602,15 @@ const NB_SUFFIXES: [string, string[]][] = [
   ['r', ['', 'e']],
 ];
 
-function lemmatizeNb(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Try old orthography modernization first
-  // (word is already lowercase from lookupDict, so modernized variants are too)
-  const modern = modernizeNb(word);
-  for (const m of modern) {
-    if (dict[m]) {
-      return dict[m];
-    }
-  }
-
-  // Suffix stripping
-  for (const [suffix, replacements] of NB_SUFFIXES) {
-    if (word.length > suffix.length + 1 && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      const ipa = tryLookup(dict, ...replacements.map((r) => stem + r));
-      if (ipa) {
-        return ipa;
-      }
-    }
-  }
-
-  // Two-level: try old orthography on stems after suffix stripping
-  for (const [suffix, replacements] of NB_SUFFIXES) {
-    if (word.length > suffix.length + 1 && word.endsWith(suffix)) {
-      const stem = word.slice(0, -suffix.length);
-      for (const r of replacements) {
-        const candidate = stem + r;
-        const modernized = modernizeNb(candidate);
-        for (const m of modernized) {
-          if (dict[m]) {
-            return dict[m];
-          }
-        }
-      }
-    }
-  }
-
-  return undefined;
+function lemmatizeNb(dict: Entries, word: string): string[] | undefined {
+  return (
+    firstListed(dict, modernizeNb(word)) ??
+    stripSuffix(dict, word, NB_SUFFIXES, 2) ??
+    // Two-level: old orthography on the stem
+    stripSuffix(dict, word, NB_SUFFIXES, 2, (stem, replacements) =>
+      replaceEnding(stem, replacements).flatMap((form) => modernizeNb(form))
+    )
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -805,62 +625,46 @@ function lemmatizeNb(dict: Record<string, string[]>, word: string): string[] | u
 
 const MA_SUFFIXES: string[] = ['nya', 'mu', 'ku', 'kan', 'an', 'lah', 'kah', 'i'];
 
-/** Prefix → possible root consonant restorations. */
+/** Prefix → root consonants it may have swallowed. */
 const MA_PREFIXES: [string, string[]][] = [
-  ['memper', ['']],
-  ['member', ['']],
-  ['menge', ['']],
+  ['memper', []],
+  ['member', []],
+  ['menge', []],
   ['meny', ['s', 'c']],
-  ['meng', ['k', 'g', 'h', '']],
-  ['mem', ['p', 'b', 'f', '']],
-  ['men', ['t', 'd', 'c', 'j', '']],
-  ['me', ['']],
-  ['diper', ['']],
-  ['ber', ['']],
-  ['per', ['']],
-  ['ter', ['']],
-  ['di', ['']],
-  ['ke', ['']],
-  ['se', ['']],
-  ['ku', ['']],
+  ['meng', ['k', 'g', 'h']],
+  ['mem', ['p', 'b', 'f']],
+  ['men', ['t', 'd', 'c', 'j']],
+  ['me', []],
+  ['diper', []],
+  ['ber', []],
+  ['per', []],
+  ['ter', []],
+  ['di', []],
+  ['ke', []],
+  ['se', []],
+  ['ku', []],
 ];
 
-function lemmatizeMa(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Try suffix stripping first
+function lemmatizeMa(dict: Entries, word: string): string[] | undefined {
   for (const suffix of MA_SUFFIXES) {
     if (word.length > suffix.length + 2 && word.endsWith(suffix)) {
       const stem = word.slice(0, -suffix.length);
-      if (dict[stem]) {
-        return dict[stem];
-      }
-      // Try prefix stripping on the suffix-stripped form
-      const fromPrefix = tryMaPrefixStrip(dict, stem);
-      if (fromPrefix) {
-        return fromPrefix;
+      const found = dict[stem] ?? stripMaPrefix(dict, stem);
+      if (found) {
+        return found;
       }
     }
   }
-
-  // Try prefix stripping alone
-  return tryMaPrefixStrip(dict, word);
+  return stripMaPrefix(dict, word);
 }
 
-function tryMaPrefixStrip(dict: Record<string, string[]>, word: string): string[] | undefined {
-  for (const [prefix, restorations] of MA_PREFIXES) {
+function stripMaPrefix(dict: Entries, word: string): string[] | undefined {
+  for (const [prefix, consonants] of MA_PREFIXES) {
     if (word.length > prefix.length + 1 && word.startsWith(prefix)) {
       const remainder = word.slice(prefix.length);
-      // Try remainder directly
-      if (dict[remainder]) {
-        return dict[remainder];
-      }
-      // Try restoring dropped consonant
-      for (const consonant of restorations) {
-        if (consonant) {
-          const restored = consonant + remainder;
-          if (dict[restored]) {
-            return dict[restored];
-          }
-        }
+      const found = firstListed(dict, [remainder, ...consonants.map((c) => c + remainder)]);
+      if (found) {
+        return found;
       }
     }
   }
@@ -877,58 +681,38 @@ function tryMaPrefixStrip(dict: Record<string, string[]>, word: string): string[
  */
 const ZWNJ = '\u200C'; // Zero-width non-joiner
 
-function lemmatizeFa(dict: Record<string, string[]>, word: string): string[] | undefined {
-  // Split on ZWNJ and try each part
+const FA_VERB_PREFIXES = new Set(['می', 'نمی']); // mi-, nemi-
+
+const FA_VERB_ENDINGS = dropped(['ند', 'م', 'ی', 'د', 'یم', 'ید']);
+
+/** -ها (plural), -های, -هایی and other endings. */
+const FA_SUFFIXES = dropped([
+  'هایی',
+  'های',
+  'ها',
+  'ای',
+  'ان',
+  'ات',
+  'ین',
+  'تر',
+  'ترین',
+  'ش',
+  'م',
+  'ت',
+]);
+
+function lemmatizeFa(dict: Entries, word: string): string[] | undefined {
   if (word.includes(ZWNJ)) {
     const parts = word.split(ZWNJ);
-    // Try each part separately
-    for (const part of parts) {
-      if (dict[part]) {
-        return dict[part];
-      }
-    }
-    // For verb forms with می (mi-) / نمی (nemi-) prefix, try stripping verb endings.
-    // (dict[verb] is already tried by the part loop above.)
-    if (parts.length === 2 && (parts[0] === 'می' || parts[0] === 'نمی')) {
-      const verb = parts[1]!;
-      for (const ending of ['ند', 'م', 'ی', 'د', 'یم', 'ید'] as const) {
-        if (verb.endsWith(ending) && verb.length > ending.length) {
-          const stem = verb.slice(0, -ending.length);
-          if (dict[stem]) {
-            return dict[stem];
-          }
-        }
-      }
-    }
-    // Try joining without ZWNJ
-    const joined = parts.join('');
-    if (dict[joined]) {
-      return dict[joined];
+    const found =
+      firstListed(dict, parts) ??
+      (parts.length === 2 && FA_VERB_PREFIXES.has(parts[0]!)
+        ? stripSuffix(dict, parts[1]!, FA_VERB_ENDINGS, 1)
+        : undefined) ??
+      dict[parts.join('')];
+    if (found) {
+      return found;
     }
   }
-
-  // Suffix stripping: -ها (plural), -های, -هایی
-  for (const suffix of [
-    'هایی',
-    'های',
-    'ها',
-    'ای',
-    'ان',
-    'ات',
-    'ین',
-    'تر',
-    'ترین',
-    'ش',
-    'م',
-    'ت',
-  ] as const) {
-    if (word.endsWith(suffix) && word.length > suffix.length + 1) {
-      const stem = word.slice(0, -suffix.length);
-      if (dict[stem]) {
-        return dict[stem];
-      }
-    }
-  }
-
-  return undefined;
+  return stripSuffix(dict, word, FA_SUFFIXES, 2);
 }

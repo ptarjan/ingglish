@@ -20,132 +20,56 @@ const WORD_JOINER = '\u2060';
  * Secondary stress: ˌ (U+02CC)
  */
 const STRESS_MARKERS: Record<number, string> = {
-  0: '',
   1: WORD_JOINER + 'ˈ' + WORD_JOINER,
   2: WORD_JOINER + 'ˌ' + WORD_JOINER,
 };
 
 /**
- * Converts a single ARPAbet phoneme to IPA.
- * Handles stress markers on vowels.
+ * Converts a single ARPAbet phoneme to IPA, stress marker first.
  *
  * @param phoneme ARPAbet phoneme (e.g., "AH0", "EY1", "B")
  * @returns IPA symbol (e.g., "ə", "ˈeɪ", "b")
  */
 export function arpabetPhonemeToIPA(phoneme: string): string {
-  const base = stripStress(phoneme);
-  const stress = getStress(phoneme);
-
-  const ipa = ARPABET_TO_IPA_MAP[base];
-  if (ipa === undefined) {
-    // Unknown phoneme - return as lowercase
-    return phoneme.toLowerCase();
-  }
-
-  // For unstressed schwa (AH0), use the schwa symbol
-  if (base === 'AH' && stress === 0) {
-    return 'ə';
-  }
-
-  // Add stress marker before the vowel if stressed (stress 1 or 2)
-  if (stress === 1 || stress === 2) {
-    return STRESS_MARKERS[stress]! + ipa;
-  }
-
-  return ipa;
+  return stressMarker(phoneme) + toSymbol(phoneme);
 }
 
 /**
- * Converts an array of ARPAbet phonemes to IPA.
+ * Converts an array of ARPAbet phonemes to IPA, without surrounding slashes.
  * Places stress markers at syllable boundaries (before onset consonants),
  * not directly before vowels.
  *
  * @param arpabet Array of ARPAbet symbols (e.g., ["HH", "AH0", "L", "OW1"])
- * @returns IPA transcription with slashes (e.g., "/həˈloʊ/")
- */
-export function arpabetToIPA(arpabet: string[]): string {
-  // First pass: convert all ARPAbet to IPA and track stress positions
-  const ipaSegments: string[] = [];
-  const stressPositions: { index: number; marker: string }[] = [];
-
-  for (let i = 0; i < arpabet.length; i++) {
-    const symbol = arpabet[i]!;
-    const base = stripStress(symbol);
-    const stress = getStress(symbol);
-
-    const ipa = ARPABET_TO_IPA_MAP[base];
-    if (ipa === undefined) {
-      ipaSegments.push(symbol.toLowerCase());
-      continue;
-    }
-
-    // Handle schwa for unstressed AH
-    if (base === 'AH' && stress === 0) {
-      ipaSegments.push('ə');
-      continue;
-    }
-
-    // Record stress position for later insertion at syllable boundary
-    if (stress === 1 || stress === 2) {
-      const marker =
-        stress === 1 ? WORD_JOINER + 'ˈ' + WORD_JOINER : WORD_JOINER + 'ˌ' + WORD_JOINER;
-      // Find where to place the stress marker (at syllable onset)
-      let onsetIndex = ipaSegments.length;
-
-      // Look backwards to find consonants between this vowel and the previous vowel
-      if (i > 0) {
-        let j = i - 1;
-        const consonants: string[] = [];
-        // Collect consecutive consonants before this vowel (push + reverse is O(n) vs unshift O(n²))
-        while (j >= 0 && !isVowel(arpabet[j]!)) {
-          consonants.push(stripStress(arpabet[j]!));
-          j--;
-        }
-        consonants.reverse();
-        // j is now at the previous vowel (or -1 if no previous vowel)
-        // Use findOnsetStart to determine which consonants form the onset
-        if (consonants.length > 0) {
-          const onsetStartInCluster = findOnsetStart(consonants);
-          // Map back to phoneme index: j+1 is the first consonant, add onsetStartInCluster
-          onsetIndex = j + 1 + onsetStartInCluster;
-        }
-      }
-
-      stressPositions.push({ index: onsetIndex, marker });
-    }
-
-    ipaSegments.push(ipa);
-  }
-
-  // Build final string with stress markers inserted at correct positions
-  // Single-pass construction avoids O(n²) splice operations
-  const sortedStress = stressPositions.toSorted((a, b) => a.index - b.index);
-  const result: string[] = [];
-  let stressIdx = 0;
-
-  for (let i = 0; i <= ipaSegments.length; i++) {
-    // Insert any stress markers at this position
-    while (stressIdx < sortedStress.length && sortedStress[stressIdx]!.index === i) {
-      result.push(sortedStress[stressIdx]!.marker);
-      stressIdx++;
-    }
-    if (i < ipaSegments.length) {
-      result.push(ipaSegments[i]!);
-    }
-  }
-
-  // Return with IPA brackets
-  return `/${result.join('')}/`;
-}
-
-/**
- * Converts ARPAbet to IPA without surrounding slashes.
- * Useful for combining with other text.
- *
- * @param arpabet Array of ARPAbet symbols
- * @returns IPA transcription without surrounding slashes
+ * @returns IPA transcription (e.g., "həˈloʊ")
  */
 export function arpabetToIPARaw(arpabet: string[]): string {
-  const full = arpabetToIPA(arpabet);
-  return full.slice(1, -1); // Remove leading/trailing slashes
+  const segments = arpabet.map((phoneme) => toSymbol(phoneme));
+  for (const [i, phoneme] of arpabet.entries()) {
+    const marker = stressMarker(phoneme);
+    if (marker !== '') {
+      // The consonants since the previous vowel, as many as can start a syllable
+      let start = i;
+      while (start > 0 && !isVowel(arpabet[start - 1]!)) {
+        start--;
+      }
+      const consonants = arpabet.slice(start, i).map((p) => stripStress(p));
+      const onset = start + findOnsetStart(consonants);
+      segments[onset] = marker + segments[onset]!;
+    }
+  }
+  return segments.join('');
+}
+
+/** The stress marker of a known phoneme with stress 1 or 2, else ''. */
+function stressMarker(phoneme: string): string {
+  return stripStress(phoneme) in ARPABET_TO_IPA_MAP
+    ? (STRESS_MARKERS[getStress(phoneme) ?? 0] ?? '')
+    : '';
+}
+
+/** A phoneme's IPA symbol without its stress. Unknown phonemes come back in lowercase. */
+function toSymbol(phoneme: string): string {
+  return phoneme === 'AH0'
+    ? 'ə'
+    : (ARPABET_TO_IPA_MAP[stripStress(phoneme)] ?? phoneme.toLowerCase());
 }

@@ -5,12 +5,11 @@
  * compatible with our phoneme mappings.
  */
 
-import { stripStress } from '@ingglish/phonemes';
-import { IPA_TO_ARPABET_MAP, IPA_VOWEL_MAP } from './ipa-maps';
-
-const ARPABET_VOWELS = new Set(Object.keys(IPA_VOWEL_MAP));
+import { getStress, isVowel, stripStress } from '@ingglish/phonemes';
+import { IPA_LANGUAGE_OVERRIDES, IPA_TO_ARPABET_MAP } from './ipa-maps';
 
 // Pre-compiled regexes (avoid per-call RegExp object creation)
+const IPA_SLASH_RE = /^\/|\/$/g;
 const NASAL_VOWEL_RE = /([aeiouɑɛɔəɐɒæøœʌɝɚɘɜɞɤʏʊɪɨɯy])\u0303/g;
 const MODIFIER_RE =
   // eslint-disable-next-line no-misleading-character-class
@@ -70,7 +69,7 @@ export function ipaToArpabet(ipa: string, overrides?: Record<string, string>): s
   // Push a phoneme, applying pending stress to vowels.
   const push = (phoneme: string) => {
     const base = stripStress(phoneme);
-    if (ARPABET_VOWELS.has(base) && pendingStress !== null) {
+    if (isVowel(base) && pendingStress !== null) {
       result.push(base + String(pendingStress));
       pendingStress = null;
     } else {
@@ -93,37 +92,15 @@ export function ipaToArpabet(ipa: string, overrides?: Record<string, string>): s
       continue;
     }
 
-    // Try two-character sequences first (diphthongs, affricates)
-    if (i + 1 < clean.length) {
-      const twoChar = clean.slice(i, i + 2);
-      const twoCharArpabet = map[twoChar];
-      if (twoCharArpabet !== undefined) {
-        // Support multi-phoneme values (space-separated, e.g. "N Y" for ɲ)
-        if (twoCharArpabet.includes(' ')) {
-          for (const p of twoCharArpabet.split(' ')) {
-            push(p);
-          }
-        } else {
-          push(twoCharArpabet);
-        }
-        i += 2;
-        continue;
-      }
+    // Two-character sequences (diphthongs, affricates) win over single ones.
+    // A value may hold several phonemes ("N Y" for ɲ); unknown characters
+    // (punctuation, etc.) have none.
+    const pair = clean.slice(i, i + 2);
+    const symbol = map[pair] === undefined ? ch : pair;
+    for (const phoneme of map[symbol]?.split(' ') ?? []) {
+      push(phoneme);
     }
-
-    // Try single character
-    const oneCharArpabet = map[ch];
-    if (oneCharArpabet !== undefined) {
-      if (oneCharArpabet.includes(' ')) {
-        for (const p of oneCharArpabet.split(' ')) {
-          push(p);
-        }
-      } else {
-        push(oneCharArpabet);
-      }
-    }
-    // Skip unknown characters (punctuation, etc.)
-    i++;
+    i += symbol.length;
   }
 
   // Deduplicate consecutive identical phonemes. Foreign languages often
@@ -146,4 +123,21 @@ export function ipaToArpabet(ipa: string, overrides?: Record<string, string>): s
 export function ipaToArpabetClean(ipa: string): null | string[] {
   const arpabet = ipaToArpabet(ipa).map((p) => stripStress(p));
   return arpabet.length > 0 ? arpabet : null;
+}
+
+/**
+ * Converts a dictionary's IPA transcription in the given language ("/bɔ̃.ʒuʁ/")
+ * to ARPAbet. If no vowel is marked for stress, the last one gets primary
+ * stress. This gives useful Guide-mode output for languages whose IPA
+ * dictionaries omit stress (e.g. French, where it is always on the final
+ * syllable).
+ */
+export function ipaToArpabetIn(lang: string, ipa: string): string[] {
+  const clean = ipa.replaceAll(IPA_SLASH_RE, '').replaceAll('.', '');
+  const arpabet = ipaToArpabet(clean, IPA_LANGUAGE_OVERRIDES[lang]);
+  const last = arpabet.findLastIndex((p) => isVowel(p));
+  if (last !== -1 && !arpabet.some((p) => isVowel(p) && getStress(p) !== null)) {
+    arpabet[last] = arpabet[last]! + '1';
+  }
+  return arpabet;
 }

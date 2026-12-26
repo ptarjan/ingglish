@@ -1,8 +1,7 @@
 import { stripDiacritics } from '@ingglish/normalize';
-import { getStress, isVowel, stripStress } from '@ingglish/phonemes';
-import { ipaToArpabet } from './from-ipa';
+import { stripStress } from '@ingglish/phonemes';
+import { ipaToArpabetIn } from './from-ipa';
 import { G2P_CONVERTERS } from './g2p';
-import { IPA_LANGUAGE_OVERRIDES } from './ipa-maps';
 import { ar } from './overrides/ar';
 import { de } from './overrides/de';
 import { eo } from './overrides/eo';
@@ -26,17 +25,6 @@ import { vi } from './overrides/vi';
 import { WORD_RESOLVERS } from './resolvers';
 
 /**
- * Creates a null-prototype copy of a record. Prevents prototype pollution
- * (e.g. `entries["constructor"]` returning `Object.prototype.constructor`).
- */
-export function toNullProto<V>(obj: Record<string, V>): Record<string, V> {
-  return Object.assign(Object.create(null) as Record<string, V>, obj);
-}
-
-// Pre-compiled regexes (avoid per-call RegExp object creation)
-const IPA_SLASH_RE = /^\/|\/$/g;
-
-/**
  * Unified phoneme dictionary type. Entries are ARPAbet arrays, converted
  * from IPA at build time. English and foreign dicts share the same format.
  */
@@ -54,9 +42,13 @@ export interface PhoneDict {
 }
 
 /**
- * Khmer word segmenter. Khmer script has no inherent word boundaries,
- * so we use Intl.Segmenter to insert spaces between words.
+ * Creates a null-prototype copy of a record. Prevents prototype pollution
+ * (e.g. `entries["constructor"]` returning `Object.prototype.constructor`).
  */
+export function toNullProto<V>(obj: Record<string, V>): Record<string, V> {
+  return Object.assign(Object.create(null) as Record<string, V>, obj);
+}
+
 // =============================================================================
 // Word segmentation for spaceless scripts
 // =============================================================================
@@ -203,72 +195,8 @@ const overridesArpabetCache = new Map<string, Record<string, string[]>>();
  */
 export function lookupDict(dict: PhoneDict, rawWord: string): string[] | undefined {
   // Normalize curly apostrophes to straight (U+2019 → U+0027)
-  const word = rawWord.includes('\u2019') ? rawWord.replaceAll('\u2019', "'") : rawWord;
-  const { entries, lang } = dict;
-  const overrides = getOverridesArpabet(lang);
-  const override = overrides?.[word] ?? overrides?.[word.toLowerCase()];
-  if (override) {
-    return override;
-  }
-  // Try exact, lowercase, title case, accent-stripped, then ß→ss normalization
-  const lower = word.toLowerCase();
-  const title = lower.charAt(0).toUpperCase() + lower.slice(1);
-  const stripped = stripDiacritics(lower);
-  const directHit = entries[word] ?? entries[lower] ?? entries[title] ?? entries[stripped];
-  if (directHit) {
-    return directHit;
-  }
-  // Some dicts use curly apostrophes (U+2019) — try matching if word has straight ones
-  if (word.includes("'")) {
-    const curly = word.replaceAll("'", '\u2019');
-    const curlyLower = curly.toLowerCase();
-    const curlyResult = entries[curly] ?? entries[curlyLower];
-    if (curlyResult) {
-      return curlyResult;
-    }
-  }
-  // Language-specific word resolution (inflection stripping, compounds, spelling normalization)
-  if (Object.hasOwn(WORD_RESOLVERS, lang)) {
-    const resolved = WORD_RESOLVERS[lang]!(entries, lower);
-    if (resolved) {
-      return resolved;
-    }
-  }
-  // Apostrophe splitting (all languages: English contractions, French clitics, etc.)
-  if (word.includes("'")) {
-    const parts = word.split(/(?<=')|(?=')/);
-    if (parts.length > 1) {
-      const merged: string[] = [];
-      let allFound = true;
-      for (let i = 0; i < parts.length; i++) {
-        if (parts[i] === "'") {
-          continue;
-        }
-        const part = parts[i]!;
-        let ph: string[] | undefined;
-        // In contraction context, prefer clitic form (d' → /d‿/) over bare letter name.
-        // Use lookupDictNoSplit to avoid infinite recursion (clitic form has apostrophe).
-        if (parts[i + 1] === "'") {
-          ph = lookupDictNoSplit(dict, part + "'");
-        }
-        ph ??= lookupDictNoSplit(dict, part);
-        if (!ph) {
-          allFound = false;
-          break;
-        }
-        merged.push(...ph);
-      }
-      if (allFound && merged.length > 0) {
-        return merged;
-      }
-    }
-  }
-  // G2P fallback — only for confident converters (phonetically regular languages)
-  const g2p = G2P_CONVERTERS[lang];
-  if (g2p?.confident === true) {
-    return g2p.convert(lower);
-  }
-  return undefined;
+  const word = rawWord.replaceAll('\u2019', "'");
+  return lookupListed(dict, word) ?? lookupParts(dict, word) ?? spellOut(dict.lang, word);
 }
 
 /** Get ARPAbet-converted overrides for a language (lazy, one-time per language). */
@@ -281,55 +209,70 @@ function getOverridesArpabet(lang: string): Record<string, string[]> | undefined
   if (cached) {
     return cached;
   }
-  const langOverrides = IPA_LANGUAGE_OVERRIDES[lang];
   cached = Object.create(null) as Record<string, string[]>;
   for (const [word, ipa] of Object.entries(raw)) {
-    const clean = ipa.replaceAll(IPA_SLASH_RE, '').replaceAll('.', '');
-    cached[word] = applyDefaultStress(ipaToArpabet(clean, langOverrides));
+    cached[word] = ipaToArpabetIn(lang, ipa);
   }
   overridesArpabetCache.set(lang, cached);
   return cached;
 }
 
-/**
- * Core lookup without apostrophe splitting. Used by apostrophe splitting
- * to avoid infinite recursion (clitic forms like "d'" contain apostrophes).
- */
-function lookupDictNoSplit(dict: PhoneDict, word: string): string[] | undefined {
-  const { entries, lang } = dict;
-  const overrides = getOverridesArpabet(lang);
-  const override = overrides?.[word] ?? overrides?.[word.toLowerCase()];
-  if (override) {
-    return override;
-  }
-
+/** The dictionary's reading of a word: listed, or reached by the language's word resolver. */
+function lookupListed({ entries, lang }: PhoneDict, word: string): string[] | undefined {
   const lower = word.toLowerCase();
   const title = lower.charAt(0).toUpperCase() + lower.slice(1);
-  const stripped = stripDiacritics(lower);
-  const directHit = entries[word] ?? entries[lower] ?? entries[title] ?? entries[stripped];
-  if (directHit) {
-    return directHit;
+  const overrides = getOverridesArpabet(lang);
+  const listed =
+    overrides?.[word] ??
+    overrides?.[lower] ??
+    entries[word] ??
+    entries[lower] ??
+    entries[title] ??
+    entries[stripDiacritics(lower)];
+  if (listed) {
+    return listed;
   }
-
+  // Some dicts use curly apostrophes (U+2019)
   if (word.includes("'")) {
     const curly = word.replaceAll("'", '\u2019');
-    const curlyLower = curly.toLowerCase();
-    const curlyResult = entries[curly] ?? entries[curlyLower];
-    if (curlyResult) {
-      return curlyResult;
+    const curlyListed = entries[curly] ?? entries[curly.toLowerCase()];
+    if (curlyListed) {
+      return curlyListed;
     }
   }
-  if (Object.hasOwn(WORD_RESOLVERS, lang)) {
-    const resolved = WORD_RESOLVERS[lang]!(entries, lower);
-    if (resolved) {
-      return resolved;
+  // Inflection stripping, compounds, spelling normalization
+  return WORD_RESOLVERS[lang]?.(entries, lower);
+}
+
+/**
+ * Splits a word at its apostrophes (English contractions, French clitics, etc.)
+ * and joins the readings of the parts, when every one of them has a reading.
+ */
+function lookupParts(dict: PhoneDict, word: string): string[] | undefined {
+  if (!word.includes("'")) {
+    return undefined;
+  }
+  const lookup = (part: string) => lookupListed(dict, part) ?? spellOut(dict.lang, part);
+  const parts = word.split("'");
+  const merged: string[] = [];
+  for (const [i, part] of parts.entries()) {
+    if (part !== '') {
+      // Prefer the clitic form (d' → /d‿/) over the bare letter name.
+      const clitic = i < parts.length - 1 ? lookup(part + "'") : undefined;
+      const phonemes = clitic ?? lookup(part);
+      if (!phonemes) {
+        return undefined;
+      }
+      merged.push(...phonemes);
     }
   }
+  return merged.length > 0 ? merged : undefined;
+}
+
+/** G2P, only for confident converters (phonetically regular languages). */
+function spellOut(lang: string, word: string): string[] | undefined {
   const g2p = G2P_CONVERTERS[lang];
-  if (g2p?.confident === true) {
-    return g2p.convert(lower);
-  }
-  return undefined;
+  return g2p?.confident === true ? g2p.convert(word.toLowerCase()) : undefined;
 }
 
 /**
@@ -339,28 +282,6 @@ function lookupDictNoSplit(dict: PhoneDict, word: string): string[] | undefined 
  */
 let khmerMergedDict: Record<string, string[]> | undefined;
 let khmerDictKeys: string[] | undefined;
-
-/**
- * If no vowel in the ARPAbet array carries a stress digit, apply stress 1
- * to the last vowel. This gives useful Guide-mode output for languages
- * whose IPA dictionaries omit stress (e.g. French, where stress is always
- * on the final syllable).
- */
-function applyDefaultStress(arpabet: string[]): string[] {
-  const hasStress = arpabet.some((p) => isVowel(p) && getStress(p) !== null);
-  if (hasStress) {
-    return arpabet;
-  }
-  // Find the last vowel and give it primary stress
-  const result = [...arpabet];
-  for (let i = result.length - 1; i >= 0; i--) {
-    if (isVowel(result[i]!)) {
-      result[i] = result[i]! + '1';
-      break;
-    }
-  }
-  return result;
-}
 
 function decomposeKhmer(
   dict: Record<string, string[]>,
@@ -393,15 +314,7 @@ function lookupKhmerCompound(
   entries: Record<string, string[]>,
   word: string
 ): string[] | undefined {
-  if (khmerMergedDict === undefined) {
-    khmerMergedDict = { ...entries };
-    const overrides = getOverridesArpabet('km');
-    if (overrides) {
-      for (const [k, v] of Object.entries(overrides)) {
-        khmerMergedDict[k] = v;
-      }
-    }
-  }
+  khmerMergedDict ??= { ...entries, ...getOverridesArpabet('km') };
   // Sort keys longest-first for greedy matching. Single-codepoint entries (e.g. ឬ "or")
   // are included since decomposeKhmer backtracks if they lead to dead ends.
   khmerDictKeys ??= Object.keys(khmerMergedDict).toSorted((a, b) => b.length - a.length);
@@ -414,7 +327,7 @@ function lookupKhmerCompound(
 }
 
 // Register Khmer word resolver (greedy compound segmentation)
-WORD_RESOLVERS.km = (entries, word) => lookupKhmerCompound(entries, word);
+WORD_RESOLVERS.km = lookupKhmerCompound;
 
 /**
  * Builds a reverse map from a PhoneDict: stress-free ARPAbet key → source words.
@@ -424,22 +337,9 @@ WORD_RESOLVERS.km = (entries, word) => lookupKhmerCompound(entries, word);
  * Overrides take priority (their phonemes are used when a word exists in both).
  */
 export function buildReverseMap(dict: PhoneDict): Map<string, string[]> {
-  const { entries, lang } = dict;
-  const wordOverrides = getOverridesArpabet(lang);
-
-  // Merge entries with overrides (overrides win)
-  const allWords = new Map<string, string[]>();
-  for (const [word, phonemes] of Object.entries(entries)) {
-    allWords.set(word, phonemes);
-  }
-  if (wordOverrides) {
-    for (const [word, phonemes] of Object.entries(wordOverrides)) {
-      allWords.set(word, phonemes);
-    }
-  }
-
+  const words = { ...dict.entries, ...getOverridesArpabet(dict.lang) };
   const map = new Map<string, string[]>();
-  for (const [word, arpabet] of allWords) {
+  for (const [word, arpabet] of Object.entries(words)) {
     const key = arpabet.map((p) => stripStress(p)).join(' ');
     if (!key) {
       continue;
@@ -472,11 +372,9 @@ export function convertIpaEntries(
   }
 
   // Entries are IPA strings — convert to ARPAbet
-  const overrides = IPA_LANGUAGE_OVERRIDES[langCode];
   const result: Record<string, string[]> = Object.create(null) as Record<string, string[]>;
   for (const [word, ipa] of Object.entries(raw)) {
-    const clean = (ipa as string).replaceAll(IPA_SLASH_RE, '').replaceAll('.', '');
-    const arpabet = applyDefaultStress(ipaToArpabet(clean, overrides));
+    const arpabet = ipaToArpabetIn(langCode, ipa as string);
     if (arpabet.length > 0) {
       result[word] = arpabet;
     }
