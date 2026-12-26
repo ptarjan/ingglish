@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getWordScore, parseDictionary, stripStress } from './build-dictionary';
+import { parseDictionary } from './build-dictionary';
 import { parseCorrections } from './corrections';
 
 describe('parseDictionary', () => {
@@ -59,45 +59,5 @@ describe('parseDictionary', () => {
     expect(parseDictionary('think T IH1 N K\n', corrections)).toEqual({
       think: ['TH', 'IH1', 'NG', 'K'],
     });
-  });
-});
-
-describe('stripStress', () => {
-  it.each([
-    ['AH0', 'AH', 'removes trailing 0'],
-    ['IY1', 'IY', 'removes trailing 1'],
-    ['AO2', 'AO', 'removes trailing 2'],
-    ['TH', 'TH', 'leaves consonant TH unchanged'],
-    ['K', 'K', 'leaves consonant K unchanged'],
-    ['NG', 'NG', 'leaves consonant NG unchanged'],
-  ])('stripStress(%s) → %s (%s)', (input, expected) => {
-    expect(stripStress(input)).toBe(expected);
-  });
-});
-
-describe('getWordScore', () => {
-  const freqMap = new Map([
-    ['the', 1_000_000],
-    ['hello', 5000],
-    ["don't", 50_000],
-  ]);
-
-  it.each([
-    ['the', 1_000_000, 'returns frequency for known word'],
-    ['hello', 5000, 'returns frequency for known word'],
-    ['xyz', -100_003, 'penalizes unknown words by length'],
-    ['abcdef', -100_006, 'penalizes unknown words by length'],
-    ["don't", 50_000 + 10_000_000, 'boosts common contractions'],
-    ["shan't", 50_000, 'gives unknown contractions a fixed score'],
-    ['THE', 1_000_000, 'is case-insensitive'],
-    ["DON'T", 50_000 + 10_000_000, 'is case-insensitive for contractions'],
-    ['q', -50_000, 'ranks single letters below every real word'],
-  ])('getWordScore(%s) → %d (%s)', (word, expected) => {
-    expect(getWordScore(word, freqMap)).toBe(expected);
-  });
-
-  it('penalizes numeric words', () => {
-    const score = getWordScore('abc123', freqMap);
-    expect(score).toBeLessThan(-1_000_000);
   });
 });

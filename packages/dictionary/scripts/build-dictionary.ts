@@ -1,15 +1,14 @@
 /**
- * Downloads and parses the CMU Pronouncing Dictionary from GitHub.
- * Outputs a JSON file compatible with the existing dictionary format.
+ * Downloads the CMU Pronouncing Dictionary (https://github.com/cmusphinx/cmudict),
+ * corrects it, and writes every generated dictionary file.
  *
- * Source: https://github.com/cmusphinx/cmudict
- *
- * Run with --force to re-download even if the file exists.
+ * ensure-dictionaries.cjs runs this only when a file is missing, or with --force.
  */
 
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
+import { stripStress } from '@ingglish/phonemes';
 import wordFrequencies from 'subtlex-word-frequencies';
 import { CUSTOM_PRONUNCIATIONS } from '../src/custom-words';
 import { scoreWordWithFrequency } from '../src/frequency';
@@ -123,35 +122,9 @@ export default ${varName};
   console.log(`Written to ${jsPath} (${(stats.size / 1024 / 1024).toFixed(2)} MB)`);
 }
 
-async function fileExists(filepath: string): Promise<boolean> {
-  try {
-    await fs.access(filepath);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 async function main(): Promise<void> {
-  const forceUpdate = process.argv.includes('--force');
-
-  // Check if all generated files exist
-  const forwardExists = await fileExists(OUTPUT_PATH);
-  const reverseExists = await fileExists(REVERSE_OUTPUT_PATH);
-  const enJsonExists = await fileExists(EN_JSON_PATH);
-
-  // Skip if all dictionaries already exist (unless --force)
-  if (!forceUpdate && forwardExists && reverseExists && enJsonExists) {
-    console.log('Dictionaries already exist, skipping download (use --force to re-download)');
-    return;
-  }
-
-  let dict: CMUDictionary;
-  const text = await downloadDictionary();
-  dict = parseDictionary(text, await readCorrections());
-
-  const wordCount = Object.keys(dict).length;
-  console.log(`Total entries: ${wordCount}`);
+  const dict = parseDictionary(await downloadDictionary(), await readCorrections());
+  console.log(`Total entries: ${Object.keys(dict).length}`);
 
   await writeDualOutput(
     OUTPUT_PATH,
@@ -171,13 +144,6 @@ async function main(): Promise<void> {
 }
 
 async function generateWordFrequencies(): Promise<void> {
-  // Skip if already exists (unless --force)
-  const forceUpdate = process.argv.includes('--force');
-  if (!forceUpdate && (await fileExists(WORD_FREQ_OUTPUT_PATH))) {
-    console.log('Word frequencies already exists, skipping (use --force to regenerate)');
-    return;
-  }
-
   // Ensure data directory exists
   await fs.mkdir(path.dirname(WORD_FREQ_OUTPUT_PATH), { recursive: true });
 
@@ -197,45 +163,17 @@ async function generateWordFrequencies(): Promise<void> {
 }
 
 /**
- * Strips stress markers (0, 1, 2) from the end of a phoneme.
- */
-export function stripStress(phoneme: string): string {
-  const lastChar = phoneme.charCodeAt(phoneme.length - 1);
-  // '0' = 48, '1' = 49, '2' = 50
-  if (lastChar >= 48 && lastChar <= 50) {
-    return phoneme.slice(0, -1);
-  }
-  return phoneme;
-}
-
-/**
- * Build word frequency map for sorting.
- */
-function buildFrequencyMap(): Map<string, number> {
-  const freqMap = new Map<string, number>();
-  for (const { word, count } of wordFrequencies) {
-    freqMap.set(word.toLowerCase(), count);
-  }
-  return freqMap;
-}
-
-/**
- * Score a word for sorting (higher = more common, should come first).
- * Delegates to the shared runtime scorer in src/frequency.ts so the
- * pre-built reverse dictionary and runtime re-sorts can't drift apart.
- */
-export function getWordScore(word: string, freqMap: Map<string, number>): number {
-  const freq = freqMap.get(word.toLowerCase());
-  return -scoreWordWithFrequency(word, freq !== undefined && freq > 0 ? freq : undefined);
-}
-
-/**
  * Generates the reverse dictionary: phoneme key -> words (sorted by frequency).
  */
 async function generateReverseDictionary(dict: CMUDictionary): Promise<void> {
   console.log('Generating reverse dictionary...');
 
-  const freqMap = buildFrequencyMap();
+  const frequencies = new Map(
+    wordFrequencies.map(({ word, count }): [string, number] => [word.toLowerCase(), count])
+  );
+  // The runtime's own scorer, so the order written here matches its re-sorts.
+  const score = (word: string) =>
+    scoreWordWithFrequency(word, frequencies.get(word.toLowerCase()) || undefined);
 
   // Build reverse mapping: phoneme key -> words
   const reverseDict: Record<string, string[]> = {};
@@ -250,11 +188,9 @@ async function generateReverseDictionary(dict: CMUDictionary): Promise<void> {
     reverseDict[phonemeKey].push(word);
   }
 
-  // Sort each word list by score (highest first = most common)
-  for (const key of Object.keys(reverseDict)) {
-    reverseDict[key].sort((a, b) => {
-      return getWordScore(b, freqMap) - getWordScore(a, freqMap);
-    });
+  // Most common first
+  for (const words of Object.values(reverseDict)) {
+    words.sort((a, b) => score(a) - score(b));
   }
 
   const keyCount = Object.keys(reverseDict).length;

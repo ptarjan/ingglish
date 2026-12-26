@@ -27,7 +27,7 @@ function main() {
   }
 
   // Run the full build script
-  execSync('npx tsx --conditions=source scripts/build-dictionary.ts' + (force ? ' --force' : ''), {
+  execSync('npx tsx --conditions=source scripts/build-dictionary.ts', {
     stdio: 'inherit',
     cwd: join(__dirname, '..'),
   });
