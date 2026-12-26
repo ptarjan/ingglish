@@ -22,34 +22,12 @@ import { isDictLoaderRegistered, setDictLoader, setLangDict } from './dict-loade
 WORD_RESOLVERS.en = (entries, word) => {
   const lookup = (w: string) => entries[w] ?? entries[w.toLowerCase()] ?? null;
 
-  const british = matchBritish(word, lookup);
-  /* v8 ignore start -- covered via translateSync but v8 misattributes across packages */
-  if (british) {
-    return british.phonemes;
+  const known = matchBritish(word, lookup) ?? matchStemming(word, lookup);
+  if (known) {
+    return known.phonemes;
   }
-  /* v8 ignore stop */
-
-  const stemmed = matchStemming(word, lookup);
-  if (stemmed) {
-    return stemmed.phonemes;
-  }
-
-  if (word.length >= 6) {
-    const parts = dpDecompose(word.toLowerCase(), lookup, getWordFrequency);
-    if (parts) {
-      const phonemes: string[] = [];
-      for (const part of parts) {
-        const ph = entries[part];
-        /* v8 ignore start */
-        if (!ph) {
-          return;
-        }
-        /* v8 ignore stop */
-        phonemes.push(...ph);
-      }
-      return phonemes;
-    }
-  }
+  const parts = word.length >= 6 ? dpDecompose(word.toLowerCase(), lookup, getWordFrequency) : null;
+  return parts?.flatMap((part) => entries[part]!);
 };
 
 // English G2P: low-confidence (49% accuracy) — forward.ts uses with matched: false

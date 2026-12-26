@@ -42,12 +42,13 @@ import type { TranslateOptions } from '../dict-loader';
 import { getLangDict, resolveLang } from '../dict-loader';
 import type { TranslateResult } from './pipeline';
 import {
+  capitalize,
   capitalizeSentenceStarts,
   extractTokens,
-  extractTokensUnicode,
   HAS_LETTER,
   mapTokens,
   renderText,
+  UNICODE_WORD_REGEX,
 } from './pipeline';
 
 export type { TranslatedToken } from '@ingglish/phonemes';
@@ -68,6 +69,8 @@ const ALL_UPPER = /^[A-Z]+$/;
 const TRIPLE_CHAR = /(.)\1\1/;
 const HAS_VOWEL = /[aeiouy]/i;
 const TITLE_CASE = /^[A-Z][a-z]*$/;
+/** "hello" or "Hello", which excludes camelCase, contractions and diacritics. */
+const PLAIN_WORD = /^(?:[a-z]+|[A-Z][a-z]+)$/;
 /** A word with an English ending after an apostrophe: "Frodo's", "cat'll". */
 const CLITIC = /^(.*\p{L})['\u2019]([sdm]|ll|ve|re)$/iu;
 
@@ -95,18 +98,13 @@ interface WordContext {
 export function translateSync(text: string, options: TranslateOptions = {}): string {
   const { format = 'ingglish', lang } = options;
   const dict = requireLangDict(resolveLang(lang));
-
-  // Pre-processing (e.g. Khmer word segmentation)
-  const processed = dict.preprocess === undefined ? text : dict.preprocess(text);
-
-  // Tokenize: Unicode for non-Latin scripts, Latin-aware for everything else
-  const { preserved, rawTokens } =
-    dict.nonLatinScript === true ? extractTokensUnicode(processed) : extractTokens(processed);
+  const { preserved, rawTokens } = tokenize(text, dict);
 
   return renderText(
     rawTokens,
     preserved,
-    (word, index) => translateWordString(word, dict, format, { index, tokens: rawTokens }),
+    (word, index) =>
+      translateWordInternal(word, dict, format, { index, tokens: rawTokens }).translated,
     format
   );
 }
@@ -122,11 +120,7 @@ export function translateSyncWithMapping(
 ): TranslatedToken[] {
   const { format = 'ingglish', lang } = options;
   const dict = requireLangDict(resolveLang(lang));
-
-  const processed = dict.preprocess === undefined ? text : dict.preprocess(text);
-
-  const { preserved, rawTokens } =
-    dict.nonLatinScript === true ? extractTokensUnicode(processed) : extractTokens(processed);
+  const { preserved, rawTokens } = tokenize(text, dict);
 
   const tokens = mapTokens(rawTokens, preserved, (word, index) =>
     translateWordInternal(word, dict, format, { index, tokens: rawTokens })
@@ -148,80 +142,26 @@ export function translateWord(word: string, options: TranslateOptions = {}): str
   return translateWordInternal(word, dict, format).translated;
 }
 
-// ============================================================================
-// Character classification helpers (used by fast paths)
-// ============================================================================
-
-/** Returns true if every character is a-z (pure lowercase ASCII). */
-function isAllLowerAscii(word: string): boolean {
-  for (let i = 0; i < word.length; i++) {
-    const c = word.codePointAt(i)!;
-    if (c < 97 || c > 122) {
-      // outside a-z
-      return false;
-    }
-  }
-  return true;
-}
-
 /**
- * Checks if a pre-lowered, pure a-z word matches a known initialism pattern.
- * Handles both bare initialisms ("api") and initialism+'s' suffix ("apis").
- * The "'s" suffix from parseInitialismWithSuffix can't match since the key is pure a-z.
+ * Whether a lowercase a-z word is a known initialism ("api", "apis") that keeps
+ * the passthrough. Keys the dictionary itself pronounces as spelled letters
+ * ("pm" → P IY1 EH1 M, "api", "ids") are genuine initialisms, so tech terms
+ * stay recognizable. Keys with a real word reading ("us" → AH1 S, not
+ * "you-es") are English words first — they translate via the dictionary.
  */
-function isInitialismLower(key: string): boolean {
-  if (KNOWN_INITIALISMS.has(key)) {
-    return true;
-  }
-  // Check initialism + 's' suffix (e.g., "apis" → "api" + "s")
-  return key.length > 1 && key.endsWith('s') && KNOWN_INITIALISMS.has(key.slice(0, -1));
-}
-
-/** Returns true if word is A-Z followed by one or more a-z (e.g., "The", "Hello"). */
-function isTitleCaseAscii(word: string): boolean {
-  if (word.length < 2) {
+function isSpelledInitialism(lower: string, dict: PhoneDict): boolean {
+  const singular = KNOWN_INITIALISMS.has(lower) ? lower : lower.replace(/s$/, '');
+  if (!KNOWN_INITIALISMS.has(singular)) {
     return false;
   }
-  const first = word.codePointAt(0)!;
-  if (first < 65 || first > 90) {
-    // first char outside A-Z
-    return false;
-  }
-  for (let i = 1; i < word.length; i++) {
-    const c = word.codePointAt(i)!;
-    if (c < 97 || c > 122) {
-      // rest outside a-z
-      return false;
-    }
-  }
-  return true;
-}
-
-/**
- * Decides whether a lowercase initialism key keeps the passthrough or the
- * dictionary wins. Keys the dictionary itself pronounces as spelled letters
- * ("pm" → P IY1 EH1 M, "api", "ids") are genuine initialisms and pass
- * through so tech terms stay recognizable. Keys with a real word reading
- * ("us" → AH1 S, not "you-es") are English words first — they translate
- * via the dictionary, matching what non-Latin formats already did.
- */
-function keepsInitialismPassthrough(lower: string, dict: PhoneDict): boolean {
   const entry = dict.entries[lower];
   if (!entry) {
     // Not a dictionary word — nothing to override the passthrough
     return true;
   }
-  // isInitialismLower matched either the bare key or key+'s'
-  const base = KNOWN_INITIALISMS.has(lower) ? lower : lower.slice(0, -1);
-  const letters = letterSpellingPhonemes(base);
-  /* v8 ignore start -- initialism keys are always pure a-z */
-  if (!letters) {
-    return false;
-  }
-  /* v8 ignore stop */
   // Letter names end voiced, so a plural 's' is pronounced Z ("IDs" → aideez)
-  const spelled = base === lower ? letters : [...letters, 'Z'];
-  return phonemesMatchIgnoringStress(entry, spelled);
+  const spelled = [...letterSpellingPhonemes(singular)!, ...(singular === lower ? [] : ['Z'])];
+  return withoutStress(entry) === withoutStress(spelled);
 }
 
 /** Looks up a lowercase word, letting the words around it choose between two readings. */
@@ -252,23 +192,6 @@ function makeDictLookup(dict: PhoneDict): (word: string) => null | string[] {
   return (w: string) => dict.entries[w] ?? dict.entries[w.toLowerCase()] ?? null;
 }
 
-/** Compares two ARPAbet sequences ignoring stress markers. */
-function phonemesMatchIgnoringStress(a: string[], b: string[]): boolean {
-  if (a.length !== b.length) {
-    return false;
-  }
-  for (const [i, element] of a.entries()) {
-    if (stripStress(element) !== stripStress(b[i]!)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-// ============================================================================
-// Apostrophe endings
-// ============================================================================
-
 /** Cuts "Frodo's" into "Frodo" and "s", unless the dictionary lists it whole. */
 function splitClitic(word: string, dict: PhoneDict): SplitWord {
   const match = dict.lang === 'en' ? CLITIC.exec(word) : null;
@@ -285,9 +208,11 @@ function toFormat(phonemes: string[], format: OutputFormat, dict: PhoneDict): st
   return arpabetToFormat(phonemes, format, { disableRColoring: dict.disableRColoring });
 }
 
-// ============================================================================
-// Low-confidence G2P fallback
-// ============================================================================
+/** Pre-processes (e.g. Khmer word segmentation) and splits text the way its script needs. */
+function tokenize(text: string, dict: PhoneDict): ReturnType<typeof extractTokens> {
+  const processed = dict.preprocess === undefined ? text : dict.preprocess(text);
+  return extractTokens(processed, dict.nonLatinScript === true ? UNICODE_WORD_REGEX : undefined);
+}
 
 /**
  * Translate an unknown word using low-confidence G2P (e.g. English NRL rules).
@@ -311,48 +236,32 @@ function translateWithLowConfidenceG2P(
 
   // Use stripped form so G2P gets clean ASCII (brûlée→brulee, piñata→pinata)
   const stripped = stripDiacritics(base);
-  const lookup = makeDictLookup(dict);
-  const fallbackResult = translateUnknown(stripped, format, lookup, undefined, clitic);
+  const translated = translateUnknown(stripped, format, makeDictLookup(dict), undefined, clitic);
 
-  // translateUnknown always returns a non-empty string
-  /* v8 ignore start */
-  if (!fallbackResult || fallbackResult.length === 0) {
-    return { matched: false, translated: word };
-  }
-  /* v8 ignore stop */
-
-  if (getFormatPreservesCase(format)) {
-    // Skip case application if result already has mixed case (e.g., compound words)
-    const hasInternalMixedCase =
-      fallbackResult !== fallbackResult.toLowerCase() &&
-      fallbackResult !== fallbackResult.toUpperCase() &&
-      !TITLE_CASE.test(fallbackResult);
-    // compound camelCase already handled by tryCamelCase
-    /* v8 ignore start */
-    if (hasInternalMixedCase) {
-      return { matched: false, translated: fallbackResult };
-    }
-    /* v8 ignore stop */
-    return { matched: false, translated: applyCasePattern(fallbackResult, casePattern, word) };
-  }
-  return { matched: false, translated: fallbackResult };
+  // A compound of mixed case ("HéLLoworld") already has its parts' case
+  const hasMixedCase =
+    translated !== translated.toLowerCase() &&
+    translated !== translated.toUpperCase() &&
+    !TITLE_CASE.test(translated);
+  return {
+    matched: false,
+    translated:
+      getFormatPreservesCase(format) && !hasMixedCase
+        ? applyCasePattern(translated, casePattern, word)
+        : translated,
+  };
 }
-
-// ============================================================================
-// Unified word translation
-// ============================================================================
 
 /**
  * Full translation pipeline returning both the translated word and match status.
- * Used by translateSyncWithMapping (needs match info) and translateWord.
  *
  * Routing order (first match wins):
  *  1. Empty / non-letter tokens → pass through
- *  2. Fast path — pure lowercase ASCII dictionary word (most common)
- *  3. Title-case fast path — The, Hello, World
- *  4. Initialism+suffix — IDs, TVs, API's (before contractions)
- *  5. Bare initialism — UI, API, HTML
- *  6. All-caps passthrough — NASA, ASAP (Latin scripts only)
+ *  2. Fast path — plain dictionary word: the, The, Hello
+ *  3. Initialism+suffix — IDs, TVs, API's (before contractions)
+ *  4. Bare initialism — UI, API, HTML
+ *  5. All-caps passthrough — NASA, ASAP (Latin scripts only)
+ *  6. Initialism+ending — API'll, UK'd
  *  7. CamelCase — iPhone, MacBook, ChatGPT
  *  8. lookupDict — unified (overrides, dict, word resolvers, apostrophe splitting, confident G2P)
  *  9. Low-confidence G2P fallback (English NRL rules)
@@ -364,40 +273,39 @@ function translateWordInternal(
   context?: WordContext
 ): TranslateResult {
   // 1. Empty / non-letter tokens
-  // callers (translateWordString, mapTokens) pre-filter non-letter tokens
+  // the word regexes only match tokens with a letter
   /* v8 ignore start */
   if (!word || !HAS_LETTER.test(word)) {
     return { matched: true, translated: word };
   }
   /* v8 ignore stop */
 
-  // 2–3. Fast paths for common dictionary words (pure lowercase or title-case)
-  const fast =
-    tryFastPath(word, dict, format, context) ?? tryTitleCaseFastPath(word, dict, format, context);
+  // 2. Plain dictionary words
+  const fast = tryFastPath(word, dict, format, context);
   if (fast !== null) {
     return { matched: true, translated: fast };
   }
 
   const isLatinScript = getFormatIsLatinScript(format);
 
-  // 4. Initialisms with suffixes (IDs, TVs, API's) — must come before contractions
+  // 3. Initialisms with suffixes (IDs, TVs, API's) — must come before contractions
   const initialismSuffix = tryInitialismWithSuffix(word, format, isLatinScript);
   if (initialismSuffix) {
     return initialismSuffix;
   }
 
-  // 5. Bare initialisms (UI, API, HTML)
+  // 4. Bare initialisms (UI, API, HTML)
   const initialism = tryInitialism(word, format, isLatinScript);
   if (initialism) {
     return initialism;
   }
 
-  // 6. All-caps words (≥2 chars) pass through for Latin scripts (acronyms, abbreviations)
+  // 5. All-caps words (≥2 chars) pass through for Latin scripts (acronyms, abbreviations)
   if (isLatinScript && word.length >= 2 && ALL_UPPER.test(word)) {
     return { matched: true, translated: word };
   }
 
-  // An initialism with an ending is read like the initialism itself ("API'll")
+  // 6. An initialism with an ending is read like the initialism itself ("API'll")
   const spelledOut = tryInitialismWithClitic(word, dict, format, isLatinScript);
   if (spelledOut !== null) {
     return { matched: true, translated: spelledOut };
@@ -437,36 +345,6 @@ function translateWordInternal(
   return { matched: false, translated: word };
 }
 
-// ============================================================================
-// String-only fast path for renderText
-// ============================================================================
-
-/**
- * String-only translation for renderText. Tries the fast paths first and
- * returns the translated string directly (avoiding TranslateResult object
- * allocation for the ~80% of words that are simple dictionary lookups).
- * Falls through to the full pipeline for everything else.
- */
-function translateWordString(
-  word: string,
-  dict: PhoneDict,
-  format: OutputFormat,
-  context: WordContext
-): string {
-  // Word tokens from WORD_SPLIT_REGEX always contain a letter; defensive guard
-  /* v8 ignore start */
-  if (!word || !HAS_LETTER.test(word)) {
-    return word;
-  }
-  /* v8 ignore stop */
-  const fast =
-    tryFastPath(word, dict, format, context) ?? tryTitleCaseFastPath(word, dict, format, context);
-  if (fast !== null) {
-    return fast;
-  }
-  return translateWordInternal(word, dict, format, context).translated;
-}
-
 /**
  * Handle camelCase words by translating each component separately.
  * Returns null if not camelCase.
@@ -501,16 +379,11 @@ function tryCamelCase(word: string, dict: PhoneDict, format: OutputFormat): null
   return { matched: allMatched, translated: translatedParts.join('') };
 }
 
-// ============================================================================
-// Routing helpers
-// ============================================================================
-
 /**
- * Fast path for pure lowercase ASCII dictionary words (most common in natural text).
- * Pure a-z words exclude camelCase, contractions, and diacritics, so we can skip
- * all those checks and go straight to dictionary lookup.
+ * Fast path for plain dictionary words, all lowercase or with a capital first
+ * letter: most of natural text. They need none of the other checks.
  * A word-reading dictionary hit wins over initialism collisions ("us" is the
- * pronoun, not "US"); see keepsInitialismPassthrough.
+ * pronoun, not "US"); see isSpelledInitialism.
  * Returns the translated string, or null if the word doesn't qualify.
  */
 function tryFastPath(
@@ -519,14 +392,19 @@ function tryFastPath(
   format: OutputFormat,
   context?: WordContext
 ): null | string {
-  if (!isAllLowerAscii(word)) {
+  if (!PLAIN_WORD.test(word)) {
     return null;
   }
-  if (isInitialismLower(word) && keepsInitialismPassthrough(word, dict)) {
+  const lower = word.toLowerCase();
+  if (isSpelledInitialism(lower, dict)) {
     return null;
   }
-  const phonemes = lookupInContext(word, dict, context);
-  return phonemes ? toFormat(phonemes, format, dict) : null;
+  const phonemes = lookupInContext(lower, dict, context);
+  if (!phonemes) {
+    return null;
+  }
+  const translated = toFormat(phonemes, format, dict);
+  return lower !== word && getFormatPreservesCase(format) ? capitalize(translated) : translated;
 }
 
 /**
@@ -591,34 +469,6 @@ function tryInitialismWithSuffix(
   return null;
 }
 
-/**
- * Fast path for title-case words (first char A-Z, rest a-z): "The", "Hello", "World".
- * These are the first word of every sentence — very common in natural text.
- * Returns the translated string, or null if the word doesn't qualify.
- */
-function tryTitleCaseFastPath(
-  word: string,
-  dict: PhoneDict,
-  format: OutputFormat,
-  context?: WordContext
-): null | string {
-  if (!isTitleCaseAscii(word)) {
-    return null;
-  }
-
-  const lower = word.toLowerCase();
-  if (isInitialismLower(lower) && keepsInitialismPassthrough(lower, dict)) {
-    return null;
-  }
-
-  const phonemes = lookupInContext(lower, dict, context);
-  if (!phonemes) {
-    return null;
-  }
-
-  let translated = toFormat(phonemes, format, dict);
-  if (getFormatPreservesCase(format) && translated.length > 0) {
-    translated = translated.charAt(0).toUpperCase() + translated.slice(1);
-  }
-  return translated;
+function withoutStress(phonemes: string[]): string {
+  return phonemes.map((p) => stripStress(p)).join(' ');
 }

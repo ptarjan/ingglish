@@ -17,25 +17,6 @@ import { type Clitic, withClitic } from './clitics';
 
 export type FreqFn = (word: string) => number | undefined;
 
-/**
- * Capitalizes the first letter of a string.
- */
-function capitalize(str: string): string {
-  /* v8 ignore start */
-  if (str.length === 0) {
-    return str;
-  }
-  /* v8 ignore stop */
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
-
-/**
- * Checks if a character is uppercase.
- */
-function isUpperCase(char: string): boolean {
-  return char === char.toUpperCase() && char !== char.toLowerCase();
-}
-
 /** Minimum part length to avoid false splits like "a"+"theist" */
 const MIN_PART_LENGTH = 3;
 
@@ -122,6 +103,11 @@ export function dpDecompose(word: string, lookup?: LookupFn, getFreq?: FreqFn): 
   return parts;
 }
 
+/** The parts of a compound of 6+ letters, or null. */
+export function splitCompound(word: string, lookup?: LookupFn, getFreq?: FreqFn): null | string[] {
+  return word.length < 6 ? null : dpDecompose(word.toLowerCase(), lookup, getFreq);
+}
+
 /**
  * Attempts to translate an unknown word by splitting it into compound parts.
  * Uses DP to find N-part decompositions (e.g., "nevertheless" → "never"+"the"+"less").
@@ -138,42 +124,25 @@ export function translateAsCompound(
   getFreq?: FreqFn,
   clitic?: Clitic
 ): null | string {
-  const lowerWord = word.toLowerCase();
   const lookupFn = lookup ?? lookupPronunciation;
-
-  // Only try compound splitting for words 6+ characters
-  if (lowerWord.length < 6) {
-    return null;
-  }
-
-  const parts = dpDecompose(lowerWord, lookup, getFreq);
+  const parts = splitCompound(word, lookup, getFreq);
   if (!parts) {
     return null;
   }
 
   // Look up each part and translate
-  const translations: string[] = [];
   let pos = 0;
-  for (const [i, part] of parts.entries()) {
-    const phonemes = lookupFn(part);
-    /* v8 ignore start */
-    if (!phonemes) {
-      return null;
-    } // shouldn't happen but be safe
-    /* v8 ignore stop */
+  const translations = parts.map((part, i) => {
+    const phonemes = lookupFn(part)!;
     const last = i === parts.length - 1;
-    let translated = arpabetToFormat(last ? withClitic(phonemes, clitic) : phonemes, format);
-
-    // Preserve case per component for formats that support it
-    if (getFormatPreservesCase(format)) {
-      const originalPart = word.slice(pos, pos + part.length);
-      if (originalPart.length > 0 && isUpperCase(originalPart[0]!)) {
-        translated = capitalize(translated);
-      }
-    }
-    translations.push(translated);
+    const translated = arpabetToFormat(last ? withClitic(phonemes, clitic) : phonemes, format);
+    const initial = word.charAt(pos);
     pos += part.length;
-  }
+    // Preserve case per component for formats that support it
+    return getFormatPreservesCase(format) && initial !== initial.toLowerCase()
+      ? translated.charAt(0).toUpperCase() + translated.slice(1)
+      : translated;
+  });
 
   return translations.join(getFormatJoinSeparator(format));
 }

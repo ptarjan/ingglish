@@ -39,35 +39,69 @@ export const HAS_LETTER = /\p{L}/u;
  * and ZWNJ (\u200C) — Persian uses ZWNJ to join prefixes to verbs (e.g. می‌کند).
  * Uses a capturing group so split() interleaves words and separators.
  */
-const UNICODE_WORD_REGEX = /([\p{L}\p{M}'\u200C]+)/u;
+export const UNICODE_WORD_REGEX = /([\p{L}\p{M}'\u200C]+)/u;
 
-/**
- * Stage 1: Normalize text and extract preserved patterns (URLs, emails).
- * Returns the raw token strings and the preserved pattern map.
- */
-export function extractTokens(text: string): {
-  preserved: Map<string, string>;
-  rawTokens: string[];
-} {
-  const normalized = normalizeApostrophes(text);
-  const { preserved, text: textWithPlaceholders } = extractPreservedPatterns(normalized);
-  const rawTokens = textWithPlaceholders.split(WORD_SPLIT_REGEX);
-  return { preserved, rawTokens };
+export function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 /**
- * Stage 1 (Unicode variant): Like extractTokens but uses a Unicode-aware
- * word regex that handles non-Latin scripts (Arabic, CJK, Khmer, etc.).
- * Latin-script languages should use extractTokens for digit-boundary handling.
+ * Capitalize the first word of each sentence in a TranslatedToken[] array.
+ * Mirrors the sentence-start capitalization logic in renderText, but operates
+ * on the token array used by translateSyncWithMapping / DOM translation.
+ *
+ * For caseless scripts (Japanese, Chinese, Arabic, etc.) the source word has no
+ * case, so detectCasePattern returns 'lower' and the translation stays lowercase.
+ * This function capitalizes those sentence-initial translations.
  */
-export function extractTokensUnicode(text: string): {
+export function capitalizeSentenceStarts(tokens: TranslatedToken[], format: OutputFormat): void {
+  if (!getFormatPreservesCase(format)) {
+    return;
+  }
+
+  let sentenceStart = true;
+  let wordCount = 0;
+  let firstWordIdx = -1;
+
+  for (const [i, token] of tokens.entries()) {
+    if (token.isWord && token.translated.length > 0) {
+      wordCount++;
+      if (sentenceStart) {
+        if (wordCount === 1) {
+          // Defer first-word capitalization until we know there are multiple words
+          firstWordIdx = i;
+        } else {
+          token.translated = capitalize(token.translated);
+        }
+        sentenceStart = false;
+      }
+    } else if (!token.isWord && endsSentence(token.translated)) {
+      sentenceStart = true;
+    }
+  }
+
+  // Capitalize first word only if there were multiple words
+  if (wordCount > 1 && firstWordIdx >= 0) {
+    const token = tokens[firstWordIdx]!;
+    token.translated = capitalize(token.translated);
+  }
+}
+
+/**
+ * Stage 1: Normalize text, extract preserved patterns (URLs, emails) and split
+ * at the words. Returns the raw token strings and the preserved pattern map.
+ * The default word regex handles digit boundaries in Latin-script languages.
+ */
+export function extractTokens(
+  text: string,
+  wordRegex: RegExp = WORD_SPLIT_REGEX
+): {
   preserved: Map<string, string>;
   rawTokens: string[];
 } {
   const normalized = normalizeApostrophes(text);
   const { preserved, text: textWithPlaceholders } = extractPreservedPatterns(normalized);
-  const rawTokens = textWithPlaceholders.split(UNICODE_WORD_REGEX);
-  return { preserved, rawTokens };
+  return { preserved, rawTokens: textWithPlaceholders.split(wordRegex) };
 }
 
 /**
@@ -110,62 +144,6 @@ export function mapTokens(
 }
 
 /**
- * String-only version of expandPlaceholder: replaces placeholder keys with their
- * original text in-place. Returns null if no placeholders found in the token.
- */
-const expandPlaceholderText = (token: string, preserved: Map<string, string>): null | string => {
-  const result = restorePreservedPatterns(token, preserved);
-  return result === token ? null : result;
-};
-
-/**
- * Capitalize the first word of each sentence in a TranslatedToken[] array.
- * Mirrors the sentence-start capitalization logic in renderText, but operates
- * on the token array used by translateSyncWithMapping / DOM translation.
- *
- * For caseless scripts (Japanese, Chinese, Arabic, etc.) the source word has no
- * case, so detectCasePattern returns 'lower' and the translation stays lowercase.
- * This function capitalizes those sentence-initial translations.
- */
-export function capitalizeSentenceStarts(tokens: TranslatedToken[], format: OutputFormat): void {
-  if (!getFormatPreservesCase(format)) {
-    return;
-  }
-
-  let sentenceStart = true;
-  let wordCount = 0;
-  let firstWordIdx = -1;
-
-  for (const [i, token_] of tokens.entries()) {
-    const token = token_;
-    if (token.isWord && token.translated.length > 0) {
-      wordCount++;
-      if (sentenceStart) {
-        if (wordCount === 1) {
-          // Defer first-word capitalization until we know there are multiple words
-          firstWordIdx = i;
-        } else {
-          token.translated = token.translated.charAt(0).toUpperCase() + token.translated.slice(1);
-        }
-        sentenceStart = false;
-      }
-    } else if (
-      !token.isWord &&
-      SENTENCE_END.test(token.translated) &&
-      !HAS_LETTER.test(token.translated)
-    ) {
-      sentenceStart = true;
-    }
-  }
-
-  // Capitalize first word only if there were multiple words
-  if (wordCount > 1 && firstWordIdx >= 0) {
-    const token = tokens[firstWordIdx]!;
-    token.translated = token.translated.charAt(0).toUpperCase() + token.translated.slice(1);
-  }
-}
-
-/**
  * Fused single-pass string builder: maps tokens, applies sentence capitalization,
  * and joins into one function. Eliminates intermediate TranslatedToken[] arrays
  * and extra iteration passes.
@@ -194,8 +172,8 @@ export function renderText(
 
     // Check for preserved patterns (URLs, emails)
     if (hasPreserved) {
-      const expanded = expandPlaceholderText(token, preserved);
-      if (expanded !== null) {
+      const expanded = restorePreservedPatterns(token, preserved);
+      if (expanded !== token) {
         result += expanded;
         // The token may carry sentence-ending punctuation outside the preserved
         // pattern (e.g. "<url>."). Strip the placeholders and re-run the
@@ -206,7 +184,7 @@ export function renderText(
           for (const placeholder of preserved.keys()) {
             residual = residual.split(placeholder).join('');
           }
-          if (SENTENCE_END.test(residual) && !HAS_LETTER.test(residual)) {
+          if (endsSentence(residual)) {
             sentenceStart = true;
           }
         }
@@ -226,17 +204,14 @@ export function renderText(
           result += translated;
         } else {
           // Subsequent sentence-start word — capitalize immediately
-          result += translated.charAt(0).toUpperCase() + translated.slice(1);
+          result += capitalize(translated);
         }
       } else {
         result += translated;
       }
       sentenceStart = false;
     } else {
-      // Non-word token — check for sentence-end punctuation.
-      // Only on pure punctuation/whitespace tokens (no letters), since
-      // digit-adjacent words like "3rd" stay in separator tokens.
-      if (preservesCase && SENTENCE_END.test(token) && !HAS_LETTER.test(token)) {
+      if (preservesCase && endsSentence(token)) {
         sentenceStart = true;
       }
       result += token;
@@ -245,12 +220,13 @@ export function renderText(
 
   // Capitalize first word only if there were multiple words
   if (preservesCase && wordCount > 1 && firstWordStart !== -1) {
-    const firstChar = result.charAt(firstWordStart);
-    const upper = firstChar.toUpperCase();
-    if (upper !== firstChar) {
-      result = result.slice(0, firstWordStart) + upper + result.slice(firstWordStart + 1);
-    }
+    return result.slice(0, firstWordStart) + capitalize(result.slice(firstWordStart));
   }
 
   return result;
+}
+
+/** Whether a separator ends a sentence. Digit-adjacent words ("3rd") sit in separators and end none. */
+function endsSentence(separator: string): boolean {
+  return SENTENCE_END.test(separator) && !HAS_LETTER.test(separator);
 }
