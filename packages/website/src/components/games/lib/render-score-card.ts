@@ -1,4 +1,4 @@
-import { CARD_BG, CARD_MUTED, CARD_TEXT, roundRect } from './canvas-utils';
+import { CARD_MUTED, CARD_TEXT, createCard, drawText, roundRect } from './canvas-utils';
 
 export interface RoundData {
   score: number; // 0-1
@@ -28,25 +28,13 @@ export function renderScoreCard(
 ): HTMLCanvasElement {
   const gameTitle = options?.gameTitle ?? 'INGGLISH READING CHALLENGE';
   const footerUrl = options?.footerUrl ?? 'ingglish.com/games/reading';
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-
-  // Background
-  ctx.fillStyle = CARD_BG;
-  ctx.fillRect(0, 0, W, H);
+  const { canvas, ctx } = createCard(W, H);
 
   // Title
-  ctx.fillStyle = CARD_MUTED;
-  ctx.font = '600 14px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(gameTitle, W / 2, 36);
+  drawText(ctx, gameTitle, W / 2, 36, '600 14px');
 
   // Overall score
-  ctx.fillStyle = ACCENT;
-  ctx.font = '700 72px system-ui, sans-serif';
-  ctx.fillText(`${overallPct}%`, W / 2, 110);
+  drawText(ctx, `${overallPct}%`, W / 2, 110, '700 72px', ACCENT);
 
   // Divider line
   ctx.strokeStyle = '#2a2a4e';
@@ -71,10 +59,7 @@ export function renderScoreCard(
     const pct = Math.round(round.score * 100);
 
     // Round label
-    ctx.fillStyle = CARD_MUTED;
-    ctx.font = '500 12px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${i + 1}`, barX - 16, mid);
+    drawText(ctx, `${i + 1}`, barX - 16, mid, '500 12px', CARD_MUTED, 'right');
 
     // Bar background
     ctx.fillStyle = '#2a2a4e';
@@ -90,23 +75,14 @@ export function renderScoreCard(
     }
 
     // Percentage
-    ctx.fillStyle = CARD_TEXT;
-    ctx.font = '600 12px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${pct}%`, barX + barW + 36, mid);
+    drawText(ctx, `${pct}%`, barX + barW + 36, mid, '600 12px', CARD_TEXT, 'right');
 
     // Time
-    ctx.fillStyle = CARD_MUTED;
-    ctx.font = '400 11px system-ui, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${round.timeTaken}s`, barX + barW + 70, mid);
+    drawText(ctx, `${round.timeTaken}s`, barX + barW + 70, mid, '400 11px', CARD_MUTED, 'right');
   }
 
   // Footer
-  ctx.fillStyle = CARD_MUTED;
-  ctx.font = '400 13px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(footerUrl, W / 2, H - 20);
+  drawText(ctx, footerUrl, W / 2, H - 20, '400 13px');
 
   return canvas;
 }

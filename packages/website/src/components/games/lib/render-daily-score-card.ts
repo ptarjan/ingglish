@@ -5,7 +5,7 @@
  */
 
 import type { LetterResult } from '../data/daily-challenge-data';
-import { CARD_BG, CARD_MUTED, CARD_TEXT, roundRect } from './canvas-utils';
+import { CARD_TEXT, createCard, drawText, roundRect } from './canvas-utils';
 
 const W = 600;
 const H = 420;
@@ -32,31 +32,17 @@ export function buildEmojiGrid(guessResults: LetterResult[][]): string {
 
 export function renderDailyScoreCard(options: WordleScoreCardOptions): HTMLCanvasElement {
   const { dateKey, guessResults, streak, won } = options;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d')!;
-
-  // Background
-  ctx.fillStyle = CARD_BG;
-  ctx.fillRect(0, 0, W, H);
+  const { canvas, ctx } = createCard(W, H);
 
   // Title
-  ctx.fillStyle = CARD_MUTED;
-  ctx.font = '600 14px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('INGGLISH WORDLE', W / 2, 36);
+  drawText(ctx, 'INGGLISH WORDLE', W / 2, 36, '600 14px');
 
   // Date
-  ctx.fillStyle = CARD_MUTED;
-  ctx.font = '400 13px system-ui, sans-serif';
-  ctx.fillText(dateKey, W / 2, 56);
+  drawText(ctx, dateKey, W / 2, 56, '400 13px');
 
   // Attempt count
   const attemptText = won ? `${guessResults.length}/6` : 'X/6';
-  ctx.fillStyle = CARD_TEXT;
-  ctx.font = '700 48px system-ui, sans-serif';
-  ctx.fillText(attemptText, W / 2, 108);
+  drawText(ctx, attemptText, W / 2, 108, '700 48px', CARD_TEXT);
 
   // Grid of colored tiles
   const gridW = 5 * TILE_SIZE + 4 * TILE_GAP;
@@ -76,17 +62,11 @@ export function renderDailyScoreCard(options: WordleScoreCardOptions): HTMLCanva
   // Streak
   const streakY = gridStartY + guessResults.length * (TILE_SIZE + TILE_GAP) + 20;
   if (streak > 0) {
-    ctx.fillStyle = CARD_TEXT;
-    ctx.font = '600 16px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${streak} day streak`, W / 2, streakY);
+    drawText(ctx, `${streak} day streak`, W / 2, streakY, '600 16px', CARD_TEXT);
   }
 
   // Footer
-  ctx.fillStyle = CARD_MUTED;
-  ctx.font = '400 13px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('ingglish.com/games/daily', W / 2, H - 20);
+  drawText(ctx, 'ingglish.com/games/daily', W / 2, H - 20, '400 13px');
 
   return canvas;
 }
