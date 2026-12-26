@@ -239,51 +239,13 @@ jobs:
           path: packages/website/test-results/
           retention-days: 7
 
-  # Temporary: the language packages were restructured; their output must not change.
-  compare-output:
-    runs-on: ubuntu-latest
-    env:
-      OLD: ${{ github.workspace }}/old
-      DICTS: ${{ github.workspace }}/packages/website/public/ipa-dicts
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-        with:
-          dict-cache: true
-      - uses: actions/checkout@v7
-        with:
-          ref: 1e525a216e0cc85f841c6573c00bb3f756bcf495
-          path: old
-      - name: Build each version's dictionaries and compare them
-        run: |
-          (cd old && npm ci --ignore-scripts > /dev/null)
-          mkdir -p old/packages/website/data old/packages/website/public/ipa-dicts
-          cp -r packages/website/data/kaikki old/packages/website/data/
-          for d in . old; do
-            (cd $d && node packages/dictionary/scripts/ensure-dictionaries.cjs --force > /dev/null)
-            (cd $d && node packages/website/scripts/ensure-ipa-dicts.cjs --force > /dev/null)
-          done
-          for f in src/cmudict.json src/reverse-cmudict.json src/data/word-frequencies.json; do
-            cmp packages/dictionary/$f old/packages/dictionary/$f
-          done
-          diff -rq packages/website/public/ipa-dicts old/packages/website/public/ipa-dicts
-      - name: Dump both versions' output and compare it
-        run: |
-          dump() { node --max-old-space-size=5000 --conditions=source node_modules/.bin/tsx --conditions=source scripts/compare-output.ts "$1" "$2"; }
-          dump "$OLD" /tmp/old-output > /tmp/old.log & pid=$!
-          dump "$GITHUB_WORKSPACE" /tmp/new-output | tee /tmp/new.log
-          wait $pid
-          paste /tmp/old.log /tmp/new.log
-          test "$(ls /tmp/new-output | wc -l)" -ge 33
-          diff -rq /tmp/old-output /tmp/new-output || { diff -r /tmp/old-output /tmp/new-output | cut -c1-400 | head -60; exit 1; }
-
   # ============================================================================
   # DEPLOY - Only a commit that passed every check reaches the live site
   # ============================================================================
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test-unit, test-cli, knip, lint, build, test-e2e, compare-output]
+    needs: [test-unit, test-cli, knip, lint, build, test-e2e]
     permissions:
       contents: read
       pages: write
