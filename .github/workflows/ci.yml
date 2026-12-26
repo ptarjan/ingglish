@@ -239,73 +239,13 @@ jobs:
           path: packages/website/test-results/
           retention-days: 7
 
-  # TEMPORARY: the reworked scripts must print what the old ones did
-  compare-scripts:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup
-      - name: Compare
-        run: |
-          set -euo pipefail
-          new=$PWD; old=$RUNNER_TEMP/old
-          git worktree add --detach "$old" 47470b8c957436f3c14deb2eba1362c06cd8957d
-          cp -a node_modules "$old/"
-          for d in packages/*/node_modules; do [ -d "$d" ] && cp -a "$d" "$old/$d"; done
-          for t in "$old" "$new"; do (cd "$t/packages/dictionary" && node scripts/ensure-dictionaries.cjs --force); done
-          for f in dictionary/src/{cmudict,reverse-cmudict,data/word-frequencies}.{js,json} website/public/ipa-dicts/en.json; do
-            cmp "$old/packages/$f" "$new/packages/$f"; echo "same $f"
-          done
-          out=$RUNNER_TEMP/out; mkdir -p "$out"
-          report() { # tree, output name, script and arguments
-            (cd "$1/packages/core" && npx vite-node --script "scripts/$3" "${@:4}" > "$out/$2")
-          }
-          fail=0
-          same() { if diff "$out/$1" "$out/$2" | head -20 && cmp -s "$out/$1" "$out/$2" && [ -s "$out/$1" ]; then echo "same $1"; else echo "DIFFERENT $1"; fail=1; fi; }
-          for s in analysis/{exhaustive-search,familiarity-search,g2p-roundtrip-search,orthotactic-search,round-trip-rate} g2p/backtest; do
-            n=$(basename "$s")
-            report "$old" "$n.old" "$s.ts" & a=$!
-            report "$new" "$n.new" "$s.ts" & b=$!
-            wait $a; wait $b
-            same "$n.old" "$n.new"
-          done
-          report "$old" words.old g2p/freq-errors.ts
-          report "$new" words.new g2p/errors.ts words
-          same words.old words.new
-          report "$old" skip.old g2p/freq-errors.ts 80 --skip-trivial
-          report "$new" skip.new g2p/errors.ts words 80 --skip-trivial
-          same skip.old skip.new
-          report "$old" rule.old g2p/rule-words.ts '[A]=/AE/'
-          report "$new" rule.new g2p/errors.ts rule '[A]=/AE/'
-          same rule.old rule.new
-          report "$old" contexts.all g2p/find-rules.ts
-          report "$new" contexts.now g2p/errors.ts contexts
-          sed -n '/by freq/,/by word/p' "$out/contexts.all" | grep '|' > "$out/contexts.old"
-          sed -n '/by freq/,/by word/p' "$out/contexts.now" | grep '|' > "$out/contexts.new"
-          same contexts.old contexts.new
-          report "$old" deltas.old analysis/collision-deltas.ts
-          report "$new" deltas.new analysis/collision-deltas.ts
-          python3 - "$out/deltas.old" "$out/deltas.new" <<'PY' || fail=1
-          import sys
-          old, new = ([b.strip() for b in open(p).read().split('\n## ')] for p in sys.argv[1:])
-          missing = [b for b in old if b not in new]
-          print(len(old), 'old blocks,', len(new), 'new,', len(missing), 'missing or changed')
-          sys.exit(bool(missing) or len(old) < 40)
-          PY
-          report "$new" inflections analysis/inflection-errors.ts
-          head -40 "$out/inflections"
-          exit $fail
-
   # ============================================================================
   # DEPLOY - Only a commit that passed every check reaches the live site
   # ============================================================================
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test-unit, test-cli, knip, lint, build, test-e2e, compare-scripts]
+    needs: [test-unit, test-cli, knip, lint, build, test-e2e]
     permissions:
       contents: read
       pages: write
