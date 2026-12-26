@@ -45,14 +45,23 @@ export function createScriptFormat(name: string, alphabet: ScriptAlphabet): Scri
     Object.entries(letters).map(([key, text]) => [text, key.split(' ').map((p) => stripStress(p))])
   );
 
+  // Ligatures by second phoneme, then first: few phonemes end one, so most need no more lookups
+  const ligatures = new Map<string, Record<string, string>>();
+  for (const [key, text] of Object.entries(letters)) {
+    const [first, second] = key.split(' ');
+    if (second !== undefined) {
+      ligatures.set(second, { ...ligatures.get(second), [first!]: text });
+    }
+  }
+
   function fromArpabet(arpabet: string[]): string {
     let result = '';
     for (let i = 0; i < arpabet.length; i++) {
       const phoneme = arpabet[i]!;
       const base = stripStress(phoneme);
       if (i + 1 < arpabet.length) {
-        const next = ' ' + stripStress(arpabet[i + 1]!);
-        const ligature = letters[phoneme + next] ?? letters[base + next];
+        const pairs = ligatures.get(stripStress(arpabet[i + 1]!));
+        const ligature = pairs?.[phoneme] ?? pairs?.[base];
         if (ligature !== undefined) {
           result += ligature;
           i++;
