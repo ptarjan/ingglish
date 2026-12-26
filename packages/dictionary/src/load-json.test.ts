@@ -9,6 +9,13 @@ describe('loadJson', () => {
 });
 
 describe('loadData', () => {
+  it('reads the JSON file when there is one', async () => {
+    const data = await loadData<{ name: string }>('../package', () =>
+      Promise.reject(new Error('imported'))
+    );
+    expect(data.name).toBe('@ingglish/dictionary');
+  });
+
   it('imports the module when there is no JSON file', async () => {
     expect(
       await loadData('this-file-does-not-exist', () => Promise.resolve({ default: 'imported' }))
