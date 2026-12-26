@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { readSetting, writeSetting } from '../lib/storage';
 
 /**
  * localStorage-backed game progress hook.
@@ -13,25 +14,17 @@ export function useGameProgress<T>(
 } {
   const [progress, setProgress] = useState<T>(() => {
     try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw !== null) {
-        return JSON.parse(raw) as T;
-      }
+      return (JSON.parse(readSetting(storageKey) ?? 'null') as null | T) ?? defaultValue;
     } catch {
-      // ignore corrupt data
+      return defaultValue; // corrupt data
     }
-    return defaultValue;
   });
 
   const update = useCallback(
     (updater: (prev: T) => T) => {
       setProgress((prev) => {
         const next = updater(prev);
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(next));
-        } catch {
-          // storage full — ignore
-        }
+        writeSetting(storageKey, JSON.stringify(next));
         return next;
       });
     },

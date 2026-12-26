@@ -1,7 +1,6 @@
 import type { SpellingRuleQuestion } from '../../data/spelling-rule-quiz-data';
 import { pickQuiz } from '../../data/spelling-rule-quiz-data';
 import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
-import '../../styles/spelling-rule-quiz.css';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
 

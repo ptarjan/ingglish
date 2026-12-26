@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { pickMatchPairs, shuffleColumns } from '../../data/speed-match-data';
 import { useGameProgress } from '../../games/useGameProgress';
 import { useGameSpeech } from '../../hooks/useGameSpeech';
-import '../../styles/speed-match.css';
 import { GameIntro } from './GameIntro';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';

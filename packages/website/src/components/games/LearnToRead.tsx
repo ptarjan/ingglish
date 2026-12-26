@@ -10,8 +10,6 @@ import { GameProgressBar } from './GameProgressBar';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
 
-import '../../styles/learn-to-read.css';
-
 interface LessonProgress {
   completed: number[]; // lesson IDs
   scores: Record<number, number>; // lessonId → best score (0-5)

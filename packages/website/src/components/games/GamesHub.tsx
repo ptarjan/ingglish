@@ -1,6 +1,5 @@
 import type { JSX } from 'react';
 import type { GameId } from '../../routes';
-import '../../styles/games-hub.css';
 
 interface GameCard {
   description: string;

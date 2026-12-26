@@ -116,14 +116,6 @@ details.sound-group > summary > h4 {
   text-align: center;
 }
 
-.sound-note {
-  font-size: 0.7rem;
-  font-weight: 400;
-  vertical-align: super;
-  cursor: help;
-  opacity: 0.5;
-}
-
 .examples-cell {
   font-size: 0.875rem;
   color: var(--color-text-muted);

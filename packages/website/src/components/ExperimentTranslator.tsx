@@ -1,14 +1,10 @@
 import { translateSyncWithMapping } from 'ingglish';
-import { memo, useCallback, useDeferredValue, useEffect, useState } from 'react';
-import { ALL_SAMPLES, pickSample } from '../data/language-samples';
+import { memo, useDeferredValue, useEffect, useState } from 'react';
+import { pickSample } from '../data/language-samples';
 import { MappedWordDisplay } from './MappedWordDisplay';
-import { buildDiffMap } from './diff-map';
+import { SampleSelect } from './SampleSelect';
 
 const STORAGE_KEY = 'ingglish-experiment-text';
-
-interface ExperimentTranslatorProps {
-  version: number;
-}
 
 /**
  * The experiment format reads the mapping registered at module level, so its
@@ -17,22 +13,21 @@ interface ExperimentTranslatorProps {
  * the urgent renders where only the not-yet-deferred text changed.
  */
 const ExperimentOutput = memo(function ExperimentOutput({ text }: { text: string }) {
-  const tokens = translateSyncWithMapping(text, { format: 'experiment' });
   return (
     <div className="experiment-output">
       <div className="label-caps experiment-output-label">Translated:</div>
       <MappedWordDisplay
         className="experiment-words"
-        diffMap={buildDiffMap(tokens, text, 'experiment')}
-        showTooltip
-        tokens={tokens}
+        standard={translateSyncWithMapping(text, { format: 'ingglish' })}
+        tokens={translateSyncWithMapping(text, { format: 'experiment' })}
       />
     </div>
   );
 });
 
-function ExperimentTranslator({ version }: ExperimentTranslatorProps) {
+function ExperimentTranslator({ version }: { version: number }) {
   const [text, setText] = useState(() => localStorage.getItem(STORAGE_KEY) ?? '');
+  const deferredText = useDeferredValue(text);
 
   useEffect(() => {
     if (text.length > 0) {
@@ -42,50 +37,17 @@ function ExperimentTranslator({ version }: ExperimentTranslatorProps) {
     }
   }, [text]);
 
-  const deferredText = useDeferredValue(text);
-
-  const enSamples = ALL_SAMPLES.en!;
-
-  const handleSample = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const index = Number.parseInt(e.target.value, 10);
-      if (!Number.isNaN(index) && enSamples[index] !== undefined) {
-        setText(enSamples[index].text);
-      }
-    },
-    [enSamples]
-  );
-
-  const handleRandom = useCallback(() => {
-    const sample = pickSample('en', text);
-    if (sample) {
-      setText(sample);
-    }
-  }, [text]);
-
-  const hasContent = text.trim().length > 0;
-  const selectedIndex = enSamples.findIndex((p) => p.text === text);
-
   return (
     <div className="card experiment-translator">
       <div className="experiment-translator-header">
         <h3>Try it</h3>
-        <select
-          aria-label="Load sample passage"
-          className="sample-select"
-          onChange={handleSample}
-          value={selectedIndex === -1 ? '' : String(selectedIndex)}
+        <SampleSelect lang="en" onSelect={setText} placeholder="Load a sample…" text={text} />
+        <button
+          className="btn-secondary"
+          onClick={() => {
+            setText(pickSample('en', text)!);
+          }}
         >
-          <option disabled value="">
-            Load a sample…
-          </option>
-          {enSamples.map((p, i) => (
-            <option key={i} value={i}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-        <button className="btn-secondary" onClick={handleRandom}>
           Random
         </button>
       </div>
@@ -101,7 +63,7 @@ function ExperimentTranslator({ version }: ExperimentTranslatorProps) {
         value={text}
       />
 
-      {hasContent && <ExperimentOutput key={version} text={deferredText} />}
+      {text.trim() && <ExperimentOutput key={version} text={deferredText} />}
     </div>
   );
 }

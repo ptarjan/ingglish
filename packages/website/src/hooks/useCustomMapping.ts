@@ -7,6 +7,7 @@ import {
   R_COLORED_FORWARD,
 } from '@ingglish/phonemes';
 import { trackExperimentCustomize } from '../analytics';
+import { readSetting, writeSetting } from '../lib/storage';
 
 /** Default R-colored prefixes as a plain object */
 const DEFAULT_R_COLORED: Record<string, string> = Object.fromEntries(R_COLORED_FORWARD);
@@ -99,7 +100,7 @@ export function useCustomMapping(): UseCustomMappingReturn {
   }, [change]);
 
   useEffect(() => {
-    saveToStorage(config);
+    writeSetting(STORAGE_KEY, hasDiffs(config) ? JSON.stringify(config) : null);
   }, [config]);
 
   const setPhonemeSpelling = useCallback(
@@ -214,11 +215,10 @@ function isCustomMappingConfig(value: unknown): value is CustomMappingConfig {
 /** Load config from localStorage */
 function loadFromStorage(): CustomMappingConfig | null {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    const parsed: unknown = JSON.parse(readSetting(STORAGE_KEY) ?? 'null');
     return isCustomMappingConfig(parsed) && hasDiffs(parsed) ? parsed : null;
   } catch {
-    // Storage unavailable or invalid JSON
-    return null;
+    return null; // invalid JSON
   }
 }
 
@@ -251,17 +251,4 @@ function registerExperimentFormat(config: CustomMappingConfig): void {
     label: 'Experiment',
     preservesCase: isLatin || (!hasIPAExtensions && hasGreekOrCyrillic),
   });
-}
-
-/** Save config to localStorage */
-function saveToStorage(config: CustomMappingConfig): void {
-  try {
-    if (hasDiffs(config)) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  } catch {
-    // localStorage unavailable
-  }
 }

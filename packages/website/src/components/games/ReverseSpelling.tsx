@@ -2,7 +2,6 @@ import { isCloseEnough } from '../../challenge/challenge-scoring';
 import type { ReverseWord } from '../../data/reverse-spelling-data';
 import { pickReverseSpelling } from '../../data/reverse-spelling-data';
 import { makeScoreLabel } from '../../games/game-utils';
-import '../../styles/reverse-spelling.css';
 import type { TypedAnswerDefinition } from './TypedAnswerGame';
 import { TypedAnswerGame } from './TypedAnswerGame';
 

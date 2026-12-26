@@ -1,7 +1,6 @@
 import type { QuizQuestion } from '../../data/homophone-quiz-data';
 import { pickQuiz } from '../../data/homophone-quiz-data';
 import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
-import '../../styles/homophones-quiz.css';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
 

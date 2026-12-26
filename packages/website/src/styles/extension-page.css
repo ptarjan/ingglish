@@ -93,11 +93,6 @@
   cursor: grabbing;
 }
 
-.bookmarklet-hint {
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
 .link-button {
   padding: 0;
   font-size: inherit;

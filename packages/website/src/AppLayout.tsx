@@ -71,7 +71,7 @@ const TAB_LINKS: (readonly [string, Tab, string])[] = (
 export default function AppLayout() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<null | string>(null);
-  const { cycleTheme, getThemeIcon } = useTheme();
+  const { cycleTheme, icon: themeIcon } = useTheme();
   const updateAvailable = useUpdateCheck();
   const location = useLocation();
 
@@ -165,7 +165,7 @@ export default function AppLayout() {
             </Link>
             <div className="header-right">
               <button aria-label="Toggle theme" className="theme-toggle" onClick={cycleTheme}>
-                {getThemeIcon()}
+                {themeIcon}
               </button>
             </div>
           </div>

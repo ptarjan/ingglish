@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useCallback, useState } from 'react';
 import { SpeakerIcon, SpeakerMutedIcon } from '../components/Icons';
+import { readSetting, writeSetting } from '../lib/storage';
 import { useSpeech } from './useSpeech';
 
 const STORAGE_KEY = 'gameSpeechMuted';
@@ -34,22 +35,12 @@ export function GameSoundToggle({
  */
 export function useGameSpeech() {
   const [, speakRaw, stop, supported] = useSpeech();
-  const [muted, setMuted] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) !== '0';
-    } catch {
-      return true;
-    }
-  });
+  const [muted, setMuted] = useState(() => readSetting(STORAGE_KEY) !== '0');
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
       const next = !prev;
-      try {
-        localStorage.setItem(STORAGE_KEY, next ? '1' : '0');
-      } catch {
-        // localStorage unavailable
-      }
+      writeSetting(STORAGE_KEY, next ? '1' : '0');
       if (next) {
         stop();
       }

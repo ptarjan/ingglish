@@ -65,12 +65,6 @@
   height: 0;
 }
 
-.presets-divider {
-  width: 1px;
-  height: 1.25rem;
-  background: var(--color-border);
-}
-
 button.preset-action {
   font-weight: 500;
 }
@@ -459,7 +453,8 @@ button.preset-action:disabled {
   margin-top: 1rem;
 }
 
-.top-changes h4 {
+.top-changes h4,
+.top-collisions h4 {
   margin-bottom: 0.5rem;
   font-size: 0.875rem;
   font-weight: 600;
@@ -495,17 +490,6 @@ button.preset-action:disabled {
 
 .top-collisions {
   margin-top: 1rem;
-}
-
-.top-collisions h4 {
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.collision-table th:nth-child(1) {
-  width: 5rem;
 }
 
 /* Mobile */

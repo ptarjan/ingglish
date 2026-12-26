@@ -49,8 +49,6 @@ html {
   --color-tooltip-text: #ffffff;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'SF Mono', 'Fira Code', monospace;
-  --font-shavian: 'Noto Sans Shavian', sans-serif;
-  --font-deseret: 'Noto Sans Deseret', sans-serif;
   --color-warning-fill: #eab308;
   --focus-ring: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }

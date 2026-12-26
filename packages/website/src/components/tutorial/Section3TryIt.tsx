@@ -1,13 +1,8 @@
 import { translateSyncWithMapping } from 'ingglish';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
+import { AllCapsWarning } from '../AllCapsWarning';
 import { MappedWordDisplay } from '../MappedWordDisplay';
-
-/** Returns true if the text is ALL CAPS (2+ letters). Ingglish is case-sensitive. */
-function isAllCaps(text: string): boolean {
-  const letters = text.replaceAll(/[^a-z]/gi, '');
-  return letters.length >= 2 && letters === letters.toUpperCase();
-}
 
 const DEMO_SENTENCE = 'A knight fought through a rough night';
 const TYPING_INTERVAL_MS = 60;
@@ -83,13 +78,8 @@ export function Section3TryIt({ onNavigate }: { onNavigate?: (tab: string) => vo
             value={input}
           />
         </div>
-        {input && <MappedWordDisplay className="try-it-output" placeholder="" tokens={tokens} />}
-        {isAllCaps(input) && (
-          <div className="warning-message">
-            Ingglish is case-sensitive. Type in normal case, not all caps, for accurate
-            translations.
-          </div>
-        )}
+        {input && <MappedWordDisplay className="try-it-output" tokens={tokens} />}
+        <AllCapsWarning text={input} />
       </div>
       {onNavigate && (
         <div className="try-it-cta">

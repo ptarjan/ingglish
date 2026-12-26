@@ -117,23 +117,6 @@
   }
 }
 
-/* === Win Bounce Animation === */
-
-.wordle-tile-bounce {
-  animation: wordle-bounce 0.5s ease;
-}
-
-@keyframes wordle-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-20px);
-  }
-}
-
 /* === Toast Message === */
 
 .wordle-toast {
@@ -218,20 +201,6 @@
 .wordle-key-absent {
   color: var(--wordle-tile-text);
   background: var(--wordle-absent);
-}
-
-/* === English Hint === */
-
-.wordle-hint {
-  margin-top: 0.75rem;
-  margin-bottom: 0.5rem;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.wordle-hint strong {
-  color: var(--color-text);
 }
 
 /* === Streak === */

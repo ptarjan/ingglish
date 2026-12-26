@@ -13,7 +13,6 @@ import { useGameProgress } from '../../games/useGameProgress';
 import { useGameShare } from '../../games/useGameShare';
 import { useFlash } from '../../hooks/useFlash';
 import { useGameSpeech } from '../../hooks/useGameSpeech';
-import '../../styles/daily-challenge.css';
 import { AutoFocusButton } from './AutoFocusButton';
 import { MAX_GUESSES, REVEAL_MS, WordleBoard } from './WordleBoard';
 

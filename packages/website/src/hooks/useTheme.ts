@@ -1,70 +1,41 @@
 import { useEffect, useState } from 'react';
+import { readSetting, writeSetting } from '../lib/storage';
 
-type ThemeMode = 'auto' | 'dark' | 'light';
+type ThemeMode = keyof typeof MODES;
 
-const VALID_THEME_MODES = new Set<ThemeMode>(['auto', 'dark', 'light']);
+/** Each mode's icon, and the mode its button switches to. */
+const MODES = {
+  auto: { icon: '🌓', next: 'light' },
+  dark: { icon: '🌙', next: 'auto' },
+  light: { icon: '☀️', next: 'dark' },
+} as const;
+
+const isThemeMode = (value: null | string): value is ThemeMode => value !== null && value in MODES;
 
 export function useTheme() {
-  const [themeMode, setThemeMode] = useState<ThemeMode>(() => {
-    try {
-      const saved = localStorage.getItem('themeMode');
-      return isValidThemeMode(saved) ? saved : 'auto';
-    } catch {
-      return 'auto';
-    }
+  const [mode, setMode] = useState<ThemeMode>(() => {
+    const saved = readSetting('themeMode');
+    return isThemeMode(saved) ? saved : 'auto';
   });
 
   useEffect(() => {
+    writeSetting('themeMode', mode);
+    const systemDark = globalThis.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
-      const effectiveTheme = themeMode === 'auto' ? getSystemTheme() : themeMode;
-      document.documentElement.dataset.theme = effectiveTheme;
+      const systemTheme = systemDark.matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = mode === 'auto' ? systemTheme : mode;
     };
-
     applyTheme();
-    try {
-      localStorage.setItem('themeMode', themeMode);
-    } catch {
-      // localStorage unavailable (private browsing)
-    }
+    systemDark.addEventListener('change', applyTheme);
+    return () => {
+      systemDark.removeEventListener('change', applyTheme);
+    };
+  }, [mode]);
 
-    const mediaQuery = globalThis.matchMedia('(prefers-color-scheme: dark)');
-    if (themeMode === 'auto') {
-      mediaQuery.addEventListener('change', applyTheme);
-      return () => {
-        mediaQuery.removeEventListener('change', applyTheme);
-      };
-    }
-  }, [themeMode]);
-
-  const cycleTheme = () => {
-    setThemeMode((prev) => {
-      if (prev === 'auto') {
-        return 'light';
-      }
-      if (prev === 'light') {
-        return 'dark';
-      }
-      return 'auto';
-    });
+  return {
+    cycleTheme: () => {
+      setMode(MODES[mode].next);
+    },
+    icon: MODES[mode].icon,
   };
-
-  const getThemeIcon = () => {
-    if (themeMode === 'auto') {
-      return '🌓';
-    }
-    if (themeMode === 'light') {
-      return '☀️';
-    }
-    return '🌙';
-  };
-
-  return { cycleTheme, getThemeIcon, themeMode };
-}
-
-function getSystemTheme(): 'dark' | 'light' {
-  return globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
-function isValidThemeMode(value: null | string): value is ThemeMode {
-  return value !== null && VALID_THEME_MODES.has(value as ThemeMode);
 }
