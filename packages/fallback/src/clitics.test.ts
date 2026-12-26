@@ -13,6 +13,8 @@ describe('translateUnknown with an apostrophe ending', () => {
     ['gardiner', 've', 'gardineruhv'],
     ['frodo', 're', 'frohdoher'],
     ['frodo', 'm', 'frohdohm'],
+    // a word without a sound of its own
+    ['hh', 's', ''],
   ])("%s'%s → %s", (word, clitic, expected) => {
     expect(translateUnknown(word, 'ingglish', undefined, undefined, clitic)).toBe(expected);
   });

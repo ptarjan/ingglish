@@ -11,11 +11,12 @@ export type Clitic = 'd' | 'll' | 'm' | 're' | 's' | 've';
 
 const VOWEL = /^(?:AA|AE|AH|AO|AW|AY|EH|EY|IH|IY|OW|OY|UH|UW)/;
 
-/** `phonemes` followed by the clitic's sounds, when there is one. */
+/** `phonemes` followed by the clitic's sounds, when there is one and a sound to add it to. */
 export function withClitic(phonemes: string[], clitic: Clitic | undefined): string[] {
-  return clitic === undefined
+  const last = phonemes.at(-1);
+  return clitic === undefined || last === undefined
     ? phonemes
-    : [...phonemes, ...cliticPhonemes(clitic, phonemes.at(-1)!)];
+    : [...phonemes, ...cliticPhonemes(clitic, last)];
 }
 
 /** The sounds `clitic` adds after a word ending in `lastPhoneme`. */
