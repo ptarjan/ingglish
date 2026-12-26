@@ -108,9 +108,6 @@
     },
     "eslint-plugin-react-hooks": {
       "eslint": "$eslint"
-    },
-    "typedoc": {
-      "minimatch": "^11.0.10"
     }
   }
 }
