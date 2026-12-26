@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createScriptReverseTranslator } from './index';
+import { createScriptFormat, createScriptReverseTranslator, getFormatHandler } from './index';
 
 function makeTranslator(dict: Record<string, string[]> = {}, frequencies: string[] = []) {
   return createScriptReverseTranslator({
@@ -110,5 +110,59 @@ describe('createScriptReverseTranslator', () => {
         { isWord: true, matched: false, original: 'nope', translated: 'nope' },
       ]);
     });
+  });
+});
+
+describe('createScriptFormat', () => {
+  // Greek letters: AH has two, ER is spelled with two, and AA+R share one
+  const words: Record<string, string[]> = { 'K AA R T': ['cart', 'kart'], 'K ER T': ['curt'] };
+  const greek = createScriptFormat('greek', {
+    label: 'Greek',
+    letters: {
+      AA: 'α',
+      'AA R': 'ω',
+      AH: 'υ',
+      AH0: 'ε',
+      ER: 'υρ',
+      ER0: 'ερ',
+      K: 'κ',
+      R: 'ρ',
+      T: 'τ',
+    },
+    lookupPhonemeKey: (key) => words[key],
+    nativeLabel: 'Ελ',
+    wordPattern: /([\u0391-\u03C9]+)/u,
+  });
+
+  it.each([
+    [['K', 'AH1', 'T'], 'κυτ', ['K', 'AH', 'T'], 'the base entry covers every stress'],
+    [['K', 'AH0', 'T'], 'κετ', ['K', 'AH', 'T'], 'an entry with a stress digit wins'],
+    [['K', 'AA1', 'R', 'T'], 'κωτ', ['K', 'AA', 'R', 'T'], 'a pair is one ligature'],
+    [['K', 'ER1', 'T'], 'κυρτ', ['K', 'ER', 'T'], 'two letters spell one phoneme'],
+    [['ER0', 'K'], 'ερκ', ['ER', 'K'], 'two letters at the start'],
+    [['K', 'AA1'], 'κα', ['K', 'AA'], 'a vowel at the end is no ligature'],
+  ])('%j → %s (%s)', (arpabet, script, readBack) => {
+    expect(greek.fromArpabet(arpabet)).toBe(script);
+    expect(greek.toArpabet(script)).toEqual(readBack);
+  });
+
+  it('writes nothing for a phoneme without a letter', () => {
+    expect(greek.fromArpabet(['XX', 'K'])).toBe('κ');
+  });
+
+  it('reads capitals like small letters and skips what is not a letter', () => {
+    expect(greek.toArpabet('Κxκ')).toEqual(['K', 'K']);
+    expect(greek.toArpabet('abc')).toBeNull();
+  });
+
+  it('registers a caseless format that reads text back', () => {
+    greek.register();
+    const handler = getFormatHandler('greek')!;
+    expect(handler).toMatchObject({ isLatinScript: false, label: 'Greek', preservesCase: false });
+    expect(handler.reverseText!('κωτ, κυρτ!')).toBe('cart, curt!');
+    expect(handler.reverseTextWithMapping!('κκ.')).toEqual([
+      { isWord: true, matched: false, original: 'κκ', translated: 'κκ' },
+      { isWord: false, matched: true, original: '.', translated: '.' },
+    ]);
   });
 });

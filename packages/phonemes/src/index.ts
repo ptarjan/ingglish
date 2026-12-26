@@ -42,14 +42,14 @@ export { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, rColoredPrefix } from './in
 // Custom format builder
 export { createCustomConverter } from './custom-format';
 
-// Reverse translation factory for Unicode scripts
-export { createScriptReverseTranslator } from './reverse-factory';
+// Output formats in other alphabets
+export { createScriptFormat, createScriptReverseTranslator } from './script-format';
 
 // Test utilities
 export { verifyScriptRoundTrip } from './verify-script-roundtrip';
 
 // Types
 export type { CustomMappingConfig } from './custom-format';
-export type { ScriptReverseTranslator } from './reverse-factory';
+export type { ScriptAlphabet, ScriptFormat, ScriptReverseTranslator } from './script-format';
 export type { OutputFormat } from './types';
 export type { TranslatedToken } from './translated-token';
