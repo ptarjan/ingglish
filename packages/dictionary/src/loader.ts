@@ -25,7 +25,9 @@ export function setDictionaryLoader(loader: () => Promise<CMUDictionary>): void 
 const loader = createLazyLoader<CMUDictionary>(async () => {
   // Velar nasal normalization (N → NG before K/G) is done at build time
   // by scripts/build-dictionary.ts — no runtime normalization needed.
+  /* v8 ignore start -- only a browser runs the import */
   const dict = await (customLoader?.() ?? loadData('cmudict', () => import('./cmudict')));
+  /* v8 ignore stop */
   // Remove prototype so `key in dict` is safe (no "constructor", "toString", etc.)
   // This lets lookups use `in` instead of Object.prototype.hasOwnProperty.call.
   Object.setPrototypeOf(dict, null);

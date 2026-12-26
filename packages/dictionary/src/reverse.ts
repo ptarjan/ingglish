@@ -14,7 +14,9 @@ import { loadData } from './load-json';
 import type { ReverseDictionary } from './types';
 
 const loader = createLazyLoader<ReverseDictionary>(async () => {
+  /* v8 ignore start -- only a browser runs the import */
   const dict = await loadData('reverse-cmudict', () => import('./reverse-cmudict'));
+  /* v8 ignore stop */
 
   // Ensure frequency data is loaded before sorting custom pronunciations.
   // Without this, concurrent loading (Promise.all) could cause sortByFrequency

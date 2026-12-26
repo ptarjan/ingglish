@@ -273,6 +273,10 @@ function reverseLangTokens(text: string, reverseMap: Map<string, string[]>): Tra
   // Ingglish output is always Latin script, so use standard extractTokens
   const { preserved, rawTokens } = extractTokens(text);
   return mapTokens(rawTokens, preserved, (word) => {
+    // The word regex also takes the signs × and ÷
+    if (!HAS_LETTER.test(word)) {
+      return { matched: true, translated: word };
+    }
     // Try the primary interpretation, then alternatives (e.g. AE↔AH ambiguity)
     for (const variant of expandArpabetAlternatives(ingglishToArpabet(word) ?? [])) {
       const match = reverseMap.get(variant.map((p) => stripStress(p)).join(' '))?.[0];

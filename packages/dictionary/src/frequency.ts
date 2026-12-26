@@ -12,7 +12,9 @@ interface FrequencyData {
 }
 
 const loader = createLazyLoader<FrequencyData>(async () => {
+  /* v8 ignore start -- only a browser runs the import */
   const raw = await loadData('data/word-frequencies', () => import('./data/word-frequencies'));
+  /* v8 ignore stop */
   const map = new Map<string, number>();
   let corpusTotal = 0;
   for (const [word, count] of Object.entries(raw)) {

@@ -336,5 +336,12 @@ describe('reverse-translator', () => {
       const result = reverseTranslateSync('ker', { lang: 'test-alt' });
       expect(result).toBe('chat');
     });
+
+    it('counts a sign between words as matched', () => {
+      setDictReverseMap('test-sign', new Map());
+      expect(reverseTranslateSyncWithMapping('×', { lang: 'test-sign' })).toEqual([
+        { isWord: true, matched: true, original: '×', translated: '×' },
+      ]);
+    });
   });
 });
