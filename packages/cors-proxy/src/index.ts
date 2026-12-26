@@ -25,18 +25,7 @@ export function isAllowedOrigin(origin: null | string, allowedOrigins: string): 
     return false;
   }
 
-  // Avoid array allocations by checking directly during iteration
-  let start = 0;
-  for (let i = 0; i <= allowedOrigins.length; i++) {
-    if (i === allowedOrigins.length || allowedOrigins[i] === ',') {
-      const segment = allowedOrigins.slice(start, i).trim();
-      if (segment === origin) {
-        return true;
-      }
-      start = i + 1;
-    }
-  }
-  return false;
+  return allowedOrigins.split(',').some((allowed) => allowed.trim() === origin);
 }
 
 // Pre-compiled regex patterns for private/reserved IPv4 ranges (hoisted for performance)
@@ -192,15 +181,16 @@ export default {
       return new Response('Forbidden: Invalid origin', { status: 403 });
     }
 
+    /** An error the site's own script may read. */
+    const fail = (status: number, message: string): Response =>
+      new Response(message, { headers: corsHeaders(origin), status });
+
     // Parse the target URL from query parameter
     const requestUrl = new URL(request.url);
     const targetUrl = requestUrl.searchParams.get('url');
 
     if (targetUrl === null || targetUrl === '') {
-      return new Response('Missing url parameter', {
-        headers: corsHeaders(origin),
-        status: 400,
-      });
+      return fail(400, 'Missing url parameter');
     }
 
     // Validate and parse target URL
@@ -208,26 +198,17 @@ export default {
     try {
       parsedUrl = new URL(targetUrl);
     } catch {
-      return new Response('Invalid URL', {
-        headers: corsHeaders(origin),
-        status: 400,
-      });
+      return fail(400, 'Invalid URL');
     }
 
     // Only allow http/https (direct comparison avoids array allocation)
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      return new Response('Invalid protocol', {
-        headers: corsHeaders(origin),
-        status: 400,
-      });
+      return fail(400, 'Invalid protocol');
     }
 
     // Block requests to private/internal networks (SSRF protection)
     if (isPrivateHost(parsedUrl.hostname)) {
-      return new Response('Forbidden: Private networks not allowed', {
-        headers: corsHeaders(origin),
-        status: 403,
-      });
+      return fail(403, 'Forbidden: Private networks not allowed');
     }
 
     try {
@@ -260,32 +241,20 @@ export default {
         }
 
         if (++redirects > MAX_REDIRECTS) {
-          return new Response('Too many redirects', {
-            headers: corsHeaders(origin),
-            status: 502,
-          });
+          return fail(502, 'Too many redirects');
         }
 
         let nextUrl: URL;
         try {
           nextUrl = new URL(location, currentUrl);
         } catch {
-          return new Response('Invalid redirect location', {
-            headers: corsHeaders(origin),
-            status: 502,
-          });
+          return fail(502, 'Invalid redirect location');
         }
         if (nextUrl.protocol !== 'http:' && nextUrl.protocol !== 'https:') {
-          return new Response('Forbidden: redirect to disallowed protocol', {
-            headers: corsHeaders(origin),
-            status: 403,
-          });
+          return fail(403, 'Forbidden: redirect to disallowed protocol');
         }
         if (isPrivateHost(nextUrl.hostname)) {
-          return new Response('Forbidden: redirect to private network', {
-            headers: corsHeaders(origin),
-            status: 403,
-          });
+          return fail(403, 'Forbidden: redirect to private network');
         }
         currentUrl = nextUrl;
       }
@@ -310,12 +279,9 @@ export default {
 
         if (!looksLikeHtml) {
           const preview = peek.slice(0, 200);
-          return new Response(
-            `Only HTML content is supported (received: ${contentType})\n\nBody preview:\n${preview}`,
-            {
-              headers: corsHeaders(origin),
-              status: 415,
-            }
+          return fail(
+            415,
+            `Only HTML content is supported (received: ${contentType})\n\nBody preview:\n${preview}`
           );
         }
       }
@@ -335,18 +301,16 @@ export default {
       const cacheControl = `public, max-age=${cacheSeconds}`;
 
       return new Response(body, {
-        headers: Object.assign({}, corsHeaders(origin), {
+        headers: {
+          ...corsHeaders(origin),
           'Cache-Control': cacheControl,
           'Content-Type': contentType,
           'X-Proxied-URL': currentUrl.toString(),
-        }),
+        },
         status: response.status,
       });
     } catch {
-      return new Response('Proxy error: failed to fetch upstream resource', {
-        headers: corsHeaders(origin),
-        status: 502,
-      });
+      return fail(502, 'Proxy error: failed to fetch upstream resource');
     }
   },
 };
