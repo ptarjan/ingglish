@@ -64,11 +64,15 @@ describe('corrections.tsv', () => {
   });
 
   it.each([
+    ['diesel', 'D IY1 Z AH0 L'],
     ['doorknob', 'D AO1 R N AA2 B'],
     ['doorknobs', 'D AO1 R N AA2 B Z'],
     ['menswear', 'M EH1 N Z W EH2 R'],
     ['prairies', 'P R EH1 R IY0 Z'],
     ['really', 'R IY1 L IY0'],
+    ['substantiate', 'S AH0 B S T AE1 N SH IY0 EY2 T'],
+    ['transmission', 'T R AE0 N Z M IH1 SH AH0 N'],
+    ['transmitter', 'T R AE0 N Z M IH1 T ER0'],
     ['yours', 'Y AO1 R Z'],
     ['yourself', 'Y AO0 R S EH1 L F'],
     ['yourselves', 'Y AO0 R S EH1 L V Z'],
