@@ -1,20 +1,9 @@
 import type { SpellingRuleQuestion } from '../../data/spelling-rule-quiz-data';
 import { pickQuiz } from '../../data/spelling-rule-quiz-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
-import { useQuizGame } from '../../hooks/useQuizGame';
+import { makeScoreLabel } from '../../games/game-utils';
 import '../../styles/spelling-rule-quiz.css';
-import { GameIntro } from './GameIntro';
-import { GameProgressBar } from './GameProgressBar';
-import { QuizChoices } from './QuizChoices';
-import { QuizFeedback } from './QuizFeedback';
-import { QuizResults } from './QuizResults';
-
-const getScoreLabel = makeScoreLabel({
-  good: 'Great job! English spelling is tricky but you handle it well.',
-  great: 'Amazing! You really know English spelling rules!',
-  low: 'English spelling is wild. Keep practicing!',
-  ok: 'Not bad! English spelling trips up even native speakers.',
-});
+import type { QuizDefinition } from './QuizGame';
+import { QuizGame } from './QuizGame';
 
 /**
  * Renders a word with a specific pattern highlighted.
@@ -58,98 +47,51 @@ function HighlightedWord({
   );
 }
 
+const definition: QuizDefinition<SpellingRuleQuestion> = {
+  cardLabel: () => 'What sound does the highlighted pattern make?',
+  explanation: (q) => q.explanation,
+  getChoices: (q) => q.choices,
+  getScoreLabel: makeScoreLabel({
+    good: 'Great job! English spelling is tricky but you handle it well.',
+    great: 'Amazing! You really know English spelling rules!',
+    low: 'English spelling is wild. Keep practicing!',
+    ok: 'Not bad! English spelling trips up even native speakers.',
+  }),
+  incorrectMessage: (q) => `Not quite — it's ${q.correctSound}`,
+  intro: {
+    buttonLabel: 'Start Quiz',
+    description:
+      'In English, the same letters can make different sounds, depending on where the word came from and the letters around them. Can you predict the sound?',
+    rules: [
+      'See a word with some letters highlighted',
+      'Pick the sound those letters make in this word',
+      '10 rounds, from common rules to tricky exceptions',
+    ],
+    title: 'Spelling Rule Quiz',
+  },
+  isCorrect: (choice, q) => choice === q.correctSound,
+  pickQuiz,
+  prompt: (q) => (
+    <HighlightedWord pattern={q.pattern} patternStart={q.patternStart} word={q.word} />
+  ),
+  scoreCard: {
+    filename: 'spelling-rule-quiz-score.png',
+    footerUrl: 'ingglish.com/games/spelling-rules',
+    gameTitle: 'ENGLISH SPELLING RULE QUIZ',
+  },
+  speakFeedback: (q, selectedChoice, _correct) =>
+    selectedChoice === q.correctSound
+      ? `Correct! ${q.explanation}`
+      : `Not quite, it's ${q.correctSound}. ${q.explanation}`,
+  speakQuestion: (q) => {
+    const choiceList = q.choices.join(' ... ');
+    return `What sound does the highlighted pattern make in ... ${q.word}? ... ${choiceList}`;
+  },
+  wordLabel: (q) => q.word,
+};
+
 function SpellingRuleQuiz() {
-  const game = useQuizGame<SpellingRuleQuestion>({
-    getChoices: (q) => q.choices,
-    isCorrect: (choice, q) => choice === q.correctSound,
-    pickQuiz,
-    scoreCard: {
-      filename: 'spelling-rule-quiz-score.png',
-      footerUrl: 'ingglish.com/games/spelling-rules',
-      gameTitle: 'ENGLISH SPELLING RULE QUIZ',
-    },
-    speakFeedback: (q, selectedChoice, _correct) =>
-      selectedChoice === q.correctSound
-        ? `Correct! ${q.explanation}`
-        : `Not quite, it's ${q.correctSound}. ${q.explanation}`,
-    speakQuestion: (q) => {
-      const choiceList = q.choices.join(' ... ');
-      return `What sound does the highlighted pattern make in ... ${q.word}? ... ${choiceList}`;
-    },
-  });
-
-  if (game.phase === 'intro') {
-    return (
-      <div className="game-page">
-        <GameIntro
-          buttonLabel="Start Quiz"
-          description="In English, the same letters can make different sounds, depending on where the word came from and the letters around them. Can you predict the sound?"
-          onStart={game.handleStart}
-          rules={[
-            'See a word with some letters highlighted',
-            'Pick the sound those letters make in this word',
-            '10 rounds, from common rules to tricky exceptions',
-          ]}
-          startRef={game.startRef}
-          title="Spelling Rule Quiz"
-        />
-      </div>
-    );
-  }
-
-  if (game.phase === 'results') {
-    return (
-      <QuizResults game={game} getScoreLabel={getScoreLabel} renderWordLabel={(q) => q.word} />
-    );
-  }
-
-  const currentQ = game.currentQuestion;
-  if (!currentQ) {
-    return null;
-  }
-
-  return (
-    <div className="game-page" onKeyDown={game.handleKeyDown}>
-      <GameProgressBar
-        current={game.round + 1}
-        muted={game.speech.muted}
-        onToggleMute={game.speech.toggleMute}
-        supported={game.speech.supported}
-        tierLabel={getTierLabel(currentQ.tier)}
-        total={game.questions.length}
-      />
-
-      <div className="card game-card">
-        <div className="label-caps game-card-label">
-          What sound does the highlighted pattern make?
-        </div>
-        <HighlightedWord
-          pattern={currentQ.pattern}
-          patternStart={currentQ.patternStart}
-          word={currentQ.word}
-        />
-      </div>
-
-      <QuizChoices
-        answered={game.answered}
-        choices={currentQ.choices}
-        isCorrectAnswer={(choice) => choice === currentQ.correctSound}
-        onChoiceClick={game.handleChoiceClick}
-        selectedChoice={game.selectedChoice}
-      />
-
-      {game.answered && (
-        <QuizFeedback
-          correct={game.selectedChoice === currentQ.correctSound}
-          explanation={currentQ.explanation}
-          incorrectMessage={<>Not quite — it&apos;s {currentQ.correctSound}</>}
-          isLast={game.round + 1 >= game.questions.length}
-          nextRef={game.nextRef}
-          onNext={game.handleNext}
-        />
-      )}
-    </div>
-  );
+  return <QuizGame definition={definition} />;
 }
 
 export default SpellingRuleQuiz;

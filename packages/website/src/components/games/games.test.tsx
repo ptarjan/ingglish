@@ -7,15 +7,20 @@ import { loadLangDict } from 'ingglish';
 import type { ComponentType } from 'react';
 import { act } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadReverseDictionary } from '@ingglish/dictionary';
 import { pickChallenge } from '../../data/challenge-data';
 import { pickQuiz as pickHomophones } from '../../data/homophone-quiz-data';
+import { LESSONS } from '../../data/learn-to-read-data';
 import { pickQuiz as pickOrigins } from '../../data/origin-detective-data';
+import { pickRounds } from '../../data/pattern-sort-data';
 import { pickReverseSpelling } from '../../data/reverse-spelling-data';
 import { pickQuiz as pickRules } from '../../data/rule-or-exception-data';
 import { pickQuiz as pickSounds } from '../../data/spell-that-sound-data';
 import { pickQuiz as pickSpellingRules } from '../../data/spelling-rule-quiz-data';
 import HomophonesQuiz from './HomophonesQuiz';
+import LearnToRead from './LearnToRead';
 import OriginDetective from './OriginDetective';
+import PatternSort from './PatternSort';
 import ReadingChallenge from './ReadingChallenge';
 import ReverseSpelling from './ReverseSpelling';
 import RuleOrException from './RuleOrException';
@@ -23,7 +28,9 @@ import SpellThatSound from './SpellThatSound';
 import SpellingRuleQuiz from './SpellingRuleQuiz';
 
 const { copyImage, renderScoreCard, saveImage, speak } = vi.hoisted(() => ({
-  copyImage: vi.fn(),
+  copyImage: vi.fn((_canvas: unknown, onCopied: () => void) => {
+    onCopied();
+  }),
   renderScoreCard: vi.fn(),
   saveImage: vi.fn(),
   speak: vi.fn(),
@@ -41,7 +48,7 @@ vi.mock('../../games/share-helpers', () => ({
 
 const SEED = 1_000_003;
 
-beforeAll(() => loadLangDict('en'), 60_000);
+beforeAll(() => Promise.all([loadLangDict('en'), loadReverseDictionary()]), 60_000);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: SEED });
@@ -218,11 +225,11 @@ const quizzes: {
 
 const TIER_LABELS = ['', 'Easy', 'Medium', 'Hard'];
 
-describe.each(quizzes)('$title', ({ Game, rounds, title, ...expected }) => {
-  /** Answer the question on screen with the right button, or the first wrong one. */
-  const pickButton = ({ buttons, right }: QuizRound, correctly: boolean) =>
-    correctly ? buttons.indexOf(right) : buttons.findIndex((b) => b !== right);
+/** Index of the right button, or of the first wrong one. */
+const pickButton = ({ buttons, right }: QuizRound, correctly: boolean) =>
+  correctly ? buttons.indexOf(right) : buttons.findIndex((b) => b !== right);
 
+describe.each(quizzes)('$title', ({ Game, rounds, title, ...expected }) => {
   it('plays to the results by mouse and keyboard', async () => {
     render(<Game />);
     await wait();
@@ -284,6 +291,17 @@ describe.each(quizzes)('$title', ({ Game, rounds, title, ...expected }) => {
 
     fireEvent.click(button('Try Again'));
     expect(text('.game-card-label + div')).toBe(questions[0]!.prompt);
+  });
+
+  it('offers a new quiz from the results', () => {
+    render(<Game />);
+    fireEvent.click(button('Start Quiz'));
+    for (let i = 0; i < 10; i++) {
+      fireEvent.keyDown(find('.quiz-choices'), { key: '1' });
+      fireEvent.keyDown(find('.quiz-choices'), { key: 'Enter' });
+    }
+    fireEvent.click(button('New Quiz'));
+    expect(text('.game-progress > span')).toBe('1 / 10');
   });
 
   it('toggles sound with the M key and remembers it', () => {
@@ -379,9 +397,6 @@ describe.each(typedGames)('$title', ({ Game, rounds, title, ...expected }) => {
 
   it('plays to the results, scoring typed answers and running out of time', async () => {
     render(<Game />);
-    await vi.waitFor(() => {
-      expect(button(expected.start).disabled).toBe(false);
-    });
     await wait();
     expect(text('h2')).toBe(title);
     fireEvent.click(button(expected.start));
@@ -445,6 +460,10 @@ describe.each(typedGames)('$title', ({ Game, rounds, title, ...expected }) => {
     );
     expect(copyImage).toHaveBeenCalledWith(undefined, expect.any(Function), expected.filename);
 
+    expect(button('Copied!').className).toContain('btn-copied');
+    await wait(1500);
+    expect(button('Share Result')).toBeTruthy();
+
     vi.setSystemTime(SEED + 999_999_999);
     fireEvent.click(button(expected.newGame));
     expect(text('.game-card-label + div')).not.toBe(items[0]!.prompt);
@@ -467,4 +486,77 @@ it('gives a near miss half credit in Reverse Spelling', async () => {
   fireEvent.click(button('Check'));
   await wait();
   expect(text('.reverse-feedback-fuzzy')).toBe(`${first!.ingglish}q`);
+});
+
+it('Pattern Sort plays to the results by mouse and keyboard', async () => {
+  render(<PatternSort />);
+  fireEvent.click(button('Start Game'));
+
+  const rounds = pickRounds(SEED);
+  const words = rounds.flatMap((round) => round.words.map((word) => ({ round, ...word })));
+  for (const [i, { bucket, round, word }] of words.entries()) {
+    const names = { a: round.bucketA, b: round.bucketB };
+    const correctly = i % 2 === 0;
+    const picked = (bucket === 'a') === correctly ? 'a' : 'b';
+    expect(text('.game-progress > span')).toBe(`${i + 1} / ${words.length}`);
+    expect(text('.quiz-word')).toBe(word);
+    expect(texts('.quiz-choice')).toEqual([names.a, names.b]);
+
+    if (i % 3 === 0) {
+      fireEvent.click(document.querySelectorAll('.quiz-choice')[picked === 'a' ? 0 : 1]!);
+    } else {
+      fireEvent.keyDown(find('.quiz-choices'), { key: picked === 'a' ? '1' : '2' });
+    }
+    await wait();
+    expect(texts('.quiz-choice-correct')).toEqual([names[bucket]]);
+    expect(texts('.quiz-choice-incorrect')).toEqual(correctly ? [] : [names[picked]]);
+    expect(texts('.quiz-choice-dimmed')).toEqual(
+      correctly ? [names[bucket === 'a' ? 'b' : 'a']] : []
+    );
+    expect(document.activeElement).toBe(find('.quiz-feedback .btn-primary'));
+    fireEvent.keyDown(find('.quiz-feedback'), { key: 'Enter' });
+  }
+  expect(text('h2')).toBe('All Sorted!');
+  expect(text('.game-overall-score')).toBe(`${Math.ceil(words.length / 2)}/${words.length}`);
+});
+
+it('Learn to Read plays a lesson quiz and saves the best score', async () => {
+  const lesson = LESSONS[0]!;
+  render(<LearnToRead />);
+  fireEvent.click(find('.learn-lesson-card'));
+  fireEvent.click(button('Take the Quiz'));
+  for (const [i, { english, ingglish }] of lesson.quiz.entries()) {
+    await wait();
+    expect(document.activeElement).toBe(find('.game-input'));
+    expect(text('.game-progress > span')).toBe(`${i + 1} / ${lesson.quiz.length}`);
+    expect(find('.game-progress-fill').style.width).toBe(
+      `${((i + 1) / lesson.quiz.length) * 100}%`
+    );
+    expect(text('.game-tier-badge')).toBe(`Lesson ${lesson.id}`);
+    expect(button('Mute')).toBeTruthy();
+    expect(text('.learn-quiz-word')).toBe(ingglish);
+    fireEvent.change(find('.game-input'), { target: { value: i === 0 ? 'zzz' : english } });
+    fireEvent.click(button('Check'));
+    fireEvent.click(find('.game-feedback .btn-primary'));
+  }
+  const best = lesson.quiz.length - 1;
+  expect(text('.game-overall-score')).toBe(`${best}/${lesson.quiz.length}`);
+  expect(JSON.parse(localStorage.getItem('ingglish-games-learn')!)).toEqual({
+    completed: [lesson.id],
+    scores: { [lesson.id]: best },
+  });
+});
+
+it('accepts a near miss in Reading Challenge and shows the right word', async () => {
+  render(<ReadingChallenge />);
+  await wait();
+  fireEvent.click(button('Start Challenge'));
+  const { english } = pickChallenge(SEED)[0]!;
+  const word = /[a-z]{3,}/.exec(english)![0];
+  fireEvent.change(find('.game-input'), {
+    target: { value: english.replace(word, `${word}q`) },
+  });
+  fireEvent.click(button('Check'));
+  expect(texts('.challenge-word-fuzzy')).toEqual([`${word}q`]);
+  expect(texts('.challenge-word-expected')).toEqual([word]);
 });

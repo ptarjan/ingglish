@@ -11,6 +11,7 @@ import { GameProgressBar } from './GameProgressBar';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
+import { QuizChoices } from './QuizChoices';
 import { QuizFeedback } from './QuizFeedback';
 
 type Phase = 'intro' | 'playing' | 'results';
@@ -28,6 +29,8 @@ interface WordResult {
   selectedBucket: 'a' | 'b';
   word: string;
 }
+
+const BUCKETS = ['a', 'b'] as const;
 
 const getScoreLabel = makeScoreLabel({
   good: 'Great pattern recognition!',
@@ -284,26 +287,14 @@ function PatternSort() {
         <div className="quiz-word">{currentWord.word}</div>
       </div>
 
-      <div className="quiz-choices">
-        <button
-          className={`quiz-choice${answered ? (currentWord.bucket === 'a' ? ' quiz-choice-correct' : selectedBucket === 'a' ? ' quiz-choice-incorrect' : ' quiz-choice-dimmed') : ''}`}
-          disabled={answered}
-          onClick={() => {
-            handleBucketClick('a');
-          }}
-        >
-          {currentRound.bucketA}
-        </button>
-        <button
-          className={`quiz-choice${answered ? (currentWord.bucket === 'b' ? ' quiz-choice-correct' : selectedBucket === 'b' ? ' quiz-choice-incorrect' : ' quiz-choice-dimmed') : ''}`}
-          disabled={answered}
-          onClick={() => {
-            handleBucketClick('b');
-          }}
-        >
-          {currentRound.bucketB}
-        </button>
-      </div>
+      <QuizChoices
+        answered={answered}
+        choices={BUCKETS}
+        isCorrectAnswer={(bucket) => bucket === currentWord.bucket}
+        onChoiceClick={handleBucketClick}
+        renderContent={(bucket) => (bucket === 'a' ? currentRound.bucketA : currentRound.bucketB)}
+        selectedChoice={selectedBucket}
+      />
 
       {answered && (
         <QuizFeedback

@@ -1,126 +1,70 @@
 import type { SpellThatSoundQuestion } from '../../data/spell-that-sound-data';
 import { pickQuiz } from '../../data/spell-that-sound-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
-import { useQuizGame } from '../../hooks/useQuizGame';
+import { makeScoreLabel } from '../../games/game-utils';
 import '../../styles/spelling-rule-quiz.css';
-import { GameIntro } from './GameIntro';
-import { GameProgressBar } from './GameProgressBar';
-import { QuizChoices } from './QuizChoices';
-import { QuizFeedback } from './QuizFeedback';
-import { QuizResults } from './QuizResults';
+import type { QuizDefinition } from './QuizGame';
+import { QuizGame } from './QuizGame';
 
-const getScoreLabel = makeScoreLabel({
-  good: 'Great spelling instincts!',
-  great: 'Spelling champion!',
-  low: 'English has too many ways to spell the same sound!',
-  ok: 'English spelling is tough. Nice work!',
-});
+const definition: QuizDefinition<SpellThatSoundQuestion> = {
+  cardLabel: (q) => `Fill in the ${q.soundDescription}`,
+  explanation: (q) => q.explanation,
+  getChoices: (q) => q.choices,
+  getScoreLabel: makeScoreLabel({
+    good: 'Great spelling instincts!',
+    great: 'Spelling champion!',
+    low: 'English has too many ways to spell the same sound!',
+    ok: 'English spelling is tough. Nice work!',
+  }),
+  incorrectMessage: (q) => (
+    <>
+      Not quite — it{'\u2019'}s <strong>{q.correctSpelling}</strong>
+    </>
+  ),
+  intro: {
+    buttonLabel: 'Start Quiz',
+    description:
+      'English often has several ways to spell the same sound. Can you pick the right spelling for each word?',
+    rules: [
+      'See a word with letters missing, and the sound they make',
+      'Pick the letters that complete the word',
+      '10 rounds, from common spellings to tricky ones',
+    ],
+    title: 'Spell That Sound',
+  },
+  isCorrect: (choice, q) => choice === q.correctSpelling,
+  pickQuiz,
+  prompt: (q, answered) => (
+    <div className="quiz-word">
+      {q.wordBefore}
+      <span className="sr-highlight">{answered ? q.correctSpelling : '___'}</span>
+      {q.wordAfter}
+    </div>
+  ),
+  renderChoice: (choice, q) => (
+    <>
+      {q.wordBefore}
+      <strong>{choice}</strong>
+      {q.wordAfter}
+    </>
+  ),
+  scoreCard: {
+    filename: 'spell-that-sound-score.png',
+    footerUrl: 'ingglish.com/games/spell-that-sound',
+    gameTitle: 'SPELL THAT SOUND',
+  },
+  speakFeedback: (q, selectedChoice, _correct) =>
+    selectedChoice === q.correctSpelling
+      ? `Correct! ${q.explanation}`
+      : `Not quite, it's ${q.correctSpelling}. ${q.explanation}`,
+  speakQuestion: (q) => {
+    const choiceList = q.choices.map((c) => `${q.wordBefore}${c}${q.wordAfter}`).join(' ... ');
+    return `Fill in the ${q.soundDescription} ... ${q.wordBefore} blank ${q.wordAfter} ... ${choiceList}`;
+  },
+  wordLabel: (q) => `${q.wordBefore}_${q.wordAfter}`,
+};
 
 function SpellThatSound() {
-  const game = useQuizGame<SpellThatSoundQuestion>({
-    getChoices: (q) => q.choices,
-    isCorrect: (choice, q) => choice === q.correctSpelling,
-    pickQuiz,
-    scoreCard: {
-      filename: 'spell-that-sound-score.png',
-      footerUrl: 'ingglish.com/games/spell-that-sound',
-      gameTitle: 'SPELL THAT SOUND',
-    },
-    speakFeedback: (q, selectedChoice, _correct) =>
-      selectedChoice === q.correctSpelling
-        ? `Correct! ${q.explanation}`
-        : `Not quite, it's ${q.correctSpelling}. ${q.explanation}`,
-    speakQuestion: (q) => {
-      const choiceList = q.choices.map((c) => `${q.wordBefore}${c}${q.wordAfter}`).join(' ... ');
-      return `Fill in the ${q.soundDescription} ... ${q.wordBefore} blank ${q.wordAfter} ... ${choiceList}`;
-    },
-  });
-
-  if (game.phase === 'intro') {
-    return (
-      <div className="game-page">
-        <GameIntro
-          buttonLabel="Start Quiz"
-          description="English often has several ways to spell the same sound. Can you pick the right spelling for each word?"
-          onStart={game.handleStart}
-          rules={[
-            'See a word with letters missing, and the sound they make',
-            'Pick the letters that complete the word',
-            '10 rounds, from common spellings to tricky ones',
-          ]}
-          startRef={game.startRef}
-          title="Spell That Sound"
-        />
-      </div>
-    );
-  }
-
-  if (game.phase === 'results') {
-    return (
-      <QuizResults
-        game={game}
-        getScoreLabel={getScoreLabel}
-        renderWordLabel={(q) => `${q.wordBefore}_${q.wordAfter}`}
-      />
-    );
-  }
-
-  const currentQ = game.currentQuestion;
-  if (!currentQ) {
-    return null;
-  }
-
-  return (
-    <div className="game-page" onKeyDown={game.handleKeyDown}>
-      <GameProgressBar
-        current={game.round + 1}
-        muted={game.speech.muted}
-        onToggleMute={game.speech.toggleMute}
-        supported={game.speech.supported}
-        tierLabel={getTierLabel(currentQ.tier)}
-        total={game.questions.length}
-      />
-
-      <div className="card game-card">
-        <div className="label-caps game-card-label">Fill in the {currentQ.soundDescription}</div>
-        <div className="quiz-word">
-          {currentQ.wordBefore}
-          <span className="sr-highlight">{game.answered ? currentQ.correctSpelling : '___'}</span>
-          {currentQ.wordAfter}
-        </div>
-      </div>
-
-      <QuizChoices
-        answered={game.answered}
-        choices={currentQ.choices}
-        isCorrectAnswer={(choice) => choice === currentQ.correctSpelling}
-        onChoiceClick={game.handleChoiceClick}
-        renderContent={(choice) => (
-          <>
-            {currentQ.wordBefore}
-            <strong>{choice}</strong>
-            {currentQ.wordAfter}
-          </>
-        )}
-        selectedChoice={game.selectedChoice}
-      />
-
-      {game.answered && (
-        <QuizFeedback
-          correct={game.selectedChoice === currentQ.correctSpelling}
-          explanation={currentQ.explanation}
-          incorrectMessage={
-            <>
-              Not quite — it{'\u2019'}s <strong>{currentQ.correctSpelling}</strong>
-            </>
-          }
-          isLast={game.round + 1 >= game.questions.length}
-          nextRef={game.nextRef}
-          onNext={game.handleNext}
-        />
-      )}
-    </div>
-  );
+  return <QuizGame definition={definition} />;
 }
 
 export default SpellThatSound;

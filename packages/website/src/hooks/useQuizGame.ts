@@ -89,19 +89,12 @@ export function useQuizGame<Q>(config: QuizGameConfig<Q>): QuizGameReturn<Q> {
 
   useEffect(() => {
     const fn = speakFeedbackRef.current;
-    if (!fn || selectedChoice === null) {
-      return;
-    }
-    const q = questions[round];
-    if (q === undefined) {
-      return;
-    }
     const lastResult = results.at(-1);
-    if (!lastResult) {
+    if (!fn || selectedChoice === null || !lastResult) {
       return;
     }
-    speak(fn(q, selectedChoice, lastResult.correct));
-  }, [selectedChoice, questions, round, results, speak]);
+    speak(fn(lastResult.question, selectedChoice, lastResult.correct));
+  }, [selectedChoice, results, speak]);
 
   const startQuiz = useCallback(
     (newSeed: number) => {

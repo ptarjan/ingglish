@@ -1,5 +1,8 @@
 import type { ReactNode, RefObject } from 'react';
 
+/** The parts of an intro that are fixed text, set per game. */
+export type GameIntroText = Pick<GameIntroProps, 'buttonLabel' | 'description' | 'rules' | 'title'>;
+
 interface GameIntroProps {
   /** Label for the start button. Defaults to "Start Game". */
   buttonLabel?: string;

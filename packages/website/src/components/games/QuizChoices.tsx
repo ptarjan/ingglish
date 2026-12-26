@@ -1,29 +1,29 @@
 import type { ReactNode } from 'react';
 
-interface QuizChoicesProps {
+interface QuizChoicesProps<C extends string> {
   /** Whether an answer has been selected. */
   answered: boolean;
   /** List of choice strings to display. */
-  choices: string[];
+  choices: readonly C[];
   /** Function to determine if a choice is a correct answer. */
-  isCorrectAnswer: (choice: string) => boolean;
+  isCorrectAnswer: (choice: C) => boolean;
   /** Called when a choice is clicked. */
-  onChoiceClick: (choice: string) => void;
+  onChoiceClick: (choice: C) => void;
   /** Optional custom render function for choice content. */
-  renderContent?: (choice: string) => ReactNode;
+  renderContent?: (choice: C) => ReactNode;
   /** The currently selected choice (null if unanswered). */
-  selectedChoice: null | string;
+  selectedChoice: C | null;
 }
 
 /** Reusable multiple-choice buttons for quiz games. */
-export function QuizChoices({
+export function QuizChoices<C extends string>({
   answered,
   choices,
   isCorrectAnswer,
   onChoiceClick,
   renderContent,
   selectedChoice,
-}: QuizChoicesProps) {
+}: QuizChoicesProps<C>): ReactNode {
   return (
     <div className="quiz-choices">
       {choices.map((choice) => {

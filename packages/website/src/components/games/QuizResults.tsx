@@ -8,7 +8,6 @@ interface QuizResultsProps<Q> {
   game: QuizGameReturn<Q>;
   getScoreLabel: (pct: number) => string;
   heading?: string;
-  newGameLabel?: string;
   renderWordLabel: (question: Q) => ReactNode;
 }
 
@@ -16,7 +15,6 @@ export function QuizResults<Q>({
   game,
   getScoreLabel,
   heading = 'Quiz Complete!',
-  newGameLabel = 'New Quiz',
   renderWordLabel,
 }: QuizResultsProps<Q>): ReactNode {
   return (
@@ -40,7 +38,7 @@ export function QuizResults<Q>({
 
       <GameResultActions
         copied={game.copied}
-        newGameLabel={newGameLabel}
+        newGameLabel="New Quiz"
         onNewGame={() => {
           game.startQuiz(Date.now());
         }}

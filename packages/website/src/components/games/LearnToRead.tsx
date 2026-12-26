@@ -2,7 +2,8 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import type { Lesson } from '../../data/learn-to-read-data';
 import { LESSONS } from '../../data/learn-to-read-data';
 import { useGameProgress } from '../../games/useGameProgress';
-import { GameSoundToggle, useGameSpeech } from '../../hooks/useGameSpeech';
+import { useGameSpeech } from '../../hooks/useGameSpeech';
+import { GameProgressBar } from './GameProgressBar';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
 
@@ -239,19 +240,14 @@ function LearnToRead() {
 
     return (
       <div className="game-page">
-        <div className="game-progress">
-          <span>
-            {quizIndex + 1} / {activeLesson.quiz.length}
-          </span>
-          <div className="game-progress-bar">
-            <div
-              className="game-progress-fill"
-              style={{ width: `${((quizIndex + 1) / activeLesson.quiz.length) * 100}%` }}
-            />
-          </div>
-          <span className="label-caps game-tier-badge">Lesson {activeLesson.id}</span>
-          <GameSoundToggle muted={muted} supported={supported} toggleMute={toggleMute} />
-        </div>
+        <GameProgressBar
+          current={quizIndex + 1}
+          muted={muted}
+          onToggleMute={toggleMute}
+          supported={supported}
+          tierLabel={`Lesson ${activeLesson.id}`}
+          total={activeLesson.quiz.length}
+        />
 
         <div className="card game-card">
           <div className="label-caps game-card-label">What English word is this?</div>
