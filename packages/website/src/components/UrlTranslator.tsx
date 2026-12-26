@@ -4,8 +4,9 @@ import { trackShare, trackUrlTranslate } from '../analytics';
 import { useFormat } from '../contexts/FormatContext';
 import { ALL_SAMPLES } from '../data/language-samples';
 import { useShare } from '../hooks/useShare';
-import { normalizeUrl, useUrlTranslator } from '../hooks/useUrlTranslator';
+import { useUrlTranslator } from '../hooks/useUrlTranslator';
 import { LANGUAGES } from '../pronounce/dict-loader';
+import { normalizeUrl } from '../url-proxy';
 import { ExitFullscreenIcon, FullscreenIcon } from './Icons';
 
 const EXAMPLE_URLS = [
@@ -58,7 +59,6 @@ function UrlTranslator({ initialLang, initialUrl = '', onNavigate, onShare }: Ur
       selectedLanguage,
     });
   const formRef = useRef<HTMLFormElement>(null);
-  const iframeContainerRef = useRef<HTMLDivElement>(null);
   const [copiedShare, shareLink] = useShare();
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -259,7 +259,6 @@ function UrlTranslator({ initialLang, initialUrl = '', onNavigate, onShare }: Ur
 
       <div
         className={`iframe-container ${hasContent || isLoading ? '' : 'iframe-container--empty'} ${isFullscreen ? 'iframe-container--fullscreen' : ''}`}
-        ref={iframeContainerRef}
       >
         {isLoading && (
           <div className="iframe-loading-indicator">

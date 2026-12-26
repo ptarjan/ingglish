@@ -280,41 +280,25 @@ export function shouldSkipUrl(href: string): boolean {
 
 /**
  * Strips script tags and other active content from HTML.
- * Uses DOMPurify in browser for comprehensive mXSS protection,
- * falls back to regex in Node.js/test environments.
  */
 export function stripScripts(html: string): string {
-  if (typeof DOMParser !== 'undefined') {
-    return DOMPurify.sanitize(html, {
-      ADD_ATTR: [
-        'href',
-        'rel',
-        'type',
-        'media',
-        'content',
-        'http-equiv',
-        'charset',
-        'name',
-        'property',
-      ],
-      ADD_TAGS: ['link', 'style', 'meta', 'base'],
-      FORBID_ATTR: ['onerror', 'onload', 'onclick'],
-      FORBID_TAGS: ['script', 'noscript', 'iframe', 'object', 'embed', 'frame', 'frameset', 'form'],
-      WHOLE_DOCUMENT: true,
-    });
-  }
-
-  // Fallback to regex for Node.js/test environments.
-  // Loop until stable to prevent nested-tag bypasses like <scr<script>ipt>.
-  const DANGEROUS_TAGS =
-    /<script[\s\S]*?<\/script>|<script[^>]*>|<noscript[\s\S]*?<\/noscript>|<iframe[\s\S]*?<\/iframe>|<iframe[^>]*>|<object[\s\S]*?<\/object>|<object[^>]*>|<embed[^>]*>|<frameset[\s\S]*?<\/frameset>|<frame[^>]*>|\s+on\w+\s*=[^>]*/gi;
-  let result = html;
-  let prev: string;
-  do {
-    prev = result;
-    result = result.replaceAll(DANGEROUS_TAGS, '');
-  } while (result !== prev);
-  return result;
+  return DOMPurify.sanitize(html, {
+    ADD_ATTR: [
+      'href',
+      'rel',
+      'type',
+      'media',
+      'content',
+      'http-equiv',
+      'charset',
+      'name',
+      'property',
+    ],
+    ADD_TAGS: ['link', 'style', 'meta', 'base'],
+    FORBID_ATTR: ['onerror', 'onload', 'onclick'],
+    FORBID_TAGS: ['script', 'noscript', 'iframe', 'object', 'embed', 'frame', 'frameset', 'form'],
+    WHOLE_DOCUMENT: true,
+  });
 }
 
 /** Extract charset from XML declaration or meta tags. */

@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { describe, expect, it } from 'vitest';
 import {
   decodeHtmlBuffer,
@@ -395,6 +398,9 @@ describe('detectBotProtection', () => {
   });
 });
 
+/** The sanitizer always answers with a whole document. */
+const page = (body: string) => `<html><head></head><body>${body}</body></html>`;
+
 describe('stripScripts', () => {
   it.each([
     [
@@ -402,10 +408,19 @@ describe('stripScripts', () => {
       '<html><head><script>alert("hi")</script></head><body>Hello</body></html>',
       '<html><head></head><body>Hello</body></html>',
     ],
-    ['multiple script tags', '<script>a</script><p>text</p><script>b</script>', '<p>text</p>'],
-    ['script tags with attributes', '<script type="text/javascript" src="app.js"></script>', ''],
-    ['self-closing script tags', '<script src="app.js"/><p>content</p>', '<p>content</p>'],
-    ['case-insensitive script tags', '<SCRIPT>code</SCRIPT><Script>more</Script>', ''],
+    [
+      'multiple script tags',
+      '<script>a</script><p>text</p><script>b</script>',
+      page('<p>text</p>'),
+    ],
+    [
+      'script tags with attributes',
+      '<script type="text/javascript" src="app.js"></script>',
+      page(''),
+    ],
+    // HTML has no self-closing script: a browser reads everything after it as code
+    ['an unclosed script and all after it', '<script src="app.js"/><p>content</p>', page('')],
+    ['case-insensitive script tags', '<SCRIPT>code</SCRIPT><Script>more</Script>', page('')],
     [
       'preserves non-script content',
       '<html><head><title>Test</title></head><body><p>Hello</p></body></html>',
@@ -421,7 +436,7 @@ describe('stripScripts', () => {
         return 1;
       }
     </script><p>text</p>`;
-    expect(stripScripts(html)).toBe('<p>text</p>');
+    expect(stripScripts(html)).toBe(page('<p>text</p>'));
   });
 });
 

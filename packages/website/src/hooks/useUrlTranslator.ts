@@ -11,9 +11,6 @@ import {
   shouldSkipUrl,
 } from '../url-proxy';
 
-// Re-export utilities that components need
-export { normalizeUrl } from '../url-proxy';
-
 // Use custom proxy if configured, otherwise fall back to allorigins
 const CORS_PROXY: string =
   import.meta.env.VITE_CORS_PROXY_URL ?? 'https://api.allorigins.win/raw?url=';
@@ -107,6 +104,33 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
     };
   }, [selectedLanguage]);
 
+  /** Shows `newUrl`: scrolls when it is a heading on the loaded page, else loads and translates it. */
+  const openUrl = useCallback(
+    (newUrl: string, pushHistory = true) => {
+      setUrl(newUrl);
+      if (currentUrlRef.current !== null && isHashOnlyChange(currentUrlRef.current, newUrl)) {
+        scrollToHash(new URL(newUrl).hash);
+        currentUrlRef.current = newUrl;
+        if (pushHistory) {
+          onNavigate?.(newUrl);
+        }
+        return;
+      }
+      void translateUrlRef.current?.(newUrl, pushHistory);
+    },
+    [scrollToHash, onNavigate]
+  );
+
+  /** Follows a link of the loaded page. */
+  const openLink = useCallback(
+    (href: string) => {
+      if (baseUrlRef.current !== null && URL.canParse(href, baseUrlRef.current)) {
+        openUrl(new URL(href, baseUrlRef.current).href);
+      }
+    },
+    [openUrl]
+  );
+
   const translateUrl = useCallback(
     async (targetUrl: string, pushHistory = true): Promise<void> => {
       const iframe = iframeRef.current;
@@ -136,99 +160,35 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
         const parsedUrl = new URL(targetUrl);
         const isSameOrigin = parsedUrl.origin === globalThis.location.origin;
 
-        let iframeDoc: Document;
-
         if (isSameOrigin) {
           // Same-origin: load via src so scripts render the SPA, then translate
-          await new Promise<void>((resolve) => {
-            const onLoad = () => {
-              iframe.removeEventListener('load', onLoad);
-              resolve();
-            };
-            iframe.addEventListener('load', onLoad);
-            iframe.src = targetUrl;
-          });
-
+          iframe.removeAttribute('srcdoc'); // it would win over src
+          await loadIframe(iframe, { src: targetUrl });
           // Wait for SPA to render (scripts need time after load event)
           await new Promise((r) => setTimeout(r, 1500));
-
-          if (!iframe.contentDocument?.body) {
-            throw new Error('Failed to access iframe content');
-          }
-          iframeDoc = iframe.contentDocument;
-
           baseUrlRef.current = getBaseUrl(targetUrl);
-          currentUrlRef.current = targetUrl;
-          setHasContent(true);
 
-          // Intercept link clicks so navigation re-translates instead of
-          // loading an untranslated page. Same-origin iframes don't get the
-          // injected click handler script, so we attach directly.
-          iframeDoc.addEventListener('click', (e: MouseEvent) => {
-            const anchor = (e.target as Element)?.closest?.('a[href]');
-            if (!anchor) {
-              return;
+          // The page keeps its own scripts, so it has no injected click handler
+          iframe.contentDocument?.addEventListener('click', (e: MouseEvent) => {
+            const href = (e.target as Element)?.closest?.('a[href]')?.getAttribute('href');
+            if (href && !shouldSkipUrl(href)) {
+              e.preventDefault();
+              e.stopPropagation();
+              openLink(href);
             }
-            const href = anchor.getAttribute('href');
-            if (!href || shouldSkipUrl(href)) {
-              return;
-            }
-            e.preventDefault();
-            e.stopPropagation();
-            const newUrl = new URL(href, baseUrlRef.current ?? targetUrl).href;
-
-            // Hash-only change: scroll within the already-translated page
-            if (currentUrlRef.current !== null && isHashOnlyChange(currentUrlRef.current, newUrl)) {
-              const hash = new URL(newUrl).hash;
-              scrollToHash(hash);
-              setUrl(newUrl);
-              currentUrlRef.current = newUrl;
-              onNavigate?.(newUrl);
-              return;
-            }
-
-            setUrl(newUrl);
-            translateUrlRef.current?.(newUrl).catch(() => {
-              // Error handled in hook
-            });
           });
         } else {
-          // Cross-origin: fetch via CORS proxy, strip scripts, load as srcdoc
-          const proxyUrl = `${CORS_PROXY}${encodeURIComponent(parsedUrl.href)}`;
-
-          const response = await fetch(proxyUrl);
-          if (!response.ok) {
-            throw new Error(`Failed to fetch: ${response.status}`);
-          }
-
-          const rawHtml = await decodeResponse(response);
-
-          // Process HTML: sanitize, inject base tag, proxy fonts, add click handler
-          const { baseUrl, html } = processProxiedHtml(rawHtml, {
-            pageUrl: parsedUrl.href,
-            proxyUrl: CORS_PROXY,
-          });
-
-          // Load HTML into iframe using srcdoc and wait for load event
-          await new Promise<void>((resolve) => {
-            const onLoad = () => {
-              iframe.removeEventListener('load', onLoad);
-              resolve();
-            };
-            iframe.addEventListener('load', onLoad);
-            iframe.srcdoc = html;
-          });
-
-          if (!iframe.contentDocument?.body) {
-            throw new Error('Failed to access iframe content');
-          }
-          iframeDoc = iframe.contentDocument;
-
-          // Store base URL for resolving relative links from postMessage
+          const { baseUrl, html } = await fetchPage(parsedUrl.href);
+          await loadIframe(iframe, { srcdoc: html });
           baseUrlRef.current = baseUrl;
-          currentUrlRef.current = targetUrl;
-          setHasContent(true);
         }
+
+        const iframeDoc = iframe.contentDocument;
+        if (!iframeDoc?.body) {
+          throw new Error('Failed to access iframe content');
+        }
+        currentUrlRef.current = targetUrl;
+        setHasContent(true);
 
         // Auto-detect page language from <html lang="..."> attribute.
         // Only when the user hasn't explicitly chosen a language (still on
@@ -268,7 +228,7 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
         setIsLoading(false);
       }
     },
-    [outputFormat, onNavigate, onLanguageDetected, selectedLanguage, scrollToHash]
+    [outputFormat, onNavigate, onLanguageDetected, selectedLanguage, openLink]
   );
 
   const clear = useCallback(() => {
@@ -300,37 +260,9 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
       if (
         data?.type === 'ingglish-link-click' &&
         typeof data.href === 'string' &&
-        baseUrlRef.current !== null
+        !shouldSkipUrl(data.href)
       ) {
-        const href = data.href;
-        // Skip special URLs (javascript:, mailto:, pure # links)
-        if (shouldSkipUrl(href)) {
-          return;
-        }
-
-        let newUrl: string;
-        try {
-          newUrl = new URL(href, baseUrlRef.current).href;
-        } catch {
-          return;
-        }
-
-        // Check if this is just a hash change on the same page
-        if (currentUrlRef.current !== null && isHashOnlyChange(currentUrlRef.current, newUrl)) {
-          // Just scroll to the target, don't refetch/retranslate
-          const hash = new URL(newUrl).hash;
-          scrollToHash(hash);
-          // Update URL display without pushing to history (it's the same page)
-          setUrl(newUrl);
-          currentUrlRef.current = newUrl;
-          onNavigate?.(newUrl);
-          return;
-        }
-
-        setUrl(newUrl);
-        translateUrlRef.current?.(newUrl).catch((error_: unknown) => {
-          console.error('Navigation translation failed:', error_);
-        });
+        openLink(data.href);
       }
     };
 
@@ -338,7 +270,7 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
     return () => {
       globalThis.removeEventListener('message', handleMessage);
     };
-  }, [scrollToHash, onNavigate]);
+  }, [openLink]);
 
   // Handle browser back/forward navigation
   // Also handle iOS Safari's BFCache restoration via pageshow event
@@ -346,36 +278,10 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
     const handlePopState = (e: PopStateEvent) => {
       const state = e.state as null | { translatorUrl?: string };
       if (state?.translatorUrl === undefined) {
-        // No translator state - clear the iframe
-        setUrl('');
-        setError(null);
-        setHasContent(false);
-        currentUrlRef.current = null;
-        const iframe = iframeRef.current;
-        if (iframe) {
-          iframe.srcdoc = '';
-        }
+        clear();
       } else {
-        const targetUrl = state.translatorUrl;
-
-        // Check if this is just a hash change on the same page
-        if (currentUrlRef.current !== null && isHashOnlyChange(currentUrlRef.current, targetUrl)) {
-          // Just scroll to the target, don't refetch/retranslate
-          const hash = new URL(targetUrl).hash;
-          scrollToHash(hash);
-          setUrl(targetUrl);
-          currentUrlRef.current = targetUrl;
-          return;
-        }
-
-        // Navigate back to a previous translated page
-        // Immediately show loading to prevent flash of old content
-        setIsLoading(true);
-        setUrl(targetUrl);
-        // Use false for pushHistory to avoid adding duplicate entries
-        translateUrlRef.current?.(targetUrl, false).catch((error_: unknown) => {
-          console.error('Back navigation failed:', error_);
-        });
+        // The entry is already in the history
+        openUrl(state.translatorUrl, false);
       }
     };
 
@@ -386,12 +292,8 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
         // Page was restored from BFCache - check if we need to retranslate
         const state = history.state as null | { translatorUrl?: string };
         if (state?.translatorUrl !== undefined) {
-          // Immediately show loading to prevent flash of stale content
-          setIsLoading(true);
           setUrl(state.translatorUrl);
-          translateUrlRef.current?.(state.translatorUrl, false).catch((error_: unknown) => {
-            console.error('BFCache restoration failed:', error_);
-          });
+          void translateUrlRef.current?.(state.translatorUrl, false);
         }
       }
     };
@@ -402,16 +304,14 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
       globalThis.removeEventListener('popstate', handlePopState);
       globalThis.removeEventListener('pageshow', handlePageShow);
     };
-  }, [scrollToHash]);
+  }, [clear, openUrl]);
 
   // Retranslate when output format or language changes
   useEffect(() => {
     const formatChanged = prevFormatRef.current !== outputFormat;
     const langChanged = prevLangRef.current !== selectedLanguage;
     if ((formatChanged || langChanged) && hasContent && url.length > 0 && !dictLoading) {
-      translateUrlRef.current?.(url, false).catch((error_: unknown) => {
-        console.error('Format/language change retranslation failed:', error_);
-      });
+      void translateUrlRef.current?.(url, false);
     }
     prevFormatRef.current = outputFormat;
     prevLangRef.current = selectedLanguage;
@@ -428,4 +328,30 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
     translateUrl,
     url,
   };
+}
+
+/** Fetches a page through the CORS proxy, made safe to show in the iframe. */
+async function fetchPage(pageUrl: string) {
+  const response = await fetch(`${CORS_PROXY}${encodeURIComponent(pageUrl)}`);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch: ${response.status}`);
+  }
+  return processProxiedHtml(await decodeResponse(response), { pageUrl, proxyUrl: CORS_PROXY });
+}
+
+/** Loads `content` into the iframe and waits for it. */
+async function loadIframe(
+  iframe: HTMLIFrameElement,
+  content: { src: string } | { srcdoc: string }
+): Promise<void> {
+  await new Promise<void>((resolve) => {
+    iframe.addEventListener(
+      'load',
+      () => {
+        resolve();
+      },
+      { once: true }
+    );
+    Object.assign(iframe, content);
+  });
 }
