@@ -135,6 +135,7 @@ export function QuizGame<Q>({ definition }: { definition: QuizDefinition<Q> }): 
       <GameProgressBar
         badge={definition.badge(question)}
         current={game.round + 1}
+        hasMuteKey
         speech={game.speech}
         total={game.items.length}
       />

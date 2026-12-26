@@ -219,7 +219,6 @@ function LessonView({
         onChange={setInput}
         onEnter={submit}
         placeholder="Type the English word..."
-        speech={quiz.speech}
         value={input}
       />
 

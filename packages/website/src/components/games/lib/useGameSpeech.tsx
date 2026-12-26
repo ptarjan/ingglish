@@ -10,10 +10,11 @@ export type GameSpeech = ReturnType<typeof useGameSpeech>;
 
 /** Mute/unmute toggle button for game progress bars. */
 export function GameSoundToggle({
+  hasMuteKey,
   muted,
   supported,
   toggleMute,
-}: Pick<GameSpeech, 'muted' | 'supported' | 'toggleMute'>) {
+}: Pick<GameSpeech, 'muted' | 'supported' | 'toggleMute'> & { hasMuteKey: boolean }) {
   if (!supported) {
     return null;
   }
@@ -22,7 +23,7 @@ export function GameSoundToggle({
       aria-label={muted ? 'Unmute' : 'Mute'}
       className="btn-reset game-sound-toggle"
       onClick={toggleMute}
-      title={muted ? 'Sound on (m)' : 'Sound off (m)'}
+      title={`Sound ${muted ? 'on' : 'off'}${hasMuteKey ? ' (m)' : ''}`}
     >
       {muted ? <SpeakerMutedIcon /> : <SpeakerIcon />}
     </button>

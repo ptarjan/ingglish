@@ -135,7 +135,6 @@ export function TypedAnswerGame<Item extends { tier: Tier }, Feedback extends { 
         onChange={setInput}
         onEnter={submit}
         placeholder={definition.placeholder}
-        speech={game.speech}
         value={input}
       />
 

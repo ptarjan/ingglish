@@ -307,6 +307,7 @@ describe.each(quizzes)('$title', ({ Game, rounds, title, ...expected }) => {
   it('toggles sound with the M key and remembers it', () => {
     render(<Game />);
     fireEvent.click(button('Start Quiz'));
+    expect(button('Mute').title).toBe('Sound off (m)');
     fireEvent.keyDown(find('.quiz-choices'), { key: 'm' });
     expect(button('Unmute')).toBeTruthy();
     expect(localStorage.getItem('gameSpeechMuted')).toBe('1');
@@ -467,6 +468,13 @@ describe.each(typedGames)('$title', ({ Game, rounds, title, ...expected }) => {
     vi.setSystemTime(SEED + 999_999_999);
     fireEvent.click(button(expected.newGame));
     expect(text('.game-card-label + div')).not.toBe(items[0]!.prompt);
+  });
+
+  it('leaves the sound alone when an answer has an M in it', async () => {
+    await start();
+    fireEvent.keyDown(input(), { key: 'm' });
+    expect(button('Mute').title).toBe('Sound off');
+    expect(localStorage.getItem('gameSpeechMuted')).toBe('0');
   });
 
   it('shows what was typed next to the expected answer', async () => {

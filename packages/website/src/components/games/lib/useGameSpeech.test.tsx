@@ -8,7 +8,7 @@ import { GameSoundToggle, useGameSpeech } from './useGameSpeech';
 
 it('hides the sound button where speech is unsupported', () => {
   const { container } = render(
-    <GameSoundToggle muted={false} supported={false} toggleMute={vi.fn()} />
+    <GameSoundToggle hasMuteKey={false} muted={false} supported={false} toggleMute={vi.fn()} />
   );
   expect(container.innerHTML).toBe('');
 });

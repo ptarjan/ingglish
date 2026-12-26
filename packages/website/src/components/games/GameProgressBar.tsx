@@ -7,13 +7,22 @@ interface GameProgressBarProps {
   badge: string;
   /** Rounds or questions reached, counting this one. */
   current: number;
+  /** Whether the M key switches the sound; not where M can be typed in an answer. */
+  hasMuteKey?: boolean;
   speech: GameSpeech;
   timer?: ReactNode;
   total: number;
 }
 
 /** The strip above a round: how far along the game is, and the sound switch. */
-export function GameProgressBar({ badge, current, speech, timer, total }: GameProgressBarProps) {
+export function GameProgressBar({
+  badge,
+  current,
+  hasMuteKey = false,
+  speech,
+  timer,
+  total,
+}: GameProgressBarProps) {
   return (
     <div className="game-progress">
       <span>
@@ -24,7 +33,7 @@ export function GameProgressBar({ badge, current, speech, timer, total }: GamePr
       </div>
       <span className="label-caps game-tier-badge">{badge}</span>
       {timer}
-      <GameSoundToggle {...speech} />
+      <GameSoundToggle {...speech} hasMuteKey={hasMuteKey} />
     </div>
   );
 }

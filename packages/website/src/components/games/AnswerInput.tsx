@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import type { GameSpeech } from './lib/useGameSpeech';
 
 /** The box a typed answer goes in. Takes focus each time it opens for an answer. */
 export function AnswerInput({
@@ -7,14 +6,12 @@ export function AnswerInput({
   onChange,
   onEnter,
   placeholder,
-  speech,
   value,
 }: {
   answered: boolean;
   onChange: (value: string) => void;
   onEnter: () => void;
   placeholder: string;
-  speech: GameSpeech;
   value: string;
 }) {
   const ref = useRef<HTMLInputElement>(null);
@@ -32,7 +29,7 @@ export function AnswerInput({
           onChange(e.target.value);
         }}
         onKeyDown={(e) => {
-          if (!speech.handleMuteKey(e) && e.key === 'Enter') {
+          if (e.key === 'Enter') {
             onEnter();
           }
         }}
