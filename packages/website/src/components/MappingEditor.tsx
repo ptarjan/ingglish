@@ -1,347 +1,172 @@
 import { translateSync } from 'ingglish';
-import { useState, useCallback, useMemo } from 'react';
-import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD, isVowel } from '@ingglish/phonemes';
-import {
-  vowelGroups,
-  consonantGroups,
-  type SoundGroup,
-  type SoundEntry,
-} from '../data/spelling-guide-data';
+import { useState } from 'react';
+import { ARPABET_TO_INGGLISH_MAP, isVowel, R_COLORED_FORWARD } from '@ingglish/phonemes';
+import type { SoundEntry, SoundGroup } from '../data/spelling-guide-data';
+import { consonantGroups, vowelGroups } from '../data/spelling-guide-data';
 import type { UseCustomMappingReturn } from '../hooks/useCustomMapping';
-import { getCleanIPA, renderDynamicExamples } from './phoneme-display';
+import { getCleanIPA, renderExamples } from './phoneme-display';
 
-interface EditableCellProps {
-  defaultValue: string;
+const STRESS_LABELS = ['unstressed', 'primary stress', 'secondary stress'];
+
+const SCHWA_EXAMPLES =
+  '**a**bout (uhbout), **u**pon (uhpon), penc**i**l (pensuhl), lem**o**n (lemuhn)';
+
+/** One line of the editor: a sound, and the box its spelling is typed in. */
+interface Row {
+  /** Shown in the Default column. */
+  defaultText: string;
+  examples: string;
+  ipa: string;
+  isChanged: boolean;
   isDuplicate?: boolean;
+  /** Spells a stressed or unstressed variant of the sound above it. */
+  isVariant?: boolean;
+  key: string;
   onChange: (value: string) => void;
+  placeholder?: string;
+  /** Fixed letters after the box. */
+  suffix?: string;
   value: string;
 }
 
-interface MappingEditorProps {
-  mapping: UseCustomMappingReturn;
-}
-
-interface RColoredCellProps {
-  isChanged: boolean;
-  onChangePrefix: (value: string) => void;
-  prefix: string;
-}
-
-function EditableCell({ defaultValue, isDuplicate = false, onChange, value }: EditableCellProps) {
-  const [editing, setEditing] = useState(false);
-  const [editValue, setEditValue] = useState('');
-  const isChanged = value !== defaultValue;
-  return (
-    <td
-      className={`ingglish-cell editable-cell ${isChanged ? 'cell-changed' : ''} ${isDuplicate ? 'cell-duplicate' : ''}`}
-    >
-      <input
-        className="cell-input"
-        onBlur={() => {
-          setEditing(false);
-        }}
-        onChange={(e) => {
-          setEditValue(e.target.value);
-          onChange(e.target.value);
-        }}
-        onFocus={() => {
-          setEditing(true);
-          setEditValue(value);
-        }}
-        spellCheck={false}
-        type="text"
-        value={editing ? editValue : value}
-      />
-    </td>
-  );
-}
-
-/** Check for duplicate spellings (two phonemes mapped to same spelling) */
+/** Spellings given to more than one sound, and those sounds. */
 function findDuplicates(phonemeMap: Record<string, string>): Map<string, string[]> {
-  const spellingToPhonemes = new Map<string, string[]>();
+  const bySpelling = new Map<string, string[]>();
   for (const [phoneme, spelling] of Object.entries(phonemeMap)) {
-    if (spelling.length === 0) {
-      continue;
-    }
-    const existing = spellingToPhonemes.get(spelling);
-    if (existing) {
-      existing.push(phoneme);
-    } else {
-      spellingToPhonemes.set(spelling, [phoneme]);
+    if (spelling) {
+      bySpelling.set(spelling, [...(bySpelling.get(spelling) ?? []), phoneme]);
     }
   }
-  // Only return entries with >1 phoneme (actual duplicates)
-  const dupes = new Map<string, string[]>();
-  for (const [spelling, phonemes] of spellingToPhonemes) {
-    if (phonemes.length > 1) {
-      dupes.set(spelling, phonemes);
-    }
+  return new Map([...bySpelling].filter(([, phonemes]) => phonemes.length > 1));
+}
+
+/** The rows that spell one sound: usually one, plus any stress variants. */
+function getRows(
+  { examples, ipaOverride, phoneme }: SoundEntry,
+  mapping: UseCustomMappingReturn,
+  duplicates: Map<string, string[]>,
+  advancedMode: boolean
+): Row[] {
+  const shared = { examples, ipa: ipaOverride ?? getCleanIPA(phoneme), key: phoneme };
+
+  // Vowels before R (AA+R, AO+R, ...): only what comes before the "r" can change
+  if (phoneme.endsWith('+R')) {
+    const vowel = phoneme.replace('+R', '');
+    const value = mapping.rColoredPrefixes[vowel] ?? '';
+    const defaultPrefix = R_COLORED_FORWARD.get(vowel) ?? '';
+    return [
+      {
+        ...shared,
+        defaultText: `${defaultPrefix}r`,
+        isChanged: value !== defaultPrefix,
+        onChange: (prefix) => {
+          mapping.setRColoredPrefix(vowel, prefix);
+        },
+        suffix: 'r',
+        value,
+      },
+    ];
   }
-  return dupes;
+
+  // Shown as a variant of AH instead
+  if (phoneme === 'AH0') {
+    return [];
+  }
+
+  const defaultText = ARPABET_TO_INGGLISH_MAP[phoneme]!;
+  const spelling = mapping.phonemeMap[phoneme]!;
+
+  // ER is a vowel before R spelled as a sound of its own
+  if (phoneme === 'ER') {
+    const value = spelling.replace(/r$/, '');
+    return [
+      {
+        ...shared,
+        defaultText,
+        isChanged: value !== defaultText.replace(/r$/, ''),
+        onChange: (prefix) => {
+          mapping.setPhonemeSpelling(phoneme, `${prefix}r`);
+        },
+        suffix: 'r',
+        value,
+      },
+    ];
+  }
+
+  // AH always shows its unstressed form (schwa): it is the commonest vowel, and
+  // many orthographies spell it apart from the stressed one
+  const stresses = advancedMode && isVowel(phoneme) ? [0, 1, 2] : phoneme === 'AH' ? [0] : [];
+  return [
+    {
+      ...shared,
+      defaultText,
+      isChanged: spelling !== defaultText,
+      isDuplicate: duplicates.has(spelling),
+      onChange: (value) => {
+        mapping.setPhonemeSpelling(phoneme, value);
+      },
+      value: spelling,
+    },
+    ...stresses.map((stress) => {
+      const variant = `${phoneme}${stress}`;
+      const value = mapping.phonemeMap[variant];
+      return {
+        defaultText: STRESS_LABELS[stress]!,
+        examples: variant === 'AH0' ? SCHWA_EXAMPLES : '',
+        ipa: getCleanIPA(variant),
+        isChanged: value !== undefined && value !== spelling,
+        isVariant: true,
+        key: variant,
+        onChange: (newValue: string) => {
+          mapping.setPhonemeSpelling(variant, newValue);
+        },
+        placeholder: spelling,
+        value: value ?? '',
+      };
+    }),
+  ];
 }
 
-/** Get the default spelling for a phoneme */
-function getDefault(phoneme: string): string {
-  return ARPABET_TO_INGGLISH_MAP[phoneme] ?? phoneme.toLowerCase();
-}
-
-function RColoredCell({ isChanged, onChangePrefix, prefix }: RColoredCellProps) {
-  const [editing, setEditing] = useState(false);
-  const [editValue, setEditValue] = useState('');
-
-  return (
-    <td className={`ingglish-cell editable-cell ${isChanged ? 'cell-changed' : ''}`}>
-      <div className="r-colored-input">
-        <input
-          className="cell-input"
-          onBlur={() => {
-            setEditing(false);
-          }}
-          onChange={(e) => {
-            setEditValue(e.target.value);
-            onChangePrefix(e.target.value);
-          }}
-          onFocus={() => {
-            setEditing(true);
-            setEditValue(prefix);
-          }}
-          spellCheck={false}
-          type="text"
-          value={editing ? editValue : prefix}
-        />
-        <span className="r-suffix">r</span>
-      </div>
-    </td>
-  );
-}
-
-/**
- * Reads the experiment mapping registered at module level. Rows pick up a new
- * mapping because renderPhonemeRow depends on `mapping`, which changes on
- * every edit.
- */
-function translateWord(word: string): string {
-  return translateSync(word, { format: 'experiment' });
-}
-
-/** Stress variants for advanced mode */
-const STRESS_VARIANTS = ['0', '1', '2'];
-
-function MappingEditor({ mapping }: MappingEditorProps) {
+function MappingEditor({ mapping }: { mapping: UseCustomMappingReturn }) {
   const [advancedMode, setAdvancedMode] = useState(
     () => localStorage.getItem('advancedMode') === 'true'
   );
+  const duplicates = findDuplicates(mapping.phonemeMap);
 
-  const duplicates = useMemo(() => findDuplicates(mapping.phonemeMap), [mapping.phonemeMap]);
-
-  const isDuplicate = useCallback((spelling: string) => duplicates.has(spelling), [duplicates]);
-
-  const renderPhonemeRow = useCallback(
-    (sound: SoundEntry) => {
-      const { phoneme } = sound;
-
-      // R-colored compound phonemes (AA+R, AO+R, etc.) are handled separately
-      if (phoneme.includes('+')) {
-        const base = phoneme.replace('+R', '');
-        const currentPrefix = mapping.rColoredPrefixes[base] ?? R_COLORED_FORWARD.get(base) ?? '';
-        const defaultPrefix = R_COLORED_FORWARD.get(base) ?? '';
-        const defaultSpelling = defaultPrefix + 'r';
-        const isChanged = currentPrefix !== defaultPrefix;
-
-        return (
-          <tr key={phoneme}>
-            <td className="ipa-cell">{sound.ipaOverride ?? getCleanIPA(phoneme)}</td>
-            <RColoredCell
-              isChanged={isChanged}
-              onChangePrefix={(v) => {
-                mapping.setRColoredPrefix(base, v);
-              }}
-              prefix={currentPrefix}
-            />
-            <td className="default-cell">{defaultSpelling}</td>
-            <td className="examples-cell">
-              {renderDynamicExamples(sound.examples, translateWord)}
-            </td>
+  const renderGroup = (group: SoundGroup) => {
+    const table = (
+      <table className="mapping-table experiment-table">
+        <thead>
+          <tr>
+            <th>IPA</th>
+            <th>Spelling</th>
+            <th>Default</th>
+            <th>Examples</th>
           </tr>
-        );
-      }
-
-      // Skip AH0 — it's shown as a sub-row under AH instead
-      if (phoneme === 'AH0') {
-        return null;
-      }
-
-      // ER is an r-colored vowel — force 'r' suffix like the compound R-colored phonemes
-      if (phoneme === 'ER') {
-        const currentSpelling = mapping.phonemeMap[phoneme] ?? getDefault(phoneme);
-        const defaultSpelling = getDefault(phoneme);
-        const currentPrefix = currentSpelling.endsWith('r')
-          ? currentSpelling.slice(0, -1)
-          : currentSpelling;
-        const defaultPrefix = defaultSpelling.endsWith('r')
-          ? defaultSpelling.slice(0, -1)
-          : defaultSpelling;
-        const isChanged = currentPrefix !== defaultPrefix;
-
-        return (
-          <tr key={phoneme}>
-            <td className="ipa-cell">{getCleanIPA(phoneme)}</td>
-            <RColoredCell
-              isChanged={isChanged}
-              onChangePrefix={(v) => {
-                mapping.setPhonemeSpelling(phoneme, v + 'r');
-              }}
-              prefix={currentPrefix}
-            />
-            <td className="default-cell">{defaultSpelling}</td>
-            <td className="examples-cell">
-              {renderDynamicExamples(sound.examples, translateWord)}
-            </td>
-          </tr>
-        );
-      }
-
-      // Regular phonemes
-      const currentSpelling = mapping.phonemeMap[phoneme] ?? getDefault(phoneme);
-      const defaultSpelling = getDefault(phoneme);
-
-      // AH always shows AH0 (schwa) as a sub-row: it is the commonest vowel, and
-      // many orthographies spell it apart from the stressed one
-      const showSchwa = phoneme === 'AH';
-
-      // In advanced mode, show stress variants for vowels
-      if (
-        (advancedMode || showSchwa) &&
-        ARPABET_TO_INGGLISH_MAP[phoneme] !== undefined &&
-        isVowel(phoneme)
-      ) {
-        // Which stress variants to show
-        const variants = advancedMode ? STRESS_VARIANTS : showSchwa ? ['0'] : [];
-        return (
-          <>
-            <tr key={phoneme}>
-              <td className="ipa-cell">{getCleanIPA(phoneme)}</td>
-              <EditableCell
-                defaultValue={defaultSpelling}
-                isDuplicate={isDuplicate(currentSpelling)}
-                onChange={(v) => {
-                  mapping.setPhonemeSpelling(phoneme, v);
-                }}
-                value={currentSpelling}
-              />
-              <td className="default-cell">{defaultSpelling}</td>
-              <td className="examples-cell">
-                {renderDynamicExamples(sound.examples, translateWord)}
-              </td>
-            </tr>
-            {variants.map((stress) => {
-              const stressedPhoneme = `${phoneme}${stress}`;
-              const stressedValue = mapping.phonemeMap[stressedPhoneme];
-              const stressLabel =
-                stress === '0'
-                  ? 'unstressed'
-                  : stress === '1'
-                    ? 'primary stress'
-                    : 'secondary stress';
-              const isChanged = stressedValue !== undefined && stressedValue !== currentSpelling;
-              return (
-                <tr className="stress-variant-row" key={stressedPhoneme}>
-                  <td className="ipa-cell stress-label">{getCleanIPA(stressedPhoneme)}</td>
-                  <td className={`ingglish-cell editable-cell ${isChanged ? 'cell-changed' : ''}`}>
-                    <input
-                      className="cell-input"
-                      onChange={(e) => {
-                        mapping.setPhonemeSpelling(stressedPhoneme, e.target.value);
-                      }}
-                      placeholder={currentSpelling}
-                      spellCheck={false}
-                      type="text"
-                      value={stressedValue ?? ''}
-                    />
-                  </td>
-                  <td className="default-cell">{stressLabel}</td>
-                  <td className="examples-cell">
-                    {stressedPhoneme === 'AH0' &&
-                      renderDynamicExamples(
-                        '**a**bout (uhbout), **u**pon (uhpon), penc**i**l (pensuhl), lem**o**n (lemuhn)',
-                        translateWord
-                      )}
-                  </td>
-                </tr>
-              );
-            })}
-          </>
-        );
-      }
-
-      return (
-        <tr key={phoneme}>
-          <td className="ipa-cell">{sound.ipaOverride ?? getCleanIPA(phoneme)}</td>
-          <EditableCell
-            defaultValue={defaultSpelling}
-            isDuplicate={isDuplicate(currentSpelling)}
-            onChange={(v) => {
-              mapping.setPhonemeSpelling(phoneme, v);
-            }}
-            value={currentSpelling}
-          />
-          <td className="default-cell">{defaultSpelling}</td>
-          <td className="examples-cell">{renderDynamicExamples(sound.examples, translateWord)}</td>
-        </tr>
-      );
-    },
-    [mapping, advancedMode, isDuplicate]
-  );
-
-  const renderGroupContent = useCallback(
-    (group: SoundGroup) => (
-      <>
-        <table className="mapping-table experiment-table">
-          <thead>
-            <tr>
-              <th>IPA</th>
-              <th>Spelling</th>
-              <th>Default</th>
-              <th>Examples</th>
-            </tr>
-          </thead>
-          <tbody>{group.sounds.map((sound) => renderPhonemeRow(sound))}</tbody>
-        </table>
-      </>
-    ),
-    [renderPhonemeRow]
-  );
-
-  const renderGroup = useCallback(
-    (group: SoundGroup) => {
-      if (group.name === 'R-Colored Vowels') {
-        return (
-          <details className="sound-group" key={group.name}>
-            <summary>
-              <h4>{group.name}</h4>
-            </summary>
-            {renderGroupContent(group)}
-          </details>
-        );
-      }
-      return (
-        <div className="sound-group" key={group.name}>
+        </thead>
+        <tbody>
+          {group.sounds
+            .flatMap((sound) => getRows(sound, mapping, duplicates, advancedMode))
+            .map(({ key, ...row }) => (
+              <SpellingRow key={key} {...row} />
+            ))}
+        </tbody>
+      </table>
+    );
+    return group.name === 'R-Colored Vowels' ? (
+      <details className="sound-group" key={group.name}>
+        <summary>
           <h4>{group.name}</h4>
-          {renderGroupContent(group)}
-        </div>
-      );
-    },
-    [renderGroupContent]
-  );
-
-  const duplicateWarnings = useMemo(() => {
-    const warnings: string[] = [];
-    for (const [spelling, phonemes] of duplicates) {
-      const ipaList = phonemes.map((p) => getCleanIPA(p)).join(', ');
-      warnings.push(`"${spelling}" spells ${ipaList}`);
-    }
-    return warnings;
-  }, [duplicates]);
+        </summary>
+        {table}
+      </details>
+    ) : (
+      <div className="sound-group" key={group.name}>
+        <h4>{group.name}</h4>
+        {table}
+      </div>
+    );
+  };
 
   return (
     <div className="mapping-editor">
@@ -359,12 +184,14 @@ function MappingEditor({ mapping }: MappingEditorProps) {
         </label>
       </div>
 
-      {duplicateWarnings.length > 0 && (
+      {duplicates.size > 0 && (
         <div className="duplicate-warnings">
           <strong>Ambiguous spellings (one spelling, several sounds):</strong>
           <ul>
-            {duplicateWarnings.map((w, i) => (
-              <li key={i}>{w}</li>
+            {[...duplicates].map(([spelling, phonemes]) => (
+              <li key={spelling}>
+                {`"${spelling}" spells ${phonemes.map((p) => getCleanIPA(p)).join(', ')}`}
+              </li>
             ))}
           </ul>
         </div>
@@ -380,6 +207,61 @@ function MappingEditor({ mapping }: MappingEditorProps) {
         <div className="sound-groups">{consonantGroups.map((group) => renderGroup(group))}</div>
       </div>
     </div>
+  );
+}
+
+function SpellingRow({
+  defaultText,
+  examples,
+  ipa,
+  isChanged,
+  isDuplicate = false,
+  isVariant = false,
+  onChange,
+  placeholder,
+  suffix,
+  value,
+}: Omit<Row, 'key'>) {
+  // While typing, show what was typed: a cleared box stays empty, though the
+  // sound goes back to its default spelling
+  const [draft, setDraft] = useState<null | string>(null);
+  const input = (
+    <input
+      className="cell-input"
+      onBlur={() => {
+        setDraft(null);
+      }}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        onChange(e.target.value);
+      }}
+      placeholder={placeholder}
+      spellCheck={false}
+      type="text"
+      value={draft ?? value}
+    />
+  );
+  return (
+    <tr className={isVariant ? 'stress-variant-row' : undefined}>
+      <td className={`ipa-cell${isVariant ? ' stress-label' : ''}`}>{ipa}</td>
+      <td
+        className={`ingglish-cell editable-cell ${isChanged ? 'cell-changed' : ''} ${isDuplicate ? 'cell-duplicate' : ''}`}
+      >
+        {suffix === undefined ? (
+          input
+        ) : (
+          <div className="r-colored-input">
+            {input}
+            <span className="r-suffix">{suffix}</span>
+          </div>
+        )}
+      </td>
+      <td className="default-cell">{defaultText}</td>
+      <td className="examples-cell">
+        {examples &&
+          renderExamples(examples, (word) => translateSync(word, { format: 'experiment' }))}
+      </td>
+    </tr>
   );
 }
 

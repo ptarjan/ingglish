@@ -8,29 +8,25 @@ import {
 } from '@ingglish/phonemes';
 import { trackExperimentCustomize } from '../analytics';
 
-/** Default phoneme map. Stress variants (AH0, EY1, ...) have no entry: they follow the base. */
-const DEFAULT_PHONEME_MAP: Record<string, string> = ARPABET_TO_INGGLISH_MAP;
-
 /** Default R-colored prefixes as a plain object */
 const DEFAULT_R_COLORED: Record<string, string> = Object.fromEntries(R_COLORED_FORWARD);
+
+const EMPTY_CONFIG: CustomMappingConfig = { phonemeMap: {}, rColoredPrefixes: {} };
 
 /** Storage key for localStorage */
 const STORAGE_KEY = 'experimentMapping';
 
-/** Valid phoneme keys for URL hash decoding (built once at module load) */
-const VALID_PHONEME_KEYS: ReadonlySet<string> = (() => {
-  const keys = new Set(Object.keys(ARPABET_TO_INGGLISH_MAP));
-  for (const base of Object.keys(ARPABET_TO_INGGLISH_MAP)) {
-    for (let d = 0; d <= 2; d++) {
-      keys.add(`${base}${d}`);
-    }
-  }
-  return keys;
-})();
+/**
+ * Every phoneme that can be given a spelling, bare and with each stress digit.
+ * Stressed ones (AH0, EY1, ...) have no default spelling: they follow the bare one.
+ */
+const PHONEME_KEYS = [
+  ...Object.keys(ARPABET_TO_INGGLISH_MAP),
+  ...Object.keys(ARPABET_TO_INGGLISH_MAP).flatMap((base) => [`${base}0`, `${base}1`, `${base}2`]),
+];
+const R_COLORED_KEYS = Object.keys(DEFAULT_R_COLORED);
 
 export interface UseCustomMappingReturn {
-  /** The underlying diff-only config */
-  config: CustomMappingConfig;
   /** Whether the current mapping differs from defaults */
   hasCustomizations: boolean;
   /** Full phoneme map (defaults + overrides) */
@@ -56,39 +52,33 @@ export function hasExperimentMapping(): boolean {
 
 /** Register the experiment format from localStorage (if any). Call at app startup. */
 export function registerExperiment(): void {
-  const stored = loadFromStorage();
-  registerExperimentFormat(stored ?? { phonemeMap: {}, rColoredPrefixes: {} });
+  registerExperimentFormat(loadFromStorage() ?? EMPTY_CONFIG);
 }
 
 export function useCustomMapping(): UseCustomMappingReturn {
   const [config, setConfig] = useState<CustomMappingConfig>(() => {
-    // Priority: URL hash > localStorage > defaults
-    const hashConfig = decodeFromHash(globalThis.location.hash);
-    if (hashConfig) {
-      saveToStorage(hashConfig);
-      registerExperimentFormat(hashConfig);
-      return hashConfig;
-    }
-    const storedConfig = loadFromStorage();
-    if (storedConfig) {
-      registerExperimentFormat(storedConfig);
-      return storedConfig;
-    }
-    const empty: CustomMappingConfig = { phonemeMap: {}, rColoredPrefixes: {} };
-    registerExperimentFormat(empty);
-    return empty;
+    const initial = decodeFromHash(globalThis.location.hash) ?? loadFromStorage() ?? EMPTY_CONFIG;
+    registerExperimentFormat(initial);
+    return initial;
   });
-
   const [version, setVersion] = useState(0);
+
+  const change = useCallback((update: (prev: CustomMappingConfig) => CustomMappingConfig) => {
+    setConfig((prev) => {
+      const next = update(prev);
+      // Register eagerly so translateSync sees the new format during this render
+      registerExperimentFormat(next);
+      return next;
+    });
+    setVersion((v) => v + 1);
+  }, []);
 
   // Track experiment customizations with debounce (skip initial version 0)
   useEffect(() => {
     if (version === 0) {
       return;
     }
-    const timer = setTimeout(() => {
-      trackExperimentCustomize();
-    }, 5000);
+    const timer = setTimeout(trackExperimentCustomize, 5000);
     return () => {
       clearTimeout(timer);
     };
@@ -99,131 +89,68 @@ export function useCustomMapping(): UseCustomMappingReturn {
     const onHashChange = () => {
       const hashConfig = decodeFromHash(globalThis.location.hash);
       if (hashConfig) {
-        // Register eagerly so translateSync sees the new format during this render
-        registerExperimentFormat(hashConfig);
-        setConfig(hashConfig);
-        setVersion((v) => v + 1);
+        change(() => hashConfig);
       }
     };
     globalThis.addEventListener('hashchange', onHashChange);
     return () => {
       globalThis.removeEventListener('hashchange', onHashChange);
     };
-  }, []);
+  }, [change]);
 
-  // Re-register format whenever config changes
   useEffect(() => {
-    registerExperimentFormat(config);
     saveToStorage(config);
   }, [config]);
 
-  const setPhonemeSpelling = useCallback((phoneme: string, spelling: string) => {
-    setConfig((prev) => {
-      let next: CustomMappingConfig;
-      if (spelling.length > 0) {
-        const fullMap = buildFullPhonemeMap(prev.phonemeMap);
-        fullMap[phoneme] = spelling;
-        next = { ...prev, phonemeMap: computePhonemeMapDiffs(fullMap) };
-      } else {
-        // Empty spelling = remove any override for this phoneme
-        const filtered = Object.fromEntries(
-          Object.entries(prev.phonemeMap).filter(([k]) => k !== phoneme)
-        );
-        next = { ...prev, phonemeMap: filtered };
-      }
-      // Register eagerly so translateSync sees the new format during this render
-      registerExperimentFormat(next);
-      return next;
-    });
-    setVersion((v) => v + 1);
-  }, []);
+  const setPhonemeSpelling = useCallback(
+    (phoneme: string, spelling: string) => {
+      change((prev) => ({
+        ...prev,
+        phonemeMap: override(ARPABET_TO_INGGLISH_MAP, PHONEME_KEYS, prev.phonemeMap, {
+          // Clearing a spelling goes back to the default
+          [phoneme]: spelling === '' ? ARPABET_TO_INGGLISH_MAP[phoneme] : spelling,
+        }),
+      }));
+    },
+    [change]
+  );
 
-  const setRColoredPrefix = useCallback((vowel: string, prefix: string) => {
-    setConfig((prev) => {
-      const fullMap = buildFullRColoredMap(prev.rColoredPrefixes);
-      fullMap[vowel] = prefix;
-      const newDiffs = computeRColoredDiffs(fullMap);
-      const next = { ...prev, rColoredPrefixes: newDiffs };
-      // Register eagerly so translateSync sees the new format during this render
-      registerExperimentFormat(next);
-      return next;
-    });
-    setVersion((v) => v + 1);
-  }, []);
+  const setRColoredPrefix = useCallback(
+    (vowel: string, prefix: string) => {
+      change((prev) => ({
+        ...prev,
+        rColoredPrefixes: override(DEFAULT_R_COLORED, R_COLORED_KEYS, prev.rColoredPrefixes, {
+          [vowel]: prefix,
+        }),
+      }));
+    },
+    [change]
+  );
 
   const reset = useCallback(() => {
-    setConfig({ phonemeMap: {}, rColoredPrefixes: {} });
-    setVersion((v) => v + 1);
-    // Clear URL hash
+    change(() => EMPTY_CONFIG);
     if (globalThis.location.hash) {
       globalThis.history.replaceState(null, '', globalThis.location.pathname);
     }
-  }, []);
+  }, [change]);
 
   const hasCustomizations = hasDiffs(config);
 
-  const shareUrl =
-    globalThis.location.origin +
-    '/experiment' +
-    (hasCustomizations ? '#' + encodeToHash(config) : '');
-
-  const phonemeMap = buildFullPhonemeMap(config.phonemeMap);
-  const rColoredPrefixes = buildFullRColoredMap(config.rColoredPrefixes);
-
   return {
-    config,
     hasCustomizations,
-    phonemeMap,
-    rColoredPrefixes,
+    phonemeMap: { ...ARPABET_TO_INGGLISH_MAP, ...config.phonemeMap },
+    rColoredPrefixes: { ...DEFAULT_R_COLORED, ...config.rColoredPrefixes },
     reset,
     setPhonemeSpelling,
     setRColoredPrefix,
-    shareUrl,
+    shareUrl: `${globalThis.location.origin}/experiment${hasCustomizations ? `#${encodeToHash(config)}` : ''}`,
     version,
   };
 }
 
-/** Full phoneme map = defaults merged with diffs */
-function buildFullPhonemeMap(diffs: Record<string, string>): Record<string, string> {
-  return { ...DEFAULT_PHONEME_MAP, ...diffs };
-}
-
-/** Full r-colored map = defaults merged with diffs */
-function buildFullRColoredMap(diffs: Record<string, string>): Record<string, string> {
-  return { ...DEFAULT_R_COLORED, ...diffs };
-}
-
-/** Compute diffs from default for phonemeMap. Iterates known keys to avoid tainted property writes. */
-function computePhonemeMapDiffs(fullMap: Record<string, string>): Record<string, string> {
-  const diffs: Record<string, string> = {};
-  for (const key of VALID_PHONEME_KEYS) {
-    if (key in fullMap && fullMap[key] !== DEFAULT_PHONEME_MAP[key]) {
-      diffs[key] = fullMap[key]!;
-    }
-  }
-  return diffs;
-}
-
-/** Compute diffs from default for rColoredPrefixes. Iterates default keys to avoid tainted property writes. */
-function computeRColoredDiffs(fullMap: Record<string, string>): Record<string, string> {
-  const diffs: Record<string, string> = {};
-  for (const key of Object.keys(DEFAULT_R_COLORED)) {
-    if (key in fullMap && fullMap[key] !== DEFAULT_R_COLORED[key]) {
-      diffs[key] = fullMap[key]!;
-    }
-  }
-  return diffs;
-}
-
 /** Decode URL hash string to custom mapping config (diffs only) */
 function decodeFromHash(hash: string): CustomMappingConfig | null {
-  if (hash.length === 0) {
-    return null;
-  }
-  const raw = hash.startsWith('#') ? hash.slice(1) : hash;
-  if (raw.length === 0) {
-    return null;
-  }
+  const raw = hash.replace(/^#/, '');
   let clean: string;
   try {
     clean = decodeURIComponent(raw);
@@ -231,77 +158,38 @@ function decodeFromHash(hash: string): CustomMappingConfig | null {
     // Malformed percent-encoding — use raw string as-is
     clean = raw;
   }
-
-  const validRColoredKeys = new Set(R_COLORED_FORWARD.keys());
-
-  const phonemeMap: Record<string, string> = {};
-  const rColoredPrefixes: Record<string, string> = {};
   const params = clean.split('&');
-
-  for (const param of params) {
-    const eqIndex = param.indexOf('=');
-    if (eqIndex === -1) {
-      continue;
-    }
-    const key = param.slice(0, eqIndex);
-    const value = param.slice(eqIndex + 1);
-
-    if (key === 'm') {
-      for (const pair of value.split(',')) {
-        const colonIndex = pair.indexOf(':');
-        if (colonIndex === -1) {
-          continue;
-        }
-        const phonemeKey = pair.slice(0, colonIndex);
-        if (VALID_PHONEME_KEYS.has(phonemeKey)) {
-          phonemeMap[phonemeKey] = pair.slice(colonIndex + 1);
-        }
-      }
-    } else if (key === 'r') {
-      for (const pair of value.split(',')) {
-        const colonIndex = pair.indexOf(':');
-        if (colonIndex === -1) {
-          continue;
-        }
-        const rKey = pair.slice(0, colonIndex);
-        if (validRColoredKeys.has(rKey)) {
-          rColoredPrefixes[rKey] = pair.slice(colonIndex + 1);
-        }
-      }
-    }
-  }
-
-  const config: CustomMappingConfig = { phonemeMap, rColoredPrefixes };
-
+  const config: CustomMappingConfig = {
+    phonemeMap: decodePairs(params, 'm=', PHONEME_KEYS),
+    rColoredPrefixes: decodePairs(params, 'r=', R_COLORED_KEYS),
+  };
   return hasDiffs(config) ? config : null;
 }
 
-/** Encode a custom mapping config (diffs only) to URL hash string */
-function encodeToHash(config: CustomMappingConfig): string {
-  const parts: string[] = [];
-  if (Object.keys(config.phonemeMap).length > 0) {
-    const m = Object.entries(config.phonemeMap)
-      .map(([k, v]) => `${k}:${v}`)
-      .join(',');
-    parts.push(`m=${m}`);
-  }
-  if (Object.keys(config.rColoredPrefixes).length > 0) {
-    const r = Object.entries(config.rColoredPrefixes)
-      .map(([k, v]) => `${k}:${v}`)
-      .join(',');
-    parts.push(`r=${r}`);
-  }
-  return parts.length > 0 ? parts.join('&') : '';
+/** Read `<prefix>key:value,key:value`, dropping keys that are not known. */
+function decodePairs(params: string[], prefix: string, keys: string[]): Record<string, string> {
+  return Object.fromEntries(
+    params
+      .filter((param) => param.startsWith(prefix))
+      .flatMap((param) => param.slice(prefix.length).split(','))
+      .filter((pair) => pair.includes(':'))
+      .map((pair) => {
+        const colon = pair.indexOf(':');
+        return [pair.slice(0, colon), pair.slice(colon + 1)] as const;
+      })
+      .filter(([key]) => keys.includes(key))
+  );
 }
 
-/** Check if any mapping value uses a cased non-Latin script (Cyrillic, Greek) */
-function hasCasedNonLatinChars(config: CustomMappingConfig): boolean {
-  for (const value of Object.values(config.phonemeMap)) {
-    if (/[\u0370-\u03FF\u0400-\u04FF]/.test(value)) {
-      return true;
-    }
-  }
-  return false;
+/** Write `<prefix>key:value,key:value`, or nothing for an empty map. */
+function encodePairs(prefix: string, map: Record<string, string>): string[] {
+  const pairs = Object.entries(map).map(([key, value]) => `${key}:${value}`);
+  return pairs.length > 0 ? [prefix + pairs.join(',')] : [];
+}
+
+/** Encode a custom mapping config (diffs only) to URL hash string */
+function encodeToHash({ phonemeMap, rColoredPrefixes }: CustomMappingConfig): string {
+  return [...encodePairs('m=', phonemeMap), ...encodePairs('r=', rColoredPrefixes)].join('&');
 }
 
 /** Check if a custom mapping has any diffs from defaults */
@@ -309,16 +197,6 @@ function hasDiffs(config: CustomMappingConfig): boolean {
   return (
     Object.keys(config.phonemeMap).length > 0 || Object.keys(config.rColoredPrefixes).length > 0
   );
-}
-
-/** Check if any mapping value contains IPA Extension characters (U+0250–U+02AF) */
-function hasIPAExtensionChars(config: CustomMappingConfig): boolean {
-  for (const value of Object.values(config.phonemeMap)) {
-    if (/[\u0250-\u02AF]/.test(value)) {
-      return true;
-    }
-  }
-  return false;
 }
 
 /** Type guard for CustomMappingConfig from untrusted JSON */
@@ -333,42 +211,45 @@ function isCustomMappingConfig(value: unknown): value is CustomMappingConfig {
   );
 }
 
-/** Check if any mapping value contains non-Latin characters (IPA, Shavian, Cyrillic, etc.) */
-function isNonLatinMapping(config: CustomMappingConfig): boolean {
-  for (const value of Object.values(config.phonemeMap)) {
-    if (/[^\u0020-\u024F]/.test(value)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /** Load config from localStorage */
 function loadFromStorage(): CustomMappingConfig | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw === null) {
-      return null;
-    }
-    const parsed: unknown = JSON.parse(raw);
-    if (isCustomMappingConfig(parsed)) {
-      return hasDiffs(parsed) ? parsed : null;
-    }
+    const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    return isCustomMappingConfig(parsed) && hasDiffs(parsed) ? parsed : null;
   } catch {
-    // Invalid JSON or missing fields
+    // Storage unavailable or invalid JSON
+    return null;
   }
-  return null;
+}
+
+/** Diffs from the defaults once `changes` are applied, in the order of `keys`. */
+function override(
+  defaults: Record<string, string>,
+  keys: string[],
+  diffs: Record<string, string>,
+  changes: Record<string, string | undefined>
+): Record<string, string> {
+  const full: Record<string, string | undefined> = { ...defaults, ...diffs, ...changes };
+  return Object.fromEntries(
+    keys.flatMap((key) => {
+      const value = full[key];
+      return value === undefined || value === defaults[key] ? [] : [[key, value] as const];
+    })
+  );
 }
 
 /** Register the experiment format with the given config */
 function registerExperimentFormat(config: CustomMappingConfig): void {
-  const converter = createCustomConverter(config);
-  const isLatin = !isNonLatinMapping(config);
+  const uses = (characters: RegExp) =>
+    Object.values(config.phonemeMap).some((spelling) => characters.test(spelling));
+  const isLatin = !uses(/[^\u0020-\u024F]/);
+  const hasIPAExtensions = uses(/[\u0250-\u02AF]/);
+  const hasGreekOrCyrillic = uses(/[\u0370-\u03FF\u0400-\u04FF]/);
   registerFormat('experiment', {
-    forward: converter,
+    forward: createCustomConverter(config),
     isLatinScript: isLatin,
     label: 'Experiment',
-    preservesCase: isLatin || (!hasIPAExtensionChars(config) && hasCasedNonLatinChars(config)),
+    preservesCase: isLatin || (!hasIPAExtensions && hasGreekOrCyrillic),
   });
 }
 
