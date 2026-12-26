@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isIPAChar, isPhoneticChar, tokenizePhonetic } from './tokenize';
+import { isIPAChar } from './tokenize';
 import {
   extractPreservedPatterns,
   stripDiacritics,
@@ -187,63 +187,6 @@ describe('text utilities', () => {
       [' ', 'space', false],
     ])('returns %s for %s (%j)', (char, _label, expected) => {
       expect(isIPAChar(char)).toBe(expected);
-    });
-  });
-
-  describe('isPhoneticChar', () => {
-    it.each([
-      ['a', 'Latin lowercase', true],
-      ['Z', 'Latin uppercase', true],
-      ["'", 'apostrophe', true],
-      ['\u00E1', 'accented \u00E1', true],
-      ['\u00E9', 'accented \u00E9', true],
-      ['\u00FC', 'accented \u00FC', true],
-      ['\u00C0', 'accented \u00C0', true],
-      ['\u2060', 'word joiner U+2060', true],
-      ['\u02C8', 'primary stress \u02C8', true],
-      ['\u02CC', 'secondary stress \u02CC', true],
-      ['\u0259', 'IPA schwa \u0259', true],
-      ['\u0283', 'IPA esh \u0283', true],
-      ['.', 'period', false],
-      ['1', 'digit', false],
-      [' ', 'space', false],
-    ])('returns %s for %s (%j)', (char, _label, expected) => {
-      expect(isPhoneticChar(char)).toBe(expected);
-    });
-  });
-
-  describe('tokenizePhonetic', () => {
-    it('tokenizes phonetic text into words with indices', () => {
-      const tokens = tokenizePhonetic('huhloh werld');
-      const words = tokens.filter((t) => t.isWord);
-      expect(words.length).toBe(2);
-      expect(words[0]!.text).toBe('huhloh');
-      expect(words[0]!.wordIndex).toBe(0);
-      expect(words[1]!.text).toBe('werld');
-      expect(words[1]!.wordIndex).toBe(1);
-    });
-
-    it('includes non-word tokens with null wordIndex', () => {
-      const tokens = tokenizePhonetic('huhloh, werld!');
-      const nonWords = tokens.filter((t) => !t.isWord);
-      expect(nonWords.length).toBeGreaterThan(0);
-      expect(nonWords.every((t) => t.wordIndex === null)).toBe(true);
-    });
-
-    it('handles IPA symbols as word characters', () => {
-      const tokens = tokenizePhonetic('həˈloʊ wɝld');
-      const words = tokens.filter((t) => t.isWord);
-      expect(words.length).toBe(2);
-    });
-
-    it('handles accented vowels as word characters', () => {
-      const tokens = tokenizePhonetic('háloʊ');
-      expect(tokens.length).toBe(1);
-      expect(tokens[0]!.isWord).toBe(true);
-    });
-
-    it('handles empty string', () => {
-      expect(tokenizePhonetic('')).toEqual([]);
     });
   });
 

@@ -12,27 +12,7 @@ import { getDictionary } from './loader';
  * @returns ARPAbet phoneme array (the pipeline IR), or null if not found
  */
 export function lookupPronunciation(word: string): null | string[] {
-  return lookupPronunciationLower(word.toLowerCase());
-}
-
-/**
- * Like {@link lookupPronunciation}, but takes a **pre-lowercased** key.
- * Skips the `.toLowerCase()` call — use when the caller has already
- * confirmed the key is lowercase (e.g., fast-path code).
- */
-export function lookupPronunciationLower(key: string): null | string[] {
-  // Check custom pronunciations first (overrides dictionary)
-  const custom = getCustomPronunciation(key);
-  if (custom) {
-    return custom;
-  }
-
-  // Dictionary has null prototype (set at load time), so `in` is safe
-  // and avoids the overhead of Object.prototype.hasOwnProperty.call.
-  const dict = getDictionary();
-  if (!(key in dict)) {
-    return null;
-  }
-
-  return dict[key]!;
+  const key = word.toLowerCase();
+  // The dictionary has a null prototype (set at load time), so any key is safe
+  return getCustomPronunciation(key) ?? getDictionary()[key] ?? null;
 }

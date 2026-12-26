@@ -8,9 +8,9 @@
 
 import { getStress, isVowel, stripStress } from './arpabet';
 import { registerFormat } from './format-registry';
-import { R_COLORED_FORWARD, rColoredPrefix } from './ingglish-maps';
+import { R_COLORED_FORWARD } from './ingglish-maps';
 import { findOnsetStart } from './phonotactics';
-import { INGGLISH_FULL_MAP } from './to-ingglish';
+import { convertArpabet, INGGLISH_SPELLINGS } from './to-ingglish';
 
 export interface Syllable {
   phonemes: string[];
@@ -29,7 +29,12 @@ export function arpabetToPronunciation(arpabet: string[]): string {
   const syllables = syllabify(arpabet);
   return syllables
     .map(({ phonemes, stress }) => {
-      const spelling = syllableToSpelling(phonemes);
+      const spelling = convertArpabet(
+        phonemes,
+        INGGLISH_SPELLINGS,
+        R_COLORED_FORWARD,
+        (result, chunk) => result + chunk
+      );
       return stress >= 1 ? spelling.toUpperCase() : spelling;
     })
     .join('-');
@@ -96,25 +101,4 @@ export function syllabify(arpabet: string[]): Syllable[] {
   }
 
   return syllables;
-}
-
-/**
- * Converts a syllable's phonemes to Ingglish spelling,
- * handling R-colored vowels within the syllable.
- */
-function syllableToSpelling(phonemes: string[]): string {
-  let result = '';
-  for (let i = 0; i < phonemes.length; i++) {
-    const phoneme = phonemes[i]!;
-    // R-colored vowel check: only if next phoneme is R
-    if (i + 1 < phonemes.length && phonemes[i + 1] === 'R') {
-      const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
-      if (rPrefix !== undefined) {
-        result += rPrefix;
-        continue;
-      }
-    }
-    result += INGGLISH_FULL_MAP[phoneme] ?? phoneme.toLowerCase();
-  }
-  return result;
 }

@@ -10,20 +10,11 @@ import { CUSTOM_PRONUNCIATIONS } from './custom-words';
 import { loadFrequencies, sortByFrequency } from './frequency';
 import { HETERONYMS } from './heteronyms';
 import { createLazyLoader } from './lazy-loader';
-import { loadJson } from './load-json';
+import { loadData } from './load-json';
 import type { ReverseDictionary } from './types';
 
 const loader = createLazyLoader<ReverseDictionary>(async () => {
-  const json = await loadJson<ReverseDictionary>('reverse-cmudict');
-  let dict: ReverseDictionary;
-  /* v8 ignore start -- loadJson returns non-null in Node, null in browser */
-  if (json === null) {
-    const mod = await import('./reverse-cmudict');
-    dict = mod.default;
-  } else {
-    dict = json;
-  }
-  /* v8 ignore stop */
+  const dict = await loadData('reverse-cmudict', () => import('./reverse-cmudict'));
 
   // Ensure frequency data is loaded before sorting custom pronunciations.
   // Without this, concurrent loading (Promise.all) could cause sortByFrequency

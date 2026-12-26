@@ -7,7 +7,7 @@
 
 import type { ForwardConverterOptions } from './format-registry';
 import { ARPABET_TO_INGGLISH_MAP, R_COLORED_FORWARD } from './ingglish-maps';
-import { convertArpabet } from './to-ingglish';
+import { convertArpabet, NO_R_COLORING, withStressDigits } from './to-ingglish';
 
 /**
  * Configuration for a custom phoneme-to-spelling mapping.
@@ -32,8 +32,6 @@ export interface CustomMappingConfig {
 export function createCustomConverter(
   config: CustomMappingConfig
 ): (arpabet: string[], options?: ForwardConverterOptions) => string {
-  // Merge defaults with overrides
-  const mergedMap: Record<string, string> = { ...ARPABET_TO_INGGLISH_MAP, ...config.phonemeMap };
   const mergedRColored = new Map(R_COLORED_FORWARD);
   // Auto-derive r-colored prefixes from phoneme map overrides: if a vowel's
   // spelling changed but no explicit r-colored prefix was set, use the new
@@ -54,22 +52,12 @@ export function createCustomConverter(
     mergedRColored.set('AH0', schwa);
   }
 
-  // Build stress-specific overrides (entries where key ends with 0/1/2)
-  const stressOverrides = new Map<string, string>();
-  for (const [key, value] of Object.entries(config.phonemeMap)) {
-    const lastChar = key.codePointAt(key.length - 1)!;
-    if (lastChar >= 48 && lastChar <= 50) {
-      stressOverrides.set(key, value);
-    }
-  }
-
-  const emptyRColored = new Map<string, string>();
+  const spellings = withStressDigits({ ...ARPABET_TO_INGGLISH_MAP, ...config.phonemeMap });
 
   return (arpabet: string[], options?: ForwardConverterOptions): string =>
     convertArpabet(
       arpabet,
-      mergedMap,
-      options?.disableRColoring === true ? emptyRColored : mergedRColored,
-      stressOverrides
+      spellings,
+      options?.disableRColoring === true ? NO_R_COLORING : mergedRColored
     );
 }

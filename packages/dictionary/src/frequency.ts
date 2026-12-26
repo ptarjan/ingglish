@@ -4,7 +4,7 @@
  */
 
 import { createLazyLoader } from './lazy-loader';
-import { loadJson } from './load-json';
+import { loadData } from './load-json';
 
 interface FrequencyData {
   corpusTotal: number;
@@ -12,16 +12,7 @@ interface FrequencyData {
 }
 
 const loader = createLazyLoader<FrequencyData>(async () => {
-  const json = await loadJson<Record<string, number>>('data/word-frequencies');
-  let raw: Record<string, number>;
-  /* v8 ignore start -- loadJson returns non-null in Node, null in browser */
-  if (json === null) {
-    const mod = await import('./data/word-frequencies');
-    raw = mod.default;
-  } else {
-    raw = json;
-  }
-  /* v8 ignore stop */
+  const raw = await loadData('data/word-frequencies', () => import('./data/word-frequencies'));
   const map = new Map<string, number>();
   let corpusTotal = 0;
   for (const [word, count] of Object.entries(raw)) {
@@ -165,8 +156,7 @@ const NUMERIC_REGEX = /\d/;
  * Used for sorting homophones by likelihood.
  */
 export function scoreWord(word: string): number {
-  const frequency = loader.isLoaded() ? loader.get().map.get(word.toLowerCase()) : undefined;
-  return scoreWordWithFrequency(word, frequency);
+  return scoreWordWithFrequency(word, getWordFrequency(word));
 }
 
 /**

@@ -8,7 +8,7 @@
  */
 
 import { createLazyLoader } from './lazy-loader';
-import { loadJson } from './load-json';
+import { loadData } from './load-json';
 import type { CMUDictionary } from './types';
 
 let customLoader: (() => Promise<CMUDictionary>) | undefined;
@@ -23,17 +23,9 @@ export function setDictionaryLoader(loader: () => Promise<CMUDictionary>): void 
 }
 
 const loader = createLazyLoader<CMUDictionary>(async () => {
-  let dict: CMUDictionary;
-  if (customLoader) {
-    /* v8 ignore start -- customLoader path used by website, not testable without loader reset */
-    dict = await customLoader();
-    /* v8 ignore stop */
-  } else {
-    // Velar nasal normalization (N → NG before K/G) is done at build time
-    // by scripts/build-dictionary.ts — no runtime normalization needed.
-    const json = await loadJson<CMUDictionary>('cmudict');
-    dict = json ?? (await import('./cmudict')).default; // eslint-disable-line unicorn/no-await-expression-member
-  }
+  // Velar nasal normalization (N → NG before K/G) is done at build time
+  // by scripts/build-dictionary.ts — no runtime normalization needed.
+  const dict = await (customLoader?.() ?? loadData('cmudict', () => import('./cmudict')));
   // Remove prototype so `key in dict` is safe (no "constructor", "toString", etc.)
   // This lets lookups use `in` instead of Object.prototype.hasOwnProperty.call.
   Object.setPrototypeOf(dict, null);

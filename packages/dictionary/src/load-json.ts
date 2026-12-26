@@ -3,9 +3,24 @@
  *
  * Uses readFileSync + JSON.parse to bypass esbuild's module parser,
  * which is the bottleneck for large data files in vitest. Falls back
- * to null in non-Node environments (Vite/browser), where callers
- * use dynamic import() instead.
+ * to a dynamic import() in non-Node environments (Vite/browser).
  */
+
+/**
+ * Loads a generated data file: its JSON twin in Node.js, else its module,
+ * which the caller imports so that bundlers see the path.
+ */
+export async function loadData<T>(
+  basename: string,
+  importModule: () => Promise<{ default: T }>
+): Promise<T> {
+  const json = await loadJson<T>(basename);
+  if (json !== null) {
+    return json;
+  }
+  const module = await importModule();
+  return module.default;
+}
 
 /**
  * Loads a JSON file from the same directory as this module.

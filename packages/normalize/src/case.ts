@@ -88,21 +88,8 @@ export function detectCasePattern(word: string): CasePattern {
   }
 
   // Capitalized: first uppercase, rest all lowercase
-  if (isFirstUpper) {
-    let restIsLower = true;
-    for (let i = 1; i < word.length; i++) {
-      const c = word.codePointAt(i)!;
-      if (
-        (c >= 65 && c <= 90) || // A-Z
-        (c > 127 && word[i] !== word[i]!.toLowerCase()) // Unicode
-      ) {
-        restIsLower = false;
-        break;
-      }
-    }
-    if (restIsLower) {
-      return 'capitalized';
-    }
+  if (isFirstUpper && isAllLowerCase(word, 1)) {
+    return 'capitalized';
   }
 
   // Mixed case (like "GitHub", "iPhone", "McDonald")
@@ -114,45 +101,8 @@ export function detectCasePattern(word: string): CasePattern {
  * e.g., "iCloud" -> ["i", "Cloud"], "MacBook" -> ["Mac", "Book"]
  */
 export function splitCamelCase(word: string): null | string[] {
-  // Fast path: need at least 2 chars for camelCase
-  if (word.length < 2) {
-    return null;
-  }
-
-  // Fast path: check for any internal uppercase (position 1+)
-  // Uses charCode for speed - A-Z are 65-90
-  let hasInternalUpper = false;
-  for (let i = 1; i < word.length; i++) {
-    const c = word.codePointAt(i)!;
-    if (c >= 65 && c <= 90) {
-      hasInternalUpper = true;
-      break;
-    }
-  }
-  if (!hasInternalUpper) {
-    return null;
-  }
-
-  // Full camelCase split
-  const parts: string[] = [];
-  let start = 0;
-
-  for (let i = 1; i < word.length; i++) {
-    const prevCode = word.codePointAt(i - 1)!;
-    const currCode = word.codePointAt(i)!;
-    // Boundary: previous char is lowercase (a-z), current is uppercase (A-Z)
-    if (prevCode >= 97 && prevCode <= 122 && currCode >= 65 && currCode <= 90) {
-      parts.push(word.slice(start, i));
-      start = i;
-    }
-  }
-
-  if (parts.length > 0) {
-    parts.push(word.slice(start));
-    return parts;
-  }
-
-  return null;
+  const parts = word.split(/(?<=[a-z])(?=[A-Z])/);
+  return parts.length > 1 ? parts : null;
 }
 
 /**
@@ -178,9 +128,9 @@ function applyMixedCase(translated: string, original: string): string {
   return result;
 }
 
-/** Checks if all characters are lowercase without allocating a new string. */
-function isAllLowerCase(word: string): boolean {
-  for (let i = 0; i < word.length; i++) {
+/** Checks if all characters from `start` on are lowercase without allocating a new string. */
+function isAllLowerCase(word: string, start = 0): boolean {
+  for (let i = start; i < word.length; i++) {
     const c = word.codePointAt(i)!;
     if (c >= 65 && c <= 90) {
       return false;

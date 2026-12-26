@@ -23,33 +23,26 @@ export function arpabetPhonemeToIngglish(phoneme: string): string {
 }
 
 /**
- * Core conversion loop shared by arpabetToIngglish and custom format converters.
- *
- * Checks phonemes in this order:
- * 1. R-colored vowel prefix (if next phoneme is R)
- * 2. Exact phoneme with stress digit (AH0, EY0) via stressOverrides (custom formats)
- * 3. Stress-stripped base via phonemeMap
- * 4. Lowercase phoneme as fallback
+ * The conversion loop of every Latin format. A vowel before R takes its
+ * R-colored prefix; any other phoneme its spelling, or itself in lowercase.
  *
  * @param arpabet Array of ARPAbet symbols
- * @param phonemeMap Base phoneme → spelling map (stress-stripped keys)
+ * @param spellings Spelling by phoneme, with each stress digit ({@link withStressDigits})
  * @param rColoredMap Vowel base → R-colored prefix map
- * @param stressOverrides Exact phoneme (with stress digit) → spelling overrides
+ * @param append Joins a spelling to what is written so far
  * @returns Converted string
  */
 export function convertArpabet(
   arpabet: string[],
-  phonemeMap: Record<string, string>,
-  rColoredMap: Map<string, string>,
-  stressOverrides: Map<string, string>
+  spellings: Record<string, string>,
+  rColoredMap: ReadonlyMap<string, string>,
+  append: (result: string, chunk: string) => string = appendWithSeparator
 ): string {
   let result = '';
   const len = arpabet.length;
 
   for (let i = 0; i < len; i++) {
     const phoneme = arpabet[i]!;
-    const base = stripStress(phoneme);
-
     // R-colored vowel check: only if next phoneme is R
     if (i + 1 < len && arpabet[i + 1] === 'R') {
       const rPrefix = rColoredPrefix(rColoredMap, phoneme);
@@ -58,11 +51,7 @@ export function convertArpabet(
         continue;
       }
     }
-
-    // Check exact phoneme with stress (AH0, EY0, etc.)
-    const chunk = stressOverrides.get(phoneme) ?? phonemeMap[base] ?? phoneme.toLowerCase();
-
-    result = appendWithSeparator(result, chunk);
+    result = append(result, spellings[phoneme] ?? phoneme.toLowerCase());
   }
   return result;
 }
@@ -87,6 +76,21 @@ export function needsSeparator(left: string, right: string): boolean {
 }
 
 /**
+ * Adds each phoneme's forms with a stress digit to a spelling map, so the
+ * conversion loop needs no stripStress(). Spellings given for a stressed form
+ * (AH0, from a custom mapping) are kept.
+ */
+export function withStressDigits(spellings: Record<string, string>): Record<string, string> {
+  const full: Record<string, string> = {};
+  for (const [phoneme, spelling] of Object.entries(spellings)) {
+    for (const digit of ['', '0', '1', '2']) {
+      full[phoneme + digit] = spellings[phoneme + digit] ?? spelling;
+    }
+  }
+  return full;
+}
+
+/**
  * Append a chunk to the result, inserting a hyphen if the junction would
  * create 3+ identical consecutive letters (e.g. "ee"+"e" → "ee-e").
  */
@@ -94,20 +98,10 @@ function appendWithSeparator(result: string, chunk: string): string {
   return needsSeparator(result, chunk) ? result + '-' + chunk : result + chunk;
 }
 
-// Pre-combined lookup: phoneme (with or without stress digit) → ingglish spelling.
-// Eliminates per-phoneme stripStress() + stressOverrides.get() calls.
-// Also used by to-pronunciation.ts for guide format.
-export const INGGLISH_FULL_MAP: Record<string, string> = {};
-for (const [base, spelling] of Object.entries(ARPABET_TO_INGGLISH_MAP)) {
-  INGGLISH_FULL_MAP[base] = spelling;
-  INGGLISH_FULL_MAP[base + '0'] = spelling;
-  INGGLISH_FULL_MAP[base + '1'] = spelling;
-  INGGLISH_FULL_MAP[base + '2'] = spelling;
-}
+export const INGGLISH_SPELLINGS = withStressDigits(ARPABET_TO_INGGLISH_MAP);
 
 /**
  * Converts an array of ARPAbet phonemes to Ingglish spelling.
- * Uses direct loop + string concat (benchmarked 60% faster than map+join).
  *
  * R-colored vowels: AA+R → 'ar', AO+R → 'or', IH+R → 'eer' (more intuitive than 'or'/'awr'/'ir')
  *
@@ -115,22 +109,7 @@ for (const [base, spelling] of Object.entries(ARPABET_TO_INGGLISH_MAP)) {
  * @returns Ingglish spelling (e.g., "huhloh")
  */
 export function arpabetToIngglish(arpabet: string[]): string {
-  let result = '';
-  const len = arpabet.length;
-  for (let i = 0; i < len; i++) {
-    const phoneme = arpabet[i]!;
-    // R-colored vowel check: only if next phoneme is R
-    if (i + 1 < len && arpabet[i + 1] === 'R') {
-      const rPrefix = rColoredPrefix(R_COLORED_FORWARD, phoneme);
-      if (rPrefix !== undefined) {
-        result += rPrefix;
-        continue;
-      }
-    }
-    const chunk = INGGLISH_FULL_MAP[phoneme] ?? phoneme.toLowerCase();
-    result = appendWithSeparator(result, chunk);
-  }
-  return result;
+  return convertArpabet(arpabet, INGGLISH_SPELLINGS, R_COLORED_FORWARD);
 }
 
 // Register default format at module load
@@ -141,9 +120,8 @@ registerFormat('ingglish', {
   preservesCase: true,
 });
 
-// Shared constants for the no-R-coloring path (foreign text)
-const EMPTY_R_COLORED = new Map<string, string>();
-const NO_STRESS_OVERRIDES = new Map<string, string>();
+/** For foreign text, which has no R-coloring. */
+export const NO_R_COLORING: ReadonlyMap<string, string> = new Map();
 
 export interface FormatOptions {
   /** Disable English R-coloring rules (vowel+R fusion). Use for foreign text. */
@@ -169,7 +147,7 @@ export function arpabetToFormat(
   // Fast path: skip registry lookup for the default format (99% of calls)
   if (format === 'ingglish') {
     if (options?.disableRColoring === true) {
-      return convertArpabet(arpabet, ARPABET_TO_INGGLISH_MAP, EMPTY_R_COLORED, NO_STRESS_OVERRIDES);
+      return convertArpabet(arpabet, INGGLISH_SPELLINGS, NO_R_COLORING);
     }
     return arpabetToIngglish(arpabet);
   }
