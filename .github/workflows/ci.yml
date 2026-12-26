@@ -187,6 +187,8 @@ jobs:
     # Playwright container includes browsers + system deps, skipping install-deps
     container:
       image: mcr.microsoft.com/playwright:v1.58.2-noble
+      # Reap the preview server Playwright kills, or Vite takes the zombie for a running one
+      options: --init
     strategy:
       matrix:
         include:
