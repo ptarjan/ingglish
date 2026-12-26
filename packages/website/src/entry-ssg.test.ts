@@ -125,7 +125,7 @@ describe('SSG render', () => {
     );
   });
 
-  // The <head> copies written by customizeHtml are authoritative; anything the
+  // The <head> copies written by scripts/prerender.ts are authoritative; anything the
   // React tree emits would land inside #root and give the page two or three
   // conflicting descriptions.
   describe('no head-only tags leak into the body', () => {

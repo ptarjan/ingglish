@@ -16,7 +16,7 @@
  */
 import { execFileSync } from 'node:child_process';
 
-import { docFile, docIdFromRoute, siteUrl } from '../src/routes';
+import { docFile, docIdFromRoute } from '../src/routes.ts';
 
 /**
  * The date a page gets when git can give none — an uncommitted source file, a
@@ -114,6 +114,7 @@ const ROUTE_META_SOURCE = `${SRC}/route-meta.ts`;
  */
 export const WORD_PAGE_SOURCES = [
   'packages/website/scripts/build-word-pages.ts',
+  'packages/website/scripts/page-parts.ts',
   'packages/website/scripts/rhymes.ts',
   'packages/website/scripts/unpromoted-words.ts',
   'packages/core/src',
@@ -137,6 +138,7 @@ export function wordPagesLastmod(read: GitDateReader = readGitDate): string {
  */
 export const RHYME_PAGE_SOURCES = [
   'packages/website/scripts/build-rhyme-pages.ts',
+  'packages/website/scripts/page-parts.ts',
   'packages/website/scripts/near-rhymes.ts',
   'packages/website/scripts/rhymes.ts',
   'packages/website/scripts/unpromoted-words.ts',
@@ -162,19 +164,4 @@ export function lastmodForRoute(route: string, read: GitDateReader = readGitDate
     return lastmodFor([docSourcePath(docIdFromRoute(route))], read);
   }
   return lastmodFor([...(ROUTE_SOURCE[route] ?? []), ROUTE_META_SOURCE], read);
-}
-
-/**
- * sitemap-pages.xml: the homepage, the app routes and the docs. No changefreq
- * or priority — Google ignores both, so they are pure noise.
- */
-export function renderPagesSitemap(routes: readonly string[], read: GitDateReader = readGitDate) {
-  const urls = routes
-    .map(
-      (r) =>
-        `  <url>\n    <loc>${siteUrl(r)}</loc>\n` +
-        `    <lastmod>${lastmodForRoute(r, read)}</lastmod>\n  </url>`
-    )
-    .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

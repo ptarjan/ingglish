@@ -1,7 +1,7 @@
 /**
  * The word and rhyme sitemaps and the sitemap index: dist/sitemap-words[-N].xml,
- * dist/sitemap-rhymes[-N].xml and dist/sitemap.xml. (dist/sitemap-pages.xml is
- * written by the vite plugin from renderPagesSitemap in ./lastmod.)
+ * dist/sitemap-rhymes[-N].xml and dist/sitemap.xml, plus the renderer behind
+ * dist/sitemap-pages.xml, which ./after-build writes.
  *
  * This lives apart from the word-page generator on purpose. WORD_PAGE_SOURCES
  * in ./lastmod dates all 48,831 word URLs from the commit history of the files
@@ -13,15 +13,55 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SITE } from '../src/routes';
+import { SITE, siteUrl } from '../src/routes.ts';
 
-import { LASTMOD_FALLBACK, newestLastmodIn, rhymePagesLastmod, wordPagesLastmod } from './lastmod';
+import {
+  type GitDateReader,
+  LASTMOD_FALLBACK,
+  lastmodForRoute,
+  newestLastmodIn,
+  readGitDate,
+  rhymePagesLastmod,
+  wordPagesLastmod,
+} from './lastmod.ts';
 
 // A sitemap may hold at most 50,000 URLs, and crossing the line does not drop
 // the overflow — Google rejects the whole file, so every word page would go
 // dark at once. The dictionary had reached 48,831. Chunk well below the cap so
 // the next few thousand words are a non-event.
 export const SITEMAP_CHUNK_SIZE = 25_000;
+
+interface Sitemap {
+  filename: string;
+  xml: string;
+}
+
+function urlset(urls: string[]): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+/** Splits `locs` into <name>.xml, <name>-2.xml, … of at most SITEMAP_CHUNK_SIZE URLs each. */
+function chunkedSitemaps(name: string, locs: string[], lastmod: string): Sitemap[] {
+  const urls = locs.map((loc) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`);
+  return Array.from({ length: Math.ceil(urls.length / SITEMAP_CHUNK_SIZE) }, (_, i) => ({
+    filename: i === 0 ? `${name}.xml` : `${name}-${i + 1}.xml`,
+    xml: urlset(urls.slice(i * SITEMAP_CHUNK_SIZE, (i + 1) * SITEMAP_CHUNK_SIZE)),
+  }));
+}
+
+/**
+ * sitemap-pages.xml: the homepage, the app routes and the docs. No changefreq
+ * or priority — Google ignores both, so they are pure noise.
+ */
+export function renderPagesSitemap(routes: readonly string[], read: GitDateReader = readGitDate) {
+  return urlset(
+    routes.map(
+      (r) =>
+        `  <url>\n    <loc>${siteUrl(r)}</loc>\n` +
+        `    <lastmod>${lastmodForRoute(r, read)}</lastmod>\n  </url>`
+    )
+  );
+}
 
 /**
  * Builds the words sitemaps: the hub, each letter page, and every word, split
@@ -35,29 +75,13 @@ export const SITEMAP_CHUNK_SIZE = 25_000;
  * that URL on file from earlier submissions, and renaming it would 404 a
  * sitemap it is still fetching — an avoidable Search Console error for no gain.
  */
-export function renderWordsSitemaps(
-  words: string[],
-  letters: string[],
-  lastmod: string
-): { filename: string; xml: string }[] {
+export function renderWordsSitemaps(words: string[], letters: string[], lastmod: string) {
   const locs = [
     `${SITE}/words/`,
     ...letters.map((l) => `${SITE}/words/${l}/`),
     ...words.map((w) => `${SITE}/word/${w}/`),
   ];
-  const result: { filename: string; xml: string }[] = [];
-  for (let i = 0; i < locs.length; i += SITEMAP_CHUNK_SIZE) {
-    const urls = locs
-      .slice(i, i + SITEMAP_CHUNK_SIZE)
-      .map((loc) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`)
-      .join('\n');
-    const n = result.length + 1;
-    result.push({
-      filename: n === 1 ? 'sitemap-words.xml' : `sitemap-words-${n}.xml`,
-      xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
-    });
-  }
-  return result;
+  return chunkedSitemaps('sitemap-words', locs, lastmod);
 }
 
 /**
@@ -66,28 +90,10 @@ export function renderWordsSitemaps(
  * chunking is here so growth past the cap is a non-event rather than a rejected
  * sitemap, exactly as for the words.
  */
-export function renderRhymesSitemaps(
-  rhymeWords: string[],
-  letters: string[],
-  lastmod: string
-): { filename: string; xml: string }[] {
-  const locs = [
-    `${SITE}/rhymes/`,
-    ...[...letters, ...rhymeWords].map((name) => `${SITE}/rhymes/${name}/`),
-  ];
-  const result: { filename: string; xml: string }[] = [];
-  for (let i = 0; i < locs.length; i += SITEMAP_CHUNK_SIZE) {
-    const urls = locs
-      .slice(i, i + SITEMAP_CHUNK_SIZE)
-      .map((loc) => `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`)
-      .join('\n');
-    const n = result.length + 1;
-    result.push({
-      filename: n === 1 ? 'sitemap-rhymes.xml' : `sitemap-rhymes-${n}.xml`,
-      xml: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
-    });
-  }
-  return result;
+export function renderRhymesSitemaps(rhymeWords: string[], letters: string[], lastmod: string) {
+  const names = [...letters, ...rhymeWords];
+  const locs = [`${SITE}/rhymes/`, ...names.map((name) => `${SITE}/rhymes/${name}/`)];
+  return chunkedSitemaps('sitemap-rhymes', locs, lastmod);
 }
 
 /** Builds the sitemap index referencing the page sitemap and every word sitemap. */

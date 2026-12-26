@@ -1,4 +1,4 @@
-import type { ComponentType, LazyExoticComponent } from 'react';
+import type { ComponentType, LazyExoticComponent, ReactNode } from 'react';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import type { RouteObject } from 'react-router';
 import { Navigate, useParams } from 'react-router';
@@ -60,48 +60,26 @@ const loading = (
   </div>
 );
 
-/** Build a shareable URL for the URL translator. */
-function buildShareUrl(targetUrl: string): string {
-  const url = new URL(globalThis.location.href);
-  url.pathname = '/url';
-  url.search = '';
-  url.hash = '';
-  url.searchParams.set('url', targetUrl);
-  return url.toString();
+/** A route to a lazily loaded page. `needsDictionary` holds it back until words can be translated. */
+function page(path: string, content: ReactNode, needsDictionary: boolean): RouteObject {
+  const guarded = <ErrorBoundary>{content}</ErrorBoundary>;
+  return {
+    element: (
+      <Suspense fallback={loading}>
+        {needsDictionary ? <DictGate>{guarded}</DictGate> : guarded}
+      </Suspense>
+    ),
+    path,
+  };
 }
 
-function getInitialLang(): string | undefined {
-  return initialParam('lang');
-}
-
-/** Read initial values from the URL (evaluated once). */
-function getInitialText(): string {
-  return initialParam('text') ?? '';
-}
-
-function getInitialUrl(): string {
-  return initialParam('url') ?? '';
-}
-
-function SuspenseWrap({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={loading}>{children}</Suspense>;
-}
-
-/** Wrapper that provides share/navigate callbacks for TextTranslator. */
+/** TextTranslator, started from and shared through the address bar. */
 function TextTranslatorRoute() {
-  const [initialText] = useState(getInitialText);
-  const [initialLang] = useState(getInitialLang);
+  const [initialText] = useState(() => initialParam('text') ?? '');
+  const [initialLang] = useState(() => initialParam('lang'));
 
   const handleShareText = useCallback((text: string, lang?: string): string => {
-    const url = new URL(globalThis.location.href);
-    url.pathname = '/text';
-    url.search = '';
-    url.hash = '';
-    url.searchParams.set('text', text);
-    if (lang) {
-      url.searchParams.set('lang', lang);
-    }
-    const shareUrl = url.toString();
+    const shareUrl = translatorUrl('/text', { lang, text });
     globalThis.history.replaceState(null, '', shareUrl);
     return shareUrl;
   }, []);
@@ -111,31 +89,38 @@ function TextTranslatorRoute() {
   );
 }
 
-/** Wrapper that provides share/navigate callbacks for UrlTranslator. */
+/** The page's own address with `params` as its whole query; empty ones are left out. */
+function translatorUrl(
+  pathname: string,
+  params: Record<string, null | string | undefined>
+): string {
+  const url = new URL(pathname, globalThis.location.origin);
+  for (const [name, value] of Object.entries(params)) {
+    if (value) {
+      url.searchParams.set(name, value);
+    }
+  }
+  return url.toString();
+}
+
+/** UrlTranslator, started from and shared through the address bar. */
 function UrlTranslatorRoute() {
-  const [initialUrl] = useState(getInitialUrl);
-  const [initialLang] = useState(getInitialLang);
+  const [initialUrl] = useState(() => initialParam('url') ?? '');
+  const [initialLang] = useState(() => initialParam('lang'));
 
-  const handleShareUrl = useCallback((targetUrl: string, lang?: string): string => {
-    const shareUrl = buildShareUrl(targetUrl);
-    const url = new URL(shareUrl);
-    if (lang) {
-      url.searchParams.set('lang', lang);
-    }
-    const finalUrl = url.toString();
-    globalThis.history.replaceState({ translatorUrl: targetUrl }, '', finalUrl);
-    return finalUrl;
+  const handleShareUrl = useCallback((url: string, lang?: string): string => {
+    const shareUrl = translatorUrl('/url', { lang, url });
+    globalThis.history.replaceState({ translatorUrl: url }, '', shareUrl);
+    return shareUrl;
   }, []);
 
-  const handleUrlNavigate = useCallback((targetUrl: string, lang?: string) => {
-    const shareUrl = buildShareUrl(targetUrl);
-    const parsed = new URL(shareUrl);
-    const effectiveLang = lang ?? new URL(globalThis.location.href).searchParams.get('lang');
-    if (effectiveLang) {
-      parsed.searchParams.set('lang', effectiveLang);
-    }
-    globalThis.history.replaceState({ translatorUrl: targetUrl }, '', parsed.toString());
-  }, []);
+  const handleUrlNavigate = useCallback(
+    (url: string, lang?: string) => {
+      const currentLang = new URL(globalThis.location.href).searchParams.get('lang');
+      handleShareUrl(url, lang ?? currentLang ?? undefined);
+    },
+    [handleShareUrl]
+  );
 
   return (
     <UrlTranslator
@@ -167,100 +152,16 @@ export const routes: RouteObject[] = [
         ),
         index: true,
       },
-      {
-        element: (
-          <SuspenseWrap>
-            <DictGate>
-              <ErrorBoundary>
-                <TextTranslatorRoute />
-              </ErrorBoundary>
-            </DictGate>
-          </SuspenseWrap>
-        ),
-        path: 'text',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <DictGate>
-              <ErrorBoundary>
-                <UrlTranslatorRoute />
-              </ErrorBoundary>
-            </DictGate>
-          </SuspenseWrap>
-        ),
-        path: 'url',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <SpellingGuide />
-          </SuspenseWrap>
-        ),
-        path: 'guide',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <Extension />
-          </SuspenseWrap>
-        ),
-        path: 'extension',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <DictGate>
-              <ErrorBoundary>
-                <WordExplorer />
-              </ErrorBoundary>
-            </DictGate>
-          </SuspenseWrap>
-        ),
-        path: 'explore',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <DictGate>
-              <ErrorBoundary>
-                <Experiment />
-              </ErrorBoundary>
-            </DictGate>
-          </SuspenseWrap>
-        ),
-        path: 'experiment',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <ErrorBoundary>
-              <Docs />
-            </ErrorBoundary>
-          </SuspenseWrap>
-        ),
-        path: 'docs/:docId?',
-      },
-      {
-        element: (
-          <SuspenseWrap>
-            <DictGate>
-              <ErrorBoundary>
-                <Games />
-              </ErrorBoundary>
-            </DictGate>
-          </SuspenseWrap>
-        ),
-        path: 'games/:gameId?',
-      },
-      {
-        element: <Navigate replace to="/games/reading/" />,
-        path: 'challenge',
-      },
-      {
-        element: <WordRoute />,
-        path: 'word/:word',
-      },
+      page('text', <TextTranslatorRoute />, true),
+      page('url', <UrlTranslatorRoute />, true),
+      page('guide', <SpellingGuide />, false),
+      page('extension', <Extension />, false),
+      page('explore', <WordExplorer />, true),
+      page('experiment', <Experiment />, true),
+      page('docs/:docId?', <Docs />, false),
+      page('games/:gameId?', <Games />, true),
+      { element: <Navigate replace to="/games/reading/" />, path: 'challenge' },
+      { element: <WordRoute />, path: 'word/:word' },
     ],
     element: <AppLayout />,
     errorElement: <RouteError />,

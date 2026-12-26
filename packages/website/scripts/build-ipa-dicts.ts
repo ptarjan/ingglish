@@ -123,7 +123,7 @@ function stripEndingIpa(
 /** IPA for an ending's letters (digraphs first, doubled consonants once), or undefined. */
 function endingIpa(letters: string, table: Record<string, readonly string[]>): string | undefined {
   let out = '';
-  for (let i = 0; i < letters.length; ) {
+  for (let i = 0; i < letters.length;) {
     if (i > 0 && letters[i] === letters[i - 1] && !VOWEL_LETTERS.includes(letters[i]!)) {
       i++;
       continue;

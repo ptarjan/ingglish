@@ -23,10 +23,29 @@
  *   dist/rhymes/**                the rhyme pages, via ./build-rhyme-pages
  *   dist/sitemap*.xml             the word and index sitemaps, via ./sitemaps
  */
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { SITE } from '../src/routes';
+
+import { writeRhymePages } from './build-rhyme-pages';
+import {
+  capitalize,
+  cleanIpaSymbol,
+  DESCRIPTION_LIMIT,
+  escapeHtml,
+  fitText,
+  groupByLetter,
+  linkList,
+  renderIndexPage,
+  renderPage,
+  TITLE_LIMIT,
+  type TranslateSync,
+  tryBox,
+  wordIpa,
+  writePage,
+} from './page-parts';
 import {
   buildStrictRhymeMap,
   countSyllables,
@@ -38,8 +57,6 @@ import {
   type RhymeDeps,
 } from './rhymes';
 import { writeSitemaps } from './sitemaps';
-
-const SITE = 'https://ingglish.com';
 
 export interface WordSound {
   ingglish: string;
@@ -72,7 +89,7 @@ export interface WordData {
 
 /** Dependencies injected so the pure builders can be unit-tested. */
 export interface WordDeps {
-  translateSync: (text: string, opts?: { format?: 'ipa' | 'pronunciation' }) => string;
+  translateSync: TranslateSync;
   lookupPronunciation: (word: string) => string[] | null | undefined;
   arpabetPhonemeToIngglish: (phoneme: string) => string;
   arpabetPhonemeToIPA: (phoneme: string) => string;
@@ -93,19 +110,6 @@ export interface G2PTrace {
 export interface SpellingPair {
   from: string;
   to: string;
-}
-
-const WORD_JOINERS = /[⁠.]/g;
-const STRESS_AND_JOINERS = /[⁠ˈˌ.]/g;
-
-/** Strips word-joiners and syllable dots but keeps IPA stress marks (word-level display). */
-export function cleanIpa(ipa: string): string {
-  return ipa.replace(WORD_JOINERS, '');
-}
-
-/** Strips IPA stress marks, word-joiners, and syllable dots (per-sound display). */
-export function cleanIpaSymbol(ipa: string): string {
-  return ipa.replace(STRESS_AND_JOINERS, '');
 }
 
 /** True if the word is a plain lowercase alphabetic token safe for a clean URL. */
@@ -325,30 +329,6 @@ export function frequencyBand(perMillion: number | null): string {
   return 'rare';
 }
 
-/** Google shows about this much of a <title> before it truncates. */
-export const TITLE_LIMIT = 60;
-/** Google shows about this much of a meta description before it truncates. */
-export const DESCRIPTION_LIMIT = 155;
-
-/**
- * First candidate that fits `limit` code points, else the last one. Candidates
- * must run richest-to-shortest, so a long word loses a whole clause rather than
- * being cut mid-fact by the search engine.
- */
-export function fitText(candidates: string[], limit: number): string {
-  for (const c of candidates) {
-    if ([...c].length <= limit) {
-      return c;
-    }
-  }
-  return candidates.at(-1)!;
-}
-
-/** Sentence-cases a headword: every competitor on the SERP starts with a capital. */
-export function capitalize(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
 /**
  * The <title>. Aimed at the pronunciation/IPA/rhyme tail rather than the
  * "how do you spell X" head: Google answers spelling in its own dictionary card
@@ -435,7 +415,7 @@ export function buildWordData(
     return null;
   }
   const ingglish = deps.translateSync(word);
-  const ipa = cleanIpa(deps.translateSync(word, { format: 'ipa' })).replace(/^\/|\/$/g, '');
+  const ipa = wordIpa(word, deps.translateSync);
   const guide = deps.translateSync(word, { format: 'pronunciation' });
   const sounds = phonemes.map((p) => ({
     ingglish: deps.arpabetPhonemeToIngglish(p),
@@ -488,108 +468,6 @@ export function pickHomophones(
   return candidates.filter((w) => w !== word && wordSet.has(w)).slice(0, limit);
 }
 
-const HTML_ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]!);
-}
-
-// Written once to dist/word.css and <link>ed from every generated page —
-// inlining it would duplicate ~1.5 KB into each of ~50k pages (~73 MB of
-// dist/ and ~40% of every page's bytes).
-export const PAGE_CSS = `:root{color-scheme:light dark}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;
-background:#fafafa;color:#1a1a1a}
-a{color:#4f46e5;text-decoration:none}a:hover{text-decoration:underline}
-header,main,footer{max-width:44rem;margin:0 auto;padding:0 1.25rem}
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:3.5rem;font-weight:700}
-.find{flex:0 1 16rem;min-width:0}
-main{padding-bottom:3rem}
-.hero{text-align:center;margin:2rem 0 1rem}
-.hero h1{font-size:2.6rem;margin:.2rem 0}
-.arrow{color:#666;margin:0 .5rem}
-.ing{font-size:2.6rem;font-weight:700;color:#4f46e5}
-.guide{font-size:1.5rem;font-weight:700;letter-spacing:.02em;margin:.1rem 0}
-.ipa{font-size:1.3rem;color:#666;margin:.25rem 0}
-.faq h3{font-size:1.05rem;margin:1rem 0 .25rem}
-.faq p{margin:.25rem 0}
-button.hear{margin-top:.75rem;font-size:1rem;padding:.5rem 1rem;border:1px solid #e0e0e0;border-radius:.5rem;
-background:#fff;color:#1a1a1a;cursor:pointer}
-button.hear:hover{background:#f0f0f0}
-.tablewrap{overflow-x:auto;margin:1.5rem 0}
-table{width:100%;border-collapse:collapse}
-th,td{padding:.5rem;border-bottom:1px solid #e0e0e0;text-align:center;white-space:nowrap}
-th{color:#666;font-weight:600;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em}
-td.snd{font-size:1.4rem;font-weight:700;color:#4f46e5}
-.facts{background:#fff;border:1px solid #e0e0e0;border-radius:.75rem;padding:1rem 1.25rem;margin:1.5rem 0;
-display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem}
-.facts dt{color:#666;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;font-weight:600;
-padding-top:.2rem}
-.facts dd{margin:0}.facts span{white-space:nowrap}
-td.eng{font-size:1.1rem}
-.cta{display:inline-block;margin:.5rem .5rem 0 0;padding:.6rem 1.1rem;border-radius:.5rem;
-background:#4f46e5;color:#fff;font-weight:600}
-.cta:hover{background:#4338ca;text-decoration:none}
-.try{margin:1.5rem 0}
-.try input,.find input{padding:.55rem .7rem;border:1px solid #ccc;border-radius:.5rem;font:inherit;background:#fff;color:inherit}
-.try input{width:min(100%,24rem);margin:.4rem .5rem .6rem 0}.find input{width:100%;padding:.3rem .7rem;font-weight:400}
-.try button{padding:.6rem 1.1rem;border:0;border-radius:.5rem;background:#4f46e5;color:#fff;font:inherit;font-weight:600;cursor:pointer}
-nav{font-size:.9rem}
-.words{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));
-gap:.35rem 1rem;color:#767676;overflow-wrap:anywhere}
-.rhymes a{display:inline-block;margin:.25rem .5rem .25rem 0}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-footer{color:#666;font-size:.9rem;padding-top:1.5rem;border-top:1px solid #e0e0e0;margin-top:2rem}
-@media(prefers-color-scheme:dark){
-body{background:#0f0f0f;color:#f5f5f5}a{color:#818cf8}.ing{color:#818cf8}
-button.hear{background:#1a1a1a;color:#f5f5f5;border-color:#333}button.hear:hover{background:#252525}
-.words{color:#999}.facts{background:#1a1a1a;border-color:#333}th,td{border-color:#333}td.snd{color:#818cf8}
-.try input,.find input{background:#1a1a1a;border-color:#333}.try button{background:#6366f1}.cta{background:#6366f1}.cta:hover{background:#818cf8}footer{border-color:#333}
-}`;
-
-/** Same Google Analytics script as index.html, so static pages fire a page_view too. */
-export const GA_SNIPPET = '<script defer src="/ga.js"></script>';
-
-/** The stylesheet and script every generated page shares. */
-export const PAGE_ASSETS = `<link rel="stylesheet" href="/word.css">
-<script defer src="/word.js"></script>`;
-
-/**
- * "Try your own sentence" box; public/word.js handles the submit. The plain link inside is the
- * no-JS fallback.
- */
-export function tryBox(word: string): string {
-  const w = escapeHtml(word);
-  const sentence = `I said “${w}” out loud.`;
-  return `<form class="try" action="/text/" data-event="word_page_try" data-word="${w}">
-<label>Try your own sentence<br><input name="t" value="${sentence}" maxlength="200"></label><button>Translate</button>
-<p><a href="/text/#text=${encodeURIComponent(word)}">Or open the full translator</a></p>
-</form>`;
-}
-
-/** Top bar of every generated page, with a box to look up another word (see public/word.js). */
-export const SITE_HEADER = `<header><a href="/">Ingglish</a>
-<form class="find" action="/words/" data-event="word_search"><input name="t" type="search" placeholder="Find a word" aria-label="Look up a word" autocapitalize="none" maxlength="200"></form>
-<a href="/text/">Translator</a></header>`;
-
-/** Bottom of every generated page. */
-export const SITE_FOOTER = `<footer>
-<a href="/">Ingglish</a> respells English so that each spelling always makes the same sound.
-<a href="/words/">Words A–Z</a> · <a href="/rhymes/">Rhymes</a>
-</footer>`;
-
-/** A link list of word pages ("cat" → <a href="/word/cat/">cat</a>). */
-function wordLinks(words: string[]): string {
-  return words.map((w) => `<a href="/word/${w}/">${escapeHtml(w)}</a>`).join('');
-}
-
 /**
  * Renders one word's static landing page. `rhymes` and `homophones` are other
  * pageable words (with their own pages) that rhyme with / sound identical to
@@ -608,7 +486,7 @@ export function renderWordPage(
   const syllableWord = data.syllables === 1 ? 'syllable' : 'syllables';
   const letterWord = word.length === 1 ? 'letter' : 'letters';
   const spelledOut = [...word].join('-').toUpperCase();
-  const canonical = `${SITE}/word/${word}/`;
+  const path = `/word/${word}/`;
 
   const spellingCells = data.sounds
     .map((s) => `<td class="snd">${escapeHtml(s.ingglish)}</td>`)
@@ -661,7 +539,7 @@ export function renderWordPage(
   const factsHtml = facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
 
   const homophoneBlock = homophones.length
-    ? `<h2>Words that sound like “${escapeHtml(word)}” (homophones)</h2><p class="rhymes">${wordLinks(homophones)}</p>`
+    ? `<h2>Words that sound like “${escapeHtml(word)}” (homophones)</h2><p class="rhymes">${linkList('word', homophones)}</p>`
     : '';
   const moreRhymes = rhymePage
     ? `<p><a href="/rhymes/${rhymePage.word}/">See all ${rhymePage.total} words that rhyme with ` +
@@ -669,7 +547,7 @@ export function renderWordPage(
     : '';
   const rhymeBlock = rhymes.length
     ? `<h2>Words that rhyme with “${escapeHtml(word)}” (/${escapeHtml(rime)}/)</h2>` +
-      `<p class="rhymes">${wordLinks(rhymes)}</p>${moreRhymes}`
+      `<p class="rhymes">${linkList('word', rhymes)}</p>${moreRhymes}`
     : '';
 
   // FAQ — one short answer each, no restating. "X spelling" / "how do you spell
@@ -701,13 +579,13 @@ export function renderWordPage(
   }
   const faqHtml = faq.map((f) => `<h3>${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p>`).join('\n');
 
-  const jsonLd = JSON.stringify([
+  const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'DefinedTerm',
       name: word,
       description: desc,
-      url: canonical,
+      url: SITE + path,
       inDefinedTermSet: `${SITE}/`,
     },
     {
@@ -719,29 +597,9 @@ export function renderWordPage(
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     },
-  ]);
+  ];
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(desc)}">
-<link rel="canonical" href="${canonical}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${escapeHtml(word)} → ${escapeHtml(ingglish)} — phonetic spelling">
-<meta property="og:description" content="${escapeHtml(desc)}">
-<meta property="og:url" content="${canonical}">
-<meta name="twitter:card" content="summary">
-<script type="application/ld+json">${jsonLd}</script>
-${GA_SNIPPET}
-${PAGE_ASSETS}
-</head>
-<body>
-${SITE_HEADER}
-<main>
-<div class="hero">
+  const main = `<div class="hero">
 <h1>${escapeHtml(word)}</h1>
 <div class="guide">${escapeHtml(guide)}</div>
 <div><span class="ing">${escapeHtml(ingglish)}</span> <span class="ipa">in Ingglish</span></div>
@@ -787,62 +645,15 @@ ${faqHtml}
 
 <p>
 <a class="cta" href="/words/">Browse all words</a>
-</p>
-</main>
-${SITE_FOOTER}
-</body>
-</html>
-`;
-}
-
-/** The URL-safe index letter for a word ('a'–'z'). */
-export function letterOf(word: string): string {
-  return word[0]!.toLowerCase();
-}
-
-/** Groups words by their first letter, each list sorted alphabetically. */
-export function groupByLetter(words: string[]): Map<string, string[]> {
-  const byLetter = new Map<string, string[]>();
-  for (const w of [...words].sort()) {
-    const letter = letterOf(w);
-    let list = byLetter.get(letter);
-    if (!list) {
-      list = [];
-      byLetter.set(letter, list);
-    }
-    list.push(w);
-  }
-  return byLetter;
-}
-
-/** Minimal self-contained HTML shell for the browsable index pages. */
-export function hubShell(
-  title: string,
-  description: string,
-  canonical: string,
-  body: string
-): string {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${canonical}">
-${GA_SNIPPET}
-${PAGE_ASSETS}
-</head>
-<body>
-${SITE_HEADER}
-<main>
-${body}
-<p><a class="cta" href="/text/">Translate any text →</a></p>
-</main>
-${SITE_FOOTER}
-</body>
-</html>
-`;
+</p>`;
+  return renderPage({
+    title,
+    description: desc,
+    path,
+    ogTitle: `${word} → ${ingglish} — phonetic spelling`,
+    jsonLd,
+    main,
+  });
 }
 
 /**
@@ -852,32 +663,33 @@ ${SITE_FOOTER}
  */
 export function renderWordsHub(letters: string[], topWords: string[]): string {
   const letterNav = letters.map((l) => `<a href="/words/${l}/">${l.toUpperCase()}</a>`).join('');
-  const body = `<div class="hero"><h1>Word pronunciations</h1>
+  const main = `<div class="hero"><h1>Word pronunciations</h1>
 <div class="ipa">Phonetic spelling &amp; IPA for common English words</div></div>
 <h2>Browse A–Z</h2><p class="rhymes">${letterNav}</p>
-<h2>Most common words</h2><p class="rhymes">${wordLinks(topWords)}</p>
+<h2>Most common words</h2><p class="rhymes">${linkList('word', topWords)}</p>
 <h2>Rhymes</h2><p><a href="/rhymes/">Browse rhyming words by sound →</a></p>`;
-  return hubShell(
-    'Word pronunciations A–Z — phonetic spelling & IPA | Ingglish',
-    'Browse phonetic spellings and IPA pronunciations for common English words. See how each word looks when every spelling always makes the same sound.',
-    `${SITE}/words/`,
-    body
-  );
+  return renderIndexPage({
+    title: 'Word pronunciations A–Z — phonetic spelling & IPA | Ingglish',
+    description:
+      'Browse phonetic spellings and IPA pronunciations for common English words. See how each word looks when every spelling always makes the same sound.',
+    path: '/words/',
+    main,
+  });
 }
 
 /** Renders one letter's index page listing every word page starting with it. */
 export function renderLetterPage(letter: string, words: string[]): string {
   const upper = letter.toUpperCase();
-  const body = `<div class="hero"><h1>Words starting with ${upper}</h1>
+  const main = `<div class="hero"><h1>Words starting with ${upper}</h1>
 <div class="ipa">Phonetic spelling &amp; IPA · ${words.length} words</div></div>
 <p><a href="/words/">← All letters</a></p>
-<p class="rhymes">${wordLinks(words)}</p>`;
-  return hubShell(
-    `Words starting with ${upper} — phonetic spelling & IPA | Ingglish`,
-    `Phonetic spellings and IPA pronunciations for English words starting with ${upper}.`,
-    `${SITE}/words/${letter}/`,
-    body
-  );
+<p class="rhymes">${linkList('word', words)}</p>`;
+  return renderIndexPage({
+    title: `Words starting with ${upper} — phonetic spelling & IPA | Ingglish`,
+    description: `Phonetic spellings and IPA pronunciations for English words starting with ${upper}.`,
+    path: `/words/${letter}/`,
+    main,
+  });
 }
 
 /** How many rhyme links to show per page. */
@@ -962,10 +774,9 @@ async function main(): Promise<void> {
       HOMOPHONES_PER_PAGE
     );
     const rhymePage = rhymePageFor(word, rhymeMap, rhymePages, rhymeDeps);
-    const dir = join(distDir, 'word', word);
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(
-      join(dir, 'index.html'),
+    writePage(
+      distDir,
+      `word/${word}`,
       renderWordPage(
         data,
         rhymes.slice(0, RHYMES_PER_PAGE),
@@ -981,22 +792,11 @@ async function main(): Promise<void> {
   // link-following (homepage footer → /words → /words/<letter> → word).
   const byLetter = groupByLetter(words);
   const letters = [...byLetter.keys()].sort();
-  const hubDir = join(distDir, 'words');
-  mkdirSync(hubDir, { recursive: true });
-  writeFileSync(join(hubDir, 'index.html'), renderWordsHub(letters, words.slice(0, HUB_TOP_WORDS)));
+  writePage(distDir, 'words', renderWordsHub(letters, words.slice(0, HUB_TOP_WORDS)));
   for (const letter of letters) {
-    const letterDir = join(hubDir, letter);
-    mkdirSync(letterDir, { recursive: true });
-    writeFileSync(join(letterDir, 'index.html'), renderLetterPage(letter, byLetter.get(letter)!));
+    writePage(distDir, `words/${letter}`, renderLetterPage(letter, byLetter.get(letter)!));
   }
 
-  // The shared stylesheet every generated page <link>s
-  writeFileSync(join(distDir, 'word.css'), PAGE_CSS);
-
-  // Imported here rather than at the top of the file: build-rhyme-pages
-  // imports this module's renderers, and a static edge back would make the two
-  // a cycle for every test that touches either.
-  const { writeRhymePages } = await import('./build-rhyme-pages');
   const rhymeWords = [...rhymePages];
   const rhymeLetters = writeRhymePages(distDir, rhymeWords, rhymeMap, {
     ...rhymeDeps,

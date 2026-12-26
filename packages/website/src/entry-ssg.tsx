@@ -10,12 +10,11 @@ import {
 } from 'react-router';
 import AppLayout from './AppLayout';
 import Docs from './components/Docs';
-import ErrorBoundary from './components/ErrorBoundary';
 import Extension from './components/Extension';
 import SpellingGuide from './components/SpellingGuide';
 import { FormatProvider } from './contexts/FormatContext';
 import type { GameId } from './routes';
-import { GAME_ENTRIES, sitePath } from './routes';
+import { GAME_ENTRIES, SITE, sitePath } from './routes';
 
 // Noscript fallback for dict-dependent pages (spinner hidden by noscript CSS in index.html)
 const dictFallback = (
@@ -525,51 +524,17 @@ const challengeContent = (
 const ssgRoutes: RouteObject[] = [
   {
     children: [
-      {
-        element: homeContent,
-        index: true,
-      },
-      {
-        element: textContent,
-        path: 'text',
-      },
-      {
-        element: urlContent,
-        path: 'url',
-      },
-      {
-        element: <SpellingGuide />,
-        path: 'guide',
-      },
-      {
-        element: <Extension />,
-        path: 'extension',
-      },
-      {
-        element: exploreContent,
-        path: 'explore',
-      },
-      {
-        element: experimentContent,
-        path: 'experiment',
-      },
-      {
-        element: (
-          <ErrorBoundary>
-            <Docs />
-          </ErrorBoundary>
-        ),
-        path: 'docs/:docId?',
-      },
-      {
-        element: <GamePage />,
-        path: 'games/:gameId?',
-      },
-      {
-        // /challenge redirects to /games/reading on the client; SSG says so in prose
-        element: challengeContent,
-        path: 'challenge',
-      },
+      { element: homeContent, index: true },
+      { element: textContent, path: 'text' },
+      { element: urlContent, path: 'url' },
+      { element: <SpellingGuide />, path: 'guide' },
+      { element: <Extension />, path: 'extension' },
+      { element: exploreContent, path: 'explore' },
+      { element: experimentContent, path: 'experiment' },
+      { element: <Docs />, path: 'docs/:docId?' },
+      { element: <GamePage />, path: 'games/:gameId?' },
+      // The client redirects /challenge to /games/reading; here the page says so in prose.
+      { element: challengeContent, path: 'challenge' },
     ],
     element: <AppLayout />,
   },
@@ -580,7 +545,7 @@ const ssgRoutes: RouteObject[] = [
 // <head> in the browser. renderToString does not hoist, so on the server they
 // stay where they were rendered — inside #root — and the page ends up with a
 // second <title> and two or three conflicting descriptions, none of them in
-// <head>. The <head> copies written by customizeHtml in vite.config.ts are the
+// <head>. The <head> copies written by scripts/prerender.ts are the
 // only ones that count, so drop these. React writes attributes in its own
 // order, so match on the identifying attribute rather than on the start of the
 // tag; <title> has no attribute to key on, so match the whole element instead.
@@ -589,8 +554,7 @@ const HEAD_ONLY_TAGS =
 
 export async function render(url: string): Promise<string> {
   const handler = createStaticHandler(ssgRoutes);
-  const fetchRequest = new Request(`https://ingglish.com${url}`);
-  const context = await handler.query(fetchRequest);
+  const context = await handler.query(new Request(SITE + url));
 
   // Redirects return a Response
   if (context instanceof Response) {

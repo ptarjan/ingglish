@@ -1,14 +1,11 @@
 // Page descriptions, the one source for both copies of each: the <head> that
-// customizeHtml in vite.config.ts writes into each pre-rendered index.html, and
+// scripts/prerender.ts writes into each pre-rendered index.html, and
 // the <meta name="description"> AppLayout renders at runtime. The titles here
 // are build-time only; AppLayout sets its own shorter runtime titles.
 //
-// A route missing from ROUTE_META keeps the shell's homepage title AND the
-// shell's canonical, which points at "/" — Google reads that as "this page is
-// the homepage" and drops it. crawlable-urls.test.ts asserts every route in
-// ALL_ROUTES has an entry here, so that cannot ship again.
+// crawlable-urls.test.ts asserts every route in ALL_ROUTES has an entry here.
 
-import { DOC_ENTRIES, DOC_INDEX_ID, docRoute, GAME_ENTRIES, TOP_LEVEL_ROUTES } from './routes';
+import { DOC_ENTRIES, DOC_INDEX_ID, docRoute, GAME_ENTRIES, TOP_LEVEL_ROUTES } from './routes.ts';
 
 export interface RouteMeta {
   description: string;
@@ -32,16 +29,12 @@ export const ALL_ROUTES = [
   ...DOC_ENTRIES.filter((e) => e.id !== DOC_INDEX_ID).map((e) => docRoute(e.id)),
 ];
 
-const DOC_INDEX = DOC_ENTRIES.find((e) => e.id === DOC_INDEX_ID)!;
-
 export const ROUTE_META: Record<string, RouteMeta> = {
   challenge: {
     description:
       'How fast can you read Ingglish? 10 rounds of sentences that get harder as you go, with results you can share.',
     title: 'Ingglish Reading Challenge',
   },
-  // The start page's head comes from its DOC_ENTRIES entry, like every doc.
-  docs: { description: DOC_INDEX.seoDescription, title: DOC_INDEX.seoTitle },
   experiment: {
     description:
       'Design your own phonetic spelling system. Choose how each sound is written, try it on sample text, and compare its statistics with standard Ingglish.',
@@ -132,4 +125,7 @@ export const ROUTE_META: Record<string, RouteMeta> = {
       'Paste any URL and read the page in phonetic English, where each spelling always makes the same sound.',
     title: 'Ingglish URL Translator',
   },
+  ...Object.fromEntries(
+    DOC_ENTRIES.map((e) => [docRoute(e.id), { description: e.seoDescription, title: e.seoTitle }])
+  ),
 };

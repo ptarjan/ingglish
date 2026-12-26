@@ -7,16 +7,17 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ORIGIN = 'https://ingglish.com';
+import { SITE } from '../src/routes';
+
 const LINK = /<(?:a|link|script|img)\b[^>]*?\s(?:href|src)="([^"]+)"/g;
 
 /** The dist-relative files an HTML page at `page` (e.g. "extension/index.html") needs. */
 export function internalTargets(html: string, page: string): string[] {
-  const base = new URL(posix.join('/', page), ORIGIN);
+  const base = new URL(posix.join('/', page), SITE);
   const targets = new Set<string>();
   for (const [, href] of html.matchAll(LINK)) {
     const url = new URL(href!.replaceAll('&amp;', '&'), base);
-    if (url.origin === ORIGIN) {
+    if (url.origin === SITE) {
       const path = decodeURIComponent(url.pathname).replace(/^\/+/, '');
       targets.add(path === '' || path.endsWith('/') ? `${path}index.html` : path);
     }

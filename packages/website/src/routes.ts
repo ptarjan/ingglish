@@ -1,5 +1,5 @@
 // Single source of truth for routes and doc IDs.
-// Shared between vite.config.ts (build-time HTML generation, sitemap) and the app (Docs.tsx).
+// Shared between scripts/ (build-time HTML generation, sitemaps) and the app.
 
 export const SITE = 'https://ingglish.com';
 

@@ -7,7 +7,8 @@ import {
   renderRhymesHub,
   type RhymePageData,
 } from './build-rhyme-pages';
-import { renderWordPage, DESCRIPTION_LIMIT, TITLE_LIMIT, type WordData } from './build-word-pages';
+import { renderWordPage, type WordData } from './build-word-pages';
+import { DESCRIPTION_LIMIT, TITLE_LIMIT } from './page-parts';
 import { AUDIO_CLAIM } from './seo-claims';
 
 const len = (s: string): number => [...s].length;

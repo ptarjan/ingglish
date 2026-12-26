@@ -93,9 +93,8 @@ describe('doc pages have search-facing metadata', () => {
   });
 });
 
-// customizeHtml returns the page untouched when ROUTE_META has no entry for it,
-// which leaves the shell's homepage <title> and — worse — the shell's canonical
-// pointing at "/". Five game routes shipped that way and could never have been
+// A route with no entry in ROUTE_META once kept the shell's homepage <title> and —
+// worse — the shell's canonical pointing at "/". Five game routes shipped that way and could never have been
 // indexed under their own URL, however good the page was.
 describe('every pre-rendered route has its own head metadata', () => {
   // Doc pages get theirs from DOC_ENTRIES, asserted above.

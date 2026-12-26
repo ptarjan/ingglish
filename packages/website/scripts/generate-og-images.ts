@@ -5,7 +5,7 @@
  * text for each route, renders to PNG via @resvg/resvg-js, and writes to
  * dist/og/<route>.png (1200×630).
  *
- * Called as a Vite writeBundle plugin from vite.config.ts.
+ * Called by ./after-build.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';

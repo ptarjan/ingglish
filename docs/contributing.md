@@ -129,7 +129,7 @@ The data is loaded with dynamic `import()`, so a bundler puts each part in its o
 | Reverse dictionary | The first reverse translation | About 0.85 MB |
 | Word frequencies   | The first reverse translation | About 0.4 MB  |
 
-The website also keeps the translator code and the React libraries in chunks of their own (`manualChunks` in `packages/website/vite.config.ts`), so a change to the site does not make returning visitors download them again. CI prints the size of every other chunk in the build job's summary.
+The website also keeps the translator code and the React libraries in chunks of their own (`codeSplitting` in `packages/website/vite.config.ts`), so a change to the site does not make returning visitors download them again. CI prints the size of every other chunk in the build job's summary.
 
 ## Deploying
 

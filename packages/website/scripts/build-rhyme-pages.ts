@@ -21,27 +21,26 @@
  *   dist/rhymes/index.html            the hub, one entry per rhyme group
  *   dist/rhymes/<letter>/index.html   every rhyme page, A–Z
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { SITE } from '../src/routes';
 
+import { endRhymeKey, endRhymesFor, nearRhymesFor } from './near-rhymes';
 import {
   capitalize,
-  cleanIpa,
   cleanIpaSymbol,
   DESCRIPTION_LIMIT,
   escapeHtml,
   fitText,
-  GA_SNIPPET,
   groupByLetter,
-  hubShell,
   letterOf,
-  PAGE_ASSETS,
-  SITE_FOOTER,
-  SITE_HEADER,
-  tryBox,
+  linkList,
+  renderIndexPage,
+  renderPage,
   TITLE_LIMIT,
-} from './build-word-pages';
-import { endRhymeKey, endRhymesFor, nearRhymesFor } from './near-rhymes';
+  type TranslateSync,
+  tryBox,
+  wordIpa,
+  writePage,
+} from './page-parts';
 import {
   buildStrictRhymeMap,
   countSyllables,
@@ -51,8 +50,6 @@ import {
   type RhymeDeps,
 } from './rhymes';
 import { isUnpromoted } from './unpromoted-words';
-
-const SITE = 'https://ingglish.com';
 
 /** One word of a rhyme list. */
 export interface RhymeRow {
@@ -87,7 +84,7 @@ export interface RhymePageData {
 
 /** Dependencies for building rhyme rows, injected so the builders stay testable. */
 export interface RhymePageDeps extends RhymeDeps {
-  translateSync: (text: string, opts?: { format?: 'ipa' | 'pronunciation' }) => string;
+  translateSync: TranslateSync;
   arpabetPhonemeToIPA: (phoneme: string) => string;
   arpabetToIngglish: (phonemes: string[]) => string;
 }
@@ -162,8 +159,6 @@ export function renderRhymePage(data: RhymePageData): string {
   const { word, ipa, rime, rimeIngglish, examples, rhymes, endRhymes, nearRhymes } = data;
   const w = escapeHtml(word);
   const title = rhymeTitle(word, rhymes.length, nearRhymes.length);
-  const desc = rhymeDescription(word, examples, rhymes.length, nearRhymes.length);
-  const canonical = `${SITE}/rhymes/${word}/`;
   const letter = letterOf(word);
 
   const lengths = [...new Set(rhymes.map((r) => r.syllables))].sort((a, b) => a - b);
@@ -189,7 +184,7 @@ ${wordList(nearRhymes, (r) => (r.hasPage ? `/rhymes/${r.word}/` : wordHref(r)))}
     [letter.toUpperCase(), `/rhymes/${letter}/`],
     [capitalize(word), `/rhymes/${word}/`],
   ];
-  const jsonLd = JSON.stringify({
+  const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([name, path], i) => ({
@@ -198,29 +193,9 @@ ${wordList(nearRhymes, (r) => (r.hasPage ? `/rhymes/${r.word}/` : wordHref(r)))}
       name,
       item: SITE + path,
     })),
-  });
+  };
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(desc)}">
-<link rel="canonical" href="${canonical}">
-<meta property="og:type" content="article">
-<meta property="og:title" content="${escapeHtml(title)}">
-<meta property="og:description" content="${escapeHtml(desc)}">
-<meta property="og:url" content="${canonical}">
-<meta name="twitter:card" content="summary">
-<script type="application/ld+json">${jsonLd}</script>
-${GA_SNIPPET}
-${PAGE_ASSETS}
-</head>
-<body>
-${SITE_HEADER}
-<main>
-<nav aria-label="Breadcrumb"><a href="/rhymes/">Rhymes</a> › <a href="/rhymes/${letter}/">${letter.toUpperCase()}</a></nav>
+  const main = `<nav aria-label="Breadcrumb"><a href="/rhymes/">Rhymes</a> › <a href="/rhymes/${letter}/">${letter.toUpperCase()}</a></nav>
 <div class="hero">
 <h1>Words that rhyme with ${w}</h1>
 <p>“${escapeHtml(capitalize(word))}” rhymes with ${escapeHtml(andMore(examples, rhymes.length))}.</p>
@@ -235,12 +210,15 @@ ${sections.join('\n')}
 word is its Ingglish spelling, so you can see the rhyme even when English hides it.</p>
 <p><a href="/word/${word}/">How to pronounce “${w}” →</a></p>
 
-${tryBox(word)}
-</main>
-${SITE_FOOTER}
-</body>
-</html>
-`;
+${tryBox(word)}`;
+  return renderPage({
+    title,
+    description: rhymeDescription(word, examples, rhymes.length, nearRhymes.length),
+    path: `/rhymes/${word}/`,
+    ogTitle: title,
+    jsonLd,
+    main,
+  });
 }
 
 /** One hub entry: a rhyme group, named by its sound and its most common member. */
@@ -251,11 +229,6 @@ export interface RhymeGroupEntry {
   word: string;
   /** How many words rhyme in this group. */
   size: number;
-}
-
-/** A link list of rhyme pages ("cat" → <a href="/rhymes/cat/">cat</a>). */
-function rhymeLinks(words: string[]): string {
-  return words.map((w) => `<a href="/rhymes/${w}/">${escapeHtml(w)}</a>`).join('');
 }
 
 /**
@@ -274,33 +247,34 @@ export function renderRhymesHub(
         `${e.size} words</li>`
     )
     .join('');
-  const body = `<div class="hero"><h1>Rhyming dictionary</h1>
+  const main = `<div class="hero"><h1>Rhyming dictionary</h1>
 <div class="ipa">Pick a word to see what rhymes with it</div></div>
-<h2>Browse A–Z</h2><p class="rhymes">${rhymeLinks(letters)}</p>
-<h2>Most common words</h2><p class="rhymes">${rhymeLinks(topWords)}</p>
+<h2>Browse A–Z</h2><p class="rhymes">${linkList('rhymes', letters)}</p>
+<h2>Most common words</h2><p class="rhymes">${linkList('rhymes', topWords)}</p>
 <h2>By sound</h2>
 <p>The words in each group match from the stressed vowel to the end.</p>
 <ul class="words">${groups}</ul>`;
-  return hubShell(
-    'Rhyming dictionary: find words that rhyme | Ingglish',
-    'Find words that rhyme. Pick a word or a sound to see its perfect rhymes by syllable count, plus near rhymes.',
-    `${SITE}/rhymes/`,
-    body
-  );
+  return renderIndexPage({
+    title: 'Rhyming dictionary: find words that rhyme | Ingglish',
+    description:
+      'Find words that rhyme. Pick a word or a sound to see its perfect rhymes by syllable count, plus near rhymes.',
+    path: '/rhymes/',
+    main,
+  });
 }
 
 /** Renders one letter's index page, linking every rhyme page that starts with it. */
 export function renderRhymeLetterPage(letter: string, words: string[]): string {
   const upper = letter.toUpperCase();
-  const body = `<div class="hero"><h1>Rhymes for words starting with ${upper}</h1></div>
+  const main = `<div class="hero"><h1>Rhymes for words starting with ${upper}</h1></div>
 <p><a href="/rhymes/">← All rhymes</a></p>
-<p class="rhymes">${rhymeLinks(words)}</p>`;
-  return hubShell(
-    `Rhymes for words starting with ${upper} | Ingglish`,
-    `Find rhymes for ${words.length} English words starting with ${upper}.`,
-    `${SITE}/rhymes/${letter}/`,
-    body
-  );
+<p class="rhymes">${linkList('rhymes', words)}</p>`;
+  return renderIndexPage({
+    title: `Rhymes for words starting with ${upper} | Ingglish`,
+    description: `Find rhymes for ${words.length} English words starting with ${upper}.`,
+    path: `/rhymes/${letter}/`,
+    main,
+  });
 }
 
 /** How many of the commonest rhymes a page's introduction names. */
@@ -309,12 +283,6 @@ const EXAMPLES_PER_PAGE = 6;
 const HUB_TOP_WORDS = 300;
 
 /* v8 ignore start -- filesystem orchestration; the pure builders above are unit-tested */
-function writePage(distDir: string, name: string, html: string): void {
-  const dir = join(distDir, 'rhymes', name);
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'index.html'), html);
-}
-
 /**
  * Writes dist/rhymes/<word>/index.html for every word in `rhymeWords`, the
  * dist/rhymes/ hub and its letter pages. The model (`map`, `rhymeWords`) is
@@ -363,7 +331,7 @@ export function writeRhymePages(
     const rhymes = rhymesFor(word, map, deps);
     const data: RhymePageData = {
       word,
-      ipa: cleanIpa(deps.translateSync(word, { format: 'ipa' })).replace(/^\/|\/$/g, ''),
+      ipa: wordIpa(word, deps.translateSync),
       rime: rimePhonemes.map((p) => cleanIpaSymbol(deps.arpabetPhonemeToIPA(p))).join(''),
       rimeIngglish: deps.arpabetToIngglish(rimePhonemes),
       examples: rhymes
@@ -377,7 +345,7 @@ export function writeRhymePages(
         hasPage: pages.has(w),
       })),
     };
-    writePage(distDir, word, renderRhymePage(data));
+    writePage(distDir, `rhymes/${word}`, renderRhymePage(data));
     // The first page written for a key is the group's most common member,
     // because rhymeWords keeps the caller's frequency order.
     if (!hubEntries.has(key) && !isUnpromoted(word)) {
@@ -389,11 +357,11 @@ export function writeRhymePages(
   const byLetter = groupByLetter(indexed);
   const letters = [...byLetter.keys()].sort();
   for (const [letter, words] of byLetter) {
-    writePage(distDir, letter, renderRhymeLetterPage(letter, words));
+    writePage(distDir, `rhymes/${letter}`, renderRhymeLetterPage(letter, words));
   }
   writePage(
     distDir,
-    '',
+    'rhymes',
     renderRhymesHub([...hubEntries.values()], letters, indexed.slice(0, HUB_TOP_WORDS))
   );
   return letters;

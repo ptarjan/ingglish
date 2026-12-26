@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildWordData,
-  capitalize,
-  cleanIpa,
-  cleanIpaSymbol,
   alignSpelling,
-  DESCRIPTION_LIMIT,
-  escapeHtml,
-  fitText,
   formatRate,
   frequencyBand,
-  groupByLetter,
   isPageableWord,
   lcsSegments,
-  letterOf,
   ordinal,
   phonemeKey,
   primaryStressIndex,
@@ -23,12 +15,22 @@ import {
   renderLetterPage,
   renderWordPage,
   renderWordsHub,
-  TITLE_LIMIT,
   wordDescription,
   wordTitle,
   type WordData,
   type WordDeps,
 } from './build-word-pages';
+import {
+  capitalize,
+  cleanIpa,
+  cleanIpaSymbol,
+  DESCRIPTION_LIMIT,
+  escapeHtml,
+  fitText,
+  groupByLetter,
+  letterOf,
+  TITLE_LIMIT,
+} from './page-parts';
 import { AUDIO_CLAIM } from './seo-claims';
 
 // A tiny fake translator/dictionary so the builders can be tested in isolation.
