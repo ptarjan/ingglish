@@ -2,7 +2,7 @@
 
 ## Git
 
-Other sessions work in this checkout too. `git pull --rebase` before starting and before every push (commit, pull, push). Push straight to main; no PRs, and no branches but short-lived `check/` ones (see Testing). Commit and push at every good stopping point.
+Other sessions work in this checkout too. `git pull --rebase` before starting and before every push (commit, pull, push). Push straight to main; no PRs or branches. Commit and push at every good stopping point.
 
 ## Testing
 
@@ -11,7 +11,7 @@ Other sessions work in this checkout too. `git pull --rebase` before starting an
 - Test through the public API (`translateSync`, `reverseTranslateSync`); coverage isn't attributed across package boundaries.
 - Load a shared dictionary once per file, not once per test.
 - CI runs lint, type-check and all tests on every push, and deploys the site only when they pass. `npx turbo test|lint|build:fast` runs everything; `npx vitest run packages/core` runs one package.
-- On a machine short of memory, run nothing locally: push to a `check/<name>` branch, where CI runs everything and deploys nothing. Delete the branch once it is merged.
+- On a machine short of memory, leave the checks to CI: push to main only when its latest run is green, one push at a time, and fix a red run before anything else.
 - e2e tests serve the built `dist/`: run `npx vite build` in packages/website first. On failed CI e2e runs, download the `playwright-report` artifact. `Web Vitals › INP` flakes on a busy machine; trust CI.
 - Dictionary artifacts are generated, not committed, and only checked for existence. After changing `packages/dictionary/scripts/build-dictionary.ts`, run `node scripts/ensure-dictionaries.cjs --force` in packages/dictionary.
 

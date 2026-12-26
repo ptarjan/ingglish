@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    # check/** tries a change on every check without deploying it
-    branches: [main, "check/**"]
+    branches: [main]
   pull_request:
     branches: [main]
 
