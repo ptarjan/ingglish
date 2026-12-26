@@ -6,52 +6,21 @@
  * verify the prefixed word's phonemes match [prefix phonemes] + [base phonemes].
  * Consonant mismatches after the prefix are likely CMU dictionary errors.
  *
- * Usage: cd packages/core && npx vite-node --script scripts/prefix-consistency-scan.ts
+ * Usage: cd packages/core && npx vite-node --script scripts/analysis/prefix-consistency-scan.ts
  */
 
-import { loadDictionary, getDictionary } from '@ingglish/dictionary';
-import { loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
 import { getCustomPronunciation } from '@ingglish/dictionary';
+import { getWordFrequency } from '@ingglish/dictionary';
+import { isVowel, stripStress } from '@ingglish/phonemes';
+import {
+  loadScanWords,
+  printDifferencePatterns,
+  printHeading,
+  stripStressAll,
+} from './consistency-scan.js';
 
 export async function main() {
-  await loadDictionary();
-  await loadFrequencies();
-  const cmudict = getDictionary();
-
-  // All words without variant markers like "(2)"
-  const allWords = Object.keys(cmudict).filter((w) => cmudict[w]?.length > 0 && !w.includes('('));
-  const wordSet = new Set(allWords);
-
-  function stripStress(p: string): string {
-    return p.replace(/[0-2]$/, '');
-  }
-
-  function stripStressAll(phonemes: string[]): string[] {
-    return phonemes.map(stripStress);
-  }
-
-  // Vowel phonemes (stress-stripped)
-  const VOWELS = new Set([
-    'AA',
-    'AE',
-    'AH',
-    'AO',
-    'AW',
-    'AY',
-    'EH',
-    'ER',
-    'EY',
-    'IH',
-    'IY',
-    'OW',
-    'OY',
-    'UH',
-    'UW',
-  ]);
-
-  function isVowel(p: string): boolean {
-    return VOWELS.has(stripStress(p));
-  }
+  const { cmudict, allWords, wordSet } = await loadScanWords();
 
   // Prefix definitions: [textPrefix, ...possible phoneme sequences]
   // Each prefix can have multiple valid pronunciations
@@ -458,9 +427,7 @@ export async function main() {
   }
 
   // Output
-  console.log('='.repeat(90));
-  console.log('PREFIX CONSISTENCY SCAN: Consonant Mismatches in Prefixed Words');
-  console.log('='.repeat(90));
+  printHeading('PREFIX CONSISTENCY SCAN: Consonant Mismatches in Prefixed Words');
   console.log(`Total raw mismatches: ${results.length}`);
   console.log(`After deduplication: ${deduped.length}`);
   const consonantDiffs = deduped.filter((r) => r.mismatchType === 'consonant-diff');
@@ -495,24 +462,11 @@ export async function main() {
     console.log();
   }
 
-  // Summary of difference patterns
-  console.log('='.repeat(90));
-  console.log('SUMMARY OF DIFFERENCE PATTERNS');
-  console.log('='.repeat(90));
+  // Summary
+  printDifferencePatterns(
+    deduped.map((r) => `${stripStress(r.wordPhoneme)} vs ${stripStress(r.basePhoneme)}`)
+  );
 
-  const patternCounts = new Map<string, number>();
-  for (const r of deduped) {
-    const key = `${stripStress(r.wordPhoneme)} vs ${stripStress(r.basePhoneme)}`;
-    patternCounts.set(key, (patternCounts.get(key) ?? 0) + 1);
-  }
-
-  const sortedPatterns = [...patternCounts.entries()].sort((a, b) => b[1] - a[1]);
-  console.log('\nMost common phoneme difference patterns:\n');
-  for (const [pattern, count] of sortedPatterns.slice(0, 30)) {
-    console.log(`  ${String(count).padStart(4)}x  ${pattern}`);
-  }
-
-  // Breakdown by prefix
   console.log('\n\nBreakdown by prefix:\n');
   const prefixCounts = new Map<string, number>();
   for (const r of deduped) {

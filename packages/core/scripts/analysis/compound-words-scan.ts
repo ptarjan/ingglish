@@ -10,55 +10,24 @@
  * we require a very high phoneme match rate (>= 90%) and filter out common false
  * patterns like doubled consonants at morpheme boundaries.
  *
- * Usage: cd packages/core && npx vite-node --script scripts/compound-words-scan.ts
+ * Usage: cd packages/core && npx vite-node --script scripts/analysis/compound-words-scan.ts
  */
 
-import { loadDictionary, getDictionary } from '@ingglish/dictionary';
 import { CUSTOM_PRONUNCIATIONS } from '@ingglish/dictionary';
-import { loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
+import { getWordFrequency } from '@ingglish/dictionary';
+import { isVowel, stripStress } from '@ingglish/phonemes';
+import {
+  loadScanWords,
+  printDifferencePatterns,
+  printHeading,
+  stripStressAll,
+} from './consistency-scan.js';
 
 export async function main() {
-  await loadDictionary();
-  await loadFrequencies();
-  const cmudict = getDictionary();
-
-  // All words without variant markers like (2)
-  const allWords = Object.keys(cmudict).filter((w) => cmudict[w]?.length > 0 && !w.includes('('));
-  const wordSet = new Set(allWords);
+  const { cmudict, allWords, wordSet } = await loadScanWords();
 
   // Skip words we've already fixed
   const alreadyFixed = new Set(Object.keys(CUSTOM_PRONUNCIATIONS));
-
-  function stripStress(p: string): string {
-    return p.replace(/[0-2]$/, '');
-  }
-
-  function stripStressAll(phonemes: string[]): string[] {
-    return phonemes.map(stripStress);
-  }
-
-  // Vowel phonemes (stress-stripped)
-  const VOWELS = new Set([
-    'AA',
-    'AE',
-    'AH',
-    'AO',
-    'AW',
-    'AY',
-    'EH',
-    'ER',
-    'EY',
-    'IH',
-    'IY',
-    'OW',
-    'OY',
-    'UH',
-    'UW',
-  ]);
-
-  function isVowel(p: string): boolean {
-    return VOWELS.has(stripStress(p));
-  }
 
   // Known legitimate compound pronunciation changes
   const KNOWN_EXCEPTIONS = new Set([
@@ -414,9 +383,7 @@ export async function main() {
   });
 
   // Report
-  console.log('='.repeat(90));
-  console.log('COMPOUND WORD PRONUNCIATION SCAN');
-  console.log('='.repeat(90));
+  printHeading('COMPOUND WORD PRONUNCIATION SCAN');
   console.log(`Total compound mismatches found: ${results.length}`);
   console.log(
     `  Consonant differences: ${results.filter((r) => r.mismatchType === 'consonant-diff').length}`
@@ -467,32 +434,15 @@ export async function main() {
   }
 
   // Summary
-  console.log('='.repeat(90));
-  console.log('SUMMARY OF DIFFERENCE PATTERNS');
-  console.log('='.repeat(90));
-
-  const patternCounts = new Map<string, number>();
-  for (const r of results) {
-    if (r.mismatchType === 'consonant-diff' || r.mismatchType === 'vowel-diff') {
-      const pairs = r.details.split('; ');
-      for (const pair of pairs) {
-        const match = pair.match(/compound=(\S+) expected=(\S+)/);
-        if (match) {
-          const key = `${match[1]} vs ${match[2]}`;
-          patternCounts.set(key, (patternCounts.get(key) ?? 0) + 1);
-        }
-      }
-    } else {
-      const label = r.details.split(':')[0];
-      patternCounts.set(label, (patternCounts.get(label) ?? 0) + 1);
-    }
-  }
-
-  const sortedPatterns = [...patternCounts.entries()].sort((a, b) => b[1] - a[1]);
-  console.log('\nMost common phoneme difference patterns:\n');
-  for (const [pattern, count] of sortedPatterns.slice(0, 30)) {
-    console.log(`  ${String(count).padStart(4)}x  ${pattern}`);
-  }
+  printDifferencePatterns(
+    results.flatMap((r) => {
+      if (r.mismatchType === 'length-diff') return [r.details.split(':')[0]!];
+      return r.details.split('; ').flatMap((pair) => {
+        const match = /compound=(\S+) expected=(\S+)/.exec(pair);
+        return match ? [`${match[1]} vs ${match[2]}`] : [];
+      });
+    })
+  );
 }
 
 if (process.argv[1]?.includes('compound-words-scan')) main().catch(console.error);
