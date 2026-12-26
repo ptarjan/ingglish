@@ -250,8 +250,7 @@ Every figure on this page except those in [Reading It Cold](#reading-it-cold), a
 
 ```bash
 npx vite-node --script scripts/analysis/exhaustive-search.ts        # counts, the five survivors, unstressed vowels, upper bound
-npx vite-node --script scripts/analysis/analyze-identical-words.ts  # net /M of named alternatives, the five-change total
-npx vite-node --script scripts/analysis/collision-deltas.ts         # collisions each change adds and removes; dh → th
+npx vite-node --script scripts/analysis/collision-deltas.ts         # net /M and collisions of named alternatives, the five-change total
 npx vite-node --script scripts/analysis/familiarity-search.ts       # familiarity scores, and the search that maximizes them
 npx vite-node --script scripts/analysis/g2p-roundtrip-search.ts     # pronounceability, and the search that maximizes it
 npx vite-node --script scripts/analysis/orthotactic-search.ts       # the search that maximizes naturalness

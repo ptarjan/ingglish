@@ -27,6 +27,7 @@ import {
 } from '@ingglish/dictionary';
 import { arpabetToIngglish, ingglishToArpabet, stripStress } from '@ingglish/phonemes';
 import { loadLangDict, reverseTranslateSync, translateSync } from '../../src/index.js';
+import { parseLimit } from '../limit.js';
 
 const pct = (n: number, d: number) => `${((n / d) * 100).toFixed(2)}%`;
 const mergeAirEer = (sounds: string | undefined) =>
@@ -91,10 +92,9 @@ export async function main() {
   ]);
   const dict = getDictionary();
   const corpusTotal = getCorpusTotal();
-  const limitArg = process.argv.find((a) => a.startsWith('--limit='));
   const words = Object.keys(dict)
     .filter((w) => /^[a-z]+$/.test(w) && dict[w]!.length > 0)
-    .slice(0, limitArg ? Number(limitArg.split('=')[1]) : undefined);
+    .slice(0, parseLimit());
 
   let totalFreq = 0;
   const notBack: [string, number][] = [];

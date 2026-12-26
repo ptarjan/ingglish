@@ -9,11 +9,11 @@
  * Usage: npx vite-node --script scripts/g2p/backtest.ts
  */
 
-import { loadDictionary, getDictionary, loadFrequencies } from '@ingglish/dictionary';
+import { loadDictionary, loadFrequencies } from '@ingglish/dictionary';
 import { wordToArpabet } from '@ingglish/g2p';
 import { stripStress, registerFormat } from '@ingglish/phonemes';
 import { translateUnknown } from '@ingglish/fallback';
-import { parseWordLimit } from './eval-g2p.js';
+import { testWords } from './test-words.js';
 
 // Register an 'arpabet' format that returns phonemes joined with spaces
 registerFormat('arpabet', {
@@ -25,26 +25,21 @@ registerFormat('arpabet', {
 export async function main() {
   const dict = await loadDictionary();
   await loadFrequencies();
-  const limit = parseWordLimit();
-  const words = Object.keys(dict);
+  const words = testWords(dict);
 
-  let total = 0;
+  const total = words.length;
   let exactMatch = 0;
   let stresslessMatch = 0;
   let g2pOnlyMatch = 0;
 
-  const phonemeErrors: Record<string, number> = {};
-  const suffixErrors: Record<string, number> = {};
-  const prefixErrors: Record<string, number> = {};
+  const phonemeErrors = new Map<string, number>();
+  const suffixErrors = new Map<string, number>();
+  const prefixErrors = new Map<string, number>();
+  const tally = (counts: Map<string, number>, key: string) =>
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   const wrongSamples: { word: string; got: string; want: string }[] = [];
 
   for (const word of words) {
-    if (/[^a-z]/i.test(word)) continue;
-    if (word.length < 3) continue;
-
-    total++;
-    if (total > limit) break;
-
     const cmuPhonemes = dict[word];
     const cmuStr = cmuPhonemes.join(' ');
     const cmuNoStress = cmuPhonemes.map(stripStress).join(' ');
@@ -81,23 +76,17 @@ export async function main() {
 
     for (let i = 0; i < minLen; i++) {
       if (cmuArr[i] !== fbArr[i]) {
-        const key = `${fbArr[i]} should be ${cmuArr[i]}`;
-        phonemeErrors[key] = (phonemeErrors[key] ?? 0) + 1;
+        tally(phonemeErrors, `${fbArr[i]} should be ${cmuArr[i]}`);
         break;
       }
     }
     if (cmuArr.length !== fbArr.length) {
-      const key = `len ${fbArr.length} should be ${cmuArr.length}`;
-      phonemeErrors[key] = (phonemeErrors[key] ?? 0) + 1;
+      tally(phonemeErrors, `len ${fbArr.length} should be ${cmuArr.length}`);
     }
 
     if (word.length >= 4) {
-      const suffix = word.slice(-3);
-      suffixErrors[suffix] = (suffixErrors[suffix] ?? 0) + 1;
-    }
-    if (word.length >= 4) {
-      const prefix = word.slice(0, 3);
-      prefixErrors[prefix] = (prefixErrors[prefix] ?? 0) + 1;
+      tally(suffixErrors, word.slice(-3));
+      tally(prefixErrors, word.slice(0, 3));
     }
 
     if (wrongSamples.length < 1000) {
@@ -105,36 +94,29 @@ export async function main() {
     }
   }
 
-  const wrongCount = total - stresslessMatch;
-
   console.log('=== Fallback Chain Backtest Results ===\n');
   console.log(`Total words tested: ${total}`);
-  console.log(
-    `Exact match (with stress): ${exactMatch} (${((exactMatch / total) * 100).toFixed(1)}%)`
-  );
-  console.log(
-    `Match (ignoring stress): ${stresslessMatch} (${((stresslessMatch / total) * 100).toFixed(1)}%)`
-  );
-  console.log(`Wrong: ${wrongCount} (${((wrongCount / total) * 100).toFixed(1)}%)`);
-  console.log(`G2P-only baseline: ${g2pOnlyMatch} (${((g2pOnlyMatch / total) * 100).toFixed(1)}%)`);
+  const share = (label: string, count: number) =>
+    console.log(`${label}: ${count} (${((count / total) * 100).toFixed(1)}%)`);
+  share('Exact match (with stress)', exactMatch);
+  share('Match (ignoring stress)', stresslessMatch);
+  share('Wrong', total - stresslessMatch);
+  share('G2P-only baseline', g2pOnlyMatch);
 
-  console.log('\n=== Top 30 Phoneme Error Patterns ===\n');
-  const sortedErrors = Object.entries(phonemeErrors).sort((a, b) => b[1] - a[1]);
-  for (const [pattern, count] of sortedErrors.slice(0, 30)) {
-    console.log(`  ${count.toString().padStart(5)} : ${pattern}`);
-  }
-
-  console.log('\n=== Top 20 Suffix Error Patterns ===\n');
-  const sortedSuffixes = Object.entries(suffixErrors).sort((a, b) => b[1] - a[1]);
-  for (const [suffix, count] of sortedSuffixes.slice(0, 20)) {
-    console.log(`  ${count.toString().padStart(5)} : -${suffix}`);
-  }
-
-  console.log('\n=== Top 20 Prefix Error Patterns ===\n');
-  const sortedPrefixes = Object.entries(prefixErrors).sort((a, b) => b[1] - a[1]);
-  for (const [prefix, count] of sortedPrefixes.slice(0, 20)) {
-    console.log(`  ${count.toString().padStart(5)} : ${prefix}-`);
-  }
+  const top = (
+    n: number,
+    title: string,
+    counts: Map<string, number>,
+    format = (key: string) => key
+  ) => {
+    console.log(`\n=== Top ${n} ${title} Error Patterns ===\n`);
+    for (const [key, count] of [...counts].sort((a, b) => b[1] - a[1]).slice(0, n)) {
+      console.log(`  ${count.toString().padStart(5)} : ${format(key)}`);
+    }
+  };
+  top(30, 'Phoneme', phonemeErrors);
+  top(20, 'Suffix', suffixErrors, (suffix) => `-${suffix}`);
+  top(20, 'Prefix', prefixErrors, (prefix) => `${prefix}-`);
 
   console.log(`\n=== Sample Wrong Words (all ${wrongSamples.length}) ===\n`);
   for (const { word, got, want } of wrongSamples.slice(0, 200)) {

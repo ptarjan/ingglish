@@ -42,12 +42,6 @@ export interface PhaseResult<S> {
   tested: number;
 }
 
-/** Parse --limit=N, the number of phonemes each phase tests. */
-export function parsePhonemeLimit(): number {
-  const limitArg = process.argv.find((a) => a.startsWith('--limit='));
-  return limitArg ? parseInt(limitArg.split('=')[1]!) : Infinity;
-}
-
 export function basePhonemes(limit: number): string[] {
   return Object.keys(ARPABET_TO_INGGLISH_MAP).slice(0, limit);
 }

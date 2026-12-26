@@ -7,6 +7,7 @@
 
 import { getWordFrequency } from '@ingglish/dictionary';
 import { ARPABET_TO_INGGLISH_MAP, stripStress } from '@ingglish/phonemes';
+import { parseLimit } from '../limit.js';
 import { loadCorpus } from './search/corpus.js';
 import { banner, frequencyFormat, frequencyUnitLine } from './search/format.js';
 import {
@@ -15,7 +16,6 @@ import {
   basePhonemes,
   type Change,
   combineChanges,
-  parsePhonemeLimit,
   printPhaseStats,
   searchPhase,
   stressPhonemes,
@@ -121,7 +121,7 @@ export async function main() {
   }
 
   const byFreqNet = (a: Scores, b: Scores) => b.freqNet - a.freqNet;
-  const limit = parsePhonemeLimit();
+  const limit = parseLimit();
   const phonemes = basePhonemes(limit);
   console.log(
     `Testing ${phonemes.length} phonemes × ${ALL_OPTIONS.length} options = ${phonemes.length * ALL_OPTIONS.length} combinations...\n`

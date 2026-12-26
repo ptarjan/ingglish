@@ -4,6 +4,7 @@
  */
 import { getWordFrequency } from '@ingglish/dictionary';
 import { ARPABET_TO_INGGLISH_MAP } from '@ingglish/phonemes';
+import { parseLimit } from '../../limit.js';
 import { loadCorpus } from './corpus.js';
 import { banner, frequencyFormat, frequencyUnitLine } from './format.js';
 import {
@@ -13,7 +14,6 @@ import {
   type Change,
   changeExamples,
   combineChanges,
-  parsePhonemeLimit,
   printPhaseStats,
   searchPhase,
   stressPhonemes,
@@ -197,7 +197,7 @@ export async function runWordScoreSearch(metric: WordScoreMetric): Promise<void>
     }
   }
 
-  const limit = parsePhonemeLimit();
+  const limit = parseLimit();
   const phonemes = basePhonemes(limit);
   banner('PHASE 1: BASE PHONEME SEARCH', 90, '');
   console.log(

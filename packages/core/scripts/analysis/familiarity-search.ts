@@ -17,6 +17,7 @@ import {
   rColoredPrefix,
   stripStress,
 } from '@ingglish/phonemes';
+import { parseLimit } from '../limit.js';
 import { loadCorpus } from './search/corpus.js';
 import { banner, frequencyFormat, frequencyUnitLine } from './search/format.js';
 import {
@@ -26,7 +27,6 @@ import {
   type Change,
   changeExamples,
   combineChanges,
-  parsePhonemeLimit,
   printPhaseStats,
   searchPhase,
   stressPhonemes,
@@ -224,7 +224,7 @@ export async function main() {
   }
 
   const byDelta = (a: Scores, b: Scores) => b.familiarityDelta - a.familiarityDelta;
-  const limit = parsePhonemeLimit();
+  const limit = parseLimit();
   const phonemes = basePhonemes(limit);
   console.log(
     `\nTesting ${phonemes.length} phonemes × ${ALL_OPTIONS.length} options = ${phonemes.length * ALL_OPTIONS.length} combinations...\n`

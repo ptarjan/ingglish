@@ -1,8 +1,8 @@
 #!/usr/bin/env -S npx vite-node --script
 /**
  * Change ONE spelling at a time and report what it does to collisions and to
- * identical words. This is the script behind the "adds N collisions" figures in
- * docs/vowel-spellings.md.
+ * identical words. This is the script behind the "adds N collisions" and named
+ * "/M" figures in the docs.
  *
  * Spellings come from `createCustomConverter`, checked against the translator's own
  * `arpabetToIngglish` for every word (first line of output). Collisions and
@@ -43,46 +43,39 @@ const NO_R_RULES: Changes = Object.fromEntries(
   [...R_COLORED_FORWARD.keys()].map((v) => [`R:${v}`, ARPABET_TO_INGGLISH_MAP[v]!])
 );
 
-/** Each scenario is a label and its changes. A bare "AH=u" label is filled in from them. */
+/** One sound respelled at a time: what it is called, its phoneme, and the spellings to try. */
+const ALTERNATIVES: [string, string, string][] = [
+  ['LOT', 'AA', 'ah a'],
+  ['STRUT', 'AH', 'u o a'],
+  ['KIT', 'IH', 'e y'],
+  ['DRESS', 'EH', 'a ai'],
+  ['TRAP', 'AE', 'e ai'],
+  ['FOOT', 'UH', 'oo o'],
+  ['FLEECE', 'IY', 'e i ie y'],
+  ['GOOSE', 'UW', 'uu eu ew u'],
+  ['FACE', 'EY', 'ai ey a'],
+  ['GOAT', 'OW', 'o ow oe'],
+  ['THOUGHT', 'AO', 'o au a'],
+  ['PRICE', 'AY', 'y ie ii ei'],
+  ['MOUTH', 'AW', 'ow au'],
+  ['CHOICE', 'OY', 'oy'],
+  ['/k/', 'K', 'c ck'],
+  ['/s/', 'S', 'c ss'],
+  ['/z/', 'Z', 's zz'],
+  ['/f/', 'F', 'ph ff'],
+  ['/dʒ/', 'JH', 'g dge'],
+  ['/ð/', 'DH', 'th'],
+  ['Unstressed FLEECE', 'IY0', 'y e'],
+  ['Unstressed GOAT', 'OW0', 'o'],
+];
+
 const SCENARIOS: [string, Changes][] = [
-  ['LOT', { AA: 'ah' }],
-  ['LOT', { AA: 'a' }],
-  ['STRUT', { AH: 'u' }],
-  ['STRUT', { AH: 'o' }],
-  ['STRUT', { AH: 'a' }],
-  ['FOOT', { UH: 'oo' }],
-  ['FLEECE', { IY: 'e' }],
-  ['FLEECE', { IY: 'i' }],
-  ['FLEECE', { IY: 'ie' }],
-  ['FLEECE', { IY: 'y' }],
-  ['GOOSE', { UW: 'uu' }],
-  ['GOOSE', { UW: 'eu' }],
-  ['GOOSE', { UW: 'u' }],
-  ['FACE', { EY: 'ai' }],
-  ['FACE', { EY: 'ey' }],
-  ['FACE', { EY: 'a' }],
-  ['GOAT', { OW: 'o' }],
-  ['GOAT', { OW: 'ow' }],
-  ['GOAT', { OW: 'oe' }],
-  ['THOUGHT', { AO: 'o' }],
-  ['THOUGHT', { AO: 'au' }],
-  ['THOUGHT', { AO: 'a' }],
-  ['PRICE', { AY: 'y' }],
-  ['PRICE', { AY: 'ie' }],
-  ['PRICE', { AY: 'ii' }],
-  ['PRICE', { AY: 'ei' }],
-  ['MOUTH', { AW: 'ow' }],
-  ['MOUTH', { AW: 'au' }],
-  ['CHOICE', { OY: 'oy' }],
-  ['/k/', { K: 'c' }],
-  ['/k/', { K: 'ck' }],
-  ['/z/', { Z: 's' }],
-  ['/ð/', { DH: 'th' }],
+  ...ALTERNATIVES.flatMap(([label, phoneme, spellings]) =>
+    spellings.split(' ').map((spelling): [string, Changes] => [label, { [phoneme]: spelling }])
+  ),
   ['Schwa spelled a', { AH0: 'a', 'R:AH0': 'a' }],
   ['Spellings before the chain shift', { AH: 'u', UH: 'oo', UW: 'uu' }],
-  ['Unstressed FLEECE', { IY0: 'y' }],
-  ['Unstressed FLEECE', { IY0: 'e' }],
-  ['Unstressed GOAT', { OW0: 'o' }],
+  ['Most identical words', { OW: 'o', AH: 'a', Z: 's', AO: 'o', AA: 'a' }],
   ...Object.entries(NO_R_RULES).map(([key, value]): [string, Changes] => [
     'Vowel + R rule removed',
     { [key]: value },
