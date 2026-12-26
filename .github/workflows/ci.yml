@@ -243,9 +243,35 @@ jobs:
   # DEPLOY - Only a commit that passed every check reaches the live site
   # ============================================================================
 
+  # TEMPORARY: the generated pages must not change with the page-building refactor.
+  compare-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          dict-cache: true
+      - run: npm run docs
+      - name: Build this commit
+        run: |
+          npm run build:fast
+          mv packages/website/dist /tmp/new
+          cp .github/scripts/compare-site.py /tmp/
+      - name: Build the commit before the refactor
+        run: |
+          git checkout -f "$(git log -1 --format=%H --grep='^Give page translation one path')~1"
+          npm ci
+          npm run build:fast
+          mv packages/website/dist /tmp/old
+      - name: Compare
+        run: python3 /tmp/compare-site.py /tmp/old /tmp/new
+
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [test-unit, test-cli, knip, lint, build, test-e2e]
+    needs: [test-unit, test-cli, knip, lint, build, test-e2e, compare-site]
     permissions:
       contents: read
       pages: write
