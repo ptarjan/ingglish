@@ -3,32 +3,57 @@
  * Find highest-frequency words where G2P is wrong.
  * Shows freq-weighted impact of each error for hill-climbing prioritization.
  *
- * Usage: npx tsx --conditions=source packages/core/scripts/g2p/freq-errors.ts [N]
- *   N = number of errors to show (default 80)
+ * Usage:
+ *   npx tsx --conditions=source packages/core/scripts/g2p/freq-errors.ts [N] [--skip-trivial]
+ *
+ * Options:
+ *   N               Number of errors to show (default 80)
+ *   --skip-trivial  Exclude errors where ALL diffs are AH→AE or IH→AH (schwa confusion)
  */
 import { loadDictionary, loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
 import { wordToArpabet } from '@ingglish/g2p';
 import { stripStress } from '@ingglish/phonemes';
-import { parseWordLimit } from './eval-g2p.js';
+import { parseCount, parseWordLimit } from './eval-g2p.js';
+
 export async function main() {
-  const n = parseInt(process.argv[2] || '80', 10);
+  const args = process.argv.slice(2);
+  const skipTrivial = args.includes('--skip-trivial');
+  const n = parseCount(80);
+
   const dict = await loadDictionary();
   await loadFrequencies();
   const limit = parseWordLimit();
+
   let freqTotal = 0;
-  let count = 0;
   const errors: { word: string; freq: number; got: string; want: string }[] = [];
+
+  let count = 0;
   for (const word of Object.keys(dict)) {
     if (/[^a-z]/i.test(word) || word.length < 3) continue;
     if (++count > limit) break;
     const freq = getWordFrequency(word) ?? 0;
     freqTotal += freq;
-    const g2p = wordToArpabet(word).map(stripStress).join(' ');
-    const cmu = dict[word].map(stripStress).join(' ');
-    if (g2p !== cmu) {
-      errors.push({ word, freq, got: g2p, want: cmu });
+    const gotParts = wordToArpabet(word).map(stripStress);
+    const wantParts = dict[word].map(stripStress);
+    const got = gotParts.join(' ');
+    const want = wantParts.join(' ');
+    if (got === want) continue;
+
+    if (skipTrivial && gotParts.length === wantParts.length) {
+      let hasNonTrivial = false;
+      for (let i = 0; i < gotParts.length; i++) {
+        if (gotParts[i] !== wantParts[i]) {
+          if (gotParts[i] === 'AH' && wantParts[i] === 'AE') continue;
+          if (gotParts[i] === 'IH' && wantParts[i] === 'AH') continue;
+          hasNonTrivial = true;
+        }
+      }
+      if (!hasNonTrivial) continue;
     }
+
+    errors.push({ word, freq, got, want });
   }
+
   errors.sort((a, b) => b.freq - a.freq);
   const totalErrFreq = errors.reduce((s, e) => s + e.freq, 0);
   console.log(

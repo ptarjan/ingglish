@@ -462,4 +462,12 @@ export function parseWordLimit(): number {
   return arg ? parseInt(arg.split('=')[1]!, 10) : Infinity;
 }
 
+/**
+ * Parse the nth positional (non --flag) argument as a count.
+ */
+export function parseCount(fallback: number, position = 0): number {
+  const positional = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  return parseInt(positional[position] ?? String(fallback), 10);
+}
+
 export { getWordFrequency, stripStress };

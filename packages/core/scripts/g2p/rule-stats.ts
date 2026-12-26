@@ -1,16 +1,20 @@
 #!/usr/bin/env -S npx vite-node --script
 /**
- * Find high-impact NRL rules to improve.
- * Shows rules ranked by wrong-word count and error rate, with freq-weighted impact.
+ * Per-rule accuracy statistics for all NRL rules.
+ * Shows rules ranked by wrong-word count, frequency weight, and error rate.
+ * Useful for identifying which rules need improvement or replacement.
  *
- * Usage: npx tsx --conditions=source packages/core/scripts/g2p/rule-stats.ts
+ * Usage: npx tsx --conditions=source packages/core/scripts/g2p/rule-stats.ts [N]
+ *   N = number of entries per section (default 30)
  */
 import { loadDictionary, loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
 import { wordToArpabetTraced } from '@ingglish/g2p';
 import { stripStress } from '@ingglish/phonemes';
-import { parseWordLimit } from './eval-g2p.js';
+import { NRL_RULES } from '../../../g2p/src/g2p-rules.js';
+import { parseCount, parseWordLimit } from './eval-g2p.js';
 
 export async function main() {
+  const n = parseCount(30);
   const dict = await loadDictionary();
   await loadFrequencies();
   const limit = parseWordLimit();
@@ -46,10 +50,12 @@ export async function main() {
     }
   }
 
-  console.log('=== Rules with Most Wrong Words (by count) ===\n');
-  const sorted = Object.entries(ruleStats).sort((a, b) => b[1].wrong - a[1].wrong);
+  const ruleCount = Object.values(NRL_RULES).reduce((sum, rules) => sum + rules.length, 0);
+  console.log(`${ruleCount} rules, ${Object.keys(ruleStats).length} of them used\n`);
 
-  for (const [rule, { correct, wrong, freqWrong }] of sorted.slice(0, 30)) {
+  console.log(`=== Top ${n} Rules with Most Wrong Words (by count) ===\n`);
+  const sorted = Object.entries(ruleStats).sort((a, b) => b[1].wrong - a[1].wrong);
+  for (const [rule, { correct, wrong, freqWrong }] of sorted.slice(0, n)) {
     const total = correct + wrong;
     const pct = ((wrong / total) * 100).toFixed(1);
     console.log(
@@ -57,10 +63,9 @@ export async function main() {
     );
   }
 
-  console.log('\n=== Rules with Most Wrong Frequency Weight ===\n');
+  console.log(`\n=== Top ${n} Rules with Most Wrong Frequency Weight ===\n`);
   const byFreq = Object.entries(ruleStats).sort((a, b) => b[1].freqWrong - a[1].freqWrong);
-
-  for (const [rule, { correct, wrong, freqWrong }] of byFreq.slice(0, 30)) {
+  for (const [rule, { correct, wrong, freqWrong }] of byFreq.slice(0, n)) {
     const total = correct + wrong;
     const pct = ((wrong / total) * 100).toFixed(1);
     console.log(
@@ -68,16 +73,15 @@ export async function main() {
     );
   }
 
-  console.log('\n=== Rules with Highest Error Rate (min 100 uses) ===\n');
+  console.log(`\n=== Top ${n} Rules with Highest Error Rate (min 100 uses) ===\n`);
   const byRate = Object.entries(ruleStats)
-    .filter(([_, s]) => s.correct + s.wrong >= 100)
+    .filter(([, s]) => s.correct + s.wrong >= 100)
     .sort((a, b) => {
-      const rateA = b[1].wrong / (b[1].correct + b[1].wrong);
-      const rateB = a[1].wrong / (a[1].correct + a[1].wrong);
-      return rateA - rateB;
+      const rateB = b[1].wrong / (b[1].correct + b[1].wrong);
+      const rateA = a[1].wrong / (a[1].correct + a[1].wrong);
+      return rateB - rateA;
     });
-
-  for (const [rule, { correct, wrong, freqWrong }] of byRate.slice(0, 30)) {
+  for (const [rule, { correct, wrong, freqWrong }] of byRate.slice(0, n)) {
     const total = correct + wrong;
     const pct = ((wrong / total) * 100).toFixed(1);
     console.log(

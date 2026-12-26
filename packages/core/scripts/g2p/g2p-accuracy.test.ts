@@ -23,14 +23,14 @@ async function run(scriptPath: string, extraArgs: string[] = []): Promise<string
 describe('g2p accuracy', () => {
   it.each([
     ['measure', './measure.js', [], ['Unweighted:', 'Freq-weighted:']],
-    ['rule-words', './rule-words.js', ['[A]=/AE/'], ['Rule:']],
+    ['rule-words', './rule-words.js', ['[A]=/AE/', '10'], ['Rule:']],
   ])('%s', async (_name, script, args, expected) => {
     const output = await run(script, [...args]);
     for (const str of expected) expect(output).toContain(str);
   });
 
   it.each([
-    ['freq-errors', './freq-errors.js', ['10']],
+    ['freq-errors', './freq-errors.js', ['10', '--skip-trivial']],
     ['rule-errors', './rule-errors.js', []],
     ['rule-stats', './rule-stats.js', []],
     ['default-errors', './default-errors.js', []],

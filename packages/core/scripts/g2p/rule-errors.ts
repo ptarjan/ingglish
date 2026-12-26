@@ -4,14 +4,16 @@
  * For each error, tracks the rule that fired when the first phoneme mismatch occurs.
  * Ranked by frequency-weighted impact.
  *
- * Usage: npx tsx --conditions=source packages/core/scripts/g2p/rule-errors.ts
+ * Usage: npx tsx --conditions=source packages/core/scripts/g2p/rule-errors.ts [N]
+ *   N = number of entries per section (default 50)
  */
 import { loadDictionary, loadFrequencies, getWordFrequency } from '@ingglish/dictionary';
 import { wordToArpabetTraced } from '@ingglish/g2p';
 import { stripStress } from '@ingglish/phonemes';
-import { parseWordLimit } from './eval-g2p.js';
+import { parseCount, parseWordLimit } from './eval-g2p.js';
 
 export async function main() {
+  const n = parseCount(50);
   const dict = await loadDictionary();
   await loadFrequencies();
   const limit = parseWordLimit();
@@ -64,18 +66,18 @@ export async function main() {
 
   console.log(`Total: ${total}, Errors: ${errors}\n`);
 
-  console.log('=== Top 50 Rule-Level Errors (by freq weight) ===\n');
+  console.log(`=== Top ${n} Rule-Level Errors (by freq weight) ===\n`);
   const byFreq = Object.entries(ruleErrors).sort((a, b) => b[1].freqSum - a[1].freqSum);
-  for (const [key, { count, freqSum, examples }] of byFreq.slice(0, 50)) {
+  for (const [key, { count, freqSum, examples }] of byFreq.slice(0, n)) {
     console.log(
       `  freq ${freqSum.toString().padStart(8)} (${count.toString().padStart(5)} words) : ${key}`
     );
     console.log(`          e.g.: ${examples.join(', ')}`);
   }
 
-  console.log('\n=== Top 50 Rule-Level Errors (by word count) ===\n');
+  console.log(`\n=== Top ${n} Rule-Level Errors (by word count) ===\n`);
   const byCount = Object.entries(ruleErrors).sort((a, b) => b[1].count - a[1].count);
-  for (const [key, { count, freqSum, examples }] of byCount.slice(0, 50)) {
+  for (const [key, { count, freqSum, examples }] of byCount.slice(0, n)) {
     console.log(
       `  ${count.toString().padStart(5)} words (freq ${freqSum.toString().padStart(8)}) : ${key}`
     );

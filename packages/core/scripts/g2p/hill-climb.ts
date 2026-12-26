@@ -19,26 +19,26 @@
  * TODO: Test cross-letter reordering.
  */
 import {
-  parseNRLRules,
   compileRules,
-  patchCompiledRules,
-  evaluateWordTraced,
-  traceAllWords,
   loadTestData,
+  parseNRLRules,
+  traceAllWords,
   writeNRLRules,
-  stripStress,
-  type CompiledRuleSet,
-  type TestData,
 } from './eval-g2p';
+import {
+  type Baseline,
+  type Outcome,
+  removeRule,
+  scoreRuleChange,
+  signed,
+  swapRules,
+  wordsOfEither,
+} from './rule-changes';
 
-interface Change {
+interface Change extends Outcome {
   type: 'removal' | 'swap';
   letter: string;
   description: string;
-  delta: number;
-  freqDelta: number;
-  gained: number;
-  lost: number;
 }
 
 function isBetter(candidate: Change, current: Change | null): boolean {
@@ -50,129 +50,50 @@ function isBetter(candidate: Change, current: Change | null): boolean {
   return candidate.delta > current.delta;
 }
 
-function findBestRemoval(
-  rules: Record<string, string[]>,
-  testData: TestData,
-  baselineCompiled: CompiledRuleSet,
-  ruleWords: Record<string, string[]>,
-  baselineCorrect: Set<string>
+/** Keep a change if it improves freq-weighted accuracy, or word count at no freq cost. */
+function consider(
+  best: Change | null,
+  type: Change['type'],
+  letter: string,
+  description: string,
+  outcome: Outcome
 ): Change | null {
+  if (!(outcome.freqDelta > 0 || (outcome.delta > 0 && outcome.freqDelta >= 0))) return best;
+  const candidate: Change = { type, letter, description, ...outcome };
+  return isBetter(candidate, best) ? candidate : best;
+}
+
+function findBestRemoval(rules: Record<string, string[]>, baseline: Baseline): Change | null {
   let best: Change | null = null;
 
   for (const [letter, letterRules] of Object.entries(rules)) {
     for (let i = 0; i < letterRules.length; i++) {
       const ruleStr = letterRules[i]!;
-      const affected = ruleWords[ruleStr];
+      const affected = baseline.ruleWords[ruleStr];
       if (!affected || affected.length === 0) continue;
 
-      const newLetterRules = [...letterRules.slice(0, i), ...letterRules.slice(i + 1)];
-      const modifiedCompiled = patchCompiledRules(baselineCompiled, letter, newLetterRules);
-
-      let gained = 0;
-      let lost = 0;
-      let freqGained = 0;
-      let freqLost = 0;
-
-      for (const word of affected) {
-        const wasCorrect = baselineCorrect.has(word);
-        const newTrace = evaluateWordTraced(modifiedCompiled, word);
-        const newG2P = newTrace.phonemes.map(stripStress).join(' ');
-        const nowCorrect = newG2P === testData.cmuStressless[word];
-        const freq = testData.freqs[word]!;
-
-        if (!wasCorrect && nowCorrect) {
-          gained++;
-          freqGained += freq;
-        }
-        if (wasCorrect && !nowCorrect) {
-          lost++;
-          freqLost += freq;
-        }
-      }
-
-      const freqDelta = freqGained - freqLost;
-      const delta = gained - lost;
-      // Accept changes that improve frequency-weighted accuracy OR word count (with non-negative freq)
-      if (freqDelta > 0 || (delta > 0 && freqDelta >= 0)) {
-        const candidate: Change = {
-          type: 'removal',
-          letter,
-          description: `Remove ${letter}[${i}] ${ruleStr}`,
-          delta,
-          freqDelta,
-          gained,
-          lost,
-        };
-        if (isBetter(candidate, best)) best = candidate;
-      }
+      const outcome = scoreRuleChange(baseline, letter, removeRule(letterRules, i), affected);
+      best = consider(best, 'removal', letter, `Remove ${letter}[${i}] ${ruleStr}`, outcome);
     }
   }
 
   return best;
 }
 
-function findBestSwap(
-  rules: Record<string, string[]>,
-  testData: TestData,
-  baselineCompiled: CompiledRuleSet,
-  ruleWords: Record<string, string[]>,
-  baselineCorrect: Set<string>
-): Change | null {
+function findBestSwap(rules: Record<string, string[]>, baseline: Baseline): Change | null {
   let best: Change | null = null;
 
   for (const [letter, letterRules] of Object.entries(rules)) {
-    if (letterRules.length < 2) continue;
-
     for (let i = 0; i < letterRules.length - 1; i++) {
       const ruleA = letterRules[i]!;
       const ruleB = letterRules[i + 1]!;
 
-      const wordsA = new Set(ruleWords[ruleA] ?? []);
-      const wordsB = new Set(ruleWords[ruleB] ?? []);
-      const affectedSet = new Set([...wordsA, ...wordsB]);
-      if (affectedSet.size === 0) continue;
+      const affected = wordsOfEither(baseline.ruleWords, ruleA, ruleB);
+      if (affected.size === 0) continue;
 
-      const swapped = [...letterRules];
-      swapped[i] = ruleB;
-      swapped[i + 1] = ruleA;
-      const modifiedCompiled = patchCompiledRules(baselineCompiled, letter, swapped);
-
-      let gained = 0;
-      let lost = 0;
-      let freqGained = 0;
-      let freqLost = 0;
-
-      for (const word of affectedSet) {
-        const wasCorrect = baselineCorrect.has(word);
-        const newTrace = evaluateWordTraced(modifiedCompiled, word);
-        const newG2P = newTrace.phonemes.map(stripStress).join(' ');
-        const nowCorrect = newG2P === testData.cmuStressless[word];
-        const freq = testData.freqs[word]!;
-
-        if (!wasCorrect && nowCorrect) {
-          gained++;
-          freqGained += freq;
-        }
-        if (wasCorrect && !nowCorrect) {
-          lost++;
-          freqLost += freq;
-        }
-      }
-
-      const freqDelta = freqGained - freqLost;
-      const delta = gained - lost;
-      if (freqDelta > 0 || (delta > 0 && freqDelta >= 0)) {
-        const candidate: Change = {
-          type: 'swap',
-          letter,
-          description: `Swap ${letter}[${i}↔${i + 1}]: move "${ruleB}" before "${ruleA}"`,
-          delta,
-          freqDelta,
-          gained,
-          lost,
-        };
-        if (isBetter(candidate, best)) best = candidate;
-      }
+      const outcome = scoreRuleChange(baseline, letter, swapRules(letterRules, i, i + 1), affected);
+      const description = `Swap ${letter}[${i}↔${i + 1}]: move "${ruleB}" before "${ruleA}"`;
+      best = consider(best, 'swap', letter, description, outcome);
     }
   }
 
@@ -181,23 +102,17 @@ function findBestSwap(
 
 function applyChange(rules: Record<string, string[]>, change: Change): Record<string, string[]> {
   const newRules = { ...rules };
+  const letterRules = rules[change.letter]!;
 
   if (change.type === 'removal') {
     // Parse the index from the description
     const m = /\[(\d+)\]/.exec(change.description);
     if (!m) throw new Error('Cannot parse removal index from: ' + change.description);
-    const idx = parseInt(m[1]!, 10);
-    const letterRules = [...rules[change.letter]!];
-    letterRules.splice(idx, 1);
-    newRules[change.letter] = letterRules;
-  } else if (change.type === 'swap') {
+    newRules[change.letter] = removeRule(letterRules, parseInt(m[1]!, 10));
+  } else {
     const m = /\[(\d+)↔(\d+)\]/.exec(change.description);
     if (!m) throw new Error('Cannot parse swap indices from: ' + change.description);
-    const i = parseInt(m[1]!, 10);
-    const j = parseInt(m[2]!, 10);
-    const letterRules = [...rules[change.letter]!];
-    [letterRules[i], letterRules[j]] = [letterRules[j]!, letterRules[i]!];
-    newRules[change.letter] = letterRules;
+    newRules[change.letter] = swapRules(letterRules, parseInt(m[1]!, 10), parseInt(m[2]!, 10));
   }
 
   return newRules;
@@ -236,26 +151,26 @@ export async function main() {
     );
 
     console.log('Testing removals...');
-    const bestRemoval = findBestRemoval(
-      rules,
+    const baseline = {
       testData,
-      baselineCompiled,
+      compiled: baselineCompiled,
       ruleWords,
-      baselineCorrect
-    );
+      correct: baselineCorrect,
+    };
+    const bestRemoval = findBestRemoval(rules, baseline);
     if (bestRemoval) {
       console.log(
-        `  Best removal: ${bestRemoval.description} → +${bestRemoval.delta} words (freq ${bestRemoval.freqDelta >= 0 ? '+' : ''}${bestRemoval.freqDelta})`
+        `  Best removal: ${bestRemoval.description} → +${bestRemoval.delta} words (freq ${signed(bestRemoval.freqDelta)})`
       );
     } else {
       console.log('  No beneficial removals found');
     }
 
     console.log('Testing swaps...');
-    const bestSwap = findBestSwap(rules, testData, baselineCompiled, ruleWords, baselineCorrect);
+    const bestSwap = findBestSwap(rules, baseline);
     if (bestSwap) {
       console.log(
-        `  Best swap: ${bestSwap.description} → +${bestSwap.delta} words (freq ${bestSwap.freqDelta >= 0 ? '+' : ''}${bestSwap.freqDelta})`
+        `  Best swap: ${bestSwap.description} → +${bestSwap.delta} words (freq ${signed(bestSwap.freqDelta)})`
       );
     } else {
       console.log('  No beneficial swaps found');
@@ -275,7 +190,7 @@ export async function main() {
     }
 
     console.log(
-      `\n→ Applying: ${best.description} (freq ${best.freqDelta >= 0 ? '+' : ''}${best.freqDelta}, ${best.delta >= 0 ? '+' : ''}${best.delta} words)`
+      `\n→ Applying: ${best.description} (freq ${signed(best.freqDelta)}, ${signed(best.delta)} words)`
     );
     rules = applyChange(rules, best);
     appliedChanges.push(best);
@@ -298,9 +213,7 @@ export async function main() {
   );
   console.log(`\nApplied changes:`);
   for (const c of appliedChanges) {
-    console.log(
-      `  freq ${c.freqDelta >= 0 ? '+' : ''}${c.freqDelta}, ${c.delta >= 0 ? '+' : ''}${c.delta} words: ${c.description}`
-    );
+    console.log(`  freq ${signed(c.freqDelta)}, ${signed(c.delta)} words: ${c.description}`);
   }
 
   if (doApply && appliedChanges.length > 0) {
