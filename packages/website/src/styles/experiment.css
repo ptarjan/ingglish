@@ -277,6 +277,7 @@ button.preset-action:disabled {
 .experiment-translator-header h3 {
   margin: 0;
   font-size: 1rem;
+  white-space: nowrap;
 }
 
 .experiment-input {

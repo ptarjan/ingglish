@@ -81,6 +81,7 @@
   justify-content: space-between;
 }
 
+.experiment-translator-header .sample-select,
 .section-footer .sample-select {
   flex: 1;
   min-width: 5rem;
