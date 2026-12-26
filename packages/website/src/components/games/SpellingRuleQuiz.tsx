@@ -1,9 +1,9 @@
 import type { SpellingRuleQuestion } from '../../data/spelling-rule-quiz-data';
 import { pickQuiz } from '../../data/spelling-rule-quiz-data';
-import { makeScoreLabel } from '../../games/game-utils';
+import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import '../../styles/spelling-rule-quiz.css';
 import type { QuizDefinition } from './QuizGame';
-import { QuizGame } from './QuizGame';
+import { questionRows, QuizGame } from './QuizGame';
 
 /**
  * Renders a word with a specific pattern highlighted.
@@ -48,6 +48,7 @@ function HighlightedWord({
 }
 
 const definition: QuizDefinition<SpellingRuleQuestion> = {
+  badge: getTierLabel,
   cardLabel: () => 'What sound does the highlighted pattern make?',
   explanation: (q) => q.explanation,
   getChoices: (q) => q.choices,
@@ -70,24 +71,24 @@ const definition: QuizDefinition<SpellingRuleQuestion> = {
     title: 'Spelling Rule Quiz',
   },
   isCorrect: (choice, q) => choice === q.correctSound,
-  pickQuiz,
+  pickItems: pickQuiz,
   prompt: (q) => (
     <HighlightedWord pattern={q.pattern} patternStart={q.patternStart} word={q.word} />
   ),
+  resultRows: questionRows((q) => q.word),
   scoreCard: {
     filename: 'spelling-rule-quiz-score.png',
     footerUrl: 'ingglish.com/games/spelling-rules',
     gameTitle: 'ENGLISH SPELLING RULE QUIZ',
   },
-  speakFeedback: (q, selectedChoice, _correct) =>
-    selectedChoice === q.correctSound
+  speakFeedback: ({ score }, q) =>
+    score === 1
       ? `Correct! ${q.explanation}`
       : `Not quite, it's ${q.correctSound}. ${q.explanation}`,
   speakQuestion: (q) => {
     const choiceList = q.choices.join(' ... ');
     return `What sound does the highlighted pattern make in ... ${q.word}? ... ${choiceList}`;
   },
-  wordLabel: (q) => q.word,
 };
 
 function SpellingRuleQuiz() {

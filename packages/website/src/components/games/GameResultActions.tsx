@@ -1,48 +1,69 @@
-import type { RefObject } from 'react';
+import type { RoundData } from '../../challenge/render-score-card';
+import { renderScoreCard } from '../../challenge/render-score-card';
+import { useGameShare } from '../../games/useGameShare';
+import { AutoFocusButton } from './AutoFocusButton';
 
-interface GameResultActionsProps {
-  /** Whether the share-copied flash is active. */
-  copied: boolean;
-  /** Label for the "New Game" button. Defaults to "New Game". */
-  newGameLabel?: string;
-  /** Start a new game with a new seed. */
-  onNewGame: () => void;
-  /** Save the score card as an image file. */
-  onSave: () => void;
-  /** Copy the score card to clipboard. */
-  onShare: () => void;
-  /** Retry with the same seed. */
-  onTryAgain: () => void;
-  /** Ref forwarded to the Share button for auto-focus. */
-  shareRef?: RefObject<HTMLButtonElement | null>;
+/** The fixed text on a game's score card, and the name of the saved picture. */
+export interface ScoreCardText {
+  filename: string;
+  footerUrl: string;
+  gameTitle: string;
 }
 
-/** Reusable action buttons for game result screens. */
+interface GameResultActionsProps {
+  newGameLabel: string;
+  /** Starts a game from a seed: this one again, or a new one. */
+  onStart: (seed: number) => void;
+  overallPct: number;
+  rounds: RoundData[];
+  scoreCard: ScoreCardText;
+  /** Seed of the game just played. */
+  seed: number;
+}
+
+/** What to do with a finished game: replay it, start another, or share the score card. */
 export function GameResultActions({
-  copied,
-  newGameLabel = 'New Game',
-  onNewGame,
-  onSave,
-  onShare,
-  onTryAgain,
-  shareRef,
+  newGameLabel,
+  onStart,
+  overallPct,
+  rounds,
+  scoreCard: { filename, footerUrl, gameTitle },
+  seed,
 }: GameResultActionsProps) {
+  const { copied, handleSave, handleShare } = useGameShare(
+    () =>
+      renderScoreCard(
+        rounds.map(({ score, timeTaken }) => ({ score, timeTaken })),
+        overallPct,
+        { footerUrl, gameTitle }
+      ),
+    filename
+  );
   return (
     <div className="game-result-actions">
-      <button className="btn-secondary" onClick={onTryAgain}>
+      <button
+        className="btn-secondary"
+        onClick={() => {
+          onStart(seed);
+        }}
+      >
         Try Again
       </button>
-      <button className="btn-secondary" onClick={onNewGame}>
+      <button
+        className="btn-secondary"
+        onClick={() => {
+          onStart(Date.now());
+        }}
+      >
         {newGameLabel}
       </button>
-      <button
+      <AutoFocusButton
         className={`btn-primary ${copied ? 'btn-copied' : ''}`}
-        onClick={onShare}
-        ref={shareRef}
+        onClick={handleShare}
       >
         {copied ? 'Copied!' : 'Share Result'}
-      </button>
-      <button className="btn-secondary" onClick={onSave}>
+      </AutoFocusButton>
+      <button className="btn-secondary" onClick={handleSave}>
         Save Image
       </button>
     </div>

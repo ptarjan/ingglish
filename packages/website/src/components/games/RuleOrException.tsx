@@ -1,10 +1,11 @@
 import type { RuleOrExceptionQuestion } from '../../data/rule-or-exception-data';
 import { pickQuiz } from '../../data/rule-or-exception-data';
-import { makeScoreLabel } from '../../games/game-utils';
+import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
-import { QuizGame } from './QuizGame';
+import { questionRows, QuizGame } from './QuizGame';
 
 const definition: QuizDefinition<RuleOrExceptionQuestion> = {
+  badge: getTierLabel,
   cardLabel: (q) => `Rule: ${q.rule}`,
   explanation: (q) => q.explanation,
   getChoices: () => ['false', 'true'],
@@ -28,20 +29,20 @@ const definition: QuizDefinition<RuleOrExceptionQuestion> = {
     title: 'Rule or Exception?',
   },
   isCorrect: (choice, q) => (choice === 'true') === q.isException,
-  pickQuiz,
+  pickItems: pickQuiz,
   prompt: (q) => <div className="quiz-word">{q.word}</div>,
   renderChoice: (choice) => (choice === 'true' ? 'Exception!' : 'Follows Rule'),
+  resultRows: questionRows((q) => q.word),
   scoreCard: {
     filename: 'rule-or-exception-score.png',
     footerUrl: 'ingglish.com/games/rule-or-exception',
     gameTitle: 'RULE OR EXCEPTION?',
   },
-  speakFeedback: (q, _selectedChoice, correct) =>
-    correct
+  speakFeedback: ({ score }, q) =>
+    score === 1
       ? `Correct! ${q.explanation}`
       : `Not quite, ${q.isException ? 'it breaks the rule' : 'it follows the rule'}. ${q.explanation}`,
   speakQuestion: (q) => `${q.word} ... Rule: ${q.rule} ... Follows Rule ... or Exception.`,
-  wordLabel: (q) => q.word,
 };
 
 function RuleOrException() {

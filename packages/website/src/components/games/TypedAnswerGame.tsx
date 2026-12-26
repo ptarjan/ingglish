@@ -1,26 +1,31 @@
 import type { ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import type { Tier } from '../../games/game-utils';
 import { getTierLabel } from '../../games/game-utils';
-import type { TimedInputGameConfig } from '../../hooks/useTimedInputGame';
-import { useTimedInputGame } from '../../hooks/useTimedInputGame';
+import type { GameRoundsConfig } from '../../games/useGameRounds';
+import { useGameRounds } from '../../games/useGameRounds';
+import { AnswerInput } from './AnswerInput';
+import { NextButton } from './AutoFocusButton';
 import type { GameIntroText } from './GameIntro';
 import { GameIntro } from './GameIntro';
 import { GameProgressBar } from './GameProgressBar';
+import type { ScoreCardText } from './GameResultActions';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
 
-type Tier = 1 | 2 | 3;
-
 /** Seconds allowed per round. */
-const TIER_TIME_LIMITS: Record<Tier, number> = { 1: 30, 2: 25, 3: 20 };
-
-const getTier = (item: { tier: Tier }) => item.tier;
+const TIME_LIMITS: Record<Tier, number> = { 1: 30, 2: 25, 3: 20 };
 
 /** Everything that tells one typed-answer game from another. */
-export interface TypedAnswerDefinition<Item, Feedback> extends Omit<
-  TimedInputGameConfig<Item, Feedback>,
-  'getTier' | 'tierTimeLimits'
-> {
+export interface TypedAnswerDefinition<
+  Item,
+  Feedback extends { score: number },
+> extends GameRoundsConfig<Item, Feedback> {
+  /** Marks an answer, from 0 to 1. */
+  check: (input: string, item: Item) => Feedback;
+  /** Marks whatever was typed when time ran out. Defaults to `check`. */
+  checkExpired?: (input: string, item: Item) => Feedback;
   getScoreLabel: (pct: number) => string;
   intro: GameIntroText;
   newGameLabel: string;
@@ -31,10 +36,11 @@ export interface TypedAnswerDefinition<Item, Feedback> extends Omit<
   renderFeedback: (feedback: Feedback, item: Item, input: string) => ReactNode;
   /** How the results list names a round. */
   roundLabel: (item: Item, index: number) => string;
+  scoreCard: ScoreCardText;
 }
 
 /** Plays a typed-answer game against the clock: intro, one item at a time, then results. */
-export function TypedAnswerGame<Item extends { tier: Tier }, Feedback>({
+export function TypedAnswerGame<Item extends { tier: Tier }, Feedback extends { score: number }>({
   definition,
   disabled,
 }: {
@@ -42,112 +48,136 @@ export function TypedAnswerGame<Item extends { tier: Tier }, Feedback>({
   /** Holds the start button while the game's data loads. */
   disabled?: boolean;
 }): ReactNode {
-  const game = useTimedInputGame<Item, Feedback>({
-    ...definition,
-    getTier,
-    tierTimeLimits: TIER_TIME_LIMITS,
-  });
-  const { currentFeedback, currentItem } = game;
-  const tryAgain = () => {
-    game.startGame(game.seed);
+  const { check, checkExpired = check } = definition;
+  const game = useGameRounds(definition);
+  const [input, setInput] = useState('');
+  const { answer: feedback, item } = game;
+
+  const start = (seed: number) => {
+    setInput('');
+    game.start(seed);
   };
 
-  if (game.phase === 'intro' || !currentItem) {
+  if (game.phase === 'intro' || item === undefined) {
     return (
-      <div className="game-page">
-        <GameIntro
-          {...definition.intro}
-          disabled={disabled}
-          onStart={tryAgain}
-          startRef={game.startRef}
-        />
-      </div>
+      <GameIntro
+        {...definition.intro}
+        disabled={disabled}
+        onStart={() => {
+          start(game.seed);
+        }}
+      />
     );
   }
 
   if (game.phase === 'results') {
+    const rows = game.results.map(({ answer: { score }, item: played, timeTaken }, i) => ({
+      data: (
+        <>
+          <span className="game-round-pct">{Math.round(score * 100)}%</span>
+          <span className="game-round-time">{timeTaken}s</span>
+        </>
+      ),
+      label: definition.roundLabel(played, i),
+      score,
+      timeTaken,
+    }));
     return (
       <GameResults
         heading="Challenge Complete!"
         score={`${game.overallPct}%`}
         scoreLabel={definition.getScoreLabel(game.overallPct)}
       >
-        <GameRoundBars
-          rows={game.results.map((r, i) => {
-            const pct = Math.round(definition.getScoreValue(r.feedback) * 100);
-            return {
-              data: <span className="game-round-pct">{pct}%</span>,
-              fillPct: pct,
-              label: definition.roundLabel(r.item, i),
-              time: r.timeTaken,
-            };
-          })}
-        />
-
+        <GameRoundBars rows={rows} />
         <GameResultActions
-          copied={game.copied}
           newGameLabel={definition.newGameLabel}
-          onNewGame={() => {
-            game.startGame(Date.now());
-          }}
-          onSave={game.handleSave}
-          onShare={game.handleShare}
-          onTryAgain={tryAgain}
-          shareRef={game.shareRef}
+          onStart={start}
+          overallPct={game.overallPct}
+          rounds={rows}
+          scoreCard={definition.scoreCard}
+          seed={game.seed}
         />
       </GameResults>
     );
   }
 
+  const timeLimit = TIME_LIMITS[item.tier];
+  const typed = input.trim();
+  const submit = () => {
+    if (typed) {
+      game.submit(check(typed, item));
+    }
+  };
+
   return (
     <div className="game-page">
       <GameProgressBar
+        badge={getTierLabel(item)}
         current={game.round + 1}
-        muted={game.speech.muted}
-        onToggleMute={game.speech.toggleMute}
-        supported={game.speech.supported}
-        tierLabel={getTierLabel(currentItem.tier)}
+        speech={game.speech}
         timer={
-          currentFeedback === null ? (
-            <span className={`game-timer${game.timeLeft <= 5 ? ' game-timer-warning' : ''}`}>
-              {game.timeLeft}s
-            </span>
-          ) : undefined
+          feedback === undefined && (
+            <Countdown
+              onExpire={() => {
+                game.submit(checkExpired(typed, item), timeLimit);
+              }}
+              seconds={timeLimit}
+            />
+          )
         }
         total={game.items.length}
       />
 
-      {definition.renderCard(currentItem)}
+      {definition.renderCard(item)}
 
-      <div className="game-input-area">
-        <input
-          className="game-input"
-          disabled={currentFeedback !== null}
-          onChange={(e) => {
-            game.setInput(e.target.value);
-          }}
-          onKeyDown={game.handleKeyDown}
-          placeholder={definition.placeholder}
-          ref={game.inputRef}
-          type="text"
-          value={game.input}
-        />
-      </div>
+      <AnswerInput
+        answered={feedback !== undefined}
+        onChange={setInput}
+        onEnter={submit}
+        placeholder={definition.placeholder}
+        speech={game.speech}
+        value={input}
+      />
 
       <div className="game-actions">
-        {currentFeedback === null ? (
-          <button className="btn-primary" disabled={!game.input.trim()} onClick={game.handleSubmit}>
+        {feedback === undefined ? (
+          <button className="btn-primary" disabled={!typed} onClick={submit}>
             Check
           </button>
         ) : (
-          <button className="btn-primary" onClick={game.handleNext} ref={game.nextRef}>
-            {game.round + 1 >= game.items.length ? 'See Results' : 'Next'}
-          </button>
+          <NextButton
+            isLast={game.isLast}
+            onClick={() => {
+              setInput('');
+              game.next();
+            }}
+          />
         )}
       </div>
 
-      {currentFeedback !== null &&
-        definition.renderFeedback(currentFeedback, currentItem, game.input)}
+      {feedback !== undefined && definition.renderFeedback(feedback, item, input)}
     </div>
+  );
+}
+
+/** Counts down to zero once, then says so. */
+function Countdown({ onExpire, seconds }: { onExpire: () => void; seconds: number }) {
+  const [timeLeft, setTimeLeft] = useState(seconds);
+  const expire = useEffectEvent(onExpire);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTimeLeft((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => {
+      clearInterval(id);
+    };
+  }, []);
+  useEffect(() => {
+    if (timeLeft === 0) {
+      expire();
+    }
+  }, [timeLeft]);
+  return (
+    <span className={`game-timer${timeLeft <= 5 ? ' game-timer-warning' : ''}`}>{timeLeft}s</span>
   );
 }

@@ -1,14 +1,15 @@
 import type { QuizQuestion } from '../../data/homophone-quiz-data';
 import { pickQuiz } from '../../data/homophone-quiz-data';
-import { makeScoreLabel } from '../../games/game-utils';
+import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import '../../styles/homophones-quiz.css';
 import type { QuizDefinition } from './QuizGame';
-import { QuizGame } from './QuizGame';
+import { questionRows, QuizGame } from './QuizGame';
 
 const isCorrect = (choice: string, question: QuizQuestion) =>
   question.correctAnswers.some((a) => a.toLowerCase() === choice.toLowerCase());
 
 const definition: QuizDefinition<QuizQuestion> = {
+  badge: getTierLabel,
   cardLabel: () => 'What English word is this?',
   explanation: (q) => (
     <>
@@ -36,17 +37,18 @@ const definition: QuizDefinition<QuizQuestion> = {
     title: 'Homophones Quiz',
   },
   isCorrect,
-  pickQuiz,
+  pickItems: pickQuiz,
   prompt: (q) => <div className="homophones-prompt">{q.ingglish}</div>,
+  resultRows: questionRows((q) => q.ingglish),
   scoreCard: {
     filename: 'ingglish-homophones-score.png',
     footerUrl: 'ingglish.com/games/homophones',
     gameTitle: 'INGGLISH HOMOPHONES QUIZ',
   },
-  speakFeedback: (q, _selectedChoice, correct) => {
+  speakFeedback: ({ score }, q) => {
     const answers = q.correctAnswers.join(', ');
     const verb = q.correctAnswers.length > 1 ? 'are all' : 'is';
-    return correct
+    return score === 1
       ? `Correct! ${answers} ${verb} spelled the same in Ingglish.`
       : `Not quite! The answer is ${answers}.`;
   },
@@ -54,7 +56,6 @@ const definition: QuizDefinition<QuizQuestion> = {
     const choiceList = q.choices.join(' ... ');
     return `What English word is this? ... ${q.correctAnswers[0]} ... ${choiceList}`;
   },
-  wordLabel: (q) => q.ingglish,
 };
 
 function HomophonesQuiz() {

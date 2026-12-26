@@ -1,319 +1,79 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { renderScoreCard } from '../../challenge/render-score-card';
 import type { PatternSortRound } from '../../data/pattern-sort-data';
 import { pickRounds } from '../../data/pattern-sort-data';
 import { makeScoreLabel } from '../../games/game-utils';
-import { useGameShare } from '../../games/useGameShare';
-import { useAutoFocus } from '../../hooks/useAutoFocus';
-import { useGameSpeech } from '../../hooks/useGameSpeech';
-import { GameIntro } from './GameIntro';
-import { GameProgressBar } from './GameProgressBar';
-import { GameResultActions } from './GameResultActions';
-import { GameResults } from './GameResults';
-import { GameRoundBars } from './GameRoundBars';
-import { QuizChoices } from './QuizChoices';
-import { QuizFeedback } from './QuizFeedback';
+import type { QuizDefinition } from './QuizGame';
+import { QuizGame } from './QuizGame';
 
-type Phase = 'intro' | 'playing' | 'results';
-
-interface RoundResult {
-  correct: number;
-  pattern: string;
-  timeTaken: number;
-  total: number;
-}
-
-interface WordResult {
-  bucket: 'a' | 'b';
-  correct: boolean;
-  selectedBucket: 'a' | 'b';
+interface WordToSort {
+  bucket: string;
+  round: PatternSortRound;
   word: string;
 }
 
-const BUCKETS = ['a', 'b'] as const;
+const bucketName = (bucket: string, { round }: WordToSort) =>
+  bucket === 'a' ? round.bucketA : round.bucketB;
 
-const getScoreLabel = makeScoreLabel({
-  good: 'Great pattern recognition!',
-  great: 'Amazing sorting skills!',
-  low: 'These patterns take practice!',
-  ok: 'English sounds are tricky to sort!',
-});
+const definition: QuizDefinition<WordToSort> = {
+  badge: (q) => q.round.pattern,
+  cardLabel: (q) => `Sort by the ${q.round.pattern} sound`,
+  getChoices: () => ['a', 'b'],
+  getScoreLabel: makeScoreLabel({
+    good: 'Great pattern recognition!',
+    great: 'Amazing sorting skills!',
+    low: 'These patterns take practice!',
+    ok: 'English sounds are tricky to sort!',
+  }),
+  incorrectMessage: (q) =>
+    `Not quite — \u201C${q.word}\u201D belongs in ${bucketName(q.bucket, q)}`,
+  intro: {
+    description:
+      'The same letters can make different sounds. Sort each word by how its letter pattern is pronounced.',
+    rules: [
+      "See a word that contains the round's letter pattern",
+      'Pick the sound the pattern makes in that word',
+      '3 rounds, each with a different pattern',
+    ],
+    title: 'Pattern Sort',
+  },
+  isCorrect: (choice, q) => choice === q.bucket,
+  newGameLabel: 'New Words',
+  pickItems: (seed) =>
+    pickRounds(seed).flatMap((round) => round.words.map((word) => ({ ...word, round }))),
+  prompt: (q) => <div className="quiz-word">{q.word}</div>,
+  renderChoice: bucketName,
+  // One row per pattern, timed from its first word until the player leaves its last
+  resultRows: (results, endedAt) => {
+    const rounds = [...new Set(results.map((r) => r.item.round))];
+    return rounds.map((round, i) => {
+      const words = results.filter((r) => r.item.round === round);
+      const correct = words.filter((r) => r.answer.score === 1).length;
+      const nextRound = results.find((r) => r.item.round === rounds[i + 1]);
+      return {
+        data: (
+          <span className="game-round-pct">
+            {correct}/{words.length}
+          </span>
+        ),
+        label: round.pattern,
+        score: correct / words.length,
+        timeTaken: Math.round(((nextRound?.startedAt ?? endedAt) - words[0]!.startedAt) / 1000),
+      };
+    });
+  },
+  resultsHeading: 'All Sorted!',
+  scoreCard: {
+    filename: 'pattern-sort-score.png',
+    footerUrl: 'ingglish.com/games/pattern-sort',
+    gameTitle: 'PATTERN SORT',
+  },
+  speakFeedback: ({ score }, q) =>
+    score === 1 ? 'Correct!' : `Not quite, ${q.word} belongs in ${bucketName(q.bucket, q)}`,
+  speakQuestion: ({ round, word }) =>
+    `Sort by the ${round.pattern} sound. ${word}. 1, ${round.bucketA}. 2, ${round.bucketB}.`,
+};
 
 function PatternSort() {
-  const [phase, setPhase] = useState<Phase>('intro');
-  const [seed, setSeed] = useState(() => Date.now());
-  const [rounds, setRounds] = useState<PatternSortRound[]>([]);
-  const [roundIdx, setRoundIdx] = useState(0);
-  const [wordIdx, setWordIdx] = useState(0);
-  const [wordResults, setWordResults] = useState<WordResult[]>([]);
-  const [roundResults, setRoundResults] = useState<RoundResult[]>([]);
-  const [selectedBucket, setSelectedBucket] = useState<'a' | 'b' | null>(null);
-  const startRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
-  const roundStartRef = useRef(0);
-  const { handleMuteKey, muted, speak, stop, supported, toggleMute } = useGameSpeech();
-
-  const totalCorrect = roundResults.reduce((sum, r) => sum + r.correct, 0);
-  const totalWords = roundResults.reduce((sum, r) => sum + r.total, 0);
-  const overallPct = totalWords > 0 ? Math.round((totalCorrect / totalWords) * 100) : 0;
-
-  const getScoreCanvas = useCallback(
-    () =>
-      renderScoreCard(
-        roundResults.map((r) => ({
-          score: r.total > 0 ? r.correct / r.total : 0,
-          timeTaken: r.timeTaken,
-        })),
-        overallPct,
-        { footerUrl: 'ingglish.com/games/pattern-sort', gameTitle: 'PATTERN SORT' }
-      ),
-    [roundResults, overallPct]
-  );
-
-  const { copied, handleSave, handleShare, shareRef } = useGameShare(
-    getScoreCanvas,
-    'pattern-sort-score.png'
-  );
-
-  useAutoFocus(startRef, phase === 'intro');
-  useAutoFocus(nextRef, selectedBucket !== null);
-  useAutoFocus(shareRef, phase === 'results');
-
-  const startGame = useCallback(
-    (newSeed: number) => {
-      stop();
-      setSeed(newSeed);
-      setRounds(pickRounds(newSeed));
-      setRoundIdx(0);
-      setWordIdx(0);
-      setWordResults([]);
-      setRoundResults([]);
-      setSelectedBucket(null);
-      roundStartRef.current = Date.now();
-      setPhase('playing');
-    },
-    [stop]
-  );
-
-  const handleBucketClick = useCallback(
-    (bucket: 'a' | 'b') => {
-      if (selectedBucket !== null) {
-        return;
-      }
-      const round = rounds[roundIdx];
-      if (!round) {
-        return;
-      }
-      const currentWord = round.words[wordIdx];
-      if (!currentWord) {
-        return;
-      }
-      const isCorrect = bucket === currentWord.bucket;
-      setSelectedBucket(bucket);
-      setWordResults((prev) => [
-        ...prev,
-        {
-          bucket: currentWord.bucket,
-          correct: isCorrect,
-          selectedBucket: bucket,
-          word: currentWord.word,
-        },
-      ]);
-    },
-    [selectedBucket, rounds, roundIdx, wordIdx]
-  );
-
-  const handleNext = useCallback(() => {
-    const round = rounds[roundIdx];
-    if (!round) {
-      return;
-    }
-
-    if (wordIdx + 1 >= round.words.length) {
-      const roundCorrect = wordResults.filter((r) => r.correct).length;
-      const timeTaken = Math.round((Date.now() - roundStartRef.current) / 1000);
-      setRoundResults((prev) => [
-        ...prev,
-        { correct: roundCorrect, pattern: round.pattern, timeTaken, total: round.words.length },
-      ]);
-
-      if (roundIdx + 1 >= rounds.length) {
-        setPhase('results');
-      } else {
-        setRoundIdx(roundIdx + 1);
-        setWordIdx(0);
-        setWordResults([]);
-        setSelectedBucket(null);
-        roundStartRef.current = Date.now();
-      }
-    } else {
-      setWordIdx(wordIdx + 1);
-      setSelectedBucket(null);
-    }
-  }, [rounds, roundIdx, wordIdx, wordResults]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (handleMuteKey(e)) {
-        return;
-      }
-      if (selectedBucket === null) {
-        if (e.key === '1') {
-          handleBucketClick('a');
-        } else if (e.key === '2') {
-          handleBucketClick('b');
-        }
-      } else if (e.key === 'Enter') {
-        handleNext();
-      }
-    },
-    [selectedBucket, handleNext, handleBucketClick, handleMuteKey]
-  );
-
-  useEffect(() => {
-    if (phase !== 'playing' || selectedBucket !== null) {
-      return;
-    }
-    const r = rounds[roundIdx];
-    const w = r?.words[wordIdx];
-    if (!r || !w) {
-      return;
-    }
-    speak(`Sort by the ${r.pattern} sound. ${w.word}. 1, ${r.bucketA}. 2, ${r.bucketB}.`);
-  }, [phase, roundIdx, wordIdx, selectedBucket, rounds, speak]);
-
-  useEffect(() => {
-    if (selectedBucket === null) {
-      return;
-    }
-    const r = rounds[roundIdx];
-    const w = r?.words[wordIdx];
-    if (!r || !w) {
-      return;
-    }
-    if (selectedBucket === w.bucket) {
-      speak('Correct!');
-    } else {
-      speak(`Not quite, ${w.word} belongs in ${w.bucket === 'a' ? r.bucketA : r.bucketB}`);
-    }
-  }, [selectedBucket, rounds, roundIdx, wordIdx, speak]);
-
-  if (phase === 'intro') {
-    return (
-      <div className="game-page">
-        <GameIntro
-          buttonLabel="Start Game"
-          description="The same letters can make different sounds. Sort each word by how its letter pattern is pronounced."
-          onStart={() => {
-            startGame(seed);
-          }}
-          rules={[
-            "See a word that contains the round's letter pattern",
-            'Pick the sound the pattern makes in that word',
-            '3 rounds, each with a different pattern',
-          ]}
-          startRef={startRef}
-          title="Pattern Sort"
-        />
-      </div>
-    );
-  }
-
-  if (phase === 'results') {
-    return (
-      <GameResults
-        heading="All Sorted!"
-        score={
-          <>
-            {totalCorrect}/{totalWords}
-          </>
-        }
-        scoreLabel={getScoreLabel(overallPct)}
-      >
-        <GameRoundBars
-          rows={roundResults.map((r) => ({
-            data: (
-              <span className="game-round-pct">
-                {r.correct}/{r.total}
-              </span>
-            ),
-            fillPct: r.total > 0 ? Math.round((r.correct / r.total) * 100) : 0,
-            label: r.pattern,
-          }))}
-        />
-        <GameResultActions
-          copied={copied}
-          newGameLabel="New Words"
-          onNewGame={() => {
-            startGame(Date.now());
-          }}
-          onSave={handleSave}
-          onShare={handleShare}
-          onTryAgain={() => {
-            startGame(seed);
-          }}
-          shareRef={shareRef}
-        />
-      </GameResults>
-    );
-  }
-
-  const currentRound = rounds[roundIdx];
-  if (!currentRound) {
-    return null;
-  }
-  const currentWord = currentRound.words[wordIdx];
-  if (!currentWord) {
-    return null;
-  }
-  const answered = selectedBucket !== null;
-  const globalWordIdx =
-    rounds.slice(0, roundIdx).reduce((sum, r) => sum + r.words.length, 0) + wordIdx;
-  const globalTotal = rounds.reduce((sum, r) => sum + r.words.length, 0);
-
-  return (
-    <div className="game-page" onKeyDown={handleKeyDown}>
-      <GameProgressBar
-        current={globalWordIdx + 1}
-        muted={muted}
-        onToggleMute={toggleMute}
-        supported={supported}
-        tierLabel={currentRound.pattern}
-        total={globalTotal}
-      />
-
-      <div className="card game-card">
-        <div className="label-caps game-card-label">Sort by the {currentRound.pattern} sound</div>
-        <div className="quiz-word">{currentWord.word}</div>
-      </div>
-
-      <QuizChoices
-        answered={answered}
-        choices={BUCKETS}
-        isCorrectAnswer={(bucket) => bucket === currentWord.bucket}
-        onChoiceClick={handleBucketClick}
-        renderContent={(bucket) => (bucket === 'a' ? currentRound.bucketA : currentRound.bucketB)}
-        selectedChoice={selectedBucket}
-      />
-
-      {answered && (
-        <QuizFeedback
-          correct={selectedBucket === currentWord.bucket}
-          incorrectMessage={
-            <>
-              Not quite — {'\u201C'}
-              {currentWord.word}
-              {'\u201D'} belongs in{' '}
-              {currentWord.bucket === 'a' ? currentRound.bucketA : currentRound.bucketB}
-            </>
-          }
-          isLast={wordIdx + 1 >= currentRound.words.length && roundIdx + 1 >= rounds.length}
-          nextRef={nextRef}
-          onNext={handleNext}
-        />
-      )}
-    </div>
-  );
+  return <QuizGame definition={definition} />;
 }
 
 export default PatternSort;

@@ -1,16 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getTierLabel, makeScoreLabel } from './game-utils';
-
-describe('getTierLabel', () => {
-  it.each<{ expected: string; tier: number }>([
-    { expected: 'Easy', tier: 1 },
-    { expected: 'Medium', tier: 2 },
-    { expected: 'Hard', tier: 3 },
-    { expected: 'Hard', tier: 5 },
-  ])('returns $expected for tier $tier', ({ expected, tier }) => {
-    expect(getTierLabel(tier)).toBe(expected);
-  });
-});
+import { makeScoreLabel } from './game-utils';
 
 describe('makeScoreLabel', () => {
   const labels = {

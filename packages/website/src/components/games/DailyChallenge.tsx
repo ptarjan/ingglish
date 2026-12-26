@@ -1,426 +1,69 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadDictionary, loadFrequencies } from '@ingglish/dictionary';
 import { buildEmojiGrid, renderDailyScoreCard } from '../../challenge/render-daily-score-card';
-import type { LetterResult, WordPair } from '../../data/daily-challenge-data';
 import {
   buildAnswerPool,
   buildWordPool,
   checkGuess,
-  getTodayKey,
-  msUntilNextChallenge,
+  getDateKey,
   pickDailyWord,
+  timeUntilNextChallenge,
 } from '../../data/daily-challenge-data';
 import { useGameProgress } from '../../games/useGameProgress';
 import { useGameShare } from '../../games/useGameShare';
-import { useAutoFocus } from '../../hooks/useAutoFocus';
+import { useFlash } from '../../hooks/useFlash';
 import { useGameSpeech } from '../../hooks/useGameSpeech';
 import '../../styles/daily-challenge.css';
-
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
+import { AutoFocusButton } from './AutoFocusButton';
+import { MAX_GUESSES, REVEAL_MS, WordleBoard } from './WordleBoard';
 
 interface DailyProgress {
-  guesses: string[]; // Ingglish guesses made today
+  guesses: string[]; // Ingglish guesses made on the last day played
   lastDateKey: null | string;
   streak: number;
 }
 
-type Phase = 'already-done' | 'intro' | 'loading' | 'lost' | 'playing' | 'won';
-
-const MAX_GUESSES = 6;
-const WORD_LENGTH = 5;
-
-const DEFAULT_PROGRESS: DailyProgress = {
-  guesses: [],
-  lastDateKey: null,
-  streak: 0,
-};
-
-// Ingglish doesn't use q or x — omit from keyboard (c is needed for 'ch' digraph)
-const KEYBOARD_ROWS = [
-  ['w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-  ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-  ['z', 'c', 'v', 'b', 'n', 'm', 'Backspace', 'Enter'],
-];
-
-const INGGLISH_LETTERS = new Set('abcdefghijklmnoprstuvwyz');
-
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
-function buildKeyColors(guesses: string[], results: LetterResult[][]): Map<string, LetterResult> {
-  const map = new Map<string, LetterResult>();
-  for (const [i, guess] of guesses.entries()) {
-    const result = results[i];
-    if (!result) {
-      continue;
-    }
-    for (let j = 0; j < WORD_LENGTH; j++) {
-      const letter = guess[j]!;
-      const current = map.get(letter);
-      const next = result[j]!;
-      // Priority: correct > present > absent
-      if (!current || priority(next) > priority(current)) {
-        map.set(letter, next);
-      }
-    }
-  }
-  return map;
+interface Puzzle {
+  /** The word to find, in Ingglish. */
+  answer: string;
+  /** The day it is for; it stays that day's puzzle past midnight. */
+  dateKey: string;
+  /** Finished before this visit, so nothing is announced. */
+  finishedEarlier: boolean;
+  /** Every word that may be guessed. */
+  words: Set<string>;
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function DailyChallenge() {
   const { progress, update: updateProgress } = useGameProgress<DailyProgress>(
     'ingglish-games-daily-wordle',
-    DEFAULT_PROGRESS
+    { guesses: [], lastDateKey: null, streak: 0 }
   );
-
-  const todayKey = getTodayKey();
-
-  // Pools & answer
-  const [validWords, setValidWords] = useState<null | Set<string>>(null);
-  const [answer, setAnswer] = useState<null | WordPair>(null);
-  const [allResults, setAllResults] = useState<LetterResult[][]>([]);
-
-  // Game state
-  const [guesses, setGuesses] = useState<string[]>([]);
-  const [currentInput, setCurrentInput] = useState('');
-  const [phase, setPhase] = useState<Phase>('intro');
-
-  // UI state
-  const [toast, setToast] = useState<null | string>(null);
-  const [shakeRow, setShakeRow] = useState(false);
-  const [revealingRow, setRevealingRow] = useState(-1);
-  const [bounceRow, setBounceRow] = useState(false);
-  const [countdown, setCountdown] = useState('');
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [puzzle, setPuzzle] = useState<'loading' | null | Puzzle>(null);
+  const [isRevealing, reveal] = useFlash(REVEAL_MS);
   const { speak } = useGameSpeech();
 
-  // Cleanup timers
-  useEffect(
-    () => () => {
-      clearTimeout(toastTimerRef.current);
-    },
-    []
-  );
+  const guessesOn = (dateKey: string) => (progress.lastDateKey === dateKey ? progress.guesses : []);
 
-  // ------------------------------------------------------------------
-  // Load word pool & determine phase
-  // ------------------------------------------------------------------
-  const loadGame = useCallback(async () => {
-    setPhase('loading');
+  const load = async () => {
+    setPuzzle('loading');
     await Promise.all([loadDictionary(), loadFrequencies()]);
-
     const pool = buildWordPool();
-    const answerPool = buildAnswerPool(pool);
-    const daily = pickDailyWord(answerPool);
+    const answer = pickDailyWord(buildAnswerPool(pool)).ingglish;
+    const dateKey = getDateKey();
+    setPuzzle({
+      answer,
+      dateKey,
+      finishedEarlier: isOver(answer, guessesOn(dateKey)),
+      words: new Set(pool.map((w) => w.ingglish)),
+    });
+  };
 
-    const wordSet = new Set(pool.map((w) => w.ingglish));
-    setValidWords(wordSet);
-    setAnswer(daily);
-
-    // Check if already played today
-    if (progress.lastDateKey === todayKey && progress.guesses.length > 0) {
-      // Restore previous game
-      const prevGuesses = progress.guesses;
-      const prevResults = prevGuesses.map((g) => checkGuess(g, daily.ingglish));
-      setGuesses(prevGuesses);
-      setAllResults(prevResults);
-
-      const won = prevGuesses.includes(daily.ingglish);
-      setPhase('already-done');
-      // If they hadn't finished (shouldn't happen normally), let them continue
-      if (!won && prevGuesses.length < MAX_GUESSES) {
-        setPhase('playing');
-      }
-    } else {
-      setPhase('playing');
-    }
-  }, [progress, todayKey]);
-
-  // ------------------------------------------------------------------
-  // Toast helper
-  // ------------------------------------------------------------------
-  const showToast = useCallback((msg: string, duration = 1500) => {
-    setToast(msg);
-    clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null);
-    }, duration);
-  }, []);
-
-  // ------------------------------------------------------------------
-  // Save progress helper
-  // ------------------------------------------------------------------
-  const saveProgress = useCallback(
-    (newGuesses: string[], isGameOver: boolean) => {
-      const yesterdayKey = getYesterdayKey();
-      const isConsecutive = progress.lastDateKey === yesterdayKey;
-      const won = newGuesses.at(-1) === answer?.ingglish;
-
-      updateProgress(() => ({
-        guesses: newGuesses,
-        lastDateKey: todayKey,
-        // Only update streak when game is over
-        streak: isGameOver ? (isConsecutive ? progress.streak + 1 : won ? 1 : 0) : progress.streak,
-      }));
-    },
-    [answer, progress, todayKey, updateProgress]
-  );
-
-  // ------------------------------------------------------------------
-  // Submit guess
-  // ------------------------------------------------------------------
-  const submitGuess = useCallback(() => {
-    if (!answer || !validWords || currentInput.length !== WORD_LENGTH) {
-      return;
-    }
-
-    const guess = currentInput.toLowerCase();
-
-    if (!validWords.has(guess)) {
-      showToast('Not in word list');
-      setShakeRow(true);
-      setTimeout(() => {
-        setShakeRow(false);
-      }, 500);
-      return;
-    }
-
-    const result = checkGuess(guess, answer.ingglish);
-    const newGuesses = [...guesses, guess];
-    const newResults = [...allResults, result];
-
-    setGuesses(newGuesses);
-    setAllResults(newResults);
-    setCurrentInput('');
-    setRevealingRow(newGuesses.length - 1);
-
-    const won = guess === answer.ingglish;
-    const lost = !won && newGuesses.length >= MAX_GUESSES;
-
-    // Save after every guess (so refresh preserves state)
-    saveProgress(newGuesses, won || lost);
-
-    // After reveal animation, check win/loss
-    const revealDuration = WORD_LENGTH * 300 + 200;
-    setTimeout(() => {
-      setRevealingRow(-1);
-
-      if (won) {
-        setBounceRow(true);
-        setTimeout(() => {
-          setBounceRow(false);
-        }, 1500);
-        setPhase('won');
-      } else if (lost) {
-        setPhase('lost');
-      }
-    }, revealDuration);
-  }, [answer, validWords, currentInput, guesses, allResults, showToast, saveProgress]);
-
-  // ------------------------------------------------------------------
-  // Keyboard input (physical)
-  // ------------------------------------------------------------------
-  useEffect(() => {
-    if (phase !== 'playing') {
-      return;
-    }
-
-    const handler = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) {
-        return;
-      }
-      if (revealingRow >= 0) {
-        return;
-      } // ignore input during reveal
-
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        submitGuess();
-      } else if (e.key === 'Backspace') {
-        e.preventDefault();
-        setCurrentInput((prev) => prev.slice(0, -1));
-      } else if (/^[a-z]$/i.test(e.key) && INGGLISH_LETTERS.has(e.key.toLowerCase())) {
-        e.preventDefault();
-        setCurrentInput((prev) => (prev.length < WORD_LENGTH ? prev + e.key.toLowerCase() : prev));
-      }
-    };
-
-    globalThis.addEventListener('keydown', handler);
-    return () => {
-      globalThis.removeEventListener('keydown', handler);
-    };
-  }, [phase, submitGuess, revealingRow]);
-
-  // ------------------------------------------------------------------
-  // On-screen keyboard handler
-  // ------------------------------------------------------------------
-  const handleKeyPress = useCallback(
-    (key: string) => {
-      if (phase !== 'playing' || revealingRow >= 0) {
-        return;
-      }
-
-      if (key === 'Enter') {
-        submitGuess();
-      } else if (key === 'Backspace') {
-        setCurrentInput((prev) => prev.slice(0, -1));
-      } else {
-        setCurrentInput((prev) => (prev.length < WORD_LENGTH ? prev + key : prev));
-      }
-    },
-    [phase, submitGuess, revealingRow]
-  );
-
-  // ------------------------------------------------------------------
-  // Build keyboard color state
-  // ------------------------------------------------------------------
-  const keyColors = buildKeyColors(guesses, allResults);
-
-  // ------------------------------------------------------------------
-  // Countdown timer
-  // ------------------------------------------------------------------
-  useEffect(() => {
-    if (phase !== 'won' && phase !== 'lost' && phase !== 'already-done') {
-      return;
-    }
-
-    const tick = () => {
-      setCountdown(formatCountdown(msUntilNextChallenge()));
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => {
-      clearInterval(id);
-    };
-  }, [phase]);
-
-  // Speak result when game ends
-  useEffect(() => {
-    if (phase === 'won') {
-      speak('Well done!');
-    } else if (phase === 'lost' && answer) {
-      speak(`Better luck tomorrow. The word was ${answer.ingglish}`);
-    }
-  }, [phase, answer, speak]);
-
-  // ------------------------------------------------------------------
-  // Sharing
-  // ------------------------------------------------------------------
-  const won =
-    phase === 'won' ||
-    (phase === 'already-done' && answer !== null && guesses.includes(answer.ingglish));
-  const displayStreak =
-    phase === 'already-done'
-      ? progress.streak
-      : progress.lastDateKey === getYesterdayKey()
-        ? progress.streak + 1
-        : won
-          ? 1
-          : 0;
-
-  const getScoreCanvas = useCallback(
-    () =>
-      renderDailyScoreCard({
-        dateKey: todayKey,
-        guessResults: allResults,
-        streak: displayStreak,
-        won,
-      }),
-    [todayKey, allResults, won, displayStreak]
-  );
-
-  const {
-    copied: copiedShare,
-    handleSave: handleSaveImage,
-    handleShare: handleShareImage,
-    shareRef,
-    showCopied,
-  } = useGameShare(getScoreCanvas, 'ingglish-wordle.png');
-
-  useAutoFocus(shareRef, phase === 'won' || phase === 'lost' || phase === 'already-done');
-
-  const handleShareText = useCallback(() => {
-    const emojiGrid = buildEmojiGrid(allResults);
-    const attemptText = won ? `${guesses.length}/6` : 'X/6';
-    const text = `Ingglish Wordle ${todayKey} ${attemptText}\n\n${emojiGrid}\n\ningglish.com/games/daily`;
-    void navigator.clipboard.writeText(text).then(showCopied);
-  }, [allResults, guesses, won, todayKey, showCopied]);
-
-  // ------------------------------------------------------------------
-  // Render: Intro
-  // ------------------------------------------------------------------
-  if (phase === 'intro') {
-    return (
-      <div className="daily-page">
-        <div className="game-intro">
-          <h2>Ingglish Wordle</h2>
-          <p>
-            Guess the 5-letter Ingglish word in 6 tries. Each guess must be a real Ingglish word.
-            After each guess, the tiles change color to show how close you are.
-          </p>
-          <div style={{ margin: '0 auto 1.5rem', maxWidth: '300px', textAlign: 'left' }}>
-            <p style={{ marginBottom: '0.5rem' }}>
-              <span
-                style={{
-                  background: '#538d4e',
-                  borderRadius: '3px',
-                  display: 'inline-block',
-                  height: '24px',
-                  marginRight: '0.5rem',
-                  verticalAlign: 'middle',
-                  width: '24px',
-                }}
-              />
-              Green — correct letter, correct spot
-            </p>
-            <p style={{ marginBottom: '0.5rem' }}>
-              <span
-                style={{
-                  background: '#b59f3b',
-                  borderRadius: '3px',
-                  display: 'inline-block',
-                  height: '24px',
-                  marginRight: '0.5rem',
-                  verticalAlign: 'middle',
-                  width: '24px',
-                }}
-              />
-              Yellow — correct letter, wrong spot
-            </p>
-            <p>
-              <span
-                style={{
-                  background: '#3a3a4c',
-                  borderRadius: '3px',
-                  display: 'inline-block',
-                  height: '24px',
-                  marginRight: '0.5rem',
-                  verticalAlign: 'middle',
-                  width: '24px',
-                }}
-              />
-              Gray — letter not in the word
-            </p>
-          </div>
-          <button className="btn-primary" onClick={loadGame}>
-            Play
-          </button>
-        </div>
-      </div>
-    );
+  if (puzzle === null) {
+    return <DailyIntro onStart={load} />;
   }
 
-  // ------------------------------------------------------------------
-  // Render: Loading
-  // ------------------------------------------------------------------
-  if (phase === 'loading') {
+  if (puzzle === 'loading') {
     return (
       <div className="daily-page">
         <div className="daily-loading">Loading word list...</div>
@@ -428,183 +71,178 @@ function DailyChallenge() {
     );
   }
 
-  // ------------------------------------------------------------------
-  // Render: Result (won / lost / already-done)
-  // ------------------------------------------------------------------
-  if (phase === 'won' || phase === 'lost' || phase === 'already-done') {
+  const { answer, dateKey, words } = puzzle;
+  const guesses = guessesOn(dateKey);
+  if (isOver(answer, guesses) && !isRevealing) {
     return (
-      <div className="daily-page">
-        <div className="game-results">
-          <h2>
-            {phase === 'won'
-              ? 'Well done!'
-              : phase === 'lost'
-                ? 'Better luck tomorrow'
-                : "Today's Wordle"}
-          </h2>
-
-          {answer && (
-            <div className="daily-done-answer">
-              The word was <strong>{answer.ingglish}</strong>
-            </div>
-          )}
-
-          {won && <div className="game-overall-score">{guesses.length}/6</div>}
-
-          {/* Mini emoji grid */}
-          <div style={{ lineHeight: '1.6', marginBottom: '1rem' }}>
-            {allResults.map((row, i) => (
-              <div key={i}>
-                {row.map((r, j) => (
-                  <span key={j}>{r === 'correct' ? '🟩' : r === 'present' ? '🟨' : '⬛'}</span>
-                ))}
-              </div>
-            ))}
-          </div>
-
-          {displayStreak > 0 && <div className="daily-streak">{displayStreak} day streak</div>}
-
-          <div className="daily-countdown">
-            <div>Next puzzle in</div>
-            <div className="daily-countdown-time">{countdown}</div>
-          </div>
-
-          <div className="game-result-actions">
-            <button
-              className={`btn-primary ${copiedShare ? 'btn-copied' : ''}`}
-              onClick={handleShareImage}
-              ref={shareRef}
-            >
-              {copiedShare ? 'Copied!' : 'Share Image'}
-            </button>
-            <button className="btn-secondary" onClick={handleShareText}>
-              Share Text
-            </button>
-            <button className="btn-secondary" onClick={handleSaveImage}>
-              Save Image
-            </button>
-          </div>
-        </div>
-      </div>
+      <DailyResults guesses={guesses} puzzle={puzzle} speak={speak} streak={progress.streak} />
     );
   }
 
-  // ------------------------------------------------------------------
-  // Render: Playing
-  // ------------------------------------------------------------------
+  // Saved after every guess, so a refresh keeps the board
+  const saveGuess = (guess: string) => {
+    const newGuesses = [...guesses, guess];
+    let { streak } = progress;
+    if (guess === answer) {
+      streak = progress.lastDateKey === getDateKey(1) ? streak + 1 : 1;
+    } else if (isOver(answer, newGuesses)) {
+      streak = 0;
+    }
+    updateProgress(() => ({ guesses: newGuesses, lastDateKey: dateKey, streak }));
+  };
+
   return (
     <div className="daily-page">
-      {toast && <div className="wordle-toast">{toast}</div>}
+      <WordleBoard
+        guesses={guesses}
+        isRevealing={isRevealing}
+        onGuess={(guess) => {
+          if (!words.has(guess)) {
+            return false;
+          }
+          saveGuess(guess);
+          reveal();
+          return true;
+        }}
+        results={guesses.map((guess) => checkGuess(guess, answer))}
+      />
+    </div>
+  );
+}
 
-      {/* Grid */}
-      <div className="wordle-board">
-        {Array.from({ length: MAX_GUESSES }, (_, rowIdx) => {
-          const isGuessedRow = rowIdx < guesses.length;
-          const isCurrentRow = rowIdx === guesses.length;
-          const isRevealing = rowIdx === revealingRow;
-          const isBouncing = bounceRow && rowIdx === guesses.length - 1;
-          const letters = isGuessedRow
-            ? guesses[rowIdx]!.split('')
-            : isCurrentRow
-              ? currentInput.padEnd(WORD_LENGTH, ' ').split('').slice(0, WORD_LENGTH)
-              : Array.from({ length: WORD_LENGTH }, () => ' ');
+const isOver = (answer: string, guesses: string[]) =>
+  guesses.includes(answer) || guesses.length >= MAX_GUESSES;
 
-          return (
-            <div
-              className={`wordle-row${isCurrentRow && shakeRow ? ' wordle-row-shake' : ''}`}
-              key={rowIdx}
-            >
-              {letters.map((letter, colIdx) => {
-                const result = isGuessedRow ? allResults[rowIdx]?.[colIdx] : undefined;
-                const isRevealed = isGuessedRow && !isRevealing;
-                const isFlipping = isRevealing;
-                const isFilled = letter.trim() !== '';
+/** Time left until the next puzzle, ticking. */
+function Countdown() {
+  const [timeLeft, setTimeLeft] = useState(timeUntilNextChallenge);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTimeLeft(timeUntilNextChallenge());
+    }, 1000);
+    return () => {
+      clearInterval(id);
+    };
+  }, []);
+  return <div className="daily-countdown-time">{timeLeft}</div>;
+}
 
-                let className = 'wordle-tile';
-                if (isFilled && !isGuessedRow) {
-                  className += ' wordle-tile-filled';
-                }
-                if (isRevealed && result) {
-                  className += ` wordle-tile-${result}`;
-                }
-                if (isFlipping) {
-                  className += ` wordle-tile-flip wordle-tile-${result ?? 'absent'}`;
-                }
-                if (isBouncing) {
-                  className += ' wordle-tile-bounce';
-                }
-
-                return (
-                  <div
-                    className={className}
-                    key={colIdx}
-                    style={
-                      isFlipping
-                        ? { animationDelay: `${colIdx * 300}ms` }
-                        : isBouncing
-                          ? { animationDelay: `${colIdx * 100}ms` }
-                          : undefined
-                    }
-                  >
-                    {letter.trim()}
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* On-screen keyboard */}
-      <div className="wordle-keyboard">
-        {KEYBOARD_ROWS.map((row, i) => (
-          <div className="wordle-keyboard-row" key={i}>
-            {row.map((key) => {
-              const color = keyColors.get(key);
-              let className = 'wordle-key';
-              if (key === 'Enter' || key === 'Backspace') {
-                className += ' wordle-key-wide';
-              }
-              if (color) {
-                className += ` wordle-key-${color}`;
-              }
-
-              return (
-                <button
-                  className={className}
-                  key={key}
-                  onClick={() => {
-                    handleKeyPress(key);
-                  }}
-                  tabIndex={-1}
-                >
-                  {key === 'Backspace' ? '⌫' : key}
-                </button>
-              );
-            })}
-          </div>
-        ))}
+function DailyIntro({ onStart }: { onStart: () => void }) {
+  return (
+    <div className="daily-page">
+      <div className="game-intro">
+        <h2>Ingglish Wordle</h2>
+        <p>
+          Guess the 5-letter Ingglish word in 6 tries. Each guess must be a real Ingglish word.
+          After each guess, the tiles change color to show how close you are.
+        </p>
+        <div style={{ margin: '0 auto 1.5rem', maxWidth: '300px', textAlign: 'left' }}>
+          <p style={{ marginBottom: '0.5rem' }}>
+            <Swatch color="var(--wordle-correct)" />
+            Green — correct letter, correct spot
+          </p>
+          <p style={{ marginBottom: '0.5rem' }}>
+            <Swatch color="var(--wordle-present)" />
+            Yellow — correct letter, wrong spot
+          </p>
+          <p>
+            <Swatch color="var(--wordle-absent)" />
+            Gray — letter not in the word
+          </p>
+        </div>
+        <button className="btn-primary" onClick={onStart}>
+          Play
+        </button>
       </div>
     </div>
   );
 }
 
-function formatCountdown(ms: number): string {
-  const totalSeconds = Math.floor(ms / 1000);
-  const h = Math.floor(totalSeconds / 3600);
-  const m = Math.floor((totalSeconds % 3600) / 60);
-  const s = totalSeconds % 60;
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+function DailyResults({
+  guesses,
+  puzzle: { answer, dateKey, finishedEarlier },
+  speak,
+  streak,
+}: {
+  guesses: string[];
+  puzzle: Puzzle;
+  speak: (text: string) => void;
+  streak: number;
+}) {
+  const won = guesses.includes(answer);
+  const results = guesses.map((guess) => checkGuess(guess, answer));
+  const emojiGrid = buildEmojiGrid(results);
+  const { copied, handleSave, handleShare, showCopied } = useGameShare(
+    () => renderDailyScoreCard({ dateKey, guessResults: results, streak, won }),
+    'ingglish-wordle.png'
+  );
+
+  useEffect(() => {
+    if (!finishedEarlier) {
+      speak(won ? 'Well done!' : `Better luck tomorrow. The word was ${answer}`);
+    }
+  }, [finishedEarlier, won, answer, speak]);
+
+  const handleShareText = () => {
+    const text = `Ingglish Wordle ${dateKey} ${won ? guesses.length : 'X'}/6\n\n${emojiGrid}\n\ningglish.com/games/daily`;
+    void navigator.clipboard.writeText(text).then(showCopied);
+  };
+
+  return (
+    <div className="daily-page">
+      <div className="game-results">
+        <h2>{finishedEarlier ? "Today's Wordle" : won ? 'Well done!' : 'Better luck tomorrow'}</h2>
+
+        <div className="daily-done-answer">
+          The word was <strong>{answer}</strong>
+        </div>
+
+        {won && <div className="game-overall-score">{guesses.length}/6</div>}
+
+        <div style={{ lineHeight: '1.6', marginBottom: '1rem', whiteSpace: 'pre-line' }}>
+          {emojiGrid}
+        </div>
+
+        {streak > 0 && <div className="daily-streak">{streak} day streak</div>}
+
+        <div className="daily-countdown">
+          <div>Next puzzle in</div>
+          <Countdown />
+        </div>
+
+        <div className="game-result-actions">
+          <AutoFocusButton
+            className={`btn-primary ${copied ? 'btn-copied' : ''}`}
+            onClick={handleShare}
+          >
+            {copied ? 'Copied!' : 'Share Image'}
+          </AutoFocusButton>
+          <button className="btn-secondary" onClick={handleShareText}>
+            Share Text
+          </button>
+          <button className="btn-secondary" onClick={handleSave}>
+            Save Image
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function getYesterdayKey(): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - 1);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-function priority(r: LetterResult): number {
-  return r === 'correct' ? 3 : r === 'present' ? 2 : 1;
+function Swatch({ color }: { color: string }) {
+  return (
+    <span
+      style={{
+        background: color,
+        borderRadius: '3px',
+        display: 'inline-block',
+        height: '24px',
+        marginRight: '0.5rem',
+        verticalAlign: 'middle',
+        width: '24px',
+      }}
+    />
+  );
 }
 
 export default DailyChallenge;

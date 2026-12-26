@@ -1,11 +1,12 @@
 import type { SpellThatSoundQuestion } from '../../data/spell-that-sound-data';
 import { pickQuiz } from '../../data/spell-that-sound-data';
-import { makeScoreLabel } from '../../games/game-utils';
+import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import '../../styles/spelling-rule-quiz.css';
 import type { QuizDefinition } from './QuizGame';
-import { QuizGame } from './QuizGame';
+import { questionRows, QuizGame } from './QuizGame';
 
 const definition: QuizDefinition<SpellThatSoundQuestion> = {
+  badge: getTierLabel,
   cardLabel: (q) => `Fill in the ${q.soundDescription}`,
   explanation: (q) => q.explanation,
   getChoices: (q) => q.choices,
@@ -32,7 +33,7 @@ const definition: QuizDefinition<SpellThatSoundQuestion> = {
     title: 'Spell That Sound',
   },
   isCorrect: (choice, q) => choice === q.correctSpelling,
-  pickQuiz,
+  pickItems: pickQuiz,
   prompt: (q, answered) => (
     <div className="quiz-word">
       {q.wordBefore}
@@ -47,20 +48,20 @@ const definition: QuizDefinition<SpellThatSoundQuestion> = {
       {q.wordAfter}
     </>
   ),
+  resultRows: questionRows((q) => `${q.wordBefore}_${q.wordAfter}`),
   scoreCard: {
     filename: 'spell-that-sound-score.png',
     footerUrl: 'ingglish.com/games/spell-that-sound',
     gameTitle: 'SPELL THAT SOUND',
   },
-  speakFeedback: (q, selectedChoice, _correct) =>
-    selectedChoice === q.correctSpelling
+  speakFeedback: ({ score }, q) =>
+    score === 1
       ? `Correct! ${q.explanation}`
       : `Not quite, it's ${q.correctSpelling}. ${q.explanation}`,
   speakQuestion: (q) => {
     const choiceList = q.choices.map((c) => `${q.wordBefore}${c}${q.wordAfter}`).join(' ... ');
     return `Fill in the ${q.soundDescription} ... ${q.wordBefore} blank ${q.wordAfter} ... ${choiceList}`;
   },
-  wordLabel: (q) => `${q.wordBefore}_${q.wordAfter}`,
 };
 
 function SpellThatSound() {

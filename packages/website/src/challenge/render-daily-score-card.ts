@@ -9,9 +9,12 @@ import { CARD_BG, CARD_MUTED, CARD_TEXT, roundRect } from './canvas-utils';
 
 const W = 600;
 const H = 420;
-const GREEN = '#538d4e';
-const YELLOW = '#b59f3b';
-const GRAY = '#3a3a4c';
+const TILE_COLORS: Record<LetterResult, string> = {
+  absent: '#3a3a4c',
+  correct: '#538d4e',
+  present: '#b59f3b',
+};
+const TILE_EMOJI: Record<LetterResult, string> = { absent: '⬛', correct: '🟩', present: '🟨' };
 const TILE_SIZE = 44;
 const TILE_GAP = 6;
 
@@ -24,9 +27,7 @@ interface WordleScoreCardOptions {
 
 /** Build the emoji grid string for text sharing. */
 export function buildEmojiGrid(guessResults: LetterResult[][]): string {
-  return guessResults
-    .map((row) => row.map((r) => (r === 'correct' ? '🟩' : r === 'present' ? '🟨' : '⬛')).join(''))
-    .join('\n');
+  return guessResults.map((row) => row.map((r) => TILE_EMOJI[r]).join('')).join('\n');
 }
 
 export function renderDailyScoreCard(options: WordleScoreCardOptions): HTMLCanvasElement {
@@ -66,7 +67,7 @@ export function renderDailyScoreCard(options: WordleScoreCardOptions): HTMLCanva
     for (const [col, result] of results.entries()) {
       const x = gridStartX + col * (TILE_SIZE + TILE_GAP);
       const y = gridStartY + row * (TILE_SIZE + TILE_GAP);
-      ctx.fillStyle = result === 'correct' ? GREEN : result === 'present' ? YELLOW : GRAY;
+      ctx.fillStyle = TILE_COLORS[result];
       roundRect(ctx, x, y, TILE_SIZE, TILE_SIZE, 4);
       ctx.fill();
     }

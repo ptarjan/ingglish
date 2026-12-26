@@ -1,33 +1,47 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { renderScoreCard } from '../../challenge/render-score-card';
+import { useEffect, useState } from 'react';
 import { pickMatchPairs, shuffleColumns } from '../../data/speed-match-data';
 import { useGameProgress } from '../../games/useGameProgress';
-import { useGameShare } from '../../games/useGameShare';
-import { useStopwatch } from '../../games/useStopwatch';
-import { useAutoFocus } from '../../hooks/useAutoFocus';
 import { useGameSpeech } from '../../hooks/useGameSpeech';
 import '../../styles/speed-match.css';
 import { GameIntro } from './GameIntro';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
 
-type Phase = 'intro' | 'playing' | 'results';
-
 const ROUNDS = 3;
-const PAIRS_PER_ROUND = 6;
+const WRONG_PAIR_MS = 300;
 
-interface MatchColumnProps {
-  items: { id: number; matched: boolean; selected: boolean; text: string; wrong: boolean }[];
-  onWordClick: (side: 'left' | 'right', id: number) => void;
-  side: 'left' | 'right';
+/** One round: six pairs, a word of each in either column. */
+interface Board {
+  left: Word[];
+  matched: Set<number>;
+  right: Word[];
+  round: number;
+  selection: null | { id: number; side: Side };
+  startedAt: number;
+  /** The pair being shaken; clicks wait for it. */
+  wrongPair: null | Record<Side, number>;
 }
 
-interface RoundTime {
-  roundIndex: number;
-  time: number; // seconds
+type Side = 'left' | 'right';
+
+interface Word {
+  /** Shared by the two words of a pair. */
+  id: number;
+  text: string;
 }
 
-type Selection = null | { id: number; side: 'left' | 'right' };
+const secondsSince = (startedAt: number) => Math.round((Date.now() - startedAt) / 1000);
+
+function dealBoard(seed: number, round: number): Board {
+  return {
+    ...shuffleColumns(pickMatchPairs(seed, round), seed + round * 100),
+    matched: new Set(),
+    round,
+    selection: null,
+    startedAt: Date.now(),
+    wrongPair: null,
+  };
+}
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
@@ -35,285 +49,194 @@ function formatTime(seconds: number): string {
   return m > 0 ? `${m}:${String(s).padStart(2, '0')}` : `${s}s`;
 }
 
-function MatchColumn({ items, onWordClick, side }: MatchColumnProps) {
-  return (
-    <div className="speed-match-column">
-      {items.map((item) => (
-        <button
-          className={`speed-match-word${item.matched ? ' speed-match-word-matched' : ''}${item.selected ? ' speed-match-word-selected' : ''}${item.wrong ? ' speed-match-word-wrong' : ''}`}
-          disabled={item.matched}
-          key={item.id}
-          onClick={() => {
-            onWordClick(side, item.id);
-          }}
-        >
-          {item.text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function SpeedMatch() {
-  const [phase, setPhase] = useState<Phase>('intro');
   const [seed, setSeed] = useState(() => Date.now());
-  const [currentRound, setCurrentRound] = useState(0);
-  const [left, setLeft] = useState<{ id: number; text: string }[]>([]);
-  const [right, setRight] = useState<{ id: number; text: string }[]>([]);
-  const [matched, setMatched] = useState<Set<number>>(new Set());
-  const [selection, setSelection] = useState<Selection>(null);
-  const [wrongPair, setWrongPair] = useState<null | { left: number; right: number }>(null);
-  const [roundTimes, setRoundTimes] = useState<RoundTime[]>([]);
+  const [startedAt, setStartedAt] = useState(0);
+  const [board, setBoard] = useState<Board | null>(null);
+  /** Seconds each finished round took. */
+  const [roundTimes, setRoundTimes] = useState<number[]>([]);
   const [isNewRecord, setIsNewRecord] = useState(false);
-  const stopwatch = useStopwatch();
-  const startRef = useRef<HTMLButtonElement>(null);
   const { speak } = useGameSpeech();
   const { progress, update: updateProgress } = useGameProgress<{ bestTime: null | number }>(
     'ingglish-games-speedmatch',
     { bestTime: null }
   );
-  const wrongTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const roundStartRef = useRef(0);
+  const { bestTime } = progress;
+  const finished = roundTimes.length === ROUNDS;
+  const totalTime = roundTimes.reduce((sum, time) => sum + time, 0);
 
-  const totalTime = roundTimes.reduce((sum, r) => sum + r.time, 0);
+  const start = (newSeed: number) => {
+    setSeed(newSeed);
+    setStartedAt(Date.now());
+    setBoard(dealBoard(newSeed, 0));
+    setRoundTimes([]);
+    setIsNewRecord(false);
+  };
 
-  const getScoreCanvas = useCallback(
-    () =>
-      renderScoreCard(
-        roundTimes.map((r) => ({
-          // Invert time to a "score" (faster = better). Cap at 60s max for display.
-          score: Math.max(0, 1 - r.time / 60),
-          timeTaken: r.time,
-        })),
-        // Show total time as a percentage-like display (lower is better)
-        totalTime,
-        { footerUrl: 'ingglish.com/games/speedmatch', gameTitle: 'INGGLISH SPEED MATCH' }
-      ),
-    [roundTimes, totalTime]
-  );
-
-  const { copied, handleSave, handleShare, shareRef } = useGameShare(
-    getScoreCanvas,
-    'ingglish-speedmatch-score.png'
-  );
-
-  useAutoFocus(startRef, phase === 'intro');
-  useAutoFocus(shareRef, phase === 'results');
-
-  useEffect(
-    () => () => {
-      clearTimeout(wrongTimerRef.current);
-    },
-    []
-  );
-
-  const setupRound = useCallback((gameSeed: number, roundIndex: number) => {
-    const newPairs = pickMatchPairs(gameSeed, roundIndex);
-    const columns = shuffleColumns(newPairs, gameSeed + roundIndex * 100);
-    setLeft(columns.left);
-    setRight(columns.right);
-    setMatched(new Set());
-    setSelection(null);
-    setWrongPair(null);
-    setCurrentRound(roundIndex);
-    roundStartRef.current = Date.now();
-  }, []);
-
-  const startGame = useCallback(
-    (newSeed: number) => {
-      setSeed(newSeed);
-      setRoundTimes([]);
-      setIsNewRecord(false);
-      setupRound(newSeed, 0);
-      stopwatch.start();
-      setPhase('playing');
-    },
-    [setupRound, stopwatch]
-  );
-
-  // Check if all pairs are matched (round complete)
+  // Stop shaking a wrong pair
+  const wrongPair = board?.wrongPair;
   useEffect(() => {
-    if (phase !== 'playing' || matched.size < PAIRS_PER_ROUND) {
-      return;
+    if (wrongPair) {
+      const id = setTimeout(() => {
+        setBoard((prev) => prev && { ...prev, wrongPair: null });
+      }, WRONG_PAIR_MS);
+      return () => {
+        clearTimeout(id);
+      };
     }
-    // Round complete
-    const roundTime = Math.round((Date.now() - roundStartRef.current) / 1000);
-    const nextRound = currentRound + 1;
-    setRoundTimes((prev) => [...prev, { roundIndex: currentRound, time: roundTime }]);
+  }, [wrongPair]);
 
-    if (nextRound >= ROUNDS) {
-      // Game complete
-      const totalTime = stopwatch.stop();
-      const prevBest = progress.bestTime ?? Infinity;
-      if (totalTime < prevBest) {
-        updateProgress(() => ({ bestTime: totalTime }));
-        setIsNewRecord(true);
-      }
-      setPhase('results');
-    } else {
-      setupRound(seed, nextRound);
-    }
-  }, [
-    matched,
-    phase,
-    currentRound,
-    seed,
-    setupRound,
-    stopwatch,
-    progress.bestTime,
-    updateProgress,
-  ]);
-
-  const handleWordClick = useCallback(
-    (side: 'left' | 'right', id: number) => {
-      if (matched.has(id) && side === 'left' && left.some((w) => w.id === id)) {
-        return;
-      }
-      if (wrongPair) {
-        return;
-      } // wait for shake animation to finish
-
-      if (!selection) {
-        // First selection
-        setSelection({ id, side });
-        return;
-      }
-
-      if (selection.side === side) {
-        // Clicked same side — switch selection
-        setSelection({ id, side });
-        return;
-      }
-
-      // Attempting a match: one from each side
-      const leftId = side === 'left' ? id : selection.id;
-      const rightId = side === 'right' ? id : selection.id;
-
-      if (leftId === rightId) {
-        // Correct match!
-        setMatched((prev) => new Set([...prev, leftId]));
-        setSelection(null);
-      } else {
-        // Wrong match — shake
-        setWrongPair({ left: leftId, right: rightId });
-        setSelection(null);
-        clearTimeout(wrongTimerRef.current);
-        wrongTimerRef.current = setTimeout(() => {
-          setWrongPair(null);
-        }, 300);
-      }
-    },
-    [selection, matched, wrongPair, left]
-  );
-
-  // Speak result when game ends
   useEffect(() => {
-    if (phase === 'results') {
+    if (finished) {
       speak(`All matched! Total time: ${formatTime(totalTime)}`);
     }
-  }, [phase, totalTime, speak]);
+  }, [finished, totalTime, speak]);
 
-  const bestTime = progress.bestTime;
-
-  // --- Intro ---
-  if (phase === 'intro') {
+  if (!board) {
     return (
-      <div className="game-page">
-        <GameIntro
-          description="Match Ingglish words to their English translations as fast as you can. Click one word in each column to make a pair. 3 rounds of 6 pairs each."
-          onStart={() => {
-            startGame(seed);
-          }}
-          rules={[
-            'Click an Ingglish word on the left',
-            'Click its English match on the right',
-            'Clear all the pairs to finish the round',
-          ]}
-          startRef={startRef}
-          title="Speed Match"
-        >
-          {bestTime !== null && (
-            <p style={{ color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
-              Best total time: {formatTime(bestTime)}
-            </p>
-          )}
-        </GameIntro>
-      </div>
+      <GameIntro
+        description="Match Ingglish words to their English translations as fast as you can. Click one word in each column to make a pair. 3 rounds of 6 pairs each."
+        onStart={() => {
+          start(seed);
+        }}
+        rules={[
+          'Click an Ingglish word on the left',
+          'Click its English match on the right',
+          'Clear all the pairs to finish the round',
+        ]}
+        title="Speed Match"
+      >
+        {bestTime !== null && (
+          <p style={{ color: 'var(--color-text-muted)', marginBottom: '1rem' }}>
+            Best total time: {formatTime(bestTime)}
+          </p>
+        )}
+      </GameIntro>
     );
   }
 
-  // --- Results ---
-  if (phase === 'results') {
+  if (finished) {
     return (
       <GameResults heading="All Matched!" score={formatTime(totalTime)}>
         {isNewRecord && <div className="speed-match-record">New Record!</div>}
 
         <div className="game-round-bars">
-          {roundTimes.map((r) => (
-            <div className="game-round-row" key={r.roundIndex}>
-              <span className="game-round-label">Round {r.roundIndex + 1}</span>
-              <span className="speed-match-round-time">{formatTime(r.time)}</span>
+          {roundTimes.map((time, i) => (
+            <div className="game-round-row" key={i}>
+              <span className="game-round-label">Round {i + 1}</span>
+              <span className="speed-match-round-time">{formatTime(time)}</span>
             </div>
           ))}
         </div>
 
         <GameResultActions
-          copied={copied}
           newGameLabel="New Words"
-          onNewGame={() => {
-            startGame(Date.now());
+          onStart={start}
+          overallPct={totalTime}
+          // The faster the round, the longer its bar; a minute or more leaves none
+          rounds={roundTimes.map((time) => ({
+            score: Math.max(0, 1 - time / 60),
+            timeTaken: time,
+          }))}
+          scoreCard={{
+            filename: 'ingglish-speedmatch-score.png',
+            footerUrl: 'ingglish.com/games/speedmatch',
+            gameTitle: 'INGGLISH SPEED MATCH',
           }}
-          onSave={handleSave}
-          onShare={handleShare}
-          onTryAgain={() => {
-            startGame(seed);
-          }}
-          shareRef={shareRef}
+          seed={seed}
         />
       </GameResults>
     );
   }
 
-  // --- Playing ---
+  const { matched, round, selection } = board;
+
+  const finishRound = () => {
+    setRoundTimes([...roundTimes, secondsSince(board.startedAt)]);
+    if (round + 1 < ROUNDS) {
+      setBoard(dealBoard(seed, round + 1));
+      return;
+    }
+    const time = secondsSince(startedAt);
+    if (time < (bestTime ?? Infinity)) {
+      updateProgress(() => ({ bestTime: time }));
+      setIsNewRecord(true);
+    }
+  };
+
+  const handleWordClick = (side: Side, id: number) => {
+    if (board.wrongPair) {
+      return;
+    }
+    if (selection?.side !== (side === 'left' ? 'right' : 'left')) {
+      setBoard({ ...board, selection: { id, side } });
+    } else if (selection.id !== id) {
+      const pair =
+        side === 'left' ? { left: id, right: selection.id } : { left: selection.id, right: id };
+      setBoard({ ...board, selection: null, wrongPair: pair });
+    } else if (matched.size + 1 === board.left.length) {
+      finishRound();
+    } else {
+      setBoard({ ...board, matched: new Set([...matched, id]), selection: null });
+    }
+  };
+
+  const renderColumn = (side: Side) => (
+    <div className="speed-match-column">
+      {board[side].map(({ id, text }) => {
+        const isMatched = matched.has(id);
+        const isSelected = selection?.side === side && selection.id === id;
+        const isWrong = wrongPair?.[side] === id;
+        return (
+          <button
+            className={`speed-match-word${isMatched ? ' speed-match-word-matched' : ''}${isSelected ? ' speed-match-word-selected' : ''}${isWrong ? ' speed-match-word-wrong' : ''}`}
+            disabled={isMatched}
+            key={id}
+            onClick={() => {
+              handleWordClick(side, id);
+            }}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div className="game-page">
       <div className="speed-match-header">
         <span>
-          Round {currentRound + 1} / {ROUNDS}
+          Round {round + 1} / {ROUNDS}
         </span>
-        <span className="speed-match-timer">{formatTime(stopwatch.elapsed)}</span>
+        <Stopwatch startedAt={startedAt} />
         <span>
-          {matched.size} / {PAIRS_PER_ROUND}
+          {matched.size} / {board.left.length}
         </span>
       </div>
 
       <div className="speed-match-board">
         <div className="speed-match-column-label">Ingglish</div>
         <div className="speed-match-column-label">English</div>
-
-        <MatchColumn
-          items={left.map((item) => ({
-            ...item,
-            matched: matched.has(item.id),
-            selected: selection?.side === 'left' && selection.id === item.id,
-            wrong: wrongPair?.left === item.id,
-          }))}
-          onWordClick={handleWordClick}
-          side="left"
-        />
-        <MatchColumn
-          items={right.map((item) => ({
-            ...item,
-            matched: matched.has(item.id),
-            selected: selection?.side === 'right' && selection.id === item.id,
-            wrong: wrongPair?.right === item.id,
-          }))}
-          onWordClick={handleWordClick}
-          side="right"
-        />
+        {renderColumn('left')}
+        {renderColumn('right')}
       </div>
     </div>
   );
+}
+
+/** Time since the game began, ticking. */
+function Stopwatch({ startedAt }: { startedAt: number }) {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
+    }, 200);
+    return () => {
+      clearInterval(id);
+    };
+  }, [startedAt]);
+  return <span className="speed-match-timer">{formatTime(elapsed)}</span>;
 }
 
 export default SpeedMatch;

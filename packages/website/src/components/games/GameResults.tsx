@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 interface GameResultsProps {
   children: ReactNode;
   heading: string;
-  score: ReactNode;
+  score: string;
   scoreLabel?: string;
 }
 

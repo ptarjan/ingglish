@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
+import { useFlash } from './useFlash';
 
 /**
  * Hook for copying text to clipboard with a temporary "copied" state.
@@ -6,29 +7,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * and sets copied=true for 1.5s.
  */
 export function useClipboard(): [boolean, (text: string) => void] {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [copied, showCopied] = useFlash();
 
-  useEffect(() => {
-    return () => {
-      clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const copy = useCallback((text: string) => {
-    navigator.clipboard.writeText(text).then(
-      () => {
-        setCopied(true);
-        clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
-          setCopied(false);
-        }, 1500);
-      },
-      () => {
+  const copy = useCallback(
+    (text: string) => {
+      navigator.clipboard.writeText(text).then(showCopied, () => {
         // Clipboard can fail in non-secure contexts or if permission denied
-      }
-    );
-  }, []);
+      });
+    },
+    [showCopied]
+  );
 
   return [copied, copy];
 }

@@ -5,16 +5,14 @@ import { useSpeech } from './useSpeech';
 
 const STORAGE_KEY = 'gameSpeechMuted';
 
+export type GameSpeech = ReturnType<typeof useGameSpeech>;
+
 /** Mute/unmute toggle button for game progress bars. */
 export function GameSoundToggle({
   muted,
   supported,
   toggleMute,
-}: {
-  muted: boolean;
-  supported: boolean;
-  toggleMute: () => void;
-}) {
+}: Pick<GameSpeech, 'muted' | 'supported' | 'toggleMute'>) {
   if (!supported) {
     return null;
   }
@@ -35,7 +33,7 @@ export function GameSoundToggle({
  * When muted, speak() is a no-op. Default: muted (off).
  */
 export function useGameSpeech() {
-  const [speaking, speakRaw, stop, supported] = useSpeech();
+  const [, speakRaw, stop, supported] = useSpeech();
   const [muted, setMuted] = useState(() => {
     try {
       return localStorage.getItem(STORAGE_KEY) !== '0';
@@ -80,5 +78,5 @@ export function useGameSpeech() {
     [toggleMute]
   );
 
-  return { handleMuteKey, muted, speak, speaking, stop, supported, toggleMute };
+  return { handleMuteKey, muted, speak, stop, supported, toggleMute };
 }

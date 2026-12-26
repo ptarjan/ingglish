@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback } from 'react';
+import { useFlash } from './useFlash';
 
 /**
  * Hook for sharing URLs via the Web Share API (mobile) with clipboard fallback (desktop).
@@ -6,22 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * and sets shared=true for 1.5s on clipboard fallback.
  */
 export function useShare(): [boolean, (url: string, title?: string, text?: string) => void] {
-  const [shared, setShared] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  useEffect(() => {
-    return () => {
-      clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const showCopied = useCallback(() => {
-    setShared(true);
-    clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      setShared(false);
-    }, 1500);
-  }, []);
+  const [shared, showCopied] = useFlash();
 
   const share = useCallback(
     (url: string, title?: string, text?: string) => {

@@ -1,8 +1,11 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import type { Lesson } from '../../data/learn-to-read-data';
 import { LESSONS } from '../../data/learn-to-read-data';
 import { useGameProgress } from '../../games/useGameProgress';
-import { useGameSpeech } from '../../hooks/useGameSpeech';
+import type { GameRoundsConfig } from '../../games/useGameRounds';
+import { useGameRounds } from '../../games/useGameRounds';
+import { AnswerInput } from './AnswerInput';
+import { NextButton } from './AutoFocusButton';
 import { GameProgressBar } from './GameProgressBar';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
@@ -14,204 +17,124 @@ interface LessonProgress {
   scores: Record<number, number>; // lessonId → best score (0-5)
 }
 
-type Phase = 'lesson' | 'menu' | 'quiz' | 'results';
+type QuizWord = Lesson['quiz'][number];
 
 const DEFAULT_PROGRESS: LessonProgress = { completed: [], scores: {} };
 
+const speech: Omit<GameRoundsConfig<QuizWord, { score: number }>, 'pickItems'> = {
+  speakFeedback: ({ score }, { english }) =>
+    score === 1 ? 'Correct!' : `The answer is ${english}`,
+  speakQuestion: ({ english }) => `What English word is this? ${english}`,
+};
+
 function LearnToRead() {
-  const [phase, setPhase] = useState<Phase>('menu');
-  const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
-  const [quizIndex, setQuizIndex] = useState(0);
-  const [quizInput, setQuizInput] = useState('');
-  const [quizResults, setQuizResults] = useState<boolean[]>([]);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
   const { progress, update: updateProgress } = useGameProgress<LessonProgress>(
     'ingglish-games-learn',
     DEFAULT_PROGRESS
   );
-  const { handleMuteKey, muted, speak, stop, supported, toggleMute } = useGameSpeech();
 
-  const startLesson = useCallback((lesson: Lesson) => {
-    setActiveLesson(lesson);
-    setPhase('lesson');
-  }, []);
-
-  const startQuiz = useCallback(() => {
-    stop();
-    setQuizIndex(0);
-    setQuizInput('');
-    setQuizResults([]);
-    setShowFeedback(false);
-    setPhase('quiz');
-    setTimeout(() => inputRef.current?.focus(), 0);
-  }, [stop]);
-
-  const handleQuizSubmit = useCallback(() => {
-    if (!activeLesson || showFeedback) {
-      return;
-    }
-    const current = activeLesson.quiz[quizIndex];
-    if (!current || !quizInput.trim()) {
-      return;
-    }
-
-    const isCorrect = quizInput.trim().toLowerCase() === current.english.toLowerCase();
-    setQuizResults((prev) => [...prev, isCorrect]);
-    setShowFeedback(true);
-    setTimeout(() => nextRef.current?.focus(), 0);
-  }, [activeLesson, quizIndex, quizInput, showFeedback]);
-
-  const handleQuizNext = useCallback(() => {
-    if (!activeLesson) {
-      return;
-    }
-    const nextIndex = quizIndex + 1;
-    if (nextIndex >= activeLesson.quiz.length) {
-      // Quiz done — save progress
-      const score = quizResults.filter(Boolean).length;
-      updateProgress((prev) => ({
-        completed: prev.completed.includes(activeLesson.id)
-          ? prev.completed
-          : [...prev.completed, activeLesson.id],
-        scores: {
-          ...prev.scores,
-          [activeLesson.id]: Math.max(prev.scores[activeLesson.id] ?? 0, score),
-        },
-      }));
-      setPhase('results');
-    } else {
-      setQuizIndex(nextIndex);
-      setQuizInput('');
-      setShowFeedback(false);
-      setTimeout(() => inputRef.current?.focus(), 0);
-    }
-  }, [activeLesson, quizIndex, quizResults, updateProgress]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (handleMuteKey(e)) {
-        return;
-      }
-      if (e.key === 'Enter') {
-        if (showFeedback) {
-          handleQuizNext();
-        } else {
-          handleQuizSubmit();
-        }
-      }
-    },
-    [showFeedback, handleQuizNext, handleQuizSubmit, handleMuteKey]
-  );
-
-  // Speak question when quiz index changes
-  useEffect(() => {
-    if (phase !== 'quiz' || showFeedback) {
-      return;
-    }
-    const current = activeLesson?.quiz[quizIndex];
-    if (!current) {
-      return;
-    }
-    speak(`What English word is this? ${current.english}`);
-  }, [phase, quizIndex, showFeedback, activeLesson, speak]);
-
-  // Speak feedback
-  useEffect(() => {
-    if (!showFeedback) {
-      return;
-    }
-    const current = activeLesson?.quiz[quizIndex];
-    if (!current) {
-      return;
-    }
-    if (quizResults[quizIndex] === true) {
-      speak('Correct!');
-    } else {
-      speak(`The answer is ${current.english}`);
-    }
-  }, [showFeedback, activeLesson, quizIndex, quizResults, speak]);
-
-  // Auto-focus input when quiz starts
-  useEffect(() => {
-    if (phase === 'quiz' && !showFeedback) {
-      inputRef.current?.focus();
-    }
-  }, [phase, quizIndex, showFeedback]);
-
-  // --- Menu ---
-  if (phase === 'menu') {
+  if (lesson) {
     return (
-      <div className="game-page">
-        <div className="game-intro">
-          <h2>Learn to Read Ingglish</h2>
-          <p>
-            8 lessons, taken in order, each teaching one rule. Finishing a lesson's quiz marks the
-            lesson complete and saves your best score.
-          </p>
-        </div>
-        <div className="learn-lessons">
-          {LESSONS.map((lesson) => {
-            const isCompleted = progress.completed.includes(lesson.id);
-            const bestScore = progress.scores[lesson.id];
-            return (
-              <button
-                className={`card learn-lesson-card ${isCompleted ? 'learn-lesson-completed' : ''}`}
-                key={lesson.id}
-                onClick={() => {
-                  startLesson(lesson);
-                }}
-              >
-                <div className="learn-lesson-number">{lesson.id}</div>
-                <div className="learn-lesson-info">
-                  <h3>{lesson.title}</h3>
-                  <p>{lesson.description}</p>
-                </div>
-                <div className="learn-lesson-status">
-                  {isCompleted && bestScore !== undefined && (
-                    <span className="learn-lesson-score">{bestScore}/5</span>
-                  )}
-                  {isCompleted && <span aria-label="completed" className="learn-lesson-check" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <LessonView
+        lesson={lesson}
+        onExit={() => {
+          setLesson(null);
+        }}
+        onFinish={(score) => {
+          updateProgress(({ completed, scores }) => ({
+            completed: completed.includes(lesson.id) ? completed : [...completed, lesson.id],
+            scores: { ...scores, [lesson.id]: Math.max(scores[lesson.id] ?? 0, score) },
+          }));
+        }}
+      />
     );
   }
 
-  if (!activeLesson) {
-    return null;
-  }
+  return (
+    <div className="game-page">
+      <div className="game-intro">
+        <h2>Learn to Read Ingglish</h2>
+        <p>
+          8 lessons, taken in order, each teaching one rule. Finishing a lesson's quiz marks the
+          lesson complete and saves your best score.
+        </p>
+      </div>
+      <div className="learn-lessons">
+        {LESSONS.map((l) => {
+          const isCompleted = progress.completed.includes(l.id);
+          const bestScore = progress.scores[l.id];
+          return (
+            <button
+              className={`card learn-lesson-card ${isCompleted ? 'learn-lesson-completed' : ''}`}
+              key={l.id}
+              onClick={() => {
+                setLesson(l);
+              }}
+            >
+              <div className="learn-lesson-number">{l.id}</div>
+              <div className="learn-lesson-info">
+                <h3>{l.title}</h3>
+                <p>{l.description}</p>
+              </div>
+              <div className="learn-lesson-status">
+                {isCompleted && bestScore !== undefined && (
+                  <span className="learn-lesson-score">{bestScore}/5</span>
+                )}
+                {isCompleted && <span aria-label="completed" className="learn-lesson-check" />}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
-  // --- Lesson (teaching phase) ---
-  if (phase === 'lesson') {
+/** One lesson: what it teaches, a quiz on it, then the score. */
+function LessonView({
+  lesson,
+  onExit,
+  onFinish,
+}: {
+  lesson: Lesson;
+  onExit: () => void;
+  /** Called with the number of right answers. */
+  onFinish: (score: number) => void;
+}) {
+  const quiz = useGameRounds({ ...speech, pickItems: () => lesson.quiz });
+  const [input, setInput] = useState('');
+  /** Reading the lesson again after its quiz. */
+  const [reviewing, setReviewing] = useState(false);
+  const { answer, item } = quiz;
+  const correctCount = quiz.results.filter((r) => r.answer.score === 1).length;
+
+  const startQuiz = () => {
+    setInput('');
+    setReviewing(false);
+    quiz.start(0);
+  };
+
+  if (quiz.phase === 'intro' || reviewing || !item) {
     return (
       <div className="game-page">
         <div className="learn-lesson-header">
-          <button
-            className="btn-secondary learn-back-btn"
-            onClick={() => {
-              setPhase('menu');
-            }}
-          >
+          <button className="btn-secondary learn-back-btn" onClick={onExit}>
             Back
           </button>
           <h2>
-            Lesson {activeLesson.id}: {activeLesson.title}
+            Lesson {lesson.id}: {lesson.title}
           </h2>
         </div>
 
         <div className="card learn-explanation">
-          <p>{activeLesson.explanation}</p>
+          <p>{lesson.explanation}</p>
         </div>
 
         <div className="learn-examples">
           <h3>Examples</h3>
           <div className="learn-example-grid">
-            {activeLesson.examples.map((ex) => (
+            {lesson.examples.map((ex) => (
               <div className="card learn-example-row" key={ex.english}>
                 <span className="learn-example-english">{ex.english}</span>
                 <span aria-hidden="true" className="learn-example-arrow" />
@@ -231,125 +154,109 @@ function LearnToRead() {
     );
   }
 
-  // --- Quiz ---
-  if (phase === 'quiz') {
-    const current = activeLesson.quiz[quizIndex];
-    if (!current) {
-      return null;
-    }
-
+  if (quiz.phase === 'results') {
     return (
-      <div className="game-page">
-        <GameProgressBar
-          current={quizIndex + 1}
-          muted={muted}
-          onToggleMute={toggleMute}
-          supported={supported}
-          tierLabel={`Lesson ${activeLesson.id}`}
-          total={activeLesson.quiz.length}
+      <GameResults
+        heading={`Lesson ${lesson.id} Complete!`}
+        score={`${correctCount}/${quiz.items.length}`}
+        scoreLabel={
+          quiz.overallPct >= 80
+            ? 'Excellent! You understand this rule well.'
+            : quiz.overallPct >= 60
+              ? 'Good work! A little more practice will help.'
+              : 'Review the lesson and try again.'
+        }
+      >
+        <GameRoundBars
+          rows={quiz.results.map(({ answer: { score }, item: word }) => ({
+            data: <span className="learn-result-answer">{word.english}</span>,
+            label: word.ingglish,
+            score,
+          }))}
         />
 
-        <div className="card game-card">
-          <div className="label-caps game-card-label">What English word is this?</div>
-          <div className="learn-quiz-word">{current.ingglish}</div>
-        </div>
-
-        <div className="game-input-area">
-          <input
-            className="game-input"
-            disabled={showFeedback}
-            onChange={(e) => {
-              setQuizInput(e.target.value);
+        <div className="game-result-actions">
+          <button
+            className="btn-secondary"
+            onClick={() => {
+              setReviewing(true);
             }}
-            onKeyDown={handleKeyDown}
-            placeholder="Type the English word..."
-            ref={inputRef}
-            type="text"
-            value={quizInput}
-          />
+          >
+            Review Lesson
+          </button>
+          <button className="btn-secondary" onClick={startQuiz}>
+            Retry Quiz
+          </button>
+          <button className="btn-primary" onClick={onExit}>
+            Back to Lessons
+          </button>
         </div>
-
-        {!showFeedback && (
-          <div className="game-actions">
-            <button className="btn-primary" disabled={!quizInput.trim()} onClick={handleQuizSubmit}>
-              Check
-            </button>
-          </div>
-        )}
-
-        {showFeedback && (
-          <div className="card game-feedback">
-            {quizResults[quizIndex] === true ? (
-              <div className="game-feedback-score" style={{ color: 'var(--color-success)' }}>
-                Correct!
-              </div>
-            ) : (
-              <div className="game-feedback-score" style={{ color: 'var(--color-error)' }}>
-                The answer is: <strong>{current.english}</strong>
-              </div>
-            )}
-            <div className="game-actions">
-              <button className="btn-primary" onClick={handleQuizNext} ref={nextRef}>
-                {quizIndex + 1 >= activeLesson.quiz.length ? 'See Results' : 'Next'}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
+      </GameResults>
     );
   }
 
-  // --- Results ---
-  const correctCount = quizResults.filter(Boolean).length;
-  const totalCount = activeLesson.quiz.length;
-  const pct = Math.round((correctCount / totalCount) * 100);
+  const typed = input.trim().toLowerCase();
+  const submit = () => {
+    if (typed) {
+      quiz.submit({ score: typed === item.english.toLowerCase() ? 1 : 0 });
+    }
+  };
 
   return (
-    <GameResults
-      heading={`Lesson ${activeLesson.id} Complete!`}
-      score={
-        <>
-          {correctCount}/{totalCount}
-        </>
-      }
-      scoreLabel={
-        pct >= 80
-          ? 'Excellent! You understand this rule well.'
-          : pct >= 60
-            ? 'Good work! A little more practice will help.'
-            : 'Review the lesson and try again.'
-      }
-    >
-      <GameRoundBars
-        rows={activeLesson.quiz.map((q, i) => ({
-          data: <span className="learn-result-answer">{q.english}</span>,
-          fillPct: (quizResults[i] ?? false) ? 100 : 0,
-          label: q.ingglish,
-        }))}
+    <div className="game-page">
+      <GameProgressBar
+        badge={`Lesson ${lesson.id}`}
+        current={quiz.round + 1}
+        speech={quiz.speech}
+        total={quiz.items.length}
       />
 
-      <div className="game-result-actions">
-        <button
-          className="btn-secondary"
-          onClick={() => {
-            startLesson(activeLesson);
-          }}
-        >
-          Review Lesson
-        </button>
-        <button className="btn-secondary" onClick={startQuiz}>
-          Retry Quiz
-        </button>
-        <button
-          className="btn-primary"
-          onClick={() => {
-            setPhase('menu');
-          }}
-        >
-          Back to Lessons
-        </button>
+      <div className="card game-card">
+        <div className="label-caps game-card-label">What English word is this?</div>
+        <div className="learn-quiz-word">{item.ingglish}</div>
       </div>
-    </GameResults>
+
+      <AnswerInput
+        answered={answer !== undefined}
+        onChange={setInput}
+        onEnter={submit}
+        placeholder="Type the English word..."
+        speech={quiz.speech}
+        value={input}
+      />
+
+      {answer === undefined ? (
+        <div className="game-actions">
+          <button className="btn-primary" disabled={!typed} onClick={submit}>
+            Check
+          </button>
+        </div>
+      ) : (
+        <div className="card game-feedback">
+          {answer.score === 1 ? (
+            <div className="game-feedback-score" style={{ color: 'var(--color-success)' }}>
+              Correct!
+            </div>
+          ) : (
+            <div className="game-feedback-score" style={{ color: 'var(--color-error)' }}>
+              The answer is: <strong>{item.english}</strong>
+            </div>
+          )}
+          <div className="game-actions">
+            <NextButton
+              isLast={quiz.isLast}
+              onClick={() => {
+                if (quiz.isLast) {
+                  onFinish(correctCount);
+                }
+                setInput('');
+                quiz.next();
+              }}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

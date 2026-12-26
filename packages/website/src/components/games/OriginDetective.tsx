@@ -1,10 +1,11 @@
 import type { OriginDetectiveQuestion } from '../../data/origin-detective-data';
 import { pickQuiz } from '../../data/origin-detective-data';
-import { makeScoreLabel } from '../../games/game-utils';
+import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
-import { QuizGame } from './QuizGame';
+import { questionRows, QuizGame } from './QuizGame';
 
 const definition: QuizDefinition<OriginDetectiveQuestion> = {
+  badge: getTierLabel,
   cardLabel: (q) => `Clue: ${q.spellingClue}`,
   explanation: (q) => q.explanation,
   getChoices: (q) => q.choices,
@@ -31,23 +32,23 @@ const definition: QuizDefinition<OriginDetectiveQuestion> = {
     title: 'Origin Detective',
   },
   isCorrect: (choice, q) => choice === q.correctOrigin,
-  pickQuiz,
+  pickItems: pickQuiz,
   prompt: (q) => <div className="quiz-word">{q.word}</div>,
+  resultRows: questionRows((q) => q.word),
   resultsHeading: 'Case Closed!',
   scoreCard: {
     filename: 'origin-detective-score.png',
     footerUrl: 'ingglish.com/games/origin-detective',
     gameTitle: 'ORIGIN DETECTIVE',
   },
-  speakFeedback: (q, selectedChoice, _correct) =>
-    selectedChoice === q.correctOrigin
+  speakFeedback: ({ score }, q) =>
+    score === 1
       ? `Correct! ${q.explanation}`
       : `Not quite, it's ${q.correctOrigin}. ${q.explanation}`,
   speakQuestion: (q) => {
     const choiceList = q.choices.join(' ... ');
     return `${q.word} ... Clue: ${q.spellingClue} ... ${choiceList}`;
   },
-  wordLabel: (q) => q.word,
 };
 
 function OriginDetective() {

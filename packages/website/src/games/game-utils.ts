@@ -1,13 +1,9 @@
-/** Returns a human-readable label for a difficulty tier number. */
-export function getTierLabel(tier: number): string {
-  if (tier === 1) {
-    return 'Easy';
-  }
-  if (tier === 2) {
-    return 'Medium';
-  }
-  return 'Hard';
-}
+/** How hard a question is, from 1 (easy). */
+export type Tier = 1 | 2 | 3;
+
+const TIER_LABELS: Record<Tier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+
+export const getTierLabel = ({ tier }: { tier: Tier }): string => TIER_LABELS[tier];
 
 /** Creates a score label function with custom messages for each threshold. */
 export function makeScoreLabel(labels: {

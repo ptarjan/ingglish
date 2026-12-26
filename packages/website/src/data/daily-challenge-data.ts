@@ -9,10 +9,6 @@ import { translateSync } from 'ingglish';
 import { getDictionary, getWordFrequency } from '@ingglish/dictionary';
 import { mulberry32 } from '../games/prng';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
 export type LetterResult = 'absent' | 'correct' | 'present';
 
 export interface WordPair {
@@ -20,12 +16,20 @@ export interface WordPair {
   ingglish: string;
 }
 
-// ---------------------------------------------------------------------------
-// Date / seed helpers (kept from original)
-// ---------------------------------------------------------------------------
+const DAY_MS = 86_400_000;
+
+/** Date key in YYYY-MM-DD (UTC), today's or that of an earlier day. */
+export function getDateKey(daysAgo = 0): string {
+  return new Date(Date.now() - daysAgo * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Time until the next puzzle, at UTC midnight, as HH:MM:SS. */
+export function timeUntilNextChallenge(): string {
+  return new Date(DAY_MS - (Date.now() % DAY_MS)).toISOString().slice(11, 19);
+}
 
 /** Simple hash of a YYYY-MM-DD string to a stable integer seed. */
-export function getDailySeed(dateKey: string): number {
+function getDailySeed(dateKey: string): number {
   let hash = 0;
   for (let i = 0; i < dateKey.length; i++) {
     hash = Math.imul(31, hash) + dateKey.codePointAt(i)!;
@@ -33,25 +37,6 @@ export function getDailySeed(dateKey: string): number {
   }
   return Math.abs(hash);
 }
-
-/** Today's date key in YYYY-MM-DD (UTC). */
-export function getTodayKey(): string {
-  const d = new Date();
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-/** Milliseconds until next UTC midnight. */
-export function msUntilNextChallenge(): number {
-  const now = new Date();
-  const tomorrow = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
-  );
-  return tomorrow.getTime() - now.getTime();
-}
-
-// ---------------------------------------------------------------------------
-// Word pool building
-// ---------------------------------------------------------------------------
 
 const FIVE_LETTER = /^[a-z]{5}$/;
 
@@ -147,15 +132,11 @@ export function checkGuess(guess: string, answer: string): LetterResult[] {
   return result;
 }
 
-// ---------------------------------------------------------------------------
-// Guess checking (core Wordle algorithm)
-// ---------------------------------------------------------------------------
-
 /**
  * Pick today's answer from the answer pool using a seeded PRNG.
  */
 export function pickDailyWord(answerPool: WordPair[]): WordPair {
-  const seed = getDailySeed(getTodayKey());
+  const seed = getDailySeed(getDateKey());
   const rng = mulberry32(seed);
   const idx = Math.floor(rng() * answerPool.length);
   return answerPool[idx]!;

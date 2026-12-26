@@ -12,13 +12,13 @@ const getIngglishText = (sentence: ChallengeSentence): string =>
   sentence.tokens.map((t) => t.translated).join('');
 
 const definition: TypedAnswerDefinition<ChallengeSentence, SentenceScore> = {
+  check: (input, item) => scoreSentence(item.tokens, input),
   getScoreLabel: makeScoreLabel({
     good: 'Great job! You picked it up quickly!',
     great: 'Amazing! You read Ingglish like a pro!',
     low: "Keep practicing. You'll get the hang of it!",
     ok: 'Not bad! Ingglish takes a little practice.',
   }),
-  getScoreValue: (feedback) => feedback.score,
   intro: {
     buttonLabel: 'Start Challenge',
     description:
@@ -67,8 +67,6 @@ const definition: TypedAnswerDefinition<ChallengeSentence, SentenceScore> = {
     footerUrl: 'ingglish.com/games/reading',
     gameTitle: 'INGGLISH READING CHALLENGE',
   },
-  scoreInput: (input, item) => scoreSentence(item.tokens, input),
-  scoreOnExpiry: (input, item) => scoreSentence(item.tokens, input || ''),
   speakFeedback: (feedback) => `${feedback.correct} of ${feedback.total} words correct`,
   speakQuestion: (item) => item.english,
 };

@@ -6,14 +6,16 @@ import '../../styles/reverse-spelling.css';
 import type { TypedAnswerDefinition } from './TypedAnswerGame';
 import { TypedAnswerGame } from './TypedAnswerGame';
 
-const definition: TypedAnswerDefinition<ReverseWord, number> = {
+const definition: TypedAnswerDefinition<ReverseWord, { score: number }> = {
+  check: (input, { ingglish }) => ({ score: scoreAnswer(input, ingglish) }),
+  // An answer has to be sent in to count
+  checkExpired: () => ({ score: 0 }),
   getScoreLabel: makeScoreLabel({
     good: 'Great job! You know the rules well!',
     great: 'Amazing! You know Ingglish spelling inside-out!',
     low: 'Keep at it and the patterns will stick!',
     ok: 'Not bad! Phonetic spelling takes practice.',
   }),
-  getScoreValue: (score) => score,
   intro: {
     description:
       "Can you spell in Ingglish? You'll see an English word; type its Ingglish spelling. Close misspellings get half credit.",
@@ -33,7 +35,7 @@ const definition: TypedAnswerDefinition<ReverseWord, number> = {
       <div className="reverse-prompt-word">{word.english}</div>
     </div>
   ),
-  renderFeedback: (score, word, input) => (
+  renderFeedback: ({ score }, word, input) => (
     <div className="card reverse-feedback-comparison">
       <div className="reverse-feedback-item">
         <div className="reverse-feedback-label">Your answer</div>
@@ -53,9 +55,7 @@ const definition: TypedAnswerDefinition<ReverseWord, number> = {
     footerUrl: 'ingglish.com/games/reverse',
     gameTitle: 'INGGLISH REVERSE SPELLING',
   },
-  scoreInput: (input, item) => scoreAnswer(input, item.ingglish),
-  scoreOnExpiry: (_input, item) => scoreAnswer('', item.ingglish),
-  speakFeedback: (score) =>
+  speakFeedback: ({ score }) =>
     score === 1 ? 'Correct!' : 'Not quite. The correct spelling is shown on screen.',
   speakQuestion: (item) => `Spell this word in Ingglish: ${item.english}`,
 };
@@ -76,18 +76,12 @@ function ReverseSpelling() {
  * exact = 1.0, close enough = 0.5, wrong = 0
  */
 function scoreAnswer(userInput: string, expected: string): number {
-  if (userInput === '') {
-    return 0;
-  }
   const actual = userInput.toLowerCase();
   const exp = expected.toLowerCase();
   if (actual === exp) {
     return 1;
   }
-  if (isCloseEnough(actual, exp)) {
-    return 0.5;
-  }
-  return 0;
+  return isCloseEnough(actual, exp) ? 0.5 : 0;
 }
 
 export default ReverseSpelling;
