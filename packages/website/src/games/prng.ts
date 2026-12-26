@@ -15,6 +15,30 @@ export function mulberry32(seed: number): () => number {
   };
 }
 
+/**
+ * Pick `count` items that get harder as they go: up to 3 easy, then medium, then
+ * up to 3 hard, shuffled within each tier.
+ */
+export function pickByTier<T extends { tier: 1 | 2 | 3 }>(
+  pool: T[],
+  rng: () => number,
+  count: number
+): T[] {
+  const [easy, medium, hard] = ([1, 2, 3] as const).map((tier) =>
+    shuffle(
+      pool.filter((item) => item.tier === tier),
+      rng
+    )
+  ) as [T[], T[], T[]];
+  const edgeCount = Math.min(3, Math.floor(count * 0.3));
+
+  return [
+    ...easy.slice(0, edgeCount),
+    ...medium.slice(0, count - 2 * edgeCount),
+    ...hard.slice(0, edgeCount),
+  ];
+}
+
 export function shuffle<T>(arr: T[], rng: () => number): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

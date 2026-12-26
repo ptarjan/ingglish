@@ -7,7 +7,7 @@
  */
 
 import { translateSync } from 'ingglish';
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, pickByTier } from '../games/prng';
 
 export interface ReverseWord {
   english: string;
@@ -65,29 +65,7 @@ const WORD_POOL: { tier: 1 | 2 | 3; word: string }[] = [
  */
 export function pickReverseSpelling(seed: number, count = 10): ReverseWord[] {
   const rng = mulberry32(seed);
-
-  const easy = shuffle(
-    WORD_POOL.filter((w) => w.tier === 1),
-    rng
-  );
-  const medium = shuffle(
-    WORD_POOL.filter((w) => w.tier === 2),
-    rng
-  );
-  const hard = shuffle(
-    WORD_POOL.filter((w) => w.tier === 3),
-    rng
-  );
-
-  const easyCount = Math.min(3, Math.floor(count * 0.3));
-  const hardCount = Math.min(3, Math.floor(count * 0.3));
-  const mediumCount = count - easyCount - hardCount;
-
-  const selected = [
-    ...easy.slice(0, easyCount),
-    ...medium.slice(0, mediumCount),
-    ...hard.slice(0, hardCount),
-  ];
+  const selected = pickByTier(WORD_POOL, rng, count);
 
   return selected.map((w) => ({
     english: w.word,

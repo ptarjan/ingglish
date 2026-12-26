@@ -5,7 +5,7 @@
  * Tier 1 = obvious homophones, Tier 2 = less obvious, Tier 3 = tricky.
  */
 
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, pickByTier, shuffle } from '../games/prng';
 
 export interface HomophoneGroup {
   answers: string[]; // all valid English words for this Ingglish spelling
@@ -404,25 +404,7 @@ const ALL_ANSWERS = [...new Set(GROUPS.flatMap((g) => g.answers.map((a) => a.toL
  */
 export function pickQuiz(seed: number, count = 10): QuizQuestion[] {
   const rng = mulberry32(seed);
-
-  const t1 = shuffle(
-    GROUPS.filter((g) => g.tier === 1),
-    rng
-  );
-  const t2 = shuffle(
-    GROUPS.filter((g) => g.tier === 2),
-    rng
-  );
-  const t3 = shuffle(
-    GROUPS.filter((g) => g.tier === 3),
-    rng
-  );
-
-  const t1Count = Math.min(3, Math.floor(count * 0.3));
-  const t3Count = Math.min(3, Math.floor(count * 0.3));
-  const t2Count = count - t1Count - t3Count;
-
-  const selected = [...t1.slice(0, t1Count), ...t2.slice(0, t2Count), ...t3.slice(0, t3Count)];
+  const selected = pickByTier(GROUPS, rng, count);
 
   return selected.map((group) => {
     // Pick one correct answer to show

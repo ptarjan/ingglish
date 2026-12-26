@@ -7,7 +7,7 @@
  * Tier 1 = obvious rule-followers, Tier 2 = less obvious, Tier 3 = tricky exceptions.
  */
 
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, pickByTier } from '../games/prng';
 
 export interface RuleOrExceptionQuestion {
   category: string;
@@ -365,23 +365,5 @@ const QUESTIONS: RuleOrExceptionQuestion[] = [
  */
 export function pickQuiz(seed: number, count = 10): RuleOrExceptionQuestion[] {
   const rng = mulberry32(seed);
-
-  const t1 = shuffle(
-    QUESTIONS.filter((q) => q.tier === 1),
-    rng
-  );
-  const t2 = shuffle(
-    QUESTIONS.filter((q) => q.tier === 2),
-    rng
-  );
-  const t3 = shuffle(
-    QUESTIONS.filter((q) => q.tier === 3),
-    rng
-  );
-
-  const t1Count = Math.min(3, Math.floor(count * 0.3));
-  const t3Count = Math.min(3, Math.floor(count * 0.3));
-  const t2Count = count - t1Count - t3Count;
-
-  return [...t1.slice(0, t1Count), ...t2.slice(0, t2Count), ...t3.slice(0, t3Count)];
+  return pickByTier(QUESTIONS, rng, count);
 }

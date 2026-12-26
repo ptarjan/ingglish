@@ -8,7 +8,7 @@
 
 import type { TranslatedToken } from 'ingglish';
 import { translateSyncWithMapping } from 'ingglish';
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, pickByTier } from '../games/prng';
 
 export interface ChallengeSentence extends ChallengeSentenceSource {
   tokens: TranslatedToken[];
@@ -66,29 +66,7 @@ const SENTENCES: ChallengeSentenceSource[] = [
  */
 export function pickChallenge(seed: number, count = 10): ChallengeSentence[] {
   const rng = mulberry32(seed);
-
-  const easy = shuffle(
-    SENTENCES.filter((s) => s.tier === 1),
-    rng
-  );
-  const medium = shuffle(
-    SENTENCES.filter((s) => s.tier === 2),
-    rng
-  );
-  const hard = shuffle(
-    SENTENCES.filter((s) => s.tier === 3),
-    rng
-  );
-
-  const easyCount = Math.min(3, Math.floor(count * 0.3));
-  const hardCount = Math.min(3, Math.floor(count * 0.3));
-  const mediumCount = count - easyCount - hardCount;
-
-  const selected = [
-    ...easy.slice(0, easyCount),
-    ...medium.slice(0, mediumCount),
-    ...hard.slice(0, hardCount),
-  ];
+  const selected = pickByTier(SENTENCES, rng, count);
 
   return selected.map((source) => ({
     ...source,
