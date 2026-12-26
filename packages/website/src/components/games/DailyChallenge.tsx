@@ -8,6 +8,7 @@ import {
   buildWordPool,
   checkGuess,
   getDateKey,
+  getPreviousDateKey,
   pickDailyWord,
   timeUntilNextChallenge,
 } from './data/daily-challenge-data';
@@ -81,9 +82,11 @@ function DailyChallenge() {
   // Saved after every guess, so a refresh keeps the board
   const saveGuess = (guess: string) => {
     const newGuesses = [...guesses, guess];
-    let { streak } = progress;
+    // Each guess marks the day as played, so a streak also carries on from today
+    const carriesOn = [dateKey, getPreviousDateKey(dateKey)].includes(progress.lastDateKey ?? '');
+    let streak = carriesOn ? progress.streak : 0;
     if (guess === answer) {
-      streak = progress.lastDateKey === getDateKey(1) ? streak + 1 : 1;
+      streak++;
     } else if (isOver(answer, newGuesses)) {
       streak = 0;
     }

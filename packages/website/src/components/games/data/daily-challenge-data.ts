@@ -18,9 +18,14 @@ export interface WordPair {
 
 const DAY_MS = 86_400_000;
 
-/** Date key in YYYY-MM-DD (UTC), today's or that of an earlier day. */
-export function getDateKey(daysAgo = 0): string {
-  return new Date(Date.now() - daysAgo * DAY_MS).toISOString().slice(0, 10);
+/** The day (UTC) a time falls on, as YYYY-MM-DD: today unless given one. */
+export function getDateKey(time = Date.now()): string {
+  return new Date(time).toISOString().slice(0, 10);
+}
+
+/** The day before a YYYY-MM-DD day. */
+export function getPreviousDateKey(dateKey: string): string {
+  return getDateKey(Date.parse(dateKey) - DAY_MS);
 }
 
 /** Time until the next puzzle, at UTC midnight, as HH:MM:SS. */

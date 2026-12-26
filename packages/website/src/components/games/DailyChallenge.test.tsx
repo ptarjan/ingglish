@@ -214,3 +214,21 @@ describe('coming back the same day', () => {
     expect(texts('.wordle-row').join('')).toBe('');
   });
 });
+
+describe('the streak', () => {
+  it.each([
+    ['grows on a first-guess win', '2026-01-01', 0, true, 5],
+    ['grows on a later win', '2026-01-01', 2, true, 5],
+    ['starts again after a missed day', '2025-12-31', 2, true, 1],
+    ['ends with a loss', '2026-01-01', 6, false, 0],
+  ])('%s', async (_, lastDateKey, wrongGuesses, wins, streak) => {
+    save({ guesses: [answer], lastDateKey, streak: 4 });
+    await open();
+    for (const word of [...wrong.slice(0, wrongGuesses), ...(wins ? [answer] : [])]) {
+      type(word);
+      await wait(1700);
+    }
+    expect(saved()).toMatchObject({ lastDateKey: '2026-01-02', streak });
+    expect(text('.daily-streak')).toBe(streak > 0 ? `${streak} day streak` : undefined);
+  });
+});
