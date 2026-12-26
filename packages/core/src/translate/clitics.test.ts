@@ -7,7 +7,7 @@ import { translate, translateSync, translateSyncWithMapping } from '../index';
 /** Each case with a straight and a curly apostrophe. */
 const bothApostrophes = (cases: [string, string][]): [string, string][] => [
   ...cases,
-  ...cases.map(([word, expected]): [string, string] => [word.replace("'", '\u2019'), expected]),
+  ...cases.map(([word, expected]): [string, string] => [word.replaceAll("'", '\u2019'), expected]),
 ];
 
 describe('endings on words with no listed form', () => {

@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: docs/generated
-          key: docs-${{ hashFiles('packages/core/src/**/*.ts', 'typedoc.json') }}
+          key: docs-${{ hashFiles('packages/core/src/**/*.ts', 'typedoc.json', 'package-lock.json') }}
 
       - name: Generate docs
         if: steps.docs-cache.outputs.cache-hit != 'true'

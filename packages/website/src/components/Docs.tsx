@@ -57,13 +57,16 @@ const docs: DocEntry[] = DOC_ENTRIES.map((e) => ({
 function decodeHtmlEntities(text: string): string {
   if (typeof document === 'undefined') {
     // SSR fallback: decode common HTML entities
-    return text
-      .replaceAll('&amp;', '&')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'")
-      .replaceAll('&nbsp;', ' ');
+    return (
+      text
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll('&nbsp;', ' ')
+        // Last, so an escaped entity such as &amp;lt; is decoded once
+        .replaceAll('&amp;', '&')
+    );
   }
   const textarea = document.createElement('textarea');
   textarea.innerHTML = text;
