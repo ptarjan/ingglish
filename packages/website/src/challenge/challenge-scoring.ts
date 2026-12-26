@@ -7,6 +7,7 @@
 
 import type { TranslatedToken } from 'ingglish';
 import { reverseTranslateSync } from 'ingglish';
+import { editDistance } from '../lib/edit-distance';
 
 export interface SentenceScore {
   correct: number;
@@ -31,23 +32,6 @@ export interface WordScore {
 
 const LEADING_PUNCTUATION = /^[^a-z0-9]+/gi;
 const TRAILING_PUNCTUATION = /[^a-z0-9]+$/gi;
-
-/** Levenshtein edit distance between two strings. */
-export function editDistance(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  const dp: number[] = Array.from({ length: n + 1 }, (_, i) => i);
-  for (let i = 1; i <= m; i++) {
-    let prev = i - 1;
-    dp[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const temp = dp[j]!;
-      dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j]!, dp[j - 1]!);
-      prev = temp;
-    }
-  }
-  return dp[n]!;
-}
 
 /** Allow 1 edit for words <= 5 chars, 2 edits for longer words. */
 export function isCloseEnough(actual: string, expected: string): boolean {

@@ -9,6 +9,7 @@
 import { getDictionary, getWordFrequency } from '@ingglish/dictionary';
 import { wordToArpabet } from '@ingglish/g2p';
 import { stripStress } from '@ingglish/phonemes';
+import { editDistance } from './edit-distance';
 
 /** Pre-compiled regex for filtering dictionary entries with punctuation */
 export const NON_ALPHA = /[^a-z]/i;
@@ -35,34 +36,6 @@ export interface WeightedMetrics {
 // ============================================================
 // 1. Edit distance (Levenshtein similarity)
 // ============================================================
-
-/** Character-level Levenshtein distance. Single-row DP. */
-export function charEditDistance(a: string, b: string): number {
-  const m = a.length;
-  const n = b.length;
-  if (m === 0) {
-    return n;
-  }
-  if (n === 0) {
-    return m;
-  }
-
-  let prev = new Uint16Array(n + 1);
-  let curr = new Uint16Array(n + 1);
-  for (let j = 0; j <= n; j++) {
-    prev[j] = j;
-  }
-
-  for (let i = 1; i <= m; i++) {
-    curr[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min((prev[j] ?? 0) + 1, (curr[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
-    }
-    [prev, curr] = [curr, prev];
-  }
-  return prev[n] ?? 0;
-}
 
 /**
  * Compute frequency-weighted aggregate metrics over a set of word entries.
@@ -130,7 +103,7 @@ export function computeWeightedMetrics(
 /** Edit similarity: 1 - (editDistance / maxLen). Returns 0–1. */
 export function editSimilarity(a: string, b: string): number {
   const maxLen = Math.max(a.length, b.length);
-  return maxLen > 0 ? 1 - charEditDistance(a, b) / maxLen : 1;
+  return maxLen > 0 ? 1 - editDistance(a, b) / maxLen : 1;
 }
 
 // ============================================================
@@ -145,35 +118,7 @@ export function g2pRoundtripScore(spelling: string, originalPhonemes: string[]):
   if (maxLen === 0) {
     return 1;
   }
-  return 1 - phonemeLevenshtein(predicted, original) / maxLen;
-}
-
-/** Levenshtein distance between two string arrays. Single-row DP. */
-export function phonemeLevenshtein(a: string[], b: string[]): number {
-  const m = a.length;
-  const n = b.length;
-  if (m === 0) {
-    return n;
-  }
-  if (n === 0) {
-    return m;
-  }
-
-  let prev = new Uint16Array(n + 1);
-  let curr = new Uint16Array(n + 1);
-  for (let j = 0; j <= n; j++) {
-    prev[j] = j;
-  }
-
-  for (let i = 1; i <= m; i++) {
-    curr[0] = i;
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min((prev[j] ?? 0) + 1, (curr[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + cost);
-    }
-    [prev, curr] = [curr, prev];
-  }
-  return prev[n] ?? 0;
+  return 1 - editDistance(predicted, original) / maxLen;
 }
 
 // ============================================================

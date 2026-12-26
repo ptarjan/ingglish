@@ -1,10 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  charEditDistance,
   computeWeightedMetrics,
   editSimilarity,
   g2pRoundtripScore,
-  phonemeLevenshtein,
   scoreWordOrthotactic,
 } from './mapping-metrics';
 
@@ -44,21 +42,6 @@ vi.mock('@ingglish/dictionary', () => {
   };
 });
 
-describe('charEditDistance', () => {
-  it.each([
-    ['hello', 'hello', 0, 'identical strings'],
-    ['', 'abc', 3, 'empty source'],
-    ['abc', '', 3, 'empty target'],
-    ['', '', 0, 'both empty'],
-    ['cat', 'bat', 1, 'single substitution'],
-    ['cat', 'cats', 1, 'insertion'],
-    ['cats', 'cat', 1, 'deletion'],
-    ['kitten', 'sitting', 3, 'multi-edit'],
-  ])('charEditDistance(%s, %s) → %d (%s)', (a, b, expected) => {
-    expect(charEditDistance(a, b)).toBe(expected);
-  });
-});
-
 describe('editSimilarity', () => {
   it.each([
     ['hello', 'hello', 1, 'identical'],
@@ -70,17 +53,6 @@ describe('editSimilarity', () => {
 
   it('returns fraction for partial similarity', () => {
     expect(editSimilarity('cat', 'bat')).toBeCloseTo(2 / 3);
-  });
-});
-
-describe('phonemeLevenshtein', () => {
-  it.each([
-    [['B', 'AE', 'T'], ['B', 'AE', 'T'], 0, 'identical'],
-    [[], ['B'], 1, 'empty source'],
-    [['B'], [], 1, 'empty target'],
-    [['B', 'AE', 'T'], ['K', 'AE', 'T'], 1, 'single substitution'],
-  ] as const)('phonemeLevenshtein(%j, %j) → %d (%s)', (a, b, expected, _desc) => {
-    expect(phonemeLevenshtein([...a], [...b])).toBe(expected);
   });
 });
 
