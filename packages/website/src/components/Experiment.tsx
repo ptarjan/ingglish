@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { trackExperimentReset } from '../analytics';
+import type { LanguagePreset } from '../data/language-presets';
 import { LANGUAGE_PRESETS } from '../data/language-presets';
 import { useCustomMapping } from '../hooks/useCustomMapping';
 import { useShare } from '../hooks/useShare';
@@ -46,65 +47,17 @@ function Experiment() {
         >
           Languages:
         </span>
-        {LANGUAGE_PRESETS.filter((p) => p.group === 'language').map((preset) => {
-          const isActive = activeHash === preset.hash;
-          return (
-            <a
-              className={`preset-link${isActive ? ' preset-active' : ''}`}
-              href={`/experiment${preset.hash}`}
-              key={preset.label}
-              onClick={(e) => {
-                e.preventDefault();
-                globalThis.location.hash = preset.hash;
-              }}
-              title={preset.description}
-            >
-              {preset.label}
-            </a>
-          );
-        })}
+        <PresetLinks activeHash={activeHash} group="language" />
         <span className="presets-break" />
         <span className="presets-label">Alphabets:</span>
-        {LANGUAGE_PRESETS.filter((p) => p.group === 'alphabet').map((preset) => {
-          const isActive = activeHash === preset.hash;
-          return (
-            <a
-              className={`preset-link${isActive ? ' preset-active' : ''}`}
-              href={`/experiment${preset.hash}`}
-              key={preset.label}
-              onClick={(e) => {
-                e.preventDefault();
-                globalThis.location.hash = preset.hash;
-              }}
-              title={preset.description}
-            >
-              {preset.label}
-            </a>
-          );
-        })}
+        <PresetLinks activeHash={activeHash} group="alphabet" />
         <span
           className="presets-label"
           title="English spelling reforms proposed in print or by the community"
         >
           Reforms:
         </span>
-        {LANGUAGE_PRESETS.filter((p) => p.group === 'reform').map((preset) => {
-          const isActive = activeHash === preset.hash;
-          return (
-            <a
-              className={`preset-link${isActive ? ' preset-active' : ''}`}
-              href={`/experiment${preset.hash}`}
-              key={preset.label}
-              onClick={(e) => {
-                e.preventDefault();
-                globalThis.location.hash = preset.hash;
-              }}
-              title={preset.description}
-            >
-              {preset.label}
-            </a>
-          );
-        })}
+        <PresetLinks activeHash={activeHash} group="reform" />
         <span className="presets-break" />
         <button
           className="preset-link preset-action"
@@ -132,6 +85,30 @@ function Experiment() {
       </div>
     </div>
   );
+}
+
+/** Links that load each preset of one group into the editor. */
+function PresetLinks({
+  activeHash,
+  group,
+}: {
+  activeHash: string;
+  group: LanguagePreset['group'];
+}) {
+  return LANGUAGE_PRESETS.filter((p) => p.group === group).map((preset) => (
+    <a
+      className={`preset-link${activeHash === preset.hash ? ' preset-active' : ''}`}
+      href={`/experiment${preset.hash}`}
+      key={preset.label}
+      onClick={(e) => {
+        e.preventDefault();
+        globalThis.location.hash = preset.hash;
+      }}
+      title={preset.description}
+    >
+      {preset.label}
+    </a>
+  ));
 }
 
 export default Experiment;
