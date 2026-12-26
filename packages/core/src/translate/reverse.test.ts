@@ -318,6 +318,11 @@ describe('reverse-translator', () => {
     });
   });
 
+  it('finds nothing for a word of letters Ingglish does not use', () => {
+    expect(reverseTranslateWord('é')).toEqual([]);
+    expect(reverseTranslateSync('é')).toBe('é');
+  });
+
   describe('non-English reverse translation', () => {
     it('round-trips French words through reverse translation', async () => {
       const { translate } = await import('../index');
