@@ -3,7 +3,6 @@
  */
 
 import { translateSyncWithMapping } from 'ingglish';
-import { applyCasePattern, detectCasePattern, tokenizeText } from '@ingglish/normalize';
 import type { OutputFormat, TranslatedToken } from '@ingglish/phonemes';
 import {
   ATTR_ORIGINAL_WORD,
@@ -54,32 +53,9 @@ export function createTooltipFragment(
 }
 
 /**
- * Creates a tooltip fragment from text using a pre-computed translations map.
- * This is used by the extension which fetches translations from the background worker.
- */
-export function createTooltipFragmentFromMap(
-  text: string,
-  translations: Record<string, string>
-): DocumentFragment {
-  return buildTooltipFragment(
-    tokenizeText(text).map(({ isWord, text: token }) => {
-      if (isWord) {
-        const lowerToken = token.toLowerCase();
-        const translated = translations[lowerToken];
-        if (translated !== undefined && translated !== lowerToken) {
-          const pattern = detectCasePattern(token);
-          return { text: applyCasePattern(translated, pattern, token), tooltip: token };
-        }
-      }
-      return { text: token };
-    })
-  );
-}
-
-/**
  * Creates a tooltip fragment from pre-computed TranslatedToken[] array.
- * Shared builder used by both English (via createTooltipFragment) and foreign
- * (via translateWithMappingFn) pipelines.
+ * Used for foreign languages (translateWithMappingFn) and pre-computed maps
+ * (applyTranslationsMap).
  */
 export function createTooltipFragmentFromTokens(tokens: TranslatedToken[]): DocumentFragment {
   return buildTooltipFragment(
@@ -94,6 +70,11 @@ export function createTooltipFragmentFromTokens(tokens: TranslatedToken[]): Docu
       return { text: token.translated };
     })
   );
+}
+
+/** The translated text of a token list, without tooltips. */
+export function joinTokens(tokens: TranslatedToken[]): string {
+  return tokens.map((token) => token.translated).join('');
 }
 
 /**

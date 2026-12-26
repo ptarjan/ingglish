@@ -151,6 +151,13 @@ export function injectTooltipBehavior(targetDoc: Document = document): void {
   /* v8 ignore stop */
 }
 
+/** Injects the tooltip styles and behavior into the document `root` belongs to. */
+export function injectTooltips(root: Document | Element): void {
+  const targetDoc = root.ownerDocument ?? root;
+  injectTooltipStyles(targetDoc);
+  injectTooltipBehavior(targetDoc);
+}
+
 /**
  * Injects tooltip styles into the document if not already present.
  */

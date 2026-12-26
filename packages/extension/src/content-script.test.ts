@@ -118,47 +118,19 @@ describe('content-script', () => {
   });
 
   describe('RETRANSLATE message', () => {
-    it('should preserve same DOM elements (in-place update, not recreate)', async () => {
-      // Set up a translated page with spans (realistic structure with data-ingglish-original)
-      document.body.innerHTML = `
-        <p data-ingglish-original="Hello world">
-          <span class="ingglish-word" data-ingglish-orig="Hello">Hulo</span>
-          <span class="ingglish-word" data-ingglish-orig="world">werld</span>
-        </p>
-      `;
-
-      // Capture references to the actual DOM elements
-      const originalSpans = document.querySelectorAll('.ingglish-word');
-      const span1 = originalSpans[0];
-      const span2 = originalSpans[1];
-
-      // Mark as translated
+    it('reaches the words Ingglish spells like English, which have no span', async () => {
+      document.body.innerHTML =
+        '<p data-ingglish-original="hello hat"><span class="ingglish-word" data-ingglish-orig="hello">huhloh</span> hat</p>';
       const win = globalThis as { __ingglishStateLite?: { translated: boolean } };
-      if (win.__ingglishStateLite) {
-        win.__ingglishStateLite.translated = true;
-      }
+      win.__ingglishStateLite!.translated = true;
 
-      // Send RETRANSLATE message
       const sendResponse = vi.fn();
       messageHandler({ format: 'ipa', type: 'RETRANSLATE' }, {}, sendResponse);
+      await waitFor(() => {
+        expect(sendResponse).toHaveBeenCalledWith({ success: true });
+      });
 
-      // Wait for async processing
-      await waitFor(
-        () => {
-          expect(sendResponse).toHaveBeenCalled();
-        },
-        { timeout: 2000 }
-      );
-
-      // The SAME span elements should still be in the document
-      // (old implementation would destroy them and create new ones)
-      expect(span1.isConnected).toBe(true);
-      expect(span2.isConnected).toBe(true);
-
-      // And they should still be the ones in the DOM
-      const currentSpans = document.querySelectorAll('.ingglish-word');
-      expect(currentSpans[0]).toBe(span1);
-      expect(currentSpans[1]).toBe(span2);
+      expect(document.querySelector('p')!.textContent).toBe('translated-hello translated-hat');
     });
 
     it('should not freeze when processing many spans', async () => {
@@ -192,6 +164,28 @@ describe('content-script', () => {
         },
         { timeout: 5000 }
       );
+    });
+  });
+
+  describe('a page without text yet', () => {
+    it('is shown, and translated once the text arrives', async () => {
+      const sendResponse = vi.fn();
+      messageHandler({ type: 'RESTORE' }, {}, sendResponse);
+      await waitFor(() => {
+        expect(sendResponse).toHaveBeenCalled();
+      });
+      vi.resetModules();
+      await import('./content-script');
+
+      await waitFor(() => {
+        expect(document.body.classList.contains('ingglish-ready')).toBe(true);
+      });
+      const p = document.createElement('p');
+      p.textContent = 'late';
+      document.body.append(p);
+      await waitFor(() => {
+        expect(p.textContent).toBe('translated-late');
+      });
     });
   });
 

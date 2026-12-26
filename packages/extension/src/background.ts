@@ -13,9 +13,6 @@ import type {
   TranslateWordsResponse,
 } from './types';
 
-// Track dictionary loading state
-let dictionaryLoaded = false;
-
 // Track which tabs have translation enabled (in-memory cache, backed by storage)
 const translatedTabs = new Set<number>();
 
@@ -92,26 +89,6 @@ async function getFormat(): Promise<OutputFormat> {
   }
 }
 
-/* v8 ignore start — chrome.tabs/permissions API calls are not testable in unit tests */
-// Check if we have permission to access a tab
-async function hasTabPermission(tabId: number): Promise<boolean> {
-  try {
-    const tab = await chrome.tabs.get(tabId);
-    const url = tab.url;
-    if (url === undefined || url === '') {
-      return false;
-    }
-    // Can't inject into chrome:// or chrome-extension:// pages
-    if (url.startsWith('chrome://') || url.startsWith('chrome-extension://')) {
-      return false;
-    }
-    return await chrome.permissions.contains({ origins: [url] });
-  } catch {
-    return false;
-  }
-}
-/* v8 ignore stop */
-
 // Set the format in storage
 async function setFormat(format: OutputFormat): Promise<void> {
   await chrome.storage.sync.set({ outputFormat: format });
@@ -175,18 +152,7 @@ function getCachedTranslation(word: string, format: OutputFormat): string {
 }
 
 // Inject the lightweight translation script into a tab
-async function injectTranslator(tabId: number, checkPermission = true): Promise<boolean> {
-  // Check permission first (skip for popup-initiated actions which use activeTab)
-  /* v8 ignore start */
-  if (checkPermission) {
-    const hasPermission = await hasTabPermission(tabId);
-    if (!hasPermission) {
-      console.log('No permission to inject into tab', tabId);
-      return false;
-    }
-  }
-  /* v8 ignore stop */
-
+async function injectTranslator(tabId: number): Promise<boolean> {
   try {
     // First inject CSS to hide content (prevents flash of untranslated text)
     await chrome.scripting.insertCSS({
@@ -208,12 +174,6 @@ async function injectTranslator(tabId: number, checkPermission = true): Promise<
 
 // Translate a batch of words (used by lightweight content script)
 function translateWords(words: string[], format: OutputFormat): Record<string, string> {
-  /* v8 ignore start */
-  if (!dictionaryLoaded) {
-    return {};
-  }
-  /* v8 ignore stop */
-
   const translations: Record<string, string> = {};
   for (const word of words) {
     const lowerWord = word.toLowerCase();
@@ -243,13 +203,8 @@ chrome.runtime.onMessage.addListener(
           sendResponse({ enabled, format });
           return;
         }
-        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-          const tabId = tabs[0]?.id;
-          if (tabId === undefined) {
-            sendResponse({ enabled: false, format });
-          } else {
-            sendResponse({ enabled: translatedTabs.has(tabId), format });
-          }
+        withActiveTab((tabId) => {
+          sendResponse({ enabled: tabId !== undefined && translatedTabs.has(tabId), format });
         });
       })();
       return true; // Keep channel open for async response
@@ -286,7 +241,6 @@ chrome.runtime.onMessage.addListener(
       // Ensure dictionary is loaded, then translate
       void translate('')
         .then(() => {
-          dictionaryLoaded = true;
           const translations = translateWords(message.words, message.format);
           sendResponse({ translations });
         })
@@ -297,8 +251,7 @@ chrome.runtime.onMessage.addListener(
     }
 
     if (message.type === 'TOGGLE') {
-      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        const tabId = tabs[0]?.id;
+      withActiveTab((tabId) => {
         if (tabId === undefined) {
           sendResponse({ error: 'No active tab', success: false });
           return;
@@ -331,22 +284,8 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
   // Re-inject translator on navigation/refresh for enabled tabs
   // Inject as early as possible - when loading starts (covers both navigation and refresh)
-  // Skip permission check - just try to inject and handle failure
   if (changeInfo.status === 'loading' && enabled) {
-    void injectTranslator(tabId, false)
-      .then((success) => {
-        if (!success) {
-          // Injection failed (no permission for new URL) - disable translation
-          removeTranslatedTab(tabId);
-          updateIcon(tabId, false);
-        }
-      })
-      /* v8 ignore start */
-      .catch(() => {
-        removeTranslatedTab(tabId);
-        updateIcon(tabId, false);
-      });
-    /* v8 ignore stop */
+    void translateTab(tabId);
   }
 });
 
@@ -368,24 +307,31 @@ function toggleTab(tabId: number): void {
     });
   } else {
     // Enable translation - inject script and translate
-    // Keyboard shortcuts grant activeTab permission, so skip permission check
     addTranslatedTab(tabId);
     updateIcon(tabId, true);
-
-    void injectTranslator(tabId, false).then((success) => {
-      if (!success) {
-        removeTranslatedTab(tabId);
-        updateIcon(tabId, false);
-      }
-    });
+    void translateTab(tabId);
   }
+}
+
+// Translate a tab. Chrome refuses the injection when we have no permission for the
+// page, and then translation is off for that tab.
+async function translateTab(tabId: number): Promise<void> {
+  if (!(await injectTranslator(tabId))) {
+    removeTranslatedTab(tabId);
+    updateIcon(tabId, false);
+  }
+}
+
+function withActiveTab(callback: (tabId: number | undefined) => void): void {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    callback(tabs[0]?.id);
+  });
 }
 
 // Handle keyboard shortcut (Ctrl+Shift+I / Cmd+Shift+I)
 chrome.commands.onCommand.addListener((command) => {
   if (command === 'toggle-translation') {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const tabId = tabs[0]?.id;
+    withActiveTab((tabId) => {
       if (tabId !== undefined) {
         toggleTab(tabId);
       }
@@ -400,8 +346,6 @@ void (async () => {
 
   // Pre-load dictionary for faster translations
   await translate('');
-  dictionaryLoaded = true;
-  console.log('Ingglish: Dictionary loaded in background');
 })();
 
 console.log('Ingglish background service worker loaded');

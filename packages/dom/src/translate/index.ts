@@ -7,7 +7,5 @@ export { applyTranslationsMap, type ApplyTranslationsOptions } from './apply-map
 
 export { restoreDOM } from './restore';
 
-export { createTooltipFragment, createTooltipFragmentFromMap } from './tooltip-fragment';
-
-export { translateDOM, translateDOMSync } from './translator';
+export { translateDOM } from './translator';
 /* v8 ignore stop */

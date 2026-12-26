@@ -3,16 +3,11 @@
  */
 
 import { applyCasePattern, detectCasePattern, tokenizeText } from '@ingglish/normalize';
-import { ATTR_ORIGINAL_CONTENT } from '../constants';
-import {
-  collectTextNodes,
-  injectTooltipBehavior,
-  injectTooltipStyles,
-  requireBrowser,
-} from '../traversal';
+import type { TranslatedToken } from '@ingglish/phonemes';
+import { collectTextNodes, injectTooltips, requireBrowser } from '../traversal';
 import { processChunked } from './chunked';
-import { rememberOriginalText } from './original-text';
-import { createTooltipFragmentFromMap } from './tooltip-fragment';
+import { translateTextNode } from './text-node';
+import { createTooltipFragmentFromTokens, joinTokens } from './tooltip-fragment';
 
 // Default chunk size for chunked DOM updates (consistent with translator.ts)
 const DEFAULT_CHUNK_SIZE = 100;
@@ -57,11 +52,8 @@ export function applyTranslationsMap(
     textNodes: preCollectedNodes,
   } = options;
 
-  // Get the document for style injection
-  const targetDoc = root instanceof Document ? root : root.ownerDocument;
-  if (showTooltips && targetDoc !== null) {
-    injectTooltipStyles(targetDoc);
-    injectTooltipBehavior(targetDoc);
+  if (showTooltips) {
+    injectTooltips(root);
   }
 
   // Use pre-collected nodes if provided, otherwise collect them
@@ -70,7 +62,10 @@ export function applyTranslationsMap(
   return processChunked(
     textNodes,
     (node) => {
-      processTextNode(node, translations, showTooltips);
+      translateTextNode(node, showTooltips, {
+        toFragment: (text) => createTooltipFragmentFromTokens(lookUpTokens(text, translations)),
+        toText: (text) => joinTokens(lookUpTokens(text, translations)),
+      });
     },
     chunkSize,
     onProgress,
@@ -78,34 +73,15 @@ export function applyTranslationsMap(
   );
 }
 
-/**
- * Process a single text node, applying translations.
- */
-function processTextNode(
-  textNode: Text,
-  translations: Record<string, string>,
-  showTooltips: boolean
-): void {
-  const parent = textNode.parentElement;
-
-  if (parent && !parent.hasAttribute(ATTR_ORIGINAL_CONTENT)) {
-    parent.setAttribute(ATTR_ORIGINAL_CONTENT, textNode.textContent ?? '');
-  }
-
-  if (showTooltips) {
-    const fragment = createTooltipFragmentFromMap(textNode.textContent ?? '', translations);
-    textNode.replaceWith(fragment);
-  } else {
-    const text = textNode.textContent ?? '';
-    rememberOriginalText(textNode, text);
-    let result = '';
-    for (const { isWord, text: token } of tokenizeText(text)) {
-      const translated = isWord ? translations[token.toLowerCase()] : undefined;
-      result +=
-        translated === undefined
-          ? token
-          : applyCasePattern(translated, detectCasePattern(token), token);
-    }
-    textNode.textContent = result;
-  }
+/** The tokens of a text, each word translated by the map; a word the map lacks stays as it is. */
+function lookUpTokens(text: string, translations: Record<string, string>): TranslatedToken[] {
+  return tokenizeText(text).map(({ isWord, text: original }) => {
+    const word = original.toLowerCase();
+    const found = isWord ? translations[word] : undefined;
+    const translated =
+      found === undefined || found === word
+        ? original
+        : applyCasePattern(found, detectCasePattern(original), original);
+    return { isWord, matched: true, original, translated };
+  });
 }

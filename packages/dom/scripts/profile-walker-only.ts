@@ -140,11 +140,13 @@ export async function main() {
 
   const { shouldSkipElement, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES } =
     await import('../src/traversal/skip-rules');
+  const skipTags = new Set(DEFAULT_SKIP_TAGS);
+  const skipClasses = new Set(DEFAULT_SKIP_CLASSES);
 
   // Warmup
   for (let i = 0; i < 100; i++) {
     for (const el of allElements) {
-      shouldSkipElement(el, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES);
+      shouldSkipElement(el, skipTags, skipClasses);
     }
   }
 
@@ -152,7 +154,7 @@ export async function main() {
   for (let i = 0; i < ITERATIONS; i++) {
     const start = performance.now();
     for (const el of allElements) {
-      shouldSkipElement(el, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES);
+      shouldSkipElement(el, skipTags, skipClasses);
     }
     skipTimes.push(performance.now() - start);
   }

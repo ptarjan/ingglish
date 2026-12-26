@@ -23,6 +23,8 @@ export async function main() {
   const { collectTextNodes } = await import('../src/traversal/text-nodes');
   const { shouldSkipElement, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES } =
     await import('../src/traversal/skip-rules');
+  const skipTags = new Set(DEFAULT_SKIP_TAGS);
+  const skipClasses = new Set(DEFAULT_SKIP_CLASSES);
   const { translate } = await import('ingglish');
   const { applyTranslationsMap } = await import('../src/translate/apply-map');
   const { extractWordsFromNodes } = await import('../src/traversal/extract');
@@ -79,7 +81,7 @@ export async function main() {
   // Warmup
   for (let i = 0; i < 100; i++) {
     for (const el of elements) {
-      shouldSkipElement(el, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES);
+      shouldSkipElement(el, skipTags, skipClasses);
     }
   }
 
@@ -87,7 +89,7 @@ export async function main() {
   for (let i = 0; i < ITERATIONS; i++) {
     const start = performance.now();
     for (const el of elements) {
-      shouldSkipElement(el, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES);
+      shouldSkipElement(el, skipTags, skipClasses);
     }
     skipTimes.push(performance.now() - start);
   }

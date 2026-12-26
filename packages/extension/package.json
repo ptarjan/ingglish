@@ -17,7 +17,6 @@
   "dependencies": {
     "ingglish": "^0.1.0",
     "@ingglish/dom": "^0.1.0",
-    "@ingglish/normalize": "^0.1.0",
     "@ingglish/phonemes": "^0.1.0",
     "@ingglish/ipa": "^0.1.0",
     "@ingglish/shavian": "^0.1.0",

@@ -22,6 +22,8 @@ export function collectTextNodes(
 ): Text[] {
   requireBrowser();
   const textNodes: Text[] = [];
+  const tags = new Set(skipTags);
+  const classes = new Set(skipClasses);
 
   // Use SHOW_ALL to visit both elements and text nodes
   // This allows FILTER_REJECT on elements to skip entire subtrees
@@ -29,7 +31,7 @@ export function collectTextNodes(
     acceptNode(node: Node): number {
       if (node.nodeType === Node.ELEMENT_NODE) {
         // For elements: reject (skip subtree) if should skip, otherwise skip (continue into children)
-        return shouldSkipElement(node as Element, skipTags, skipClasses)
+        return shouldSkipElement(node as Element, tags, classes)
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_SKIP;
       }

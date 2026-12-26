@@ -4,15 +4,8 @@
 import { translateSyncWithMapping } from 'ingglish';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { processChunked } from './translate/chunked';
-import { extractWords, extractWordsFromNodes } from './traversal/extract';
-import {
-  shouldSkipTextNode,
-  skipElement,
-  unskipElement,
-  shouldSkipElement,
-  DEFAULT_SKIP_TAGS,
-  DEFAULT_SKIP_CLASSES,
-} from './traversal/skip-rules';
+import { extractWordsFromNodes } from './traversal/extract';
+import { DEFAULT_SKIP_CLASSES, DEFAULT_SKIP_TAGS, shouldSkipElement } from './traversal/skip-rules';
 import { applyTranslationsMap, ATTR_ORIGINAL_CONTENT, restoreDOM, translateDOM } from './index';
 
 /** Helper to create a simple mapping fn that uppercases words */
@@ -780,15 +773,15 @@ describe('dom-translator', () => {
     });
   });
 
-  describe('extractWords', () => {
+  describe('extractWordsFromNodes on one node', () => {
     it.each([
       ['Hello World hello', ['hello', 'world'], 'unique lowercase words'],
       ['', [], 'empty text'],
       ['Hello 123 world!', ['hello', 'world'], 'skips numbers/non-words'],
       ['don\u2019t won\u2019t', ["don't", "won't"], 'normalizes apostrophes'],
       ['see node.js, e.g. inoti.fyi', ['see'], 'skips dotted tokens'],
-    ] as const)('extractWords(%s) → %j (%s)', (input, expected, _desc) => {
-      expect(extractWords(input)).toEqual([...expected]);
+    ] as const)('%s → %j (%s)', (input, expected, _desc) => {
+      expect(extractWordsFromNodes([document.createTextNode(input)])).toEqual([...expected]);
     });
   });
 
@@ -832,48 +825,13 @@ describe('dom-translator', () => {
     });
   });
 
-  describe('shouldSkipTextNode', () => {
-    it.each([
-      ['<code>hello</code>', 'code', true, 'parent is skip tag'],
-      ['<pre><span>hello</span></pre>', 'span', true, 'ancestor is skip tag'],
-      ['<p>hello</p>', 'p', false, 'normal text node'],
-    ] as const)('%s (%s)', (html, selector, expected, _desc) => {
-      document.body.innerHTML = html;
-      const textNode = document.querySelector(selector)!.firstChild as Text;
-      expect(shouldSkipTextNode(textNode, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES)).toBe(expected);
-    });
-  });
-
-  describe('skipElement / unskipElement', () => {
-    it('should mark and unmark elements for skipping', () => {
-      document.body.innerHTML = '<p>hello</p>';
-      const p = document.querySelector('p')!;
-
-      skipElement(p);
-      expect(shouldSkipElement(p, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES)).toBe(true);
-
-      unskipElement(p);
-      expect(shouldSkipElement(p, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES)).toBe(false);
-    });
-  });
-
-  describe('shouldSkipElement with custom skip lists', () => {
-    it('should use cached sets for repeated custom arrays', () => {
-      document.body.innerHTML = '<p>hello</p>';
-      const p = document.querySelector('p')!;
-      const customTags = ['P'];
-      const customClasses = ['skip-me'];
-
-      // First call creates the set
-      expect(shouldSkipElement(p, customTags, customClasses)).toBe(true);
-      // Second call should use cached set (same array reference)
-      expect(shouldSkipElement(p, customTags, customClasses)).toBe(true);
-    });
-
+  describe('shouldSkipElement', () => {
     it('should skip elements with ATTR_ORIGINAL_WORD', () => {
       document.body.innerHTML = '<span data-ingglish-orig="Hello">Huhloh</span>';
       const span = document.querySelector('span')!;
-      expect(shouldSkipElement(span, DEFAULT_SKIP_TAGS, DEFAULT_SKIP_CLASSES)).toBe(true);
+      expect(
+        shouldSkipElement(span, new Set(DEFAULT_SKIP_TAGS), new Set(DEFAULT_SKIP_CLASSES))
+      ).toBe(true);
     });
   });
 
