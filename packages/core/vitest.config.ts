@@ -3,8 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // Cache directory for faster subsequent runs
   cacheDir: './node_modules/.vite',
-  // Use esbuild for faster TypeScript transforms
-  esbuild: {
+  // Transform settings for TypeScript sources
+  oxc: {
     target: 'esnext', // Required for top-level await support
   },
   resolve: {

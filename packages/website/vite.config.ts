@@ -9,13 +9,7 @@ import { dirname, join } from 'path';
 import { pathToFileURL } from 'url';
 import { build as esbuild } from 'esbuild';
 import { marked } from 'marked';
-import {
-  DOC_ENTRIES,
-  docFile,
-  docRedirectRoutes,
-  docRedirectTarget,
-  siteUrl,
-} from './src/routes';
+import { DOC_ENTRIES, docFile, docRedirectRoutes, docRedirectTarget, siteUrl } from './src/routes';
 import { ALL_ROUTES, ROUTE_META } from './src/route-meta';
 import { generateOgImages, ROUTE_OG } from './scripts/generate-og-images';
 import { renderPagesSitemap } from './scripts/lastmod';
@@ -156,7 +150,7 @@ function preRenderRoutes(): Plugin {
         build: {
           ssr: join(__dirname, 'src/entry-ssg.tsx'),
           outDir: ssgDir,
-          rollupOptions: {
+          rolldownOptions: {
             output: { format: 'esm' },
             // Suppress externalization warnings for node:fs/node:url
             onwarn(warning, warn) {
@@ -382,7 +376,7 @@ export default defineConfig({
     reportCompressedSize: !process.env.CI,
     // Dictionary chunk is ~6.6MB, suppress warning for it
     chunkSizeWarningLimit: 7000,
-    rollupOptions: {
+    rolldownOptions: {
       // node:fs and node:url are dynamically imported in @ingglish/dictionary's
       // load-json.ts with a runtime guard; suppress Vite's externalization warning
       onwarn(warning, warn) {
