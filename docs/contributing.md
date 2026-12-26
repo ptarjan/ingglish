@@ -42,6 +42,8 @@ cd packages/dictionary
 node scripts/ensure-dictionaries.cjs --force
 ```
 
+Then `npx vite-node --script scripts/analysis/inflection-errors.ts` in `packages/core` lists words whose consonants differ from those of the word they are built on, which usually means one of the two is wrong.
+
 ## Tests
 
 - Write the failing test first where you can.
@@ -73,31 +75,17 @@ To propose a change, open a pull request against `main` with tests for what you 
 
 ## Profiling
 
-Measure before optimizing, so the change lands on the real bottleneck. Each script below runs with `npx vite-node --script <path>` from its package directory.
+Measure before optimizing, so the change lands on the real bottleneck.
 
-Translator scripts, in `packages/core/scripts/profile/`:
+| To see                             | Run                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------- |
+| How fast each operation is         | `npm run bench`, or `npm run bench -w ingglish` for one package           |
+| Where translating text spends time | `npx vite-node --script scripts/profile/cpu-profile.ts` in `packages/core` |
+| Which phase of a page is slow      | `npx vite-node --script scripts/profile-page.ts` in `packages/dom`         |
 
-| Script           | What it measures                                                |
-| ---------------- | --------------------------------------------------------------- |
-| `benchmark.ts`   | The full suite: 1,000 iterations of each operation, with spread |
-| `overview.ts`    | A quick profile of translation                                  |
-| `translate.ts`   | `translateSync` alone                                           |
-| `convert.ts`     | Turning phonemes into spellings                                 |
-| `cpu-profile.ts` | Writes a V8 CPU profile to open as a flame graph                |
+`cpu-profile.ts` lists the busiest functions and writes a V8 CPU profile to open as a flame graph. `profile-page.ts` times each phase on a saved Wikipedia article, with and without hover tooltips. Its phases overlap: applying the translations walks the page itself, so its time already includes collecting the text nodes. Timings vary from run to run; compare runs on the same machine.
 
-Web page scripts, in `packages/dom/scripts/`:
-
-| Script                    | What it measures                                 |
-| ------------------------- | ------------------------------------------------ |
-| `profile-wikipedia.ts`    | A saved Wikipedia article, phase by phase        |
-| `profile-real-html.ts`    | Article-style HTML                               |
-| `profile-dom.ts`          | Page translation in general                      |
-| `profile-process-node.ts` | The cost of handling one text node               |
-| `profile-tree-walker.ts`  | Different ways of walking the page               |
-| `profile-walker-only.ts`  | The walk alone, with no translation              |
-| `profile-tooltips.ts`     | What hover tooltips add                          |
-
-In `profile-wikipedia.ts` the phases overlap: applying the translations walks the page itself, so its time already includes collecting the text nodes. Timings vary from run to run; compare runs on the same machine.
+To see how often the letter-to-sound rules and the rest of the fallback get a dictionary word right, run `npx vite-node --script scripts/g2p/backtest.ts` in `packages/core`. `scripts/g2p/errors.ts` beside it lists the mistakes by word, rule or spelling.
 
 ### How the Cost Grows
 
