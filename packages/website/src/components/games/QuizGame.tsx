@@ -94,8 +94,8 @@ export function QuizGame<Q>({ definition }: { definition: QuizDefinition<Q> }): 
         <GameResultActions
           newGameLabel={definition.newGameLabel ?? 'New Quiz'}
           onStart={game.start}
-          overallPct={game.overallPct}
           rounds={rows}
+          score={`${game.overallPct}%`}
           scoreCard={definition.scoreCard}
           seed={game.seed}
         />

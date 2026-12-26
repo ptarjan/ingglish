@@ -92,8 +92,8 @@ export function TypedAnswerGame<Item extends { tier: Tier }, Feedback extends { 
         <GameResultActions
           newGameLabel={definition.newGameLabel}
           onStart={start}
-          overallPct={game.overallPct}
           rounds={rows}
+          score={`${game.overallPct}%`}
           scoreCard={definition.scoreCard}
           seed={game.seed}
         />

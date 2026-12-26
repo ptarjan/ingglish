@@ -284,7 +284,7 @@ describe.each(quizzes)('$title', ({ Game, rounds, title, ...expected }) => {
     fireEvent.click(button('Save Image'));
     expect(renderScoreCard).toHaveBeenCalledWith(
       questions.map((_, i) => ({ score: i % 2 === 0 ? 1 : 0, timeTaken: 3 })),
-      50,
+      '50%',
       { footerUrl: expected.footerUrl, gameTitle: expected.gameTitle }
     );
     expect(saveImage).toHaveBeenCalledWith(undefined, expected.filename);
@@ -456,7 +456,7 @@ describe.each(typedGames)('$title', ({ Game, rounds, title, ...expected }) => {
     fireEvent.click(button('Share Result'));
     expect(renderScoreCard).toHaveBeenCalledWith(
       times.map((timeTaken, i) => ({ score: i % 2 === 0 ? 1 : 0, timeTaken })),
-      50,
+      '50%',
       { footerUrl: expected.footerUrl, gameTitle: expected.gameTitle }
     );
     expect(copyImage).toHaveBeenCalledWith(undefined, expect.any(Function), expected.filename);

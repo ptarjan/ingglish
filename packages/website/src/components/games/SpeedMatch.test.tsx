@@ -86,7 +86,7 @@ it('plays three rounds to the results and saves a record', async () => {
   fireEvent.click(button('Save Image'));
   expect(renderScoreCard).toHaveBeenCalledWith(
     [10, 10, 10].map((timeTaken) => ({ score: 1 - 10 / 60, timeTaken })),
-    30,
+    '30s',
     { footerUrl: 'ingglish.com/games/speedmatch', gameTitle: 'INGGLISH SPEED MATCH' }
   );
 

@@ -23,7 +23,7 @@ const ACCENT = '#6366f1';
  */
 export function renderScoreCard(
   rounds: RoundData[],
-  overallPct: number,
+  score: string,
   options?: ScoreCardOptions
 ): HTMLCanvasElement {
   const gameTitle = options?.gameTitle ?? 'INGGLISH READING CHALLENGE';
@@ -34,7 +34,7 @@ export function renderScoreCard(
   drawText(ctx, gameTitle, W / 2, 36, '600 14px');
 
   // Overall score
-  drawText(ctx, `${overallPct}%`, W / 2, 110, '700 72px', ACCENT);
+  drawText(ctx, score, W / 2, 110, '700 72px', ACCENT);
 
   // Divider line
   ctx.strokeStyle = '#2a2a4e';

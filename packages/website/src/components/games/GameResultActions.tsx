@@ -14,8 +14,9 @@ interface GameResultActionsProps {
   newGameLabel: string;
   /** Starts a game from a seed: this one again, or a new one. */
   onStart: (seed: number) => void;
-  overallPct: number;
   rounds: RoundData[];
+  /** The result as the card shows it, such as '80%' or '1:15'. */
+  score: string;
   scoreCard: ScoreCardText;
   /** Seed of the game just played. */
   seed: number;
@@ -25,16 +26,16 @@ interface GameResultActionsProps {
 export function GameResultActions({
   newGameLabel,
   onStart,
-  overallPct,
   rounds,
+  score,
   scoreCard: { filename, footerUrl, gameTitle },
   seed,
 }: GameResultActionsProps) {
   const { copied, handleSave, handleShare } = useGameShare(
     () =>
       renderScoreCard(
-        rounds.map(({ score, timeTaken }) => ({ score, timeTaken })),
-        overallPct,
+        rounds.map((round) => ({ score: round.score, timeTaken: round.timeTaken })),
+        score,
         { footerUrl, gameTitle }
       ),
     filename

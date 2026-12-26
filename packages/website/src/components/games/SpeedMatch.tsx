@@ -131,12 +131,12 @@ function SpeedMatch() {
         <GameResultActions
           newGameLabel="New Words"
           onStart={start}
-          overallPct={totalTime}
           // The faster the round, the longer its bar; a minute or more leaves none
           rounds={roundTimes.map((time) => ({
             score: Math.max(0, 1 - time / 60),
             timeTaken: time,
           }))}
+          score={formatTime(totalTime)}
           scoreCard={{
             filename: 'ingglish-speedmatch-score.png',
             footerUrl: 'ingglish.com/games/speedmatch',
