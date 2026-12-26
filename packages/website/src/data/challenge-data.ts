@@ -8,7 +8,7 @@
 
 import type { TranslatedToken } from 'ingglish';
 import { translateSyncWithMapping } from 'ingglish';
-import { mulberry32, pickByTier } from '../games/prng';
+import { mulberry32, pickByTier } from '../components/games/lib/prng';
 
 export interface ChallengeSentence extends ChallengeSentenceSource {
   tokens: TranslatedToken[];

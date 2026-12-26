@@ -1,5 +1,5 @@
 import { translate } from 'ingglish';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { DictContext } from './DictContext';
 import { trackPageView } from './analytics';
@@ -8,65 +8,29 @@ import { useUpdateCheck } from './hooks/useUpdateCheck';
 import { HOME_META, ROUTE_META } from './route-meta';
 import { sitePath, siteUrl } from './routes';
 
-type Tab =
-  'docs' | 'experiment' | 'explore' | 'extension' | 'games' | 'guide' | 'text' | 'tutorial' | 'url';
-
-// Runtime titles. Descriptions come from route-meta.ts so the pre-rendered
-// <head> and the app never disagree.
-const TAB_META: Record<Tab, { path: string; title: string }> = {
-  docs: {
-    path: '/docs',
-    title: 'Documentation | Ingglish',
-  },
-  experiment: {
-    path: '/experiment',
-    title: 'Experiment | Ingglish',
-  },
-  explore: {
-    path: '/explore',
-    title: 'Word Explorer | Ingglish',
-  },
-  extension: {
-    path: '/extension',
-    title: 'Browser Extension | Ingglish',
-  },
-  games: {
-    path: '/games',
-    title: 'Games | Ingglish',
-  },
-  guide: {
-    path: '/guide',
-    title: 'Spelling Guide | Ingglish',
-  },
-  text: {
-    path: '/text',
-    title: 'Text Translator | Ingglish',
-  },
-  tutorial: {
+/** The navigation tabs in order. Descriptions come from route-meta.ts so the
+ * pre-rendered <head> and the app never disagree. */
+const TABS = [
+  {
+    id: 'tutorial',
+    label: 'Tutorial',
     path: '/',
     title: 'Ingglish — What if English Spelling Made Sense?',
   },
-  url: {
-    path: '/url',
-    title: 'URL Translator | Ingglish',
+  { id: 'text', label: 'Translate Text', path: '/text', title: 'Text Translator | Ingglish' },
+  { id: 'url', label: 'Translate URL', path: '/url', title: 'URL Translator | Ingglish' },
+  { id: 'guide', label: 'Spelling Guide', path: '/guide', title: 'Spelling Guide | Ingglish' },
+  { id: 'docs', label: 'Docs', path: '/docs', title: 'Documentation | Ingglish' },
+  {
+    id: 'extension',
+    label: 'Extension',
+    path: '/extension',
+    title: 'Browser Extension | Ingglish',
   },
-};
-
-// Hrefs carry the trailing slash so crawlers following the nav land on the page
-// instead of a GitHub Pages 301 (see sitePath in routes.ts).
-const TAB_LINKS: (readonly [string, Tab, string])[] = (
-  [
-    ['/', 'tutorial', 'Tutorial'],
-    ['/text', 'text', 'Translate Text'],
-    ['/url', 'url', 'Translate URL'],
-    ['/guide', 'guide', 'Spelling Guide'],
-    ['/docs', 'docs', 'Docs'],
-    ['/extension', 'extension', 'Extension'],
-    ['/explore', 'explore', 'Word Explorer'],
-    ['/experiment', 'experiment', 'Experiment'],
-    ['/games', 'games', 'Games'],
-  ] as const
-).map(([href, tab, label]) => [sitePath(href), tab, label] as const);
+  { id: 'explore', label: 'Word Explorer', path: '/explore', title: 'Word Explorer | Ingglish' },
+  { id: 'experiment', label: 'Experiment', path: '/experiment', title: 'Experiment | Ingglish' },
+  { id: 'games', label: 'Games', path: '/games', title: 'Games | Ingglish' },
+] as const;
 
 export default function AppLayout() {
   const [isLoading, setIsLoading] = useState(true);
@@ -75,14 +39,9 @@ export default function AppLayout() {
   const updateAvailable = useUpdateCheck();
   const location = useLocation();
 
-  const activeTab = useMemo(() => getTabFromPath(location.pathname), [location.pathname]);
-  const meta = useMemo(
-    () => ({
-      ...TAB_META[activeTab],
-      description: (activeTab === 'tutorial' ? HOME_META : ROUTE_META[activeTab]!).description,
-    }),
-    [activeTab]
-  );
+  const tab = getTab(location.pathname);
+  const activeTab = tab.id;
+  const { description } = activeTab === 'tutorial' ? HOME_META : ROUTE_META[activeTab]!;
 
   // Hide tabs on tutorial only for the very first visit (no prior navigation)
   const [isFirstVisit] = useState(
@@ -98,11 +57,11 @@ export default function AppLayout() {
   useEffect(() => {
     // Docs and Games manage their own titles via sub-routes
     if (activeTab !== 'docs' && activeTab !== 'games') {
-      document.title = meta.title;
+      document.title = tab.title;
     }
     trackPageView(location.pathname);
     window.scrollTo(0, 0);
-  }, [activeTab, meta.title, location.pathname]);
+  }, [activeTab, tab.title, location.pathname]);
 
   useEffect(() => {
     // Preload dictionary by calling translate once
@@ -148,8 +107,8 @@ export default function AppLayout() {
             </button>
           </div>
         )}
-        <meta content={meta.description} name="description" />
-        <link href={siteUrl(meta.path)} rel="canonical" />
+        <meta content={description} name="description" />
+        <link href={siteUrl(tab.path)} rel="canonical" />
         <header className="header">
           <div className="header-title">
             <Link className="logo-link" to="/">
@@ -176,13 +135,13 @@ export default function AppLayout() {
             className="tabs hide-scrollbar"
             style={isLoading ? { visibility: 'hidden' } : undefined}
           >
-            {TAB_LINKS.map(([href, tab, label]) => (
+            {TABS.map(({ id, label, path }) => (
               <NavLink
                 className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}
-                end={tab === 'tutorial'}
-                key={tab}
+                end={id === 'tutorial'}
+                key={id}
                 ref={
-                  activeTab === tab
+                  activeTab === id
                     ? (node) => {
                         node?.scrollIntoView({
                           behavior: 'smooth',
@@ -192,7 +151,9 @@ export default function AppLayout() {
                       }
                     : undefined
                 }
-                to={href}
+                // The trailing slash lands crawlers on the page instead of a
+                // GitHub Pages 301 (see sitePath in routes.ts)
+                to={sitePath(path)}
               >
                 {label}
               </NavLink>
@@ -234,24 +195,9 @@ export default function AppLayout() {
   );
 }
 
-function getTabFromPath(pathname: string): Tab {
-  const segment = pathname.replace(/\/$/, '').split('/')[1] ?? '';
-  if (segment === 'docs') {
-    return 'docs';
-  }
-  if (segment === 'games' || segment === 'challenge') {
-    return 'games';
-  }
-  if (
-    segment === 'tutorial' ||
-    segment === 'text' ||
-    segment === 'url' ||
-    segment === 'guide' ||
-    segment === 'extension' ||
-    segment === 'experiment' ||
-    segment === 'explore'
-  ) {
-    return segment;
-  }
-  return 'tutorial';
+/** The tab a page belongs to; anything unknown shows the tutorial. */
+function getTab(pathname: string): (typeof TABS)[number] {
+  const segment = pathname.split('/', 2)[1];
+  const id = segment === 'challenge' ? 'games' : segment;
+  return TABS.find((tab) => tab.id === id) ?? TABS[0];
 }

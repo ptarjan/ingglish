@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { GameSpeech } from '../hooks/useGameSpeech';
-import { useGameSpeech } from '../hooks/useGameSpeech';
+import type { GameSpeech } from './useGameSpeech';
+import { useGameSpeech } from './useGameSpeech';
 
 export interface GameRoundsConfig<Item, Answer extends { score: number }> {
   pickItems: (seed: number) => Item[];

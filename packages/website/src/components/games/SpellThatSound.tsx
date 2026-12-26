@@ -1,8 +1,8 @@
-import type { SpellThatSoundQuestion } from '../../data/spell-that-sound-data';
-import { pickQuiz } from '../../data/spell-that-sound-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
+import type { SpellThatSoundQuestion } from './data/spell-that-sound-data';
+import { pickQuiz } from './data/spell-that-sound-data';
+import { getTierLabel, makeScoreLabel } from './lib/game-utils';
 
 const definition: QuizDefinition<SpellThatSoundQuestion> = {
   badge: getTierLabel,

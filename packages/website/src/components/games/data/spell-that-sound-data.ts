@@ -7,7 +7,7 @@
  * Tier 1 = common/obvious, Tier 2 = less obvious, Tier 3 = tricky.
  */
 
-import { mulberry32, pickByTier, shuffle } from '../games/prng';
+import { mulberry32, pickByTier, shuffle } from '../lib/prng';
 
 export interface SpellThatSoundQuestion {
   category: string;

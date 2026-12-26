@@ -1,8 +1,8 @@
 import type React from 'react';
 import { useCallback, useState } from 'react';
-import { SpeakerIcon, SpeakerMutedIcon } from '../components/Icons';
-import { readSetting, writeSetting } from '../lib/storage';
-import { useSpeech } from './useSpeech';
+import { useSpeech } from '../../../hooks/useSpeech';
+import { readSetting, writeSetting } from '../../../lib/storage';
+import { SpeakerIcon, SpeakerMutedIcon } from '../../Icons';
 
 const STORAGE_KEY = 'gameSpeechMuted';
 

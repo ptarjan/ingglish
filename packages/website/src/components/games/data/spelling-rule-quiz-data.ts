@@ -11,7 +11,7 @@
  * Tier 1 = common/predictable, Tier 2 = less obvious, Tier 3 = tricky exceptions.
  */
 
-import { mulberry32, pickByTier, shuffle } from '../games/prng';
+import { mulberry32, pickByTier, shuffle } from '../lib/prng';
 
 export interface SpellingRuleQuestion {
   category: string;

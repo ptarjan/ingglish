@@ -1,8 +1,8 @@
-import type { PatternSortRound } from '../../data/pattern-sort-data';
-import { pickRounds } from '../../data/pattern-sort-data';
-import { makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { QuizGame } from './QuizGame';
+import type { PatternSortRound } from './data/pattern-sort-data';
+import { pickRounds } from './data/pattern-sort-data';
+import { makeScoreLabel } from './lib/game-utils';
 
 interface WordToSort {
   bucket: string;

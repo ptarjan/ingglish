@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { LetterResult } from '../../data/daily-challenge-data';
 import { useFlash } from '../../hooks/useFlash';
+import type { LetterResult } from './data/daily-challenge-data';
 
 export const MAX_GUESSES = 6;
 const WORD_LENGTH = 5;

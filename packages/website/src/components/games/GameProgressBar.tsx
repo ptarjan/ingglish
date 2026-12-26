@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { GameSpeech } from '../../hooks/useGameSpeech';
-import { GameSoundToggle } from '../../hooks/useGameSpeech';
+import type { GameSpeech } from './lib/useGameSpeech';
+import { GameSoundToggle } from './lib/useGameSpeech';
 
 interface GameProgressBarProps {
   /** Shown in a pill: the difficulty, or what the round is about. */

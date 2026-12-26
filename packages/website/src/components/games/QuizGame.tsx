@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-import type { RoundData } from '../../challenge/render-score-card';
-import type { GameRoundsConfig, RoundResult } from '../../games/useGameRounds';
-import { useGameRounds } from '../../games/useGameRounds';
 import { NextButton } from './AutoFocusButton';
 import type { GameIntroText } from './GameIntro';
 import { GameIntro } from './GameIntro';
@@ -11,6 +8,9 @@ import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
 import type { GameRoundBarRow } from './GameRoundBars';
 import { GameRoundBars } from './GameRoundBars';
+import type { RoundData } from './lib/render-score-card';
+import type { GameRoundsConfig, RoundResult } from './lib/useGameRounds';
+import { useGameRounds } from './lib/useGameRounds';
 
 /** Everything that tells one multiple-choice game from another. */
 export interface QuizDefinition<Q> extends GameRoundsConfig<Q, QuizAnswer> {

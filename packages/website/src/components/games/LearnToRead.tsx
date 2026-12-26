@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import type { Lesson } from '../../data/learn-to-read-data';
-import { LESSONS } from '../../data/learn-to-read-data';
-import { useGameProgress } from '../../games/useGameProgress';
-import type { GameRoundsConfig } from '../../games/useGameRounds';
-import { useGameRounds } from '../../games/useGameRounds';
 import { AnswerInput } from './AnswerInput';
 import { NextButton } from './AutoFocusButton';
 import { GameProgressBar } from './GameProgressBar';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
+import type { Lesson } from './data/learn-to-read-data';
+import { LESSONS } from './data/learn-to-read-data';
+import { useGameProgress } from './lib/useGameProgress';
+import type { GameRoundsConfig } from './lib/useGameRounds';
+import { useGameRounds } from './lib/useGameRounds';
 
 interface LessonProgress {
   completed: number[]; // lesson IDs

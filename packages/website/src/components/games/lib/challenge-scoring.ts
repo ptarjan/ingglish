@@ -7,7 +7,7 @@
 
 import type { TranslatedToken } from 'ingglish';
 import { reverseTranslateSync } from 'ingglish';
-import { editDistance } from '../lib/edit-distance';
+import { editDistance } from '../../../lib/edit-distance';
 
 export interface SentenceScore {
   correct: number;

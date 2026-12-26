@@ -9,14 +9,6 @@ import { act } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadReverseDictionary } from '@ingglish/dictionary';
 import { pickChallenge } from '../../data/challenge-data';
-import { pickQuiz as pickHomophones } from '../../data/homophone-quiz-data';
-import { LESSONS } from '../../data/learn-to-read-data';
-import { pickQuiz as pickOrigins } from '../../data/origin-detective-data';
-import { pickRounds } from '../../data/pattern-sort-data';
-import { pickReverseSpelling } from '../../data/reverse-spelling-data';
-import { pickQuiz as pickRules } from '../../data/rule-or-exception-data';
-import { pickQuiz as pickSounds } from '../../data/spell-that-sound-data';
-import { pickQuiz as pickSpellingRules } from '../../data/spelling-rule-quiz-data';
 import HomophonesQuiz from './HomophonesQuiz';
 import LearnToRead from './LearnToRead';
 import OriginDetective from './OriginDetective';
@@ -26,6 +18,14 @@ import ReverseSpelling from './ReverseSpelling';
 import RuleOrException from './RuleOrException';
 import SpellThatSound from './SpellThatSound';
 import SpellingRuleQuiz from './SpellingRuleQuiz';
+import { pickQuiz as pickHomophones } from './data/homophone-quiz-data';
+import { LESSONS } from './data/learn-to-read-data';
+import { pickQuiz as pickOrigins } from './data/origin-detective-data';
+import { pickRounds } from './data/pattern-sort-data';
+import { pickReverseSpelling } from './data/reverse-spelling-data';
+import { pickQuiz as pickRules } from './data/rule-or-exception-data';
+import { pickQuiz as pickSounds } from './data/spell-that-sound-data';
+import { pickQuiz as pickSpellingRules } from './data/spelling-rule-quiz-data';
 
 const { copyImage, renderScoreCard, saveImage, speak } = vi.hoisted(() => ({
   copyImage: vi.fn((_canvas: unknown, onCopied: () => void) => {
@@ -40,8 +40,8 @@ vi.mock('../../hooks/useSpeech', () => {
   const stop = vi.fn();
   return { useSpeech: () => [false, speak, stop, true] };
 });
-vi.mock('../../challenge/render-score-card', () => ({ renderScoreCard }));
-vi.mock('../../games/share-helpers', () => ({
+vi.mock('./lib/render-score-card', () => ({ renderScoreCard }));
+vi.mock('./lib/share-helpers', () => ({
   copyCanvasToClipboard: copyImage,
   downloadCanvas: saveImage,
 }));

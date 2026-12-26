@@ -5,7 +5,7 @@
  * and words to sort into them.
  */
 
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, shuffle } from '../lib/prng';
 
 export interface PatternSortRound {
   bucketA: string;

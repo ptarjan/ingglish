@@ -1,8 +1,8 @@
-import type { QuizQuestion } from '../../data/homophone-quiz-data';
-import { pickQuiz } from '../../data/homophone-quiz-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
+import type { QuizQuestion } from './data/homophone-quiz-data';
+import { pickQuiz } from './data/homophone-quiz-data';
+import { getTierLabel, makeScoreLabel } from './lib/game-utils';
 
 const isCorrect = (choice: string, question: QuizQuestion) =>
   question.correctAnswers.some((a) => a.toLowerCase() === choice.toLowerCase());

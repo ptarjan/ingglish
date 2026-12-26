@@ -1,7 +1,7 @@
-import type { RoundData } from '../../challenge/render-score-card';
-import { renderScoreCard } from '../../challenge/render-score-card';
-import { useGameShare } from '../../games/useGameShare';
 import { AutoFocusButton } from './AutoFocusButton';
+import type { RoundData } from './lib/render-score-card';
+import { renderScoreCard } from './lib/render-score-card';
+import { useGameShare } from './lib/useGameShare';
 
 /** The fixed text on a game's score card, and the name of the saved picture. */
 export interface ScoreCardText {

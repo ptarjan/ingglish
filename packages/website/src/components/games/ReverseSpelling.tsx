@@ -1,9 +1,9 @@
-import { isCloseEnough } from '../../challenge/challenge-scoring';
-import type { ReverseWord } from '../../data/reverse-spelling-data';
-import { pickReverseSpelling } from '../../data/reverse-spelling-data';
-import { makeScoreLabel } from '../../games/game-utils';
 import type { TypedAnswerDefinition } from './TypedAnswerGame';
 import { TypedAnswerGame } from './TypedAnswerGame';
+import type { ReverseWord } from './data/reverse-spelling-data';
+import { pickReverseSpelling } from './data/reverse-spelling-data';
+import { isCloseEnough } from './lib/challenge-scoring';
+import { makeScoreLabel } from './lib/game-utils';
 
 const definition: TypedAnswerDefinition<ReverseWord, { score: number }> = {
   check: (input, { ingglish }) => ({ score: scoreAnswer(input, ingglish) }),

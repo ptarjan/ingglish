@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { loadDictionary, loadFrequencies } from '@ingglish/dictionary';
-import { buildEmojiGrid, renderDailyScoreCard } from '../../challenge/render-daily-score-card';
+import { useFlash } from '../../hooks/useFlash';
+import { AutoFocusButton } from './AutoFocusButton';
+import { MAX_GUESSES, REVEAL_MS, WordleBoard } from './WordleBoard';
 import {
   buildAnswerPool,
   buildWordPool,
@@ -8,13 +10,11 @@ import {
   getDateKey,
   pickDailyWord,
   timeUntilNextChallenge,
-} from '../../data/daily-challenge-data';
-import { useGameProgress } from '../../games/useGameProgress';
-import { useGameShare } from '../../games/useGameShare';
-import { useFlash } from '../../hooks/useFlash';
-import { useGameSpeech } from '../../hooks/useGameSpeech';
-import { AutoFocusButton } from './AutoFocusButton';
-import { MAX_GUESSES, REVEAL_MS, WordleBoard } from './WordleBoard';
+} from './data/daily-challenge-data';
+import { buildEmojiGrid, renderDailyScoreCard } from './lib/render-daily-score-card';
+import { useGameProgress } from './lib/useGameProgress';
+import { useGameShare } from './lib/useGameShare';
+import { useGameSpeech } from './lib/useGameSpeech';
 
 interface DailyProgress {
   guesses: string[]; // Ingglish guesses made on the last day played

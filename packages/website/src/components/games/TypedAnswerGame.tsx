@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react';
 import { useEffect, useEffectEvent, useState } from 'react';
-import type { Tier } from '../../games/game-utils';
-import { getTierLabel } from '../../games/game-utils';
-import type { GameRoundsConfig } from '../../games/useGameRounds';
-import { useGameRounds } from '../../games/useGameRounds';
 import { AnswerInput } from './AnswerInput';
 import { NextButton } from './AutoFocusButton';
 import type { GameIntroText } from './GameIntro';
@@ -13,6 +9,10 @@ import type { ScoreCardText } from './GameResultActions';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
 import { GameRoundBars } from './GameRoundBars';
+import type { Tier } from './lib/game-utils';
+import { getTierLabel } from './lib/game-utils';
+import type { GameRoundsConfig } from './lib/useGameRounds';
+import { useGameRounds } from './lib/useGameRounds';
 
 /** Seconds allowed per round. */
 const TIME_LIMITS: Record<Tier, number> = { 1: 30, 2: 25, 3: 20 };

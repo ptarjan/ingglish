@@ -7,7 +7,7 @@
  * Tier 1 = obvious clues, Tier 2 = less obvious, Tier 3 = surprising.
  */
 
-import { mulberry32, pickByTier } from '../games/prng';
+import { mulberry32, pickByTier } from '../lib/prng';
 
 export type Origin = 'French' | 'Germanic' | 'Greek' | 'Latin';
 

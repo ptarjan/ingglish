@@ -1,8 +1,8 @@
-import type { RuleOrExceptionQuestion } from '../../data/rule-or-exception-data';
-import { pickQuiz } from '../../data/rule-or-exception-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
+import type { RuleOrExceptionQuestion } from './data/rule-or-exception-data';
+import { pickQuiz } from './data/rule-or-exception-data';
+import { getTierLabel, makeScoreLabel } from './lib/game-utils';
 
 const definition: QuizDefinition<RuleOrExceptionQuestion> = {
   badge: getTierLabel,

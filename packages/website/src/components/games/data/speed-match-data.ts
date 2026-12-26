@@ -6,7 +6,7 @@
  */
 
 import { translateSync } from 'ingglish';
-import { mulberry32, shuffle } from '../games/prng';
+import { mulberry32, shuffle } from '../lib/prng';
 
 export interface MatchPair {
   english: string;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { GameSpeech } from '../../hooks/useGameSpeech';
+import type { GameSpeech } from './lib/useGameSpeech';
 
 /** The box a typed answer goes in. Takes focus each time it opens for an answer. */
 export function AnswerInput({

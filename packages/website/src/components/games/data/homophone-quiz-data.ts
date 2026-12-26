@@ -5,7 +5,7 @@
  * Tier 1 = obvious homophones, Tier 2 = less obvious, Tier 3 = tricky.
  */
 
-import { mulberry32, pickByTier, shuffle } from '../games/prng';
+import { mulberry32, pickByTier, shuffle } from '../lib/prng';
 
 export interface HomophoneGroup {
   answers: string[]; // all valid English words for this Ingglish spelling

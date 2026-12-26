@@ -1,8 +1,8 @@
-import type { OriginDetectiveQuestion } from '../../data/origin-detective-data';
-import { pickQuiz } from '../../data/origin-detective-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
+import type { OriginDetectiveQuestion } from './data/origin-detective-data';
+import { pickQuiz } from './data/origin-detective-data';
+import { getTierLabel, makeScoreLabel } from './lib/game-utils';
 
 const definition: QuizDefinition<OriginDetectiveQuestion> = {
   badge: getTierLabel,

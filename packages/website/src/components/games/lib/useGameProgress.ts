@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { readSetting, writeSetting } from '../lib/storage';
+import { readSetting, writeSetting } from '../../../lib/storage';
 
 /**
  * localStorage-backed game progress hook.

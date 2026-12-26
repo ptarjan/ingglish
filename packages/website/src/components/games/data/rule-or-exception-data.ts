@@ -7,7 +7,7 @@
  * Tier 1 = obvious rule-followers, Tier 2 = less obvious, Tier 3 = tricky exceptions.
  */
 
-import { mulberry32, pickByTier } from '../games/prng';
+import { mulberry32, pickByTier } from '../lib/prng';
 
 export interface RuleOrExceptionQuestion {
   category: string;

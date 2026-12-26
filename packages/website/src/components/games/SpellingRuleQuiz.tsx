@@ -1,8 +1,8 @@
-import type { SpellingRuleQuestion } from '../../data/spelling-rule-quiz-data';
-import { pickQuiz } from '../../data/spelling-rule-quiz-data';
-import { getTierLabel, makeScoreLabel } from '../../games/game-utils';
 import type { QuizDefinition } from './QuizGame';
 import { questionRows, QuizGame } from './QuizGame';
+import type { SpellingRuleQuestion } from './data/spelling-rule-quiz-data';
+import { pickQuiz } from './data/spelling-rule-quiz-data';
+import { getTierLabel, makeScoreLabel } from './lib/game-utils';
 
 /**
  * Renders a word with a specific pattern highlighted.

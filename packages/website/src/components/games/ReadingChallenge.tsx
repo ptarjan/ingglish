@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { loadReverseDictionary } from '@ingglish/dictionary';
-import type { SentenceScore } from '../../challenge/challenge-scoring';
-import { scoreSentence } from '../../challenge/challenge-scoring';
 import type { ChallengeSentence } from '../../data/challenge-data';
 import { pickChallenge } from '../../data/challenge-data';
-import { makeScoreLabel } from '../../games/game-utils';
 import type { TypedAnswerDefinition } from './TypedAnswerGame';
 import { TypedAnswerGame } from './TypedAnswerGame';
+import type { SentenceScore } from './lib/challenge-scoring';
+import { scoreSentence } from './lib/challenge-scoring';
+import { makeScoreLabel } from './lib/game-utils';
 
 const getIngglishText = (sentence: ChallengeSentence): string =>
   sentence.tokens.map((t) => t.translated).join('');

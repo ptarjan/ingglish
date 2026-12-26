@@ -6,10 +6,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { loadLangDict } from 'ingglish';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadFrequencies } from '@ingglish/dictionary';
-import type * as dailyData from '../../data/daily-challenge-data';
-import type { WordPair } from '../../data/daily-challenge-data';
-import { buildAnswerPool, buildWordPool, pickDailyWord } from '../../data/daily-challenge-data';
 import DailyChallenge from './DailyChallenge';
+import type * as dailyData from './data/daily-challenge-data';
+import type { WordPair } from './data/daily-challenge-data';
+import { buildAnswerPool, buildWordPool, pickDailyWord } from './data/daily-challenge-data';
 
 const { renderDailyScoreCard, saveImage, speak } = vi.hoisted(() => ({
   renderDailyScoreCard: vi.fn(),
@@ -21,13 +21,13 @@ vi.mock('../../hooks/useSpeech', () => {
   const stop = vi.fn();
   return { useSpeech: () => [false, speak, stop, true] };
 });
-vi.mock('../../challenge/render-daily-score-card', async (importOriginal) => ({
+vi.mock('./lib/render-daily-score-card', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   renderDailyScoreCard,
 }));
-vi.mock('../../games/share-helpers', () => ({ downloadCanvas: saveImage }));
+vi.mock('./lib/share-helpers', () => ({ downloadCanvas: saveImage }));
 // Building the pool translates the whole dictionary: do it once for the file.
-vi.mock('../../data/daily-challenge-data', async (importOriginal) => {
+vi.mock('./data/daily-challenge-data', async (importOriginal) => {
   const actual = await importOriginal<typeof dailyData>();
   let pool: undefined | WordPair[];
   return { ...actual, buildWordPool: () => (pool ??= actual.buildWordPool()) };

@@ -7,7 +7,7 @@
  */
 
 import { translateSync } from 'ingglish';
-import { mulberry32, pickByTier } from '../games/prng';
+import { mulberry32, pickByTier } from '../lib/prng';
 
 export interface ReverseWord {
   english: string;

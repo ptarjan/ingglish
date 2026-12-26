@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { pickMatchPairs, shuffleColumns } from '../../data/speed-match-data';
-import { useGameProgress } from '../../games/useGameProgress';
-import { useGameSpeech } from '../../hooks/useGameSpeech';
 import { GameIntro } from './GameIntro';
 import { GameResultActions } from './GameResultActions';
 import { GameResults } from './GameResults';
+import { pickMatchPairs, shuffleColumns } from './data/speed-match-data';
+import { useGameProgress } from './lib/useGameProgress';
+import { useGameSpeech } from './lib/useGameSpeech';
 
 const ROUNDS = 3;
 const WRONG_PAIR_MS = 300;

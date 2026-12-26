@@ -7,7 +7,7 @@
 
 import { translateSync } from 'ingglish';
 import { getDictionary, getWordFrequency } from '@ingglish/dictionary';
-import { mulberry32 } from '../games/prng';
+import { mulberry32 } from '../lib/prng';
 
 export type LetterResult = 'absent' | 'correct' | 'present';
 

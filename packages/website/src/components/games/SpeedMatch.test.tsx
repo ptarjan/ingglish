@@ -5,8 +5,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { loadLangDict } from 'ingglish';
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
-import { pickMatchPairs } from '../../data/speed-match-data';
 import SpeedMatch from './SpeedMatch';
+import { pickMatchPairs } from './data/speed-match-data';
 
 const { renderScoreCard, speak } = vi.hoisted(() => ({ renderScoreCard: vi.fn(), speak: vi.fn() }));
 
@@ -14,8 +14,8 @@ vi.mock('../../hooks/useSpeech', () => {
   const stop = vi.fn();
   return { useSpeech: () => [false, speak, stop, true] };
 });
-vi.mock('../../challenge/render-score-card', () => ({ renderScoreCard }));
-vi.mock('../../games/share-helpers', () => ({ downloadCanvas: vi.fn() }));
+vi.mock('./lib/render-score-card', () => ({ renderScoreCard }));
+vi.mock('./lib/share-helpers', () => ({ downloadCanvas: vi.fn() }));
 
 const SEED = 1_000_003;
 const STORAGE_KEY = 'ingglish-games-speedmatch';
