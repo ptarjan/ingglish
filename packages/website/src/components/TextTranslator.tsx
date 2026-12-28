@@ -186,7 +186,7 @@ function TextTranslator({ initialLang, initialText = '', onShare }: TextTranslat
               <a
                 aria-label="Translate the page this sample comes from"
                 className="btn-secondary btn-icon"
-                href={`/url?url=${encodeURIComponent(sampleSource)}${foreignLang ? `&lang=${foreignLang}` : ''}`}
+                href={`/url?url=${encodeURIComponent(sampleSource)}${foreignLang ? `&lang=${encodeURIComponent(foreignLang)}` : ''}`}
                 title="Translate the page this sample comes from"
               >
                 <ExternalLinkIcon />
