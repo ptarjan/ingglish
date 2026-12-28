@@ -100,7 +100,7 @@ function translatorUrl(
       url.searchParams.set(name, value);
     }
   }
-  return url.toString();
+  return url.href;
 }
 
 /** UrlTranslator, started from and shared through the address bar. */

@@ -2,35 +2,35 @@ import { arpabetPhonemeToIngglish } from '@ingglish/phonemes';
 import { consonantGroups, type SoundGroup, vowelGroups } from '../data/spelling-guide-data';
 import { getCleanIPA, renderExamples } from './phoneme-display';
 
-function SpellingGuide(): React.JSX.Element {
-  const renderGroup = (group: SoundGroup): React.JSX.Element => (
-    <div className="sound-group" key={group.name}>
-      <h4>{group.name}</h4>
-      <table className="mapping-table">
-        <thead>
-          <tr>
-            <th>IPA</th>
-            <th>Ingglish</th>
-            <th>Examples</th>
-          </tr>
-        </thead>
-        <tbody>
-          {group.sounds
-            .filter((sound) => !sound.note)
-            .map((sound) => (
-              <tr key={sound.phoneme}>
-                <td className="ipa-cell">{sound.ipaOverride ?? getCleanIPA(sound.phoneme)}</td>
-                <td className="ingglish-cell">
-                  {sound.ingglishOverride ?? arpabetPhonemeToIngglish(sound.phoneme)}
-                </td>
-                <td className="examples-cell">{renderExamples(sound.examples)}</td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
-    </div>
-  );
+const renderGroup = (group: SoundGroup): React.JSX.Element => (
+  <div className="sound-group" key={group.name}>
+    <h4>{group.name}</h4>
+    <table className="mapping-table">
+      <thead>
+        <tr>
+          <th>IPA</th>
+          <th>Ingglish</th>
+          <th>Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        {group.sounds
+          .filter((sound) => !sound.note)
+          .map((sound) => (
+            <tr key={sound.phoneme}>
+              <td className="ipa-cell">{sound.ipaOverride ?? getCleanIPA(sound.phoneme)}</td>
+              <td className="ingglish-cell">
+                {sound.ingglishOverride ?? arpabetPhonemeToIngglish(sound.phoneme)}
+              </td>
+              <td className="examples-cell">{renderExamples(sound.examples)}</td>
+            </tr>
+          ))}
+      </tbody>
+    </table>
+  </div>
+);
 
+function SpellingGuide(): React.JSX.Element {
   return (
     <div className="spelling-guide">
       <div className="guide-intro">

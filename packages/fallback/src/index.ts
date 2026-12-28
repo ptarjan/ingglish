@@ -61,10 +61,7 @@ export { matchStemming } from './stemming';
  * Returns null for obvious non-words (3+ repeated chars, no vowels).
  */
 export function diagnoseUnknown(word: string): null | WordDiagnosis {
-  if (/(.)\1\1/.test(word) || !/[aeiouy]/i.test(word)) {
-    return null;
-  }
-  return recognize(word).diagnosis;
+  return /(.)\1\1/.test(word) || !/[aeiouy]/i.test(word) ? null : recognize(word).diagnosis;
 }
 
 /**

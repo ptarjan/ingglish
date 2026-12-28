@@ -43,9 +43,9 @@ toggleBtn.addEventListener('click', () => {
     if (lastError) {
       console.error('Toggle error:', lastError.message);
       statusText.textContent =
-        lastError.message !== undefined && lastError.message !== ''
-          ? lastError.message
-          : 'Connection error';
+        lastError.message === undefined || lastError.message === ''
+          ? 'Connection error'
+          : lastError.message;
       statusText.style.color = '#ef4444';
       toggleBtn.textContent = 'Try Again';
       toggleBtn.disabled = false;
@@ -63,7 +63,7 @@ toggleBtn.addEventListener('click', () => {
       // Show error with details
       console.error('Toggle failed:', response.error);
       statusText.textContent =
-        response.error !== undefined && response.error !== '' ? response.error : 'Unknown error';
+        response.error === undefined || response.error === '' ? 'Unknown error' : response.error;
       statusText.style.color = '#ef4444';
       toggleBtn.textContent = 'Try Again';
     } else {

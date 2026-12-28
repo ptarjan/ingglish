@@ -269,10 +269,7 @@ export const KNOWN_INITIALISMS = new Set(Object.keys(INITIALISM_EXPANSIONS));
  */
 export function isInitialism(word: string): boolean {
   // Fast path: skip words longer than any known initialism
-  if (word.length > MAX_INITIALISM_LENGTH) {
-    return false;
-  }
-  return KNOWN_INITIALISMS.has(word.toLowerCase());
+  return word.length <= MAX_INITIALISM_LENGTH && KNOWN_INITIALISMS.has(word.toLowerCase());
 }
 
 // Common suffixes for initialisms (plural, possessive)

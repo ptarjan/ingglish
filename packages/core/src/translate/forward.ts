@@ -197,10 +197,9 @@ function splitClitic(word: string, dict: PhoneDict): SplitWord {
   const match = dict.lang === 'en' ? CLITIC.exec(word) : null;
   const straight = word.replaceAll('\u2019', "'");
   const listed = dict.entries[straight] ?? dict.entries[straight.toLowerCase()];
-  if (!match || listed !== undefined) {
-    return { base: word };
-  }
-  return { base: match[1]!, clitic: match[2]!.toLowerCase() as Clitic };
+  return match && listed === undefined
+    ? { base: match[1]!, clitic: match[2]!.toLowerCase() as Clitic }
+    : { base: word };
 }
 
 /** Convert ARPAbet to format, respecting dict's R-coloring setting. */
@@ -335,14 +334,11 @@ function translateWordInternal(
     return { matched: true, translated };
   }
 
-  // 9. Low-confidence G2P fallback (e.g. English NRL rules)
+  // 9. Low-confidence G2P fallback (e.g. English NRL rules), or else the original word
   const g2p = G2P_CONVERTERS[dict.lang];
-  if (g2p && !g2p.confident) {
-    return translateWithLowConfidenceG2P(word, dict, format, casePattern);
-  }
-
-  // Not found — return original word
-  return { matched: false, translated: word };
+  return g2p && !g2p.confident
+    ? translateWithLowConfidenceG2P(word, dict, format, casePattern)
+    : { matched: false, translated: word };
 }
 
 /**

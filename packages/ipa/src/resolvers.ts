@@ -30,7 +30,7 @@ function dropped(suffixes: string[]): SuffixRule[] {
 /** The entry of the first candidate the dictionary lists. */
 function firstListed(dict: Entries, candidates: string[]): string[] | undefined {
   for (const candidate of candidates) {
-    if (dict[candidate]) {
+    if (Object.hasOwn(dict, candidate)) {
       return dict[candidate];
     }
   }
@@ -244,7 +244,7 @@ function lemmatizeEo(dict: Entries, word: string): string[] | undefined {
   for (const ending of ['n', 'j']) {
     if (w.endsWith(ending) && w.length > 2) {
       w = w.slice(0, -1);
-      if (dict[w]) {
+      if (Object.hasOwn(dict, w)) {
         return dict[w];
       }
     }
@@ -561,8 +561,7 @@ function modernizeNb(word: string): string[] {
   // Old spellings
   if (word === 'af') {
     variants.push('av');
-  }
-  if (word === 'efter') {
+  } else if (word === 'efter') {
     variants.push('etter');
   }
   return variants;

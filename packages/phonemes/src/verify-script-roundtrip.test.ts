@@ -16,10 +16,7 @@ const emptyReverse = () => [] as string[];
 
 const badReverseYUW = (text: string): string[] => {
   // Y-UW comes back as just Y
-  if (text === 'Y-UW') {
-    return ['Y'];
-  }
-  return text.split('-');
+  return text === 'Y-UW' ? ['Y'] : text.split('-');
 };
 
 // Mock that swaps AH0 → XX (simulating a known divergence)

@@ -54,13 +54,13 @@ export function scoreSentence(tokens: TranslatedToken[], userInput: string): Sen
 
   for (const [i, wordToken] of wordTokens.entries()) {
     const expected = stripPunctuation(wordToken.original);
-    const ingglish = stripPunctuation(wordToken.translated);
-    const actual = stripPunctuation(userWords[i] ?? '');
 
     if (!expected) {
       continue;
     }
 
+    const ingglish = stripPunctuation(wordToken.translated);
+    const actual = stripPunctuation(userWords[i] ?? '');
     let isCorrect = false;
     let isFuzzy = false;
 

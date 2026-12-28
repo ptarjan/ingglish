@@ -20,11 +20,10 @@ describe('unknown-words', () => {
       }
 
       const identicalDuplicates: string[] = [];
-      for (const word of Object.keys(CUSTOM_PRONUNCIATIONS)) {
+      for (const [word, customPronunciation] of Object.entries(CUSTOM_PRONUNCIATIONS)) {
         const cmuPronunciation = dict[word];
         if (cmuPronunciation !== undefined) {
           // Word is in both - check if pronunciations are identical
-          const customPronunciation = CUSTOM_PRONUNCIATIONS[word]!;
           const cmuPhonemes = cmuPronunciation[0]!; // First pronunciation variant
           if (
             customPronunciation.length === cmuPhonemes.length &&

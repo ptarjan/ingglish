@@ -71,7 +71,7 @@ const definition: TypedAnswerDefinition<ChallengeSentence, SentenceScore> = {
   speakQuestion: (item) => item.english,
 };
 
-function ReadingChallenge() {
+export default function ReadingChallenge() {
   const [reverseDictReady, setReverseDictReady] = useState(false);
 
   // Load reverse dictionary on mount (needed for homophone scoring)
@@ -83,5 +83,3 @@ function ReadingChallenge() {
 
   return <TypedAnswerGame definition={definition} disabled={!reverseDictReady} />;
 }
-
-export default ReadingChallenge;

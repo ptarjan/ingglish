@@ -319,11 +319,8 @@ function lookupKhmerCompound(
   // are included since decomposeKhmer backtracks if they lead to dead ends.
   khmerDictKeys ??= Object.keys(khmerMergedDict).toSorted((a, b) => b.length - a.length);
   const parts = decomposeKhmer(khmerMergedDict, khmerDictKeys, word, []);
-  if (parts === null || parts.length < 2) {
-    return undefined;
-  }
   // Concatenate ARPAbet arrays of all parts
-  return parts.flat();
+  return parts === null || parts.length < 2 ? undefined : parts.flat();
 }
 
 // Register Khmer word resolver (greedy compound segmentation)

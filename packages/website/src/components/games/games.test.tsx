@@ -562,7 +562,7 @@ it('accepts a near miss in Reading Challenge and shows the right word', async ()
   const { english } = pickChallenge(SEED)[0]!;
   const word = /[a-z]{3,}/.exec(english)![0];
   fireEvent.change(find('.game-input'), {
-    target: { value: english.replace(word, `${word}q`) },
+    target: { value: english.replace(word, () => `${word}q`) },
   });
   fireEvent.click(button('Check'));
   expect(texts('.challenge-word-fuzzy')).toEqual([`${word}q`]);

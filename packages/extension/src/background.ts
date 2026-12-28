@@ -178,7 +178,7 @@ function translateWords(words: string[], format: OutputFormat): Record<string, s
   for (const word of words) {
     const lowerWord = word.toLowerCase();
     // Only translate if not already in result (dedup within batch)
-    if (!(lowerWord in translations)) {
+    if (!Object.hasOwn(translations, lowerWord)) {
       translations[lowerWord] = getCachedTranslation(lowerWord, format);
     }
   }

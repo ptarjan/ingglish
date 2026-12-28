@@ -90,8 +90,6 @@ const definition: QuizDefinition<SpellingRuleQuestion> = {
   },
 };
 
-function SpellingRuleQuiz() {
+export default function SpellingRuleQuiz() {
   return <QuizGame definition={definition} />;
 }
-
-export default SpellingRuleQuiz;

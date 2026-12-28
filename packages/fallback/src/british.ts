@@ -31,7 +31,7 @@ const BRITISH_TO_AMERICAN: { pattern: RegExp; replacement: string }[] = [
   { pattern: /ourable$/, replacement: 'orable' },
   // -re → -er (centre→center, theatre→theater)
   // Only after consonants to avoid matching normal -re words
-  { pattern: /([a-z])re$/, replacement: '$1er' },
+  { pattern: /(?<=[a-z])re$/, replacement: 'er' },
   // -lled → -led (travelled→traveled, cancelled→canceled)
   { pattern: /lled$/, replacement: 'led' },
   // -lling → -ling (travelling→traveling, cancelling→canceling)
@@ -67,7 +67,7 @@ export function matchBritish(word: string, lookup?: LookupFn): BritishMatch | nu
 
   for (const { pattern, replacement } of BRITISH_TO_AMERICAN) {
     if (pattern.test(lower)) {
-      const american = lower.replace(pattern, replacement);
+      const american = lower.replace(pattern, () => replacement);
       if (american !== lower) {
         const phonemes = lookupFn(american);
         if (phonemes) {

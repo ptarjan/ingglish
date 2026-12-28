@@ -63,10 +63,7 @@ describe('createLazyLoader', () => {
     let attempt = 0;
     const loader = createLazyLoader(() => {
       attempt++;
-      if (attempt === 1) {
-        return Promise.reject(new Error('transient'));
-      }
-      return Promise.resolve('success');
+      return attempt === 1 ? Promise.reject(new Error('transient')) : Promise.resolve('success');
     }, 'retry test');
 
     await expect(loader.load()).rejects.toThrow('Failed to load retry test: transient');

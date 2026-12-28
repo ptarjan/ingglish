@@ -10,7 +10,8 @@ const MODES = {
   light: { icon: '☀️', next: 'dark' },
 } as const;
 
-const isThemeMode = (value: null | string): value is ThemeMode => value !== null && value in MODES;
+const isThemeMode = (value: null | string): value is ThemeMode =>
+  value !== null && Object.hasOwn(MODES, value);
 
 export function useTheme() {
   const [mode, setMode] = useState<ThemeMode>(() => {

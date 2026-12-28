@@ -9,9 +9,9 @@
  * for the share links already in the wild.
  */
 export function initialParam(name: string): string | undefined {
-  const fromSearch = new URLSearchParams(globalThis.location.search).get(name);
-  if (fromSearch !== null) {
-    return fromSearch;
-  }
-  return new URLSearchParams(globalThis.location.hash.slice(1)).get(name) ?? undefined;
+  return (
+    new URLSearchParams(globalThis.location.search).get(name) ??
+    new URLSearchParams(globalThis.location.hash.slice(1)).get(name) ??
+    undefined
+  );
 }

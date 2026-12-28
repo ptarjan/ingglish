@@ -47,7 +47,7 @@ describe('content-script', () => {
     mockChrome.runtime.lastError = null;
 
     // Reset DOM
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
     document.body.className = '';
 
     // Mock sendMessage for translation requests

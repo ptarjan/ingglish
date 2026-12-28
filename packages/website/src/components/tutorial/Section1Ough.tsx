@@ -15,7 +15,7 @@ export function Section1Ough() {
       </div>
       <p className="tutorial-punchline">Same four letters, six different sounds. That's English.</p>
       <div aria-hidden="true" className="scroll-hint">
-        &#8595;
+        &darr;
       </div>
     </section>
   );

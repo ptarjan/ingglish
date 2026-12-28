@@ -143,11 +143,11 @@ export function injectTooltipBehavior(targetDoc: Document = document): void {
       const arrowLeft = wordRect.left + wordRect.width / 2 - left;
       tooltip.style.setProperty('--arrow-left', `${arrowLeft}px`);
     },
-    true
+    { capture: true }
   );
 
   // Remove tooltip on scroll (position would be stale)
-  targetDoc.addEventListener('scroll', removeTooltip, true);
+  targetDoc.addEventListener('scroll', removeTooltip, { capture: true });
   /* v8 ignore stop */
 }
 

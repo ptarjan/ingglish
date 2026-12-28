@@ -86,9 +86,9 @@ export default function AppLayout() {
       const rect = target.getBoundingClientRect();
       target.classList.toggle('tooltip-below', rect.top < 35);
     };
-    document.addEventListener('mouseover', handler, true);
+    document.addEventListener('mouseover', handler, { capture: true });
     return () => {
-      document.removeEventListener('mouseover', handler, true);
+      document.removeEventListener('mouseover', handler, { capture: true });
     };
   }, []);
 

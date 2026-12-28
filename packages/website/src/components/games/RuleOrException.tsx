@@ -45,8 +45,6 @@ const definition: QuizDefinition<RuleOrExceptionQuestion> = {
   speakQuestion: (q) => `${q.word} ... Rule: ${q.rule} ... Follows Rule ... or Exception.`,
 };
 
-function RuleOrException() {
+export default function RuleOrException() {
   return <QuizGame definition={definition} />;
 }
-
-export default RuleOrException;

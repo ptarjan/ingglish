@@ -95,7 +95,7 @@ export function withStressDigits(spellings: Record<string, string>): Record<stri
  * create 3+ identical consecutive letters (e.g. "ee"+"e" → "ee-e").
  */
 function appendWithSeparator(result: string, chunk: string): string {
-  return needsSeparator(result, chunk) ? result + '-' + chunk : result + chunk;
+  return (needsSeparator(result, chunk) ? result + '-' : result) + chunk;
 }
 
 export const INGGLISH_SPELLINGS = withStressDigits(ARPABET_TO_INGGLISH_MAP);
@@ -146,14 +146,10 @@ export function arpabetToFormat(
 ): string {
   // Fast path: skip registry lookup for the default format (99% of calls)
   if (format === 'ingglish') {
-    if (options?.disableRColoring === true) {
-      return convertArpabet(arpabet, INGGLISH_SPELLINGS, NO_R_COLORING);
-    }
-    return arpabetToIngglish(arpabet);
+    return options?.disableRColoring === true
+      ? convertArpabet(arpabet, INGGLISH_SPELLINGS, NO_R_COLORING)
+      : arpabetToIngglish(arpabet);
   }
   const handler = getFormatHandler(format);
-  if (handler?.forward) {
-    return handler.forward(arpabet, options);
-  }
-  return arpabetToIngglish(arpabet);
+  return handler?.forward ? handler.forward(arpabet, options) : arpabetToIngglish(arpabet);
 }

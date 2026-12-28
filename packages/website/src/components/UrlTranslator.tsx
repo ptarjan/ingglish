@@ -157,7 +157,7 @@ function UrlTranslator({ initialLang, initialUrl = '', onNavigate, onShare }: Ur
     } else {
       browserUrl.searchParams.delete('lang');
     }
-    globalThis.history.replaceState(history.state, '', browserUrl.toString());
+    globalThis.history.replaceState(history.state, '', browserUrl.href);
   }, [selectedLanguage]);
 
   const handleShare = useCallback(() => {

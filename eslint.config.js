@@ -35,16 +35,46 @@ export default tseslint.config(
 
       // Disable unicorn rules that are too opinionated for this project
       // These must be here (not in the src/ block) so they also apply to e2e tests
+      'unicorn/consistent-boolean-name': 'off', // `loading`, `cancelled` and `paused` already read as booleans
+      'unicorn/consistent-class-member-order': 'off', // perfectionist/sort-classes orders members
       'unicorn/filename-case': 'off',
-      'unicorn/no-array-for-each': 'off',
+      'unicorn/max-nested-calls': 'off',
+      'unicorn/name-replacements': 'off', // `i`, `props` and `ref` are clear
       'unicorn/no-array-reduce': 'off',
+      'unicorn/no-asterisk-prefix-in-documentation-comments': 'off', // Doc comments here are normal JSDoc
+      'unicorn/no-break-in-nested-loop': 'off',
+      'unicorn/no-for-each': 'off',
+      'unicorn/no-global-object-property-assignment': 'off', // The bookmarklet and React's test flag live on globalThis
+      'unicorn/no-magic-escape-sequences': 'off', // A phonetics repo is full of escaped characters
+      'unicorn/no-negated-array-predicate': 'off', // `!some(…)` reads as "none"
       'unicorn/no-null': 'off',
+      'unicorn/no-optional-chaining-on-undeclared-variable': 'off', // TypeScript already rejects undeclared variables
       'unicorn/no-process-exit': 'off',
+      'unicorn/no-this-outside-of-class': 'off', // TypeScript checks `this`
+      'unicorn/no-top-level-assignment-in-function': 'off', // Lazy caches and loaders are module state
+      'unicorn/no-unnecessary-parameters': 'off', // Flags test helpers whose callers happen to agree
+      'unicorn/no-unreadable-for-of-expression': 'off', // `of list ?? []` is clear
       'unicorn/no-useless-undefined': ['error', { checkArguments: false }],
+      'unicorn/prefer-await': 'off', // Effects and event handlers cannot be async
+      'unicorn/prefer-combined-guards': 'off', // Separate guards carry separate comments
+      'unicorn/prefer-continue': 'off',
+      'unicorn/prefer-dom-node-html-methods': 'off', // getHTML() is newer than some browsers we support
+      'unicorn/prefer-early-return': 'off',
+      'unicorn/prefer-escaped-irregular-whitespace': 'off', // Khmer samples hold zero-width spaces
+      'unicorn/prefer-https': 'off', // Fixtures and cited sources are http
+      'unicorn/prefer-iterator-to-array': 'off', // Iterator helpers are not in our ES2023 lib
       'unicorn/prefer-module': 'off',
+      'unicorn/prefer-number-coercion': 'off',
+      'unicorn/prefer-options-parameter': 'off', // Would change public signatures
+      'unicorn/prefer-short-escape-sequences': 'off',
+      'unicorn/prefer-simple-condition-first': 'off',
+      'unicorn/prefer-split-limit': 'off',
       'unicorn/prefer-spread': 'off', // Spreading NodeList/HTMLCollection gives any[]
+      'unicorn/prefer-string-repeat': 'off',
+      'unicorn/prefer-then-catch': 'off', // `.then(a, b)` does not swallow errors thrown by `a`
       'unicorn/prefer-top-level-await': 'off',
-      'unicorn/prevent-abbreviations': 'off',
+      'unicorn/prefer-unicode-code-point-escapes': 'off', // `\u2019` is the habit here, and regexes would need the u flag
+      'unicorn/single-line-block-comment-style': 'off', // One-line `/** … */` comments are the habit here
     },
   },
   {
@@ -196,6 +226,16 @@ export default tseslint.config(
     files: ['packages/extension/src/**/*.ts'],
     rules: {
       'no-console': 'off',
+    },
+  },
+  {
+    // Any change under cors-proxy redeploys the live worker, so these wait for its next real edit
+    files: ['packages/cors-proxy/**'],
+    rules: {
+      'unicorn/no-array-from-fill': 'off',
+      'unicorn/no-unnecessary-fetch-options': 'off',
+      'unicorn/prefer-number-is-safe-integer': 'off',
+      'unicorn/prefer-ternary': 'off',
     },
   },
   {

@@ -83,10 +83,7 @@ export const STRESS_MARKER_REGEX = /[012]$/;
 export function getStress(phoneme: string): 0 | 1 | 2 | null {
   const lastChar = phoneme.codePointAt(phoneme.length - 1)!;
   // '0'=48, '1'=49, '2'=50
-  if (lastChar >= 48 && lastChar <= 50) {
-    return (lastChar - 48) as 0 | 1 | 2;
-  }
-  return null;
+  return lastChar >= 48 && lastChar <= 50 ? ((lastChar - 48) as 0 | 1 | 2) : null;
 }
 
 /**
@@ -115,8 +112,5 @@ export function isVowel(phoneme: string): boolean {
 export function stripStress(phoneme: string): string {
   const lastChar = phoneme.codePointAt(phoneme.length - 1)!;
   // '0'=48, '1'=49, '2'=50
-  if (lastChar >= 48 && lastChar <= 50) {
-    return phoneme.slice(0, -1);
-  }
-  return phoneme;
+  return lastChar >= 48 && lastChar <= 50 ? phoneme.slice(0, -1) : phoneme;
 }

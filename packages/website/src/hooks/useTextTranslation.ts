@@ -65,7 +65,7 @@ export function useTextTranslation(
       const words = tokens.filter((t) => t.isWord);
       return {
         text: tokens.map((t) => t.translated).join(''),
-        unmatchedWords: new Set(words.flatMap((t, i) => (t.matched ? [] : [i]))),
+        unmatchedWords: new Set(words.flatMap((t, i) => (t.matched ? [] : i))),
       };
     } catch (error) {
       console.warn('Translation failed:', error);

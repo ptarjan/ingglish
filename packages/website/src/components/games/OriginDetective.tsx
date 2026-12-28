@@ -51,8 +51,6 @@ const definition: QuizDefinition<OriginDetectiveQuestion> = {
   },
 };
 
-function OriginDetective() {
+export default function OriginDetective() {
   return <QuizGame definition={definition} />;
 }
-
-export default OriginDetective;

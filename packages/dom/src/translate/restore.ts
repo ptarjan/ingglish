@@ -11,6 +11,9 @@ import {
 import { requireBrowser, TRANSLATABLE_ATTRIBUTES } from '../traversal';
 import { restoreOriginalText } from './original-text';
 
+const WORD_SPANS = `.${WORD_SPAN_CLASS}[${ATTR_ORIGINAL_WORD}]`;
+const TRANSLATED_IN_PLACE = `[${ATTR_ORIGINAL_CONTENT}]`;
+
 /**
  * Restores original text content that was translated.
  * Replaces tooltip spans with their original text to preserve DOM structure,
@@ -28,9 +31,7 @@ export function restoreDOM(root: Document | Element): void {
 
   // First, replace all tooltip spans with their original text
   // This preserves nested DOM structure (unlike textContent replacement)
-  const wordSpans = Array.from(
-    root.querySelectorAll<HTMLElement>(`.${WORD_SPAN_CLASS}[${ATTR_ORIGINAL_WORD}]`)
-  );
+  const wordSpans = Array.from(root.querySelectorAll<HTMLElement>(WORD_SPANS));
   for (const span of wordSpans) {
     const originalWord = span.getAttribute(ATTR_ORIGINAL_WORD);
     if (originalWord !== null) {
@@ -47,9 +48,7 @@ export function restoreDOM(root: Document | Element): void {
   // mutated text node lives in the original-text store, keyed by the node.
   // Elements carrying the marker attribute are the direct parents of every
   // such node.
-  const elementsWithOriginal = Array.from(
-    root.querySelectorAll<HTMLElement>(`[${ATTR_ORIGINAL_CONTENT}]`)
-  );
+  const elementsWithOriginal = Array.from(root.querySelectorAll<HTMLElement>(TRANSLATED_IN_PLACE));
   for (const element of elementsWithOriginal) {
     for (const child of Array.from(element.childNodes)) {
       if (child.nodeType === Node.TEXT_NODE && restoreOriginalText(child as Text)) {

@@ -57,8 +57,6 @@ const definition: QuizDefinition<QuizQuestion> = {
   },
 };
 
-function HomophonesQuiz() {
+export default function HomophonesQuiz() {
   return <QuizGame definition={definition} />;
 }
-
-export default HomophonesQuiz;

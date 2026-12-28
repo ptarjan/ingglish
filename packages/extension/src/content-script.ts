@@ -206,10 +206,9 @@ function addedText(node: Node): Text[] {
       node.textContent?.trim() !== '';
     return isNew ? [node as Text] : [];
   }
-  if (node.nodeType === Node.ELEMENT_NODE && !(node as Element).closest(WORD_SPAN)) {
-    return collectTextNodes(node as Element, EXTENSION_SKIP_TAGS);
-  }
-  return [];
+  return node.nodeType === Node.ELEMENT_NODE && !(node as Element).closest(WORD_SPAN)
+    ? collectTextNodes(node as Element, EXTENSION_SKIP_TAGS)
+    : [];
 }
 
 // Translate text the page adds later
@@ -226,7 +225,9 @@ function observePage(format: OutputFormat, initialTranslations: Record<string, s
     while (pendingNodes.length > 0) {
       const textNodes = pendingNodes;
       pendingNodes = [];
-      const newWords = extractWordsFromNodes(textNodes).filter((word) => !(word in translations));
+      const newWords = extractWordsFromNodes(textNodes).filter(
+        (word) => !Object.hasOwn(translations, word)
+      );
       Object.assign(translations, await translateWords(newWords, format));
       await applyTranslationsMap(document.body, translations, { showTooltips: true, textNodes });
     }

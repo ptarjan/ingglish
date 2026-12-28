@@ -63,8 +63,6 @@ const definition: QuizDefinition<SpellThatSoundQuestion> = {
   },
 };
 
-function SpellThatSound() {
+export default function SpellThatSound() {
   return <QuizGame definition={definition} />;
 }
-
-export default SpellThatSound;

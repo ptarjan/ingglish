@@ -19,10 +19,10 @@ function makeTranslator(dict: Record<string, string[]> = {}, frequencies: string
       return map[text.toLowerCase()] ?? null;
     },
     tokenize: (text) => {
-      const tokens: { isWord: boolean; text: string }[] = [];
-      for (const match of text.matchAll(/(\w+)|\W+/g)) {
-        tokens.push({ isWord: Boolean(match[1]), text: match[0] });
-      }
+      const tokens: { isWord: boolean; text: string }[] = Array.from(
+        text.matchAll(/(\w+)|\W+/g),
+        (match) => ({ isWord: Boolean(match[1]), text: match[0] })
+      );
       return tokens;
     },
   });

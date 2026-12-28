@@ -219,11 +219,9 @@ export function renderText(
   }
 
   // Capitalize first word only if there were multiple words
-  if (preservesCase && wordCount > 1 && firstWordStart !== -1) {
-    return result.slice(0, firstWordStart) + capitalize(result.slice(firstWordStart));
-  }
-
-  return result;
+  return preservesCase && wordCount > 1 && firstWordStart !== -1
+    ? result.slice(0, firstWordStart) + capitalize(result.slice(firstWordStart))
+    : result;
 }
 
 /** Whether a separator ends a sentence. Digit-adjacent words ("3rd") sit in separators and end none. */

@@ -53,7 +53,8 @@ describe('SpellingGuide examples', () => {
   });
 
   it.each(allSounds)('%s: each example has one highlight', (_phoneme, examples) => {
-    for (const example of examples.split(',').map((ex) => ex.trim())) {
+    for (const part of examples.split(',')) {
+      const example = part.trim();
       const matches = example.match(/\*\*[^*]+\*\*/g);
       expect(matches?.length, `"${example}" should have exactly one highlighted portion`).toBe(1);
     }

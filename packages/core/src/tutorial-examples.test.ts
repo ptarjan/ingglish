@@ -44,16 +44,15 @@ function extractExamples(content: string, filename: string): Example[] {
     if (poemMatch) {
       const rawEnglish = poemMatch[1]!;
       const english = stripPunctuation(rawEnglish);
-      const ingglish = stripPunctuation(poemMatch[2]!);
       // Skip line break markers and quoted meta-references like "ph", "f"
       if (rawEnglish === String.raw`\n`) {
         continue;
       }
+      const ingglish = stripPunctuation(poemMatch[2]!);
       const isQuotedRef = rawEnglish.includes('"') || rawEnglish.includes('\u201C');
       if (english.length > 0 && ingglish.length > 0 && !(isQuotedRef && english === ingglish)) {
         examples.push({ english, ingglish, line: lineNum, source: filename });
       }
-      continue;
     }
   }
 

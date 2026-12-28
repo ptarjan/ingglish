@@ -115,10 +115,7 @@ export function g2pRoundtripScore(spelling: string, originalPhonemes: string[]):
   const predicted = wordToArpabet(spelling).map((p) => stripStress(p));
   const original = originalPhonemes.map((p) => stripStress(p));
   const maxLen = Math.max(predicted.length, original.length);
-  if (maxLen === 0) {
-    return 1;
-  }
-  return 1 - editDistance(predicted, original) / maxLen;
+  return maxLen === 0 ? 1 : 1 - editDistance(predicted, original) / maxLen;
 }
 
 // ============================================================

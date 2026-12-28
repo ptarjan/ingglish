@@ -115,7 +115,6 @@ function extractExamples(content: string, filename: string): Example[] {
 
   for (const [i, line_] of lines.entries()) {
     const line = line_;
-    const lineNum = i + 1;
 
     // Track section context for spelling-iteration.md
     // Sections starting with "Before:", "Problem:", "Original:" show rejected approaches
@@ -159,6 +158,8 @@ function extractExamples(content: string, filename: string): Example[] {
     ) {
       continue;
     }
+
+    const lineNum = i + 1;
 
     // Pattern 1: - "word" → **translated** (distinct from "other")
     // This is the most reliable format used in phoneme-mapping.md
@@ -293,7 +294,6 @@ function extractExamples(content: string, filename: string): Example[] {
       if (!SKIP_WORDS.has(english)) {
         examples.push({ english, ingglish, line: lineNum, source: filename });
       }
-      continue;
     }
   }
 
@@ -367,7 +367,6 @@ function extractTableExamples(content: string, filename: string): Example[] {
 
   for (const [i, line_] of lines.entries()) {
     const line = line_;
-    const lineNum = i + 1;
 
     // Detect table header rows with both an English (or Word) and an Ingglish column
     if (line.startsWith('|') && /\b(?:English|Word)\b/i.test(line) && /\bIngglish\b/i.test(line)) {
@@ -404,6 +403,8 @@ function extractTableExamples(content: string, filename: string): Example[] {
     ) {
       continue;
     }
+
+    const lineNum = i + 1;
 
     // Parse English column: may be comma-separated ("right, write, rite")
     // Strip count annotations like "(14)" at the end
@@ -446,7 +447,7 @@ function extractTableExamples(content: string, filename: string): Example[] {
 // Auto-discover all markdown files in docs/
 const allDocFiles = readdirSync(DOCS_DIR)
   .filter((f) => f.endsWith('.md'))
-  .toSorted();
+  .toSorted((a, b) => a.localeCompare(b));
 
 describe('documentation examples', () => {
   // Collect all examples from docs (initialize with README examples)

@@ -29,14 +29,13 @@ export function Section7Poem() {
       return;
     }
 
-    const delayMs = 1000;
-    const initialDelayMs = currentStep === 0 ? 1500 : delayMs;
-
     if (globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setStep(totalSteps + 1);
       return;
     }
 
+    const delayMs = 1000;
+    const initialDelayMs = currentStep === 0 ? 1500 : delayMs;
     const remaining = totalSteps + 1 - currentStep;
     const timers: ReturnType<typeof setTimeout>[] = [];
     for (let i = 1; i <= remaining; i++) {

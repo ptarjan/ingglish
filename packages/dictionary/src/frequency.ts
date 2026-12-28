@@ -29,12 +29,7 @@ const loader = createLazyLoader<FrequencyData>(async () => {
  * Returns 0 if frequency data hasn't been loaded yet.
  */
 export function getCorpusTotal(): number {
-  if (!loader.isLoaded()) {
-    /* v8 ignore start -- defensive guard: frequencies always loaded before use */
-    return 0;
-    /* v8 ignore stop */
-  }
-  return loader.get().corpusTotal;
+  return loader.isLoaded() ? loader.get().corpusTotal : 0;
 }
 
 /**
@@ -42,12 +37,7 @@ export function getCorpusTotal(): number {
  * Returns undefined if word is not in the corpus or data hasn't loaded yet.
  */
 export function getWordFrequency(word: string): number | undefined {
-  if (!loader.isLoaded()) {
-    /* v8 ignore start -- defensive guard: frequencies always loaded before use */
-    return undefined;
-    /* v8 ignore stop */
-  }
-  return loader.get().map.get(word.toLowerCase());
+  return loader.isLoaded() ? loader.get().map.get(word.toLowerCase()) : undefined;
 }
 
 /**

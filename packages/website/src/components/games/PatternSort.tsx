@@ -72,8 +72,6 @@ const definition: QuizDefinition<WordToSort> = {
     `Sort by the ${round.pattern} sound. ${word}. 1, ${round.bucketA}. 2, ${round.bucketB}.`,
 };
 
-function PatternSort() {
+export default function PatternSort() {
   return <QuizGame definition={definition} />;
 }
-
-export default PatternSort;

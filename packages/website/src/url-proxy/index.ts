@@ -138,11 +138,7 @@ export function extractCanonicalUrl(html: string): null | string {
     /<meta\s[^>]*content\s*=\s*["']([^"']+)["'][^>]*property\s*=\s*["']og:url["'][^>]*>/i.exec(
       html
     );
-  if (ogUrl?.[1]) {
-    return ogUrl[1];
-  }
-
-  return null;
+  return ogUrl?.[1] ?? null;
 }
 
 /**
@@ -173,10 +169,10 @@ export function injectBaseTag(html: string, baseUrl: string): string {
   const baseTag = `<base href="${safeBaseUrl}">`;
 
   if (html.includes('<head>')) {
-    return html.replace('<head>', `<head>${baseTag}`);
+    return html.replace('<head>', () => `<head>${baseTag}`);
   }
   if (html.includes('<html>')) {
-    return html.replace('<html>', `<html><head>${baseTag}</head>`);
+    return html.replace('<html>', () => `<html><head>${baseTag}</head>`);
   }
   return baseTag + html;
 }
@@ -317,11 +313,7 @@ function detectCharset(html: string): string {
 
   // <meta http-equiv="Content-Type" content="...;charset=...">
   const httpEquiv = /content\s*=\s*["'][^"']*charset\s*=\s*([^\s"';>]+)/i.exec(html);
-  if (httpEquiv?.[1]) {
-    return httpEquiv[1];
-  }
-
-  return 'utf8';
+  return httpEquiv?.[1] ?? 'utf8';
 }
 
 // Regex patterns for HTML tag matching (precompiled for performance)
@@ -430,15 +422,13 @@ function injectClickHandler(html: string, nonce: string): string {
 
   const bodyMatch = BODY_CLOSE_REGEX.exec(html);
   if (bodyMatch !== null) {
-    return html.replace(bodyMatch[0], script + bodyMatch[0]);
+    return html.replace(bodyMatch[0], () => script + bodyMatch[0]);
   }
 
   const htmlMatch = HTML_CLOSE_REGEX.exec(html);
-  if (htmlMatch !== null) {
-    return html.replace(htmlMatch[0], script + htmlMatch[0]);
-  }
-
-  return html + script;
+  return htmlMatch === null
+    ? html + script
+    : html.replace(htmlMatch[0], () => script + htmlMatch[0]);
 }
 
 /**
@@ -447,8 +437,7 @@ function injectClickHandler(html: string, nonce: string): string {
 function injectCspMetaTag(html: string, nonce: string): string {
   const cspTag = buildCspMetaTag(nonce);
   const headMatch = HEAD_OPEN_REGEX.exec(html);
-  if (headMatch !== null) {
-    return html.replace(headMatch[0], headMatch[0] + cspTag);
-  }
-  return cspTag + html;
+  return headMatch === null
+    ? cspTag + html
+    : html.replace(headMatch[0], () => headMatch[0] + cspTag);
 }

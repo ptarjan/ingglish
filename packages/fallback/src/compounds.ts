@@ -38,9 +38,11 @@ const MAX_PART_LENGTH = 15;
  *
  * Returns an array of parts, or null if no complete decomposition exists.
  */
-export function dpDecompose(word: string, lookup?: LookupFn, getFreq?: FreqFn): null | string[] {
-  const lookupFn = lookup ?? lookupPronunciation;
-  const freqFn = getFreq ?? getWordFrequency;
+export function dpDecompose(
+  word: string,
+  lookup: LookupFn = lookupPronunciation,
+  getFreq: FreqFn = getWordFrequency
+): null | string[] {
   const n = word.length;
   // Store backtrace index + score + part count instead of copying arrays.
   // dp[i].from = split point j (word[j..i] is the last part), dp[i].count = number of parts.
@@ -60,12 +62,12 @@ export function dpDecompose(word: string, lookup?: LookupFn, getFreq?: FreqFn): 
         continue;
       }
       const chunk = word.slice(j, i);
-      const phonemes = lookupFn(chunk);
+      const phonemes = lookup(chunk);
       if (!phonemes) {
         continue;
       }
 
-      const freq = freqFn(chunk);
+      const freq = getFreq(chunk);
       // Skip parts that are obscure (not in SUBTLEX or below frequency threshold)
       if (freq === undefined || freq < MIN_PART_FREQUENCY) {
         continue;

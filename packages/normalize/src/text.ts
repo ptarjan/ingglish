@@ -77,7 +77,7 @@ export function extractPreservedPatterns(text: string): {
 export function restorePreservedPatterns(text: string, preserved: Map<string, string>): string {
   let result = text;
   for (const [placeholder, original] of preserved) {
-    result = result.replace(placeholder, original);
+    result = result.replace(placeholder, () => original);
   }
   return result;
 }
@@ -91,10 +91,9 @@ const COMBINING_MARKS = /[\u0300-\u036F]/g;
  * Handles: ' (U+2019 right single quotation mark), ' (U+2018 left), ʼ (U+02BC modifier letter)
  */
 export function normalizeApostrophes(text: string): string {
-  if (!text.includes('\u2018') && !text.includes('\u2019') && !text.includes('\u02BC')) {
-    return text;
-  }
-  return text.replaceAll(FANCY_APOSTROPHE, "'");
+  return text.includes('\u2018') || text.includes('\u2019') || text.includes('\u02BC')
+    ? text.replaceAll(FANCY_APOSTROPHE, "'")
+    : text;
 }
 
 /**

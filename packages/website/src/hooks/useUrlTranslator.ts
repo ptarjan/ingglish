@@ -74,7 +74,7 @@ export function useUrlTranslator(options: UseUrlTranslatorOptions = {}): UseUrlT
 
     const targetElement =
       iframe.contentDocument.querySelector(`#${CSS.escape(targetId)}`) ??
-      iframe.contentDocument.querySelector(`[name="${targetId}"]`);
+      iframe.contentDocument.querySelector(`[name="${CSS.escape(targetId)}"]`);
 
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth' });

@@ -21,10 +21,7 @@ function isValidArpabet(phoneme: string): boolean {
   }
   // Vowels with stress marker: strip trailing 0/1/2
   const lastChar = phoneme.codePointAt(phoneme.length - 1)!;
-  if (lastChar >= 48 && lastChar <= 50) {
-    return VALID_BASES.has(phoneme.slice(0, -1));
-  }
-  return false;
+  return lastChar >= 48 && lastChar <= 50 && VALID_BASES.has(phoneme.slice(0, -1));
 }
 
 describe('hasCustomPronunciation', () => {
@@ -88,7 +85,7 @@ describe('CUSTOM_PRONUNCIATIONS data validation', () => {
           continue;
         }
 
-        const inCMU = word in dict;
+        const inCMU = Object.hasOwn(dict, word);
         const cmuPhonemes = inCMU ? dict[word]! : null;
 
         // If the word is in CMU and CMU differs from custom, this entry is

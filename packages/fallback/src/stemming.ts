@@ -218,9 +218,6 @@ function resolveSuffixPhonemes(
     return suffixArpabet;
   }
   const lastPhoneme = baseArpabet.at(-1)!;
-  if (suffix === 'ed') {
-    return selectEdPhonemes(lastPhoneme);
-  }
-  // suffix === 's' or 'es' — same allomorph logic
-  return selectSPhonemes(lastPhoneme);
+  // -s and -es share their allomorph logic
+  return suffix === 'ed' ? selectEdPhonemes(lastPhoneme) : selectSPhonemes(lastPhoneme);
 }

@@ -62,7 +62,7 @@ export function arpabetToIPARaw(arpabet: string[]): string {
 
 /** The stress marker of a known phoneme with stress 1 or 2, else ''. */
 function stressMarker(phoneme: string): string {
-  return stripStress(phoneme) in ARPABET_TO_IPA_MAP
+  return Object.hasOwn(ARPABET_TO_IPA_MAP, stripStress(phoneme))
     ? (STRESS_MARKERS[getStress(phoneme) ?? 0] ?? '')
     : '';
 }

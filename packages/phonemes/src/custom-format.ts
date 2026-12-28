@@ -38,7 +38,7 @@ export function createCustomConverter(
   // vowel spelling as the prefix (vowel+R = newSpelling + R spelling).
   // This makes language presets consistent without needing explicit r= hashes.
   for (const [vowel] of R_COLORED_FORWARD) {
-    if (vowel in config.phonemeMap && !(vowel in config.rColoredPrefixes)) {
+    if (Object.hasOwn(config.phonemeMap, vowel) && !Object.hasOwn(config.rColoredPrefixes, vowel)) {
       mergedRColored.set(vowel, config.phonemeMap[vowel]!);
     }
   }

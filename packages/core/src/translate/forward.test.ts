@@ -254,6 +254,7 @@ describe('translator', () => {
         'https://github.com/user/repo#readme',
         'URL with fragment',
       ],
+      ['See https://a.com/?q=$& now', 'https://a.com/?q=$&', 'URL with a replacement pattern'],
       ['Contact foo@bar.com for help', 'foo@bar.com', 'email address'],
       ['Email user.name+tag@example.org now', 'user.name+tag@example.org', 'complex email'],
       ['Visit google.com today', 'google.com', 'bare domain'],

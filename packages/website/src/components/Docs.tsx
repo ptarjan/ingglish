@@ -165,14 +165,14 @@ function DocsPage({ docId: paramDocId }: { docId: string | undefined }): JSX.Ele
         const section = url.hash ? url.hash.slice(1) : undefined;
         link.addEventListener('click', (e) => {
           e.preventDefault();
-          if (section !== undefined && section !== '') {
+          if (section === undefined || section === '') {
+            void navigate(sitePath(docRoute(docId)));
+            window.scrollTo(0, 0);
+          } else {
             void navigate(`${sitePath(docRoute(docId))}#${section}`);
             setTimeout(() => {
               document.querySelector(`#${CSS.escape(section)}`)?.scrollIntoView();
             }, 100);
-          } else {
-            void navigate(sitePath(docRoute(docId)));
-            window.scrollTo(0, 0);
           }
         });
         return;
@@ -327,7 +327,7 @@ function transformMdLinks(html: string): string {
       if (docId === undefined) {
         return _match;
       }
-      const frag = section !== undefined && section !== '' ? `#${section}` : '';
+      const frag = section === undefined || section === '' ? '' : `#${section}`;
       return `href="${sitePath(docRoute(docId))}${frag}"`;
     }
   );

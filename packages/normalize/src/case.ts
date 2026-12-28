@@ -21,10 +21,9 @@ export function applyCasePattern(word: string, pattern: CasePattern, original?: 
   if (pattern === 'lower') {
     // Quick check: if first char is lowercase and word equals lowercase, return as-is
     const firstChar = word.codePointAt(0)!;
-    if (firstChar >= 97 && firstChar <= 122 && word === word.toLowerCase()) {
-      return word;
-    }
-    return word.toLowerCase();
+    return firstChar >= 97 && firstChar <= 122 && word === word.toLowerCase()
+      ? word
+      : word.toLowerCase();
   }
 
   switch (pattern) {
@@ -32,10 +31,9 @@ export function applyCasePattern(word: string, pattern: CasePattern, original?: 
       return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
     }
     case 'mixed': {
-      if (original !== undefined && original.length > 0) {
-        return applyMixedCase(word, original);
-      }
-      return word.toLowerCase();
+      return original !== undefined && original.length > 0
+        ? applyMixedCase(word, original)
+        : word.toLowerCase();
     }
     case 'upper': {
       return word.toUpperCase();
@@ -81,19 +79,12 @@ export function detectCasePattern(word: string): CasePattern {
   if (word === word.toUpperCase()) {
     // Short all-caps words (2 letters like "UI", "AI") should be title-cased
     // These are typically initialisms (spelled out letter-by-letter)
-    if (word.length <= 2) {
-      return 'capitalized';
-    }
-    return 'upper';
+    return word.length <= 2 ? 'capitalized' : 'upper';
   }
 
   // Capitalized: first uppercase, rest all lowercase
-  if (isFirstUpper && isAllLowerCase(word, 1)) {
-    return 'capitalized';
-  }
-
-  // Mixed case (like "GitHub", "iPhone", "McDonald")
-  return 'mixed';
+  // Mixed case is like "GitHub", "iPhone", "McDonald"
+  return isFirstUpper && isAllLowerCase(word, 1) ? 'capitalized' : 'mixed';
 }
 
 /**

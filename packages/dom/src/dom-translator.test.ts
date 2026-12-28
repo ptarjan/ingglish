@@ -21,11 +21,11 @@ function uppercaseMappingFn(text: string) {
 
 describe('dom-translator', () => {
   beforeEach(() => {
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   afterEach(() => {
-    document.body.innerHTML = '';
+    document.body.replaceChildren();
   });
 
   describe('translateDOM', () => {
@@ -91,7 +91,9 @@ describe('dom-translator', () => {
       document.body.innerHTML = '<p>Hello</p><p>World</p>';
       const progressCalls: [number, number][] = [];
       await translateDOM(document.body, {
-        onProgress: (processed, total) => progressCalls.push([processed, total]),
+        onProgress: (processed, total) => {
+          progressCalls.push([processed, total]);
+        },
       });
       expect(progressCalls.length).toBe(2);
       expect(progressCalls[0]).toEqual([1, 2]);
@@ -311,7 +313,7 @@ describe('dom-translator', () => {
     });
 
     it('should handle empty document in chunked mode', async () => {
-      document.body.innerHTML = '';
+      document.body.replaceChildren();
       await translateDOM(document.body, { chunked: true });
       expect(document.body.textContent).toBe('');
     });
@@ -531,10 +533,9 @@ describe('dom-translator', () => {
           .split(/(\s+)/)
           .filter(Boolean)
           .map((seg) => {
-            if (/^\s+$/.test(seg)) {
-              return { isWord: false, matched: true, original: seg, translated: seg };
-            }
-            return { isWord: true, matched: false, original: seg, translated: seg };
+            return /^\s+$/.test(seg)
+              ? { isWord: false, matched: true, original: seg, translated: seg }
+              : { isWord: true, matched: false, original: seg, translated: seg };
           })
       );
       await translateDOM(document.body, { showTooltips: true, translateWithMappingFn: customFn });
@@ -804,9 +805,13 @@ describe('dom-translator', () => {
 
       await processChunked(
         items,
-        (item) => processed.push(item),
+        (item) => {
+          processed.push(item);
+        },
         10,
-        (p, t) => progressCalls.push([p, t]),
+        (p, t) => {
+          progressCalls.push([p, t]);
+        },
         10 // syncThreshold > items.length, so sync path
       );
 

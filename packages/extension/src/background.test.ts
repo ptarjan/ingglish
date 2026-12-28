@@ -532,6 +532,23 @@ describe('background script', () => {
       expect(ingglishTranslations2.the).toBe(ingglishTranslations.the);
     });
 
+    it('translates a word that Object.prototype also has', async () => {
+      const sendResponse = vi.fn();
+      messageHandler(
+        { format: 'ingglish', type: 'TRANSLATE_WORDS', words: ['constructor'] } as { type: string },
+        {},
+        sendResponse
+      );
+
+      await waitFor(() => {
+        expect(sendResponse).toHaveBeenCalled();
+      });
+      const { translations } = sendResponse.mock.calls[0]![0] as {
+        translations: Record<string, string>;
+      };
+      expect(Object.keys(translations)).toEqual(['constructor']);
+    });
+
     it('returns empty translations when translate() rejects', async () => {
       const { translate } = await import('ingglish');
       (translate as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('Load failed'));

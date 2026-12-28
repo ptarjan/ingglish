@@ -59,7 +59,7 @@ export function renderScoreCard(
     const pct = Math.round(round.score * 100);
 
     // Round label
-    drawText(ctx, `${i + 1}`, barX - 16, mid, '500 12px', CARD_MUTED, 'right');
+    drawText(ctx, String(i + 1), barX - 16, mid, '500 12px', CARD_MUTED, 'right');
 
     // Bar background
     ctx.fillStyle = '#2a2a4e';

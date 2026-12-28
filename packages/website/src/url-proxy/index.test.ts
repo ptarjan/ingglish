@@ -309,6 +309,11 @@ describe('injectBaseTag', () => {
     expect(result).toContain('href="http://localhost:3000/"');
   });
 
+  it('keeps a replacement pattern in the base URL as text', () => {
+    const result = injectBaseTag('<head></head>', "https://example.com/$'/");
+    expect(result).toBe('<head><base href="https://example.com/$&#39;/"></head>');
+  });
+
   it('does not inject when HTML already has a base tag', () => {
     const html = '<html><head><base href="https://original.com/"></head><body></body></html>';
     const result = injectBaseTag(html, baseUrl);

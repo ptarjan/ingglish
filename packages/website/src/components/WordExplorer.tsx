@@ -45,11 +45,8 @@ export default function WordExplorer() {
       return [];
     }
     const trimmed = input.trim();
-    if (trimmed.length === 0) {
-      return [];
-    }
     // Split on spaces to support multi-word lookups
-    return trimmed.split(/\s+/).map((w) => analyzeWord(w, format));
+    return trimmed.length === 0 ? [] : trimmed.split(/\s+/).map((w) => analyzeWord(w, format));
   }, [input, format, reverseDictReady]);
 
   // Clicking a word link pushes a history entry so back/forward works

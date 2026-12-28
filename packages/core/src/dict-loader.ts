@@ -26,7 +26,7 @@ export interface TranslateOptions {
 
 /** Resolve a possibly-undefined lang option to a concrete language code. */
 export function resolveLang(lang?: string): string {
-  return lang !== undefined && lang !== '' ? lang : 'en';
+  return lang === undefined || lang === '' ? 'en' : lang;
 }
 
 let dictLoader: DictLoader | undefined;

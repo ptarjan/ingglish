@@ -116,9 +116,8 @@ const ROUND_POOLS: (readonly string[])[] = [SIMPLE_POOL, MEDIUM_POOL];
 export function pickMatchPairs(seed: number, roundIndex: number): MatchPair[] {
   const rng = mulberry32(seed + roundIndex * 7919);
 
-  const pool = ROUND_POOLS[roundIndex]
-    ? shuffle([...ROUND_POOLS[roundIndex]], rng)
-    : shuffle([...shuffle([...HARD_CLUSTERS], rng)[0]!], rng);
+  const words = ROUND_POOLS[roundIndex] ?? shuffle([...HARD_CLUSTERS], rng)[0]!;
+  const pool = shuffle([...words], rng);
 
   const pairs: MatchPair[] = [];
   const seenIngglish = new Set<string>();
