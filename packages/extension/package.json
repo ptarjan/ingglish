@@ -23,8 +23,8 @@
     "@ingglish/deseret": "^0.1.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.9",
-    "jsdom": "^31.0.1",
+    "@types/chrome": "^0.3.10",
+    "jsdom": "^31.3.0",
     "sharp": "^0.35.5"
   }
 }
