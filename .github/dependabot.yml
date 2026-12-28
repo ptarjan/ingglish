@@ -7,6 +7,9 @@ updates:
     cooldown:
       default-days: 7
     ignore:
+      # typedoc and typescript-eslint do not accept TypeScript 7 yet
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
       # Must match the image tag in ci.yml, and Web Vitals timings are unreliable in CI on 1.65
       - dependency-name: '@playwright/test'
       # Vitest 5 moves `bench` inside `test()`, so the *.bench.ts files must be rewritten first
