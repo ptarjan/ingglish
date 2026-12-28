@@ -9,6 +9,11 @@ updates:
     ignore:
       # Must match the image tag in ci.yml, and Web Vitals timings are unreliable in CI on 1.65
       - dependency-name: '@playwright/test'
+      # Vitest 5 removes `bench`, which the benchmarks use
+      - dependency-name: vitest
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/coverage-v8'
+        update-types: ['version-update:semver-major']
     groups:
       # Each release of the coverage plugin accepts only the same version of vitest
       vitest:
