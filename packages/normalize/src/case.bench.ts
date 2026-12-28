@@ -1,72 +1,67 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 import { applyCasePattern, detectCasePattern, splitCamelCase } from './case';
 
 // --- detectCasePattern ---
 
-describe('detectCasePattern', () => {
-  bench('lowercase (hello)', () => {
-    detectCasePattern('hello');
-  });
-
-  bench('capitalized (Hello)', () => {
-    detectCasePattern('Hello');
-  });
-
-  bench('uppercase (HELLO)', () => {
-    detectCasePattern('HELLO');
-  });
-
-  bench('mixed/camelCase (iPhone)', () => {
-    detectCasePattern('iPhone');
-  });
-
-  bench('short initialism (AI)', () => {
-    detectCasePattern('AI');
-  });
-
-  bench('single char (I)', () => {
-    detectCasePattern('I');
-  });
+test('detectCasePattern', async ({ bench }) => {
+  await bench.compare(
+    bench('lowercase (hello)', () => {
+      detectCasePattern('hello');
+    }),
+    bench('capitalized (Hello)', () => {
+      detectCasePattern('Hello');
+    }),
+    bench('uppercase (HELLO)', () => {
+      detectCasePattern('HELLO');
+    }),
+    bench('mixed/camelCase (iPhone)', () => {
+      detectCasePattern('iPhone');
+    }),
+    bench('short initialism (AI)', () => {
+      detectCasePattern('AI');
+    }),
+    bench('single char (I)', () => {
+      detectCasePattern('I');
+    })
+  );
 });
 
 // --- applyCasePattern ---
 
-describe('applyCasePattern', () => {
-  bench('lower (already lowercase)', () => {
-    applyCasePattern('hello', 'lower');
-  });
-
-  bench('lower (needs lowering)', () => {
-    applyCasePattern('Hello', 'lower');
-  });
-
-  bench('capitalized', () => {
-    applyCasePattern('hello', 'capitalized');
-  });
-
-  bench('upper', () => {
-    applyCasePattern('hello', 'upper');
-  });
-
-  bench('mixed with original', () => {
-    applyCasePattern('hello', 'mixed', 'HeLLo');
-  });
+test('applyCasePattern', async ({ bench }) => {
+  await bench.compare(
+    bench('lower (already lowercase)', () => {
+      applyCasePattern('hello', 'lower');
+    }),
+    bench('lower (needs lowering)', () => {
+      applyCasePattern('Hello', 'lower');
+    }),
+    bench('capitalized', () => {
+      applyCasePattern('hello', 'capitalized');
+    }),
+    bench('upper', () => {
+      applyCasePattern('hello', 'upper');
+    }),
+    bench('mixed with original', () => {
+      applyCasePattern('hello', 'mixed', 'HeLLo');
+    })
+  );
 });
 
 // --- splitCamelCase ---
 
-describe('splitCamelCase', () => {
-  bench('no split (hello)', () => {
-    splitCamelCase('hello');
-  });
-
-  bench('simple split (iPhone)', () => {
-    splitCamelCase('iPhone');
-  });
-
-  bench('multi split (MacBook)', () => {
-    splitCamelCase('MacBook');
-  });
+test('splitCamelCase', async ({ bench }) => {
+  await bench.compare(
+    bench('no split (hello)', () => {
+      splitCamelCase('hello');
+    }),
+    bench('simple split (iPhone)', () => {
+      splitCamelCase('iPhone');
+    }),
+    bench('multi split (MacBook)', () => {
+      splitCamelCase('MacBook');
+    })
+  );
 });
 
 // --- Realistic workload ---
@@ -86,10 +81,10 @@ const mixedWords = [
   'hello',
 ];
 
-describe('detectCasePattern - realistic mix', () => {
-  bench('12-word mixed case batch', () => {
+test('detectCasePattern - realistic mix', async ({ bench }) => {
+  await bench('12-word mixed case batch', () => {
     for (const w of mixedWords) {
       detectCasePattern(w);
     }
-  });
+  }).run();
 });

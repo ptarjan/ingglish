@@ -1,12 +1,13 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 import { reverseTranslateSync } from './reverse';
 
-describe('reverseTranslateSync', () => {
-  bench('single word', () => {
-    reverseTranslateSync('huhloh');
-  });
-
-  bench('sentence', () => {
-    reverseTranslateSync('Dhuh kwik brown foks juhmps ohver dhuh layzee dawg');
-  });
+test('reverseTranslateSync', async ({ bench }) => {
+  await bench.compare(
+    bench('single word', () => {
+      reverseTranslateSync('huhloh');
+    }),
+    bench('sentence', () => {
+      reverseTranslateSync('Dhuh kwik brown foks juhmps ohver dhuh layzee dawg');
+    })
+  );
 });

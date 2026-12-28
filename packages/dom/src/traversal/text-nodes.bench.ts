@@ -1,5 +1,5 @@
 /* v8 ignore start */
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 import { collectTextNodes } from './text-nodes';
 
 // Build a realistic page-like DOM for benchmarking
@@ -45,8 +45,8 @@ function buildLargePage(): Element {
 
 const page = buildLargePage();
 
-describe('collectTextNodes', () => {
-  bench('medium page (~200 elements)', () => {
+test('collectTextNodes', async ({ bench }) => {
+  await bench('medium page (~200 elements)', () => {
     collectTextNodes(page);
-  });
+  }).run();
 });

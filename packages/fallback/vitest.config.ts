@@ -11,11 +11,9 @@ export default defineConfig({
   ssr: {
     resolve: { conditions: ['source'] },
   },
-  benchmark: {
-    include: ['src/**/*.bench.ts'],
-    setupFiles: ['./vitest.setup.ts'],
-  },
   test: {
+    // The export-getter tracker behind this warning halves the speeds it reports
+    benchmark: { suppressExportGetterWarnings: true },
     include: ['src/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],
     maxWorkers: 1,

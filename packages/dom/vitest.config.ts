@@ -8,6 +8,8 @@ export default defineConfig({
     resolve: { conditions: ['source'] },
   },
   test: {
+    // The export-getter tracker behind this warning halves the speeds it reports
+    benchmark: { suppressExportGetterWarnings: true },
     environment: 'jsdom',
     include: ['src/**/*.test.ts'],
     setupFiles: ['./vitest.setup.ts'],

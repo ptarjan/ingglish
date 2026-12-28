@@ -1,36 +1,32 @@
-import { bench, describe } from 'vitest';
+import { test } from 'vitest';
 import { translateSync, translateSyncWithMapping } from './forward';
 
 // --- Single word benchmarks ---
 
-describe('translateSync - single words', () => {
-  bench('dictionary hit (hello)', () => {
-    translateSync('hello');
-  });
-
-  bench('unknown / G2P (flurbletrax)', () => {
-    translateSync('flurbletrax');
-  });
-
-  bench('compound (nevertheless)', () => {
-    translateSync('nevertheless');
-  });
-
-  bench('stemmed (unhappiness)', () => {
-    translateSync('unhappiness');
-  });
-
-  bench('initialism (API)', () => {
-    translateSync('API');
-  });
-
-  bench('camelCase (iPhone)', () => {
-    translateSync('iPhone');
-  });
-
-  bench("contraction (don't)", () => {
-    translateSync("don't");
-  });
+test('translateSync - single words', async ({ bench }) => {
+  await bench.compare(
+    bench('dictionary hit (hello)', () => {
+      translateSync('hello');
+    }),
+    bench('unknown / G2P (flurbletrax)', () => {
+      translateSync('flurbletrax');
+    }),
+    bench('compound (nevertheless)', () => {
+      translateSync('nevertheless');
+    }),
+    bench('stemmed (unhappiness)', () => {
+      translateSync('unhappiness');
+    }),
+    bench('initialism (API)', () => {
+      translateSync('API');
+    }),
+    bench('camelCase (iPhone)', () => {
+      translateSync('iPhone');
+    }),
+    bench("contraction (don't)", () => {
+      translateSync("don't");
+    })
+  );
 });
 
 // --- Text throughput benchmarks ---
@@ -43,28 +39,29 @@ const paragraph =
   'Peter Piper picked a peck of pickled peppers.';
 const article = Array.from({ length: 10 }, () => paragraph).join(' ');
 
-describe('translateSync - text throughput', () => {
-  bench('sentence (~9 words)', () => {
-    translateSync(sentence);
-  });
-
-  bench('paragraph (~40 words)', () => {
-    translateSync(paragraph);
-  });
-
-  bench('article (~400 words)', () => {
-    translateSync(article);
-  });
+test('translateSync - text throughput', async ({ bench }) => {
+  await bench.compare(
+    bench('sentence (~9 words)', () => {
+      translateSync(sentence);
+    }),
+    bench('paragraph (~40 words)', () => {
+      translateSync(paragraph);
+    }),
+    bench('article (~400 words)', () => {
+      translateSync(article);
+    })
+  );
 });
 
 // --- With mapping (UI path) ---
 
-describe('translateSyncWithMapping', () => {
-  bench('sentence', () => {
-    translateSyncWithMapping(sentence);
-  });
-
-  bench('paragraph', () => {
-    translateSyncWithMapping(paragraph);
-  });
+test('translateSyncWithMapping', async ({ bench }) => {
+  await bench.compare(
+    bench('sentence', () => {
+      translateSyncWithMapping(sentence);
+    }),
+    bench('paragraph', () => {
+      translateSyncWithMapping(paragraph);
+    })
+  );
 });

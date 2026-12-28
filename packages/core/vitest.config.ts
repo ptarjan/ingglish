@@ -13,11 +13,9 @@ export default defineConfig({
   ssr: {
     resolve: { conditions: ['source'] },
   },
-  benchmark: {
-    include: ['src/**/*.bench.ts'],
-    setupFiles: ['./vitest.setup.ts'],
-  },
   test: {
+    // The export-getter tracker behind this warning halves the speeds it reports
+    benchmark: { suppressExportGetterWarnings: true },
     globals: true,
     environment: 'node',
     // Exclude CLI integration tests — they spawn vite-node processes (~3s each).
