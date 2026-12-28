@@ -188,8 +188,7 @@ describe('arpabetPhonemeToIngglish', () => {
 
 describe('arpabetToFormat fallback', () => {
   it('falls back to ingglish for unknown format', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
-    expect(arpabetToFormat(['K', 'AE1', 'T'], 'nonexistent' as any)).toBe('kat');
+    expect(arpabetToFormat(['K', 'AE1', 'T'], 'nonexistent')).toBe('kat');
   });
 });
 
